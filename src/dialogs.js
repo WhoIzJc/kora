@@ -11,6 +11,7 @@
 import { allTasks, taskFull, variantState } from './tasks.js';
 import { todayPoints, entriesToday, dayKey } from './store.js';
 import { esc } from './util.js';
+import { activeCategories } from './categories.js';
 
 // Zufällig wählen, aber nie zweimal hintereinander dasselbe
 const lastPick = new Map();
@@ -30,7 +31,8 @@ const backFromExplain = (state) => (state.koraMet ? 'menu' : 'intro3');
 let lastIdea = null;
 function questIdea(state) {
   const today = entriesToday(state);
-  let open = allTasks().filter((t) => !t.journal && !taskFull(t, today));
+  const cats = activeCategories(state).map((c) => c.id);
+  let open = allTasks().filter((t) => !t.journal && !t.hidden && cats.includes(t.cat) && !taskFull(t, today));
   if (!open.length) return null;
   if (open.length > 1) open = open.filter((t) => t.id !== lastIdea);
   const t = open[Math.floor(Math.random() * open.length)];
@@ -147,7 +149,7 @@ export const DIALOGS = {
     mood: 'sad',
     text: 'Oh nein … das tut mir leid. Willst du aufschreiben, was los ist? Manchmal hilft das schon ein bisschen.',
     options: [
-      { label: '📓 Ja, ins Journal', go: '#/leben' },
+      { label: '📓 Ja, ins Journal', go: '#/journal' },
       { label: 'Lieber was Kleines tun', next: 'idea' },
       { label: 'Einfach kuscheln', next: 'hug' },
     ],

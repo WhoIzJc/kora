@@ -1,4 +1,7 @@
-import { categories } from './categories.js';
+import { categories, activeCategories } from './categories.js';
+import { tabBar, questsView, slotsView, profileView } from './views.js';
+import { journalTab, cal, shiftMonth } from './journal.js';
+import { savePhoto, deletePhoto, shrinkImage, hydratePhotos, forgetPhotoUrl } from './photos.js';
 import { taskById, timerPoints, taskFull, variantState } from './tasks.js';
 import {
   loadState,
@@ -17,8 +20,7 @@ import {
   requestPersistentStorage,
 } from './store.js';
 import { renderRing } from './ring.js';
-import { renderProfile } from './profile.js';
-import { categoryView, journalView, timerBanner } from './quests.js';
+import { categoryView, timerBanner } from './quests.js';
 import { koraHome, koraBubble, koraImg, koraReaction, FULL_BODY } from './kora.js';
 import { DIALOGS } from './dialogs.js';
 import { levelInfo } from './level.js';
@@ -32,48 +34,17 @@ let revealing = false; // Aufdeck-Animation nur einmal abspielen
 const app = document.getElementById('app');
 const toast = document.getElementById('toast');
 const dialogEl = document.getElementById('dialog');
+const nav = document.createElement('div');
+nav.id = 'nav';
+document.body.append(nav);
 
-// Startseite: Kora + Punkte-Kreis + Kategorien + Profil
+// Startseite: Kora + Daily Offer + Punkte-Kreis
 function homeView(state) {
-  const today = dayPoints(state);
-  const items = categories
-    .map(
-      (c) => `
-      <li>
-        <a class="category" href="#/${c.id}" style="--color:${c.color}">
-          <span class="category-name">${c.name}</span>
-          <span class="category-points">${today[c.id]} P</span>
-          <span class="chevron" aria-hidden="true">›</span>
-        </a>
-      </li>`
-    )
-    .join('');
-
   return `
     ${timerBanner(state)}
     ${koraBubble(koraHome(state))}
     ${offerCard(state, { revealing })}
     ${renderRing(state)}
-    <h2 class="section-title">Kategorien</h2>
-    <ul class="categories">${items}</ul>
-    <h2 class="section-title section-gap">Rang &amp; Profil</h2>
-    ${renderProfile(state)}
-    <h2 class="section-title section-gap">Deine Daten</h2>
-    <section class="data-card">
-      <button class="data-me" data-action="edit-profile">
-        <span class="data-me-avatar">${esc(state.name.slice(0, 1).toUpperCase())}</span>
-        <span class="data-me-txt"><strong>${esc(state.name)}</strong>Tagesziel ${state.dailyGoal} Punkte</span>
-        <span class="data-me-edit">Ändern ›</span>
-      </button>
-      <p>Alles ist nur auf diesem Handy gespeichert. Mach ab und zu eine Sicherung – z. B. in „Dateien“ oder per AirDrop.</p>
-      <div class="data-actions">
-        <button class="opt" data-action="backup-export"><span class="opt-label">💾 Sicherung erstellen</span></button>
-        <label class="opt data-import">
-          <span class="opt-label">📂 Sicherung laden</span>
-          <input type="file" accept="application/json,.json" data-backup-import hidden />
-        </label>
-      </div>
-    </section>
   `;
 }
 
@@ -124,16 +95,66 @@ function render() {
   activeTimer = state.timer;
   if (!state.name || editingProfile) {
     app.innerHTML = onboardingView();
+    nav.innerHTML = '';
     document.body.classList.add('is-onboarding');
     return;
   }
   document.body.classList.remove('is-onboarding');
   if (ensureOffers(state)) saveState(state); // neuer Tag → neue Angebote
   const id = location.hash.replace('#/', '');
-  const category = categories.find((c) => c.id === id);
-  if (id === 'journal') app.innerHTML = journalView(state);
-  else app.innerHTML = category ? categoryView(state, category) : homeView(state);
+  const category = activeCategories(state).find((c) => c.id === id);
+  const pages = { quests: questsView, journal: journalTab, slots: slotsView, profil: profileView };
+  let tab = 'home';
+  if (category) {
+    app.innerHTML = categoryView(state, category);
+    tab = 'quests';
+  } else if (pages[id]) {
+    app.innerHTML = pages[id](state);
+    tab = id;
+  } else {
+    app.innerHTML = homeView(state);
+  }
+  nav.innerHTML = tabBar(tab);
   revealing = false;
+  hydratePhotos(app);
+}
+
+// ---------- Foto des Tages ----------
+
+async function addPhoto(input) {
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+  try {
+    const blob = await shrinkImage(file);
+    const day = dayKey();
+    await savePhoto(day, blob);
+    forgetPhotoUrl(day);
+    const state = loadState();
+    if (!state.photoDays.includes(day)) state.photoDays.push(day);
+    const task = taskById('foto');
+    if (!taskFull(task, entriesToday(state))) {
+      award(state, { task: 'foto', cat: 'leben', variant: 0, label: task.name, points: task.variants[0].points });
+    } else {
+      saveState(state);
+      render();
+    }
+  } catch {
+    showToast('Das Foto konnte nicht gespeichert werden 😕', { mood: 'sad' });
+  }
+}
+
+async function removePhoto() {
+  if (!confirm('Foto des Tages entfernen? Die Punkte dafür werden abgezogen.')) return;
+  const day = dayKey();
+  await deletePhoto(day).catch(() => {});
+  forgetPhotoUrl(day);
+  const state = loadState();
+  state.photoDays = state.photoDays.filter((d) => d !== day);
+  const entry = entriesToday(state).find((e) => e.task === 'foto');
+  if (entry) removeEntry(state, entry.id);
+  else saveState(state);
+  render();
 }
 
 // ---------- Daily Offer ----------
@@ -357,7 +378,7 @@ function onboardingClick(btn) {
       state.koraMet = true; // Kora hat sich im Start-Menü vorgestellt
       saveState(state);
       editingProfile = false;
-      location.hash = '#/';
+      if (wasNew) location.hash = '#/';
       render();
       window.scrollTo(0, 0);
       showToast(wasNew ? `<strong>Los geht’s, ${esc(state.name)}!</strong> Ich bin hier oben, wenn du mich brauchst 🌿` : '<strong>Gespeichert!</strong>', {
@@ -482,6 +503,36 @@ app.addEventListener('click', (e) => {
       render();
       break;
     }
+    case 'cal-prev':
+    case 'cal-next':
+      shiftMonth(btn.dataset.action === 'cal-prev' ? -1 : 1);
+      render();
+      break;
+    case 'cal-day':
+      cal.day = btn.dataset.day;
+      render();
+      app.querySelector('.cal')?.nextElementSibling?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      break;
+    case 'photo-delete':
+      removePhoto();
+      break;
+    case 'skill-unlock': {
+      const c = categories.find((x) => x.id === btn.dataset.skill);
+      if (!c || state.skills.includes(c.id)) return;
+      state.skills.push(c.id);
+      saveState(state);
+      location.hash = `#/${c.id}`;
+      showToast(`<strong>Skill freigeschaltet!</strong> ${c.icon} ${c.name} ist jetzt dabei`, { mood: 'starry' });
+      break;
+    }
+    case 'skill-hide': {
+      const c = categories.find((x) => x.id === btn.dataset.skill);
+      if (!c || !confirm(`Skill „${c.name}“ ausblenden? Deine Punkte bleiben, du kannst ihn jederzeit wieder freischalten.`)) return;
+      state.skills = state.skills.filter((s) => s !== c.id);
+      saveState(state);
+      location.hash = '#/quests';
+      break;
+    }
     case 'edit-profile': {
       resetOnboarding(state, 1);
       editingProfile = true;
@@ -549,6 +600,7 @@ app.addEventListener('keydown', (e) => {
 
 app.addEventListener('change', (e) => {
   if (e.target.matches('[data-backup-import]')) importBackup(e.target);
+  if (e.target.matches('[data-photo-input]')) addPhoto(e.target);
 });
 
 requestPersistentStorage();

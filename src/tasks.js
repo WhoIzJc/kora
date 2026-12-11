@@ -155,6 +155,54 @@ export const tasks = [
     daily: true,
     variants: [{ label: 'Geschafft', points: 8 }],
   },
+  {
+    // Foto des Tages im Journal – erscheint nicht als Karte, nur im Journal-Tab
+    id: 'foto',
+    cat: 'leben',
+    name: 'Foto des Tages',
+    icon: '📷',
+    hidden: true,
+    daily: true,
+    variants: [{ label: 'Foto hinzugefügt', points: 5 }],
+  },
+
+  // ---------- Soziales (Extra-Skill, muss freigeschaltet werden) ----------
+  // TikToks geben bewusst mehr – die sind die meiste Arbeit.
+  {
+    id: 'story',
+    cat: 'soziales',
+    name: 'Story posten',
+    icon: '📸',
+    limit: 3,
+    variants: [{ label: 'Gepostet', points: 8, decay: 2, min: 4 }],
+  },
+  {
+    id: 'tiktok-kurz',
+    cat: 'soziales',
+    name: 'Kurzes TikTok',
+    icon: '🎬',
+    note: 'bis ca. 30 Sekunden',
+    limit: 2,
+    variants: [{ label: 'Hochgeladen', points: 20, decay: 5, min: 10 }],
+  },
+  {
+    id: 'tiktok-lang',
+    cat: 'soziales',
+    name: 'Längeres TikTok',
+    icon: '🎥',
+    note: 'ab ca. 1 Minute · mit Schnitt',
+    limit: 1,
+    variants: [{ label: 'Hochgeladen', points: 40 }],
+  },
+  {
+    id: 'post',
+    cat: 'soziales',
+    name: 'Beitrag posten',
+    icon: '🖼️',
+    note: 'Allgemein · Insta, YouTube & Co.',
+    limit: 2,
+    variants: [{ label: 'Gepostet', points: 15, decay: 5, min: 5 }],
+  },
 ];
 
 // Eigene Quests (vom Handy aus hinzugefügt) – werden beim Laden gesetzt

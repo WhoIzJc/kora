@@ -1,6 +1,6 @@
 // Rang- & Profil-Karte: Level und Stats (alle Punkte, für immer),
 // Rang (nur letzte 30 Tage) und die Rangliste.
-import { categories } from './categories.js';
+import { activeCategories } from './categories.js';
 import { levelInfo } from './level.js';
 import { RANKS, RANK_DAYS, rankInfo } from './rank.js';
 import { recentPoints, allTimePoints } from './store.js';
@@ -104,7 +104,7 @@ export function renderProfile(state) {
   const pct = lvl.isMax ? 100 : (lvl.xpIntoLevel / lvl.xpNeeded) * 100;
 
   const allTime = allTimePoints(state);
-  const values = categories.map((c) => ({
+  const values = activeCategories(state).map((c) => ({
     label: c.short,
     color: c.color,
     value: statValue(allTime[c.id], c.statMax),

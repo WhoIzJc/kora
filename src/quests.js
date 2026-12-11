@@ -1,7 +1,7 @@
 // Kategorie-Seite mit den Quests
 import { categories } from './categories.js';
 import { allTasks, taskById, timerPoints, taskFull, variantState } from './tasks.js';
-import { entriesToday, dayPoints, timerRemaining, formatMs, loadDraft } from './store.js';
+import { entriesToday, dayPoints, timerRemaining, formatMs } from './store.js';
 import { koraBubble, koraTips } from './kora.js';
 import { esc } from './util.js';
 
@@ -140,21 +140,18 @@ function cardFooter(task, canUndo) {
 function journalCard(state, task, today) {
   const count = today.filter((e) => e.task === task.id).length;
   const full = taskFull(task, today);
-  const total = state.journal.length;
   const pts = task.variants[0].points;
+  const photoPts = taskById('foto').variants[0].points;
   return `
     <li class="quest journal-card ${full ? 'is-done' : ''}">
       ${questHead(task, task.note, full ? '<span class="q-check" aria-label="Erledigt">✓</span>' : '')}
-      <textarea class="j-input" data-journal-draft rows="4"
-        placeholder="Wie geht’s dir heute? Was lief gut, wofür bist du dankbar?">${esc(loadDraft())}</textarea>
-      <div class="j-actions">
-        <a class="j-link" href="#/journal">📖 Mein Journal${total ? ` (${total})` : ''}</a>
-        <button class="opt j-save" data-action="journal-save" data-task="${task.id}">
-          <span class="opt-label">Speichern</span>
-          ${full ? '' : `<span class="opt-pts">+${pts}</span>`}
-        </button>
-      </div>
-      ${full ? '<p class="j-note">Punkte gab es heute schon – weiterschreiben geht trotzdem.</p>' : ''}
+      <a class="opt j-open" href="#/journal">
+        <span class="opt-text">
+          <span class="opt-label">📓 Zum Journal</span>
+          <span class="opt-sub">Schreiben +${pts} · Foto des Tages +${photoPts}</span>
+        </span>
+        <span class="opt-pts">›</span>
+      </a>
       ${cardFooter(task, count > 0)}
     </li>`;
 }
@@ -198,7 +195,7 @@ function addForm(category) {
 
 export function categoryView(state, category) {
   const today = entriesToday(state);
-  const catTasks = allTasks().filter((t) => t.cat === category.id);
+  const catTasks = allTasks().filter((t) => t.cat === category.id && !t.hidden);
   const list = catTasks
     .map((t) => (t.journal ? journalCard(state, t, today) : taskCard(state, t, today)))
     .join('');
@@ -232,7 +229,7 @@ export function categoryView(state, category) {
   return `
     <div class="cat-page" style="--color:${category.color}">
       <header class="cat-hero">
-        <a class="back" href="#/">‹ Zurück</a>
+        <a class="back" href="#/quests">‹ Quests</a>
         <div class="cat-hero-main">
           <span class="cat-icon" aria-hidden="true">${category.icon}</span>
           <div class="cat-hero-text">
@@ -250,51 +247,14 @@ export function categoryView(state, category) {
       <ul class="quests">${list}</ul>
       ${addForm(category)}
       ${doneList}
-    </div>`;
-}
-
-// Journal-Seite: alle Einträge, neueste zuerst
-export function journalView(state) {
-  const cat = categories.find((c) => c.id === 'leben');
-  const entries = [...state.journal].sort((a, b) => b.t - a.t);
-
-  let html = '';
-  let lastDay = '';
-  for (const j of entries) {
-    if (j.day !== lastDay) {
-      lastDay = j.day;
-      const date = new Date(j.t).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-      html += `<h2 class="j-day">${date}</h2>`;
-    }
-    html += `
-      <article class="j-entry">
-        <div class="j-meta">
-          <span>${timeOf(j.t)} Uhr</span>
-          <button class="link-btn" data-action="journal-delete" data-id="${j.id}">Löschen</button>
-        </div>
-        <p>${esc(j.text)}</p>
-      </article>`;
-  }
-
-  return `
-    <div class="cat-page" style="--color:${cat.color}">
-      <header class="cat-hero">
-        <a class="back" href="#/leben">‹ ${cat.name}</a>
-        <div class="cat-hero-main">
-          <span class="cat-icon" aria-hidden="true">📓</span>
-          <div class="cat-hero-text">
-            <h1 class="page-title">Mein Journal</h1>
-            <span class="cat-sub">${entries.length} ${entries.length === 1 ? 'Eintrag' : 'Einträge'}</span>
-          </div>
-        </div>
-      </header>
       ${
-        entries.length
-          ? html
-          : koraBubble({ mood: 'love', text: 'Hier landen deine Journal-Einträge. Schreib einfach los – egal wie kurz 📝' }, true)
+        category.optional
+          ? `<button class="link-btn skill-hide" data-action="skill-hide" data-skill="${category.id}">Skill „${category.name}“ ausblenden</button>`
+          : ''
       }
     </div>`;
 }
+
 
 // Kleiner Hinweis auf der Startseite, wenn ein Timer läuft
 export function timerBanner(state) {

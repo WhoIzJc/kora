@@ -27,6 +27,9 @@ function emptyDay() {
 function defaults() {
   return {
     name: '', // Spielername (aus dem Start-Menü)
+    tokens: 0, // Tokens: 1 pro verdientem Punkt, aber ausgebbar (Slot Machine) – Punkte bleiben fürs Level
+    skills: [], // freigeschaltete Extra-Skills, z. B. ['soziales']
+    photoDays: [], // Tage mit Foto des Tages (Bilder selbst liegen in IndexedDB, siehe photos.js)
     interests: [], // z. B. ['musik', 'natur'] – für die Daily Offers
     offers: null, // heutige Daily Offers { day, number, revealed, rerolled, items: [{ id, status, why }] }
     offerCount: 0, // wie viele Daily Offers es schon gab (#001, #002 …)
@@ -46,11 +49,17 @@ function defaults() {
 
 export function loadState() {
   let state;
+  let saved = null;
   try {
-    state = { ...defaults(), ...JSON.parse(localStorage.getItem(KEY)) };
+    saved = JSON.parse(localStorage.getItem(KEY));
+    state = { ...defaults(), ...saved };
   } catch {
     state = defaults();
   }
+  // Wer schon vor den Tokens gespielt hat, bekommt seine bisherigen Punkte als Start-Tokens
+  if (saved && saved.tokens === undefined) state.tokens = state.totalPoints || 0;
+  if (!Array.isArray(state.skills)) state.skills = [];
+  if (!Array.isArray(state.photoDays)) state.photoDays = [];
   if (!state.history || typeof state.history !== 'object') state.history = {};
   if (!Array.isArray(state.entries)) state.entries = [];
   if (!Array.isArray(state.journal)) state.journal = [];
@@ -123,6 +132,7 @@ export function addEntry(state, entry) {
   };
   state.entries.push(e);
   changePoints(state, e.day, e.cat, e.points);
+  state.tokens = (state.tokens || 0) + e.points;
   saveState(state);
   return e;
 }
@@ -133,6 +143,7 @@ export function removeEntry(state, id) {
   if (i < 0) return;
   const [e] = state.entries.splice(i, 1);
   changePoints(state, e.day, e.cat, -e.points);
+  state.tokens = Math.max(0, (state.tokens || 0) - e.points);
   // Daily Offer zurückgenommen → wieder "angenommen"
   if (e.task?.startsWith('offer:') && state.offers?.day === e.day) {
     const item = state.offers.items.find((it) => `offer:${it.id}` === e.task);

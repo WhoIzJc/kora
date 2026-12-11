@@ -27,81 +27,96 @@ export const INTERESTS = [
 // easy: geht auch an müden Tagen
 export const OFFERS = [
   // ---------- Struktur ----------
-  { id: 'speedrun', cat: 'struktur', icon: '⏱️', title: 'The Speedrun', min: 12, points: 35, task: 'zimmer',
+  { id: 'speedrun', cat: 'struktur', icon: '⏱️', title: 'The Speedrun', min: 12, task: 'zimmer',
     text: 'Wie stark kannst du dein Zimmer in nur 12 Minuten verändern?' },
-  { id: 'five-things', cat: 'struktur', icon: '✋', title: 'Five Things', min: 5, points: 15, easy: true,
+  { id: 'five-things', cat: 'struktur', icon: '✋', title: 'Five Things', min: 5, easy: true,
     text: 'Räum genau fünf Dinge weg, die gerade nicht an ihrem Platz sind.' },
-  { id: 'clean-desk', cat: 'struktur', icon: '🖥️', title: 'Clean Desk', min: 10, points: 25,
+  { id: 'clean-desk', cat: 'struktur', icon: '🖥️', title: 'Clean Desk', min: 10,
     text: 'Schreibtisch komplett frei machen – nur was du wirklich brauchst, darf bleiben.' },
-  { id: 'dust-revenge', cat: 'struktur', icon: '🧹', title: 'Revenge of the Dust', min: 35, points: 60, task: 'staubsaugen',
+  { id: 'dust-revenge', effort: 1.1, cat: 'struktur', icon: '🧹', title: 'Revenge of the Dust', min: 35, task: 'staubsaugen',
     text: 'Der Staubsauger wartet schon auf dich. Einmal komplett durch – Ecken inklusive.' },
-  { id: 'sink-zero', cat: 'struktur', icon: '🚰', title: 'Sink Zero', min: 10, points: 25, task: 'geschirr',
+  { id: 'sink-zero', cat: 'struktur', icon: '🚰', title: 'Sink Zero', min: 10, task: 'geschirr',
     text: 'Spüle leer, Arbeitsfläche frei – ein sauberer Neustart für die Küche.' },
-  { id: 'laundry', cat: 'struktur', icon: '🧺', title: 'Laundry Mission', min: 15, points: 30,
+  { id: 'laundry', cat: 'struktur', icon: '🧺', title: 'Laundry Mission', min: 15,
     text: 'Eine Ladung Wäsche: waschen, aufhängen oder zusammenlegen – du entscheidest.' },
-  { id: 'the-drawer', cat: 'struktur', icon: '🗄️', title: 'The Drawer', min: 10, points: 20,
+  { id: 'the-drawer', cat: 'struktur', icon: '🗄️', title: 'The Drawer', min: 10,
     text: 'Eine einzige Schublade komplett ausmisten. Was findest du darin?' },
-  { id: 'tomorrow-me', cat: 'struktur', icon: '📝', title: 'Tomorrow-Me', min: 5, points: 15, easy: true,
+  { id: 'tomorrow-me', cat: 'struktur', icon: '📝', title: 'Tomorrow-Me', min: 5, easy: true,
     text: 'Schreib dir drei Dinge auf, die morgen wichtig sind. Dein Zukunfts-Ich dankt dir.' },
-  { id: 'digital-clean', cat: 'struktur', icon: '📱', title: 'Digital Declutter', min: 10, points: 20, easy: true, tags: ['gaming'],
+  { id: 'digital-clean', cat: 'struktur', icon: '📱', title: 'Digital Declutter', min: 10, easy: true, tags: ['gaming'],
     text: 'Lösch 30 alte Screenshots oder räum deinen Handy-Homescreen auf.' },
-  { id: 'hallway', cat: 'struktur', icon: '🚪', title: 'First Impression', min: 10, points: 20, task: 'flur',
+  { id: 'hallway', cat: 'struktur', icon: '🚪', title: 'First Impression', min: 10, task: 'flur',
     text: 'Der Flur ist das Erste, was man sieht. Schuhe, Jacken, Kram – 10 Minuten Ordnung.' },
 
   // ---------- Leben & Gesundheit ----------
-  { id: 'talent-test', cat: 'leben', icon: '🎵', title: 'The Talent Test', min: 15, points: 40, tags: ['musik'],
+  { id: 'talent-test', effort: 1.25, cat: 'leben', icon: '🎵', title: 'The Talent Test', min: 15, tags: ['musik'],
     text: 'Schaffst du es, ein komplett eigenes kurzes Musikstück aufzunehmen – ohne Vorbereitung?' },
-  { id: 'practice', cat: 'leben', icon: '🎸', title: 'Practice Session', min: 20, points: 40, tags: ['musik'],
+  { id: 'practice', cat: 'leben', icon: '🎸', title: 'Practice Session', min: 20, tags: ['musik'],
     text: '20 Minuten üben – und zwar genau das Stück, das du noch nicht kannst.' },
-  { id: 'chapter-one', cat: 'leben', icon: '📖', title: 'Chapter One', min: 15, points: 30, tags: ['lesen'], easy: true,
+  { id: 'chapter-one', cat: 'leben', icon: '📖', title: 'Chapter One', min: 15, tags: ['lesen'], easy: true,
     text: 'Lies 15 Minuten in einem Buch. Handy in einen anderen Raum.' },
-  { id: 'brain-snack', cat: 'leben', icon: '🧠', title: 'Brain Snack', min: 10, points: 20, tags: ['lesen'], easy: true,
+  { id: 'brain-snack', cat: 'leben', icon: '🧠', title: 'Brain Snack', min: 10, tags: ['lesen'], easy: true,
     text: 'Lerne heute etwas Neues: ein Erklärvideo, ein Artikel oder zehn Vokabeln.' },
-  { id: 'blind-sketch', cat: 'leben', icon: '✏️', title: 'Blind Sketch', min: 10, points: 20, tags: ['kreativ'],
+  { id: 'blind-sketch', cat: 'leben', icon: '✏️', title: 'Blind Sketch', min: 10, tags: ['kreativ'],
     text: 'Zeichne einen Gegenstand in deinem Zimmer – ohne aufs Blatt zu schauen.' },
-  { id: 'photo-hunt', cat: 'leben', icon: '📷', title: 'Photo Hunt', min: 15, points: 25, tags: ['kreativ', 'natur'],
+  { id: 'photo-hunt', cat: 'leben', icon: '📷', title: 'Photo Hunt', min: 15, tags: ['kreativ', 'natur'],
     text: 'Mach fünf Fotos von Dingen, die dir heute gefallen. Nur fünf.' },
-  { id: 'chefs-special', cat: 'leben', icon: '👨‍🍳', title: 'Chef’s Special', min: 30, points: 50, tags: ['kochen'], task: 'gekocht',
+  { id: 'chefs-special', effort: 1.1, cat: 'leben', icon: '👨‍🍳', title: 'Chef’s Special', min: 30, tags: ['kochen'], task: 'gekocht',
     text: 'Koch etwas, das du noch nie gemacht hast.' },
-  { id: 'vitamin', cat: 'leben', icon: '🥝', title: 'Vitamin Boost', min: 5, points: 15, tags: ['kochen'], easy: true, task: 'fruechte',
+  { id: 'vitamin', cat: 'leben', icon: '🥝', title: 'Vitamin Boost', min: 5, tags: ['kochen'], easy: true, task: 'fruechte',
     text: 'Mach dir einen kleinen Snack aus Obst oder Gemüse – schön angerichtet.' },
-  { id: 'sunlight', cat: 'leben', icon: '☀️', title: 'Sunlight Walk', min: 20, points: 35, tags: ['natur'],
+  { id: 'sunlight', cat: 'leben', icon: '☀️', title: 'Sunlight Walk', min: 20, tags: ['natur'],
     text: '20 Minuten raus – ohne Kopfhörer. Was hörst du alles?' },
-  { id: 'reset', cat: 'leben', icon: '🫧', title: 'Reset Button', min: 5, points: 15, tags: ['achtsam'], easy: true,
+  { id: 'reset', cat: 'leben', icon: '🫧', title: 'Reset Button', min: 5, tags: ['achtsam'], easy: true,
     text: 'Fünf Minuten bewusst atmen. Einfach sitzen, nichts tun, nichts müssen.' },
-  { id: 'three-good', cat: 'leben', icon: '🌟', title: 'Three Good Things', min: 5, points: 15, tags: ['achtsam'], easy: true, task: 'journal',
+  { id: 'three-good', cat: 'leben', icon: '🌟', title: 'Three Good Things', min: 5, tags: ['achtsam'], easy: true, task: 'journal',
     text: 'Schreib drei Dinge auf, die heute gut waren. Auch kleine zählen.' },
-  { id: 'offline-hour', cat: 'leben', icon: '📵', title: 'Offline Hour', min: 60, points: 40, tags: ['achtsam'],
+  { id: 'offline-hour', effort: 0.6, cat: 'leben', icon: '📵', title: 'Offline Hour', min: 60, tags: ['achtsam'],
     text: 'Eine ganze Stunde ohne Handy. Kora passt so lange auf die App auf.' },
-  { id: 'say-hi', cat: 'leben', icon: '💬', title: 'Say Hi', min: 10, points: 20, tags: ['freunde'], easy: true,
+  { id: 'say-hi', cat: 'leben', icon: '💬', title: 'Say Hi', min: 10, tags: ['freunde'], easy: true,
     text: 'Melde dich bei jemandem, von dem du lange nichts gehört hast.' },
-  { id: 'hydration', cat: 'leben', icon: '💧', title: 'Hydration Quest', min: null, points: 20, easy: true,
+  { id: 'hydration', cat: 'leben', icon: '💧', title: 'Hydration Quest', min: null, easy: true,
     text: 'Trink heute sechs Gläser Wasser. Über den Tag verteilt.' },
-  { id: 'level-design', cat: 'leben', icon: '🕹️', title: 'Level Design', min: 10, points: 20, tags: ['gaming', 'kreativ'], easy: true,
+  { id: 'level-design', cat: 'leben', icon: '🕹️', title: 'Level Design', min: 10, tags: ['gaming', 'kreativ'], easy: true,
     text: 'Denk dir eine eigene Quest aus und füge sie in einer Kategorie hinzu. Du bist jetzt Game Designer.' },
 
   // ---------- Sport ----------
-  { id: 'comeback', cat: 'sport', icon: '🔥', title: 'The Comeback', min: 8, points: 20, easy: true,
+  { id: 'comeback', cat: 'sport', icon: '🔥', title: 'The Comeback', min: 8, easy: true,
     text: 'Eine kurze, leichte Bewegungseinheit. Heute geht es nur ums Anfangen.' },
-  { id: 'push-limit', cat: 'sport', icon: '💪', title: 'Push Limit', min: 10, points: 35, task: 'liegestuetze',
+  { id: 'push-limit', effort: 1.3, cat: 'sport', icon: '💪', title: 'Push Limit', min: 10, task: 'liegestuetze',
     text: 'Schaffst du heute einen Liegestütz mehr als beim letzten Mal?' },
-  { id: 'plank-duel', cat: 'sport', icon: '🧱', title: 'Plank Duel', min: 5, points: 20,
+  { id: 'plank-duel', effort: 1.3, cat: 'sport', icon: '🧱', title: 'Plank Duel', min: 5,
     text: 'Halte die Plank so lange du kannst. Pause. Und dann versuchst du, dich selbst zu schlagen.' },
-  { id: 'seven-storm', cat: 'sport', icon: '⚡', title: 'Seven Minute Storm', min: 7, points: 30,
+  { id: 'seven-storm', effort: 1.35, cat: 'sport', icon: '⚡', title: 'Seven Minute Storm', min: 7,
     text: 'Sieben Minuten Ganzkörper-Workout, keine Pause. Kurz, aber heftig.' },
-  { id: 'stretch', cat: 'sport', icon: '🧘', title: 'Stretch & Chill', min: 10, points: 20, tags: ['achtsam'], easy: true,
+  { id: 'stretch', cat: 'sport', icon: '🧘', title: 'Stretch & Chill', min: 10, tags: ['achtsam'], easy: true,
     text: 'Zehn Minuten dehnen. Dein Rücken wird dir danken.' },
-  { id: 'stair-master', cat: 'sport', icon: '🪜', title: 'Stair Master', min: 10, points: 25,
+  { id: 'stair-master', cat: 'sport', icon: '🪜', title: 'Stair Master', min: 10,
     text: 'Zehnmal die Treppe hoch und runter. Zähl laut mit.' },
-  { id: 'into-the-wild', cat: 'sport', icon: '🏃', title: 'Into the Wild', min: 25, points: 45, tags: ['natur'],
+  { id: 'into-the-wild', effort: 1.15, cat: 'sport', icon: '🏃', title: 'Into the Wild', min: 25, tags: ['natur'],
     text: 'Joggen oder zügig gehen – aber auf einer Strecke, die du noch nie gelaufen bist.' },
-  { id: 'dance-break', cat: 'sport', icon: '💃', title: 'Dance Break', min: 10, points: 20, tags: ['musik'], easy: true,
+  { id: 'dance-break', cat: 'sport', icon: '💃', title: 'Dance Break', min: 10, tags: ['musik'], easy: true,
     text: 'Drei Lieder, volle Lautstärke, tanzen. Niemand guckt zu.' },
-  { id: 'squat-ladder', cat: 'sport', icon: '🦵', title: 'Squat Ladder', min: 10, points: 30, task: 'squats',
+  { id: 'squat-ladder', effort: 1.2, cat: 'sport', icon: '🦵', title: 'Squat Ladder', min: 10, task: 'squats',
     text: '1, 2, 3 … bis 10 Squats mit kurzen Pausen. Macht zusammen 55.' },
-  { id: 'gaming-reps', cat: 'sport', icon: '🎮', title: 'Respawn Reps', min: null, points: 25, tags: ['gaming'],
+  { id: 'gaming-reps', cat: 'sport', icon: '🎮', title: 'Respawn Reps', min: null, tags: ['gaming'],
     text: 'Heute beim Zocken: Jedes Mal, wenn du verlierst oder stirbst, 5 Squats.' },
 ];
+
+// ---------- Automatische Balance ----------
+// Punkte ergeben sich aus Dauer und Anstrengung – nicht von Hand gesetzt.
+// Kurve wächst langsamer als die Zeit (lange Angebote sollen nicht das ganze Tagesziel abräumen):
+//   5 min ≈ 15 P · 10 min ≈ 20 · 15 min ≈ 25 · 20 min ≈ 30 · 30 min ≈ 40 · max 60
+// effort: >1 = anstrengend (z. B. HIIT), <1 = eher passiv (z. B. Offline Hour)
+// easy-Angebote: ×0,9 · "Ganzer Tag" (min: null) zählt wie 12 Minuten
+// Damit liegt ein Daily Offer bei ~15–40 % des Standard-Tagesziels (100 P).
+const round5 = (n) => Math.round(n / 5) * 5;
+export function balancePoints(o) {
+  const minutes = o.min ?? 12;
+  const effort = (o.effort ?? 1) * (o.easy ? 0.9 : 1);
+  return Math.min(60, Math.max(15, round5((8 + 2.2 * minutes ** 0.8) * effort)));
+}
+for (const o of OFFERS) o.points = balancePoints(o);
 
 export const offerById = (id) => OFFERS.find((o) => o.id === id);
 
@@ -192,7 +207,7 @@ function recentIds(state) {
 export function generateOffers(state, exclude = []) {
   const rnd = seedFrom(`${dayKey()}|${state.name}|${state.offers?.rerolled ? 'r' : ''}`);
   const recent = recentIds(state);
-  return categories.map((c) => {
+  return categories.filter((c) => !c.optional).map((c) => {
     const pool = OFFERS.filter((o) => o.cat === c.id && !exclude.includes(o.id)).map((o) => ({ o, ...score(state, o, recent) }));
     const total = pool.reduce((a, p) => a + p.s, 0);
     let r = rnd() * total;
