@@ -1,0 +1,266 @@
+// Kapselautomat: Bilder liegen verschlüsselt in public/capsules/ (siehe tools/capsules.mjs).
+// Erst mit dem Gruppen-Passwort werden sie hier auf dem Handy entschlüsselt.
+import { loadState, saveState } from './store.js';
+import { koraBubble } from './kora.js';
+import { esc } from './util.js';
+
+// Balancing: Tagesziel ≈ 100 Tokens → etwa eine Kapsel pro vollem Tag.
+// Doppelte geben einen Teil zurück, damit Pech nicht zu sehr frustet.
+export const CAPSULE_COST = 100;
+const DUPLICATE_REFUND = 30;
+const RARE_WEIGHT = 0.25; // seltene Kapseln kommen 4× seltener
+
+const PASS_KEY = 'kora-capsule-pass';
+const BASE = `${import.meta.env.BASE_URL}capsules/`;
+const COLORS = ['#ff6b35', '#3d8bfd', '#2ec27e', '#e64980', '#f2c14e', '#a77bff', '#4fd1c5', '#ff8fab', '#ffd166'];
+
+// Nur für diese Sitzung im Speicher
+const session = { key: null, items: null, urls: new Map(), loading: false, error: '' };
+let reveal = null; // { id, duplicate } – gerade gezogene Kapsel
+let busy = false; // Zieh-Animation läuft
+
+const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const getPass = () => {
+  try {
+    return localStorage.getItem(PASS_KEY);
+  } catch {
+    return null;
+  }
+};
+
+async function unlock(pass) {
+  const meta = await fetch(`${BASE}index.json`, { cache: 'no-cache' }).then((r) => {
+    if (!r.ok) throw new Error('offline');
+    return r.json();
+  });
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: fromB64(meta.salt), iterations: meta.iter, hash: 'SHA-256' },
+    base,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['decrypt']
+  );
+  let index;
+  try {
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(meta.iv) }, key, fromB64(meta.data));
+    index = JSON.parse(new TextDecoder().decode(plain));
+  } catch {
+    throw new Error('wrong');
+  }
+  session.key = key;
+  session.items = index.items;
+}
+
+async function imageUrl(item) {
+  if (session.urls.has(item.id)) return session.urls.get(item.id);
+  const data = await fetch(BASE + item.file).then((r) => r.arrayBuffer());
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(item.iv) }, session.key, data);
+  const url = URL.createObjectURL(new Blob([plain], { type: 'image/webp' }));
+  session.urls.set(item.id, url);
+  return url;
+}
+
+// ---------- Ansicht ----------
+
+function machine(state, { label, disabled, hint }) {
+  const spots = [
+    [18, 70], [38, 74], [60, 72], [80, 68], [28, 54], [50, 56], [71, 52], [16, 38], [40, 36],
+    [62, 38], [83, 42], [30, 20], [52, 22], [72, 24],
+  ];
+  const caps = spots
+    .map(
+      ([x, y], i) =>
+        `<span class="capsule" style="--x:${x}%; --y:${y}%; --c:${COLORS[i % COLORS.length]}; --r:${(i * 47) % 360}deg; --i:${i}"></span>`
+    )
+    .join('');
+  return `
+    <section class="gacha ${busy ? 'is-spinning' : ''}">
+      <div class="gacha-dome">${caps}<span class="gacha-shine"></span></div>
+      <div class="gacha-body">
+        <span class="gacha-label">KORA</span>
+        <span class="gacha-knob" aria-hidden="true"></span>
+        <span class="gacha-slot" aria-hidden="true">${busy ? '<span class="gacha-drop"></span>' : ''}</span>
+      </div>
+      <button class="gacha-btn" data-action="capsule-draw" ${disabled ? 'disabled' : ''}>${label}</button>
+      ${hint ? `<span class="slot-soon">${hint}</span>` : ''}
+    </section>`;
+}
+
+function tokenCard(state) {
+  return `
+    <section class="token-card">
+      <span class="token-coin" aria-hidden="true">🪙</span>
+      <div>
+        <strong class="token-amount">${state.tokens.toLocaleString('de-DE')}</strong>
+        <span class="token-label">Tokens</span>
+      </div>
+    </section>`;
+}
+
+function lockedView(state) {
+  return `
+    ${tokenCard(state)}
+    ${machine(state, { label: '🔒 Gesperrt', disabled: true })}
+    <form class="set-card capsule-lock" data-capsule-form>
+      <h3>🔐 Passwort</h3>
+      <div class="set-row">
+        <input class="ob-input set-input" type="password" name="pass" autocomplete="off" placeholder="Passwort" required />
+        <button class="set-btn" type="submit" ${session.loading ? 'disabled' : ''}>${session.loading ? '…' : 'Öffnen'}</button>
+      </div>
+      ${session.error ? `<p class="gate-err">${session.error}</p>` : ''}
+      <p>Hier musst du für unsere Privatsphäre ein Passwort eingeben. Frag dazu Jesse, damit er es dir geben kann.</p>
+    </form>`;
+}
+
+function revealCard() {
+  if (!reveal) return '';
+  const item = session.items?.find((i) => i.id === reveal.id);
+  if (!item) return '';
+  return `
+    <section class="capsule-reveal ${item.rare ? 'is-rare' : ''}">
+      <span class="capsule-tag">${reveal.view ? (item.rare ? '★ Selten' : 'Aus deiner Sammlung') : item.rare ? '★ Selten!' : reveal.duplicate ? `Doppelt · +${DUPLICATE_REFUND} 🪙 zurück` : '✨ Neu!'}</span>
+      <img data-capsule-img="${item.id}" alt="" />
+      <h3>${esc(item.title)}</h3>
+      <button class="set-btn" data-action="capsule-close">Weiter</button>
+    </section>`;
+}
+
+function collection(state) {
+  const owned = state.capsules || {};
+  const items = session.items || [];
+  if (!items.length) return '';
+  const have = items.filter((i) => owned[i.id]).length;
+  const cells = items
+    .map((i) =>
+      owned[i.id]
+        ? `<button class="cap-cell ${i.rare ? 'is-rare' : ''}" data-action="capsule-show" data-capsule="${i.id}">
+            <img data-capsule-img="${i.id}" alt="" />
+            ${owned[i.id] > 1 ? `<span class="cap-count">×${owned[i.id]}</span>` : ''}
+          </button>`
+        : `<span class="cap-cell is-empty">${i.rare ? '★' : '?'}</span>`
+    )
+    .join('');
+  return `
+    <h2 class="section-title section-gap">Deine Sammlung <span class="tab-sub">${have} / ${items.length}</span></h2>
+    <div class="cap-grid">${cells}</div>`;
+}
+
+export function capsulesView(state) {
+  const pass = getPass();
+  let body;
+  if (!pass || (!session.items && session.error)) {
+    body = lockedView(state);
+  } else if (!session.items) {
+    body = `${tokenCard(state)}${machine(state, { label: 'Lade …', disabled: true })}<span data-capsule-boot></span>`;
+  } else {
+    const empty = !session.items.length;
+    const poor = state.tokens < CAPSULE_COST;
+    body = `
+      ${revealCard()}
+      ${tokenCard(state)}
+      ${machine(state, {
+        label: busy ? '…' : `Kapsel ziehen · ${CAPSULE_COST} 🪙`,
+        disabled: empty || poor || busy,
+        hint: empty ? 'Jesse befüllt den Automaten gerade 🫧' : poor ? `Noch ${CAPSULE_COST - state.tokens} Tokens – sammel weiter!` : '',
+      })}
+      ${collection(state)}`;
+  }
+  return `
+    <div class="tab-page">
+      <header class="tab-head">
+        <h1 class="page-title">Kapselautomat</h1>
+        <span class="tab-sub">Lustige Bilder sammeln – mit deinen Tokens</span>
+      </header>
+      ${body}
+      ${koraBubble({ mood: 'wink', text: 'Was hier rauskommt, bleibt unter uns 🤫 Für jeden Punkt bekommst du einen Token.' }, true)}
+      <section class="info-card">
+        <h3>Punkte oder Tokens?</h3>
+        <p><strong>Punkte</strong> bleiben für immer – sie zählen für Level, Rang und Stats.</p>
+        <p><strong>Tokens</strong> bekommst du genauso viele dazu. Die gibst du hier am Kapselautomaten aus. Deine Punkte verlierst du dabei nie.</p>
+      </section>
+    </div>`;
+}
+
+// ---------- Nach dem Zeichnen: Bilder entschlüsseln / Passwort prüfen ----------
+
+export function hydrateCapsules(root, render) {
+  if (root.querySelector('[data-capsule-boot]') && !session.loading) {
+    session.loading = true;
+    unlock(getPass())
+      .catch((err) => {
+        session.error = err.message === 'wrong' ? 'Das gespeicherte Passwort passt nicht mehr – frag Jesse nach dem neuen.' : 'Keine Verbindung – versuch’s gleich nochmal.';
+      })
+      .finally(() => {
+        session.loading = false;
+        render();
+      });
+    return;
+  }
+  for (const img of root.querySelectorAll('img[data-capsule-img]')) {
+    const item = session.items?.find((i) => i.id === img.dataset.capsuleImg);
+    if (item) imageUrl(item).then((url) => (img.src = url)).catch(() => {});
+  }
+}
+
+export async function capsuleSubmit(form, { render, showToast }) {
+  const pass = String(new FormData(form).get('pass') || '');
+  if (!pass || session.loading) return;
+  session.loading = true;
+  session.error = '';
+  render();
+  try {
+    await unlock(pass);
+    localStorage.setItem(PASS_KEY, pass);
+    showToast('<strong>Offen!</strong> Willkommen im Geheimclub 🤫', { mood: 'wink' });
+  } catch (err) {
+    session.error = err.message === 'wrong' ? 'Falsches Passwort 🙈' : 'Keine Verbindung – versuch’s gleich nochmal.';
+  }
+  session.loading = false;
+  render();
+}
+
+function drawItem(items) {
+  const weights = items.map((i) => (i.rare ? RARE_WEIGHT : 1));
+  let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < items.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return items[i];
+  }
+  return items[items.length - 1];
+}
+
+export function capsuleAction(btn, { render }) {
+  switch (btn.dataset.action) {
+    case 'capsule-draw': {
+      const state = loadState();
+      if (busy || !session.items?.length || state.tokens < CAPSULE_COST) return;
+      const item = drawItem(session.items);
+      if (!state.capsules || typeof state.capsules !== 'object') state.capsules = {};
+      const duplicate = Boolean(state.capsules[item.id]);
+      state.tokens -= CAPSULE_COST;
+      if (duplicate) state.tokens += DUPLICATE_REFUND;
+      state.capsules[item.id] = (state.capsules[item.id] || 0) + 1;
+      saveState(state);
+      // Bild schon mal entschlüsseln, während die Kapsel fällt
+      imageUrl(item).catch(() => {});
+      busy = true;
+      render();
+      setTimeout(() => {
+        busy = false;
+        reveal = { id: item.id, duplicate };
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 1300);
+      return;
+    }
+    case 'capsule-show':
+      reveal = { id: btn.dataset.capsule, duplicate: false, view: true };
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    case 'capsule-close':
+      reveal = null;
+      render();
+  }
+}

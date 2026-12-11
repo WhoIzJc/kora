@@ -3276,3 +3276,206 @@ body:not(.is-onboarding) .toast {
   z-index: 45;
   bottom: calc(env(safe-area-inset-bottom) + 84px);
 }
+
+/* ---------- Türsteher-Fragen ---------- */
+
+.gate-form {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  margin-top: 8px;
+  text-align: left;
+}
+
+.gate-q {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 8px 10px;
+  align-items: center;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 2px solid transparent;
+}
+
+.gate-q.is-wrong {
+  border-color: #e64980;
+  animation: gate-shake 0.35s;
+}
+
+@keyframes gate-shake {
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-3px); }
+}
+
+.gate-num {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #a77b56;
+  font-weight: 800;
+}
+
+.gate-label {
+  font-weight: 700;
+}
+
+.gate-input {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.gate-err {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ff8fab;
+}
+
+.gate .ob-next {
+  margin-top: 6px;
+}
+
+/* ---------- Kapseln ziehen ---------- */
+
+.capsule-lock {
+  margin-top: 4px;
+}
+
+.capsule-lock p:last-child {
+  margin: 12px 0 0;
+}
+
+.gacha.is-spinning .gacha-knob {
+  animation: knob-turn 1.2s ease-in-out;
+}
+
+.gacha.is-spinning .capsule {
+  animation: capsule-shake 0.25s ease-in-out infinite;
+}
+
+@keyframes knob-turn {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes capsule-shake {
+  50% { transform: rotate(var(--r)) translate(2px, -4px); }
+}
+
+.gacha-drop {
+  position: absolute;
+  left: 15px;
+  top: -40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f2c14e 50%, #f4f1ea 50%);
+  animation: capsule-drop 0.6s 0.6s ease-in both;
+}
+
+@keyframes capsule-drop {
+  from { transform: translateY(0); opacity: 0; }
+  to { transform: translateY(48px); opacity: 1; }
+}
+
+.capsule-reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 20px 16px 16px;
+  border-radius: 24px;
+  background: radial-gradient(circle at 50% 0%, rgb(230 73 128 / 0.25), var(--card) 70%);
+  animation: reveal-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+.capsule-reveal.is-rare {
+  background: radial-gradient(circle at 50% 0%, rgb(242 193 78 / 0.3), var(--card) 70%);
+  border: 1.5px solid rgb(242 193 78 / 0.6);
+}
+
+@keyframes reveal-pop {
+  from { transform: scale(0.6); opacity: 0; }
+}
+
+.capsule-tag {
+  padding: 3px 12px;
+  border-radius: 99px;
+  background: #e64980;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.is-rare .capsule-tag {
+  background: linear-gradient(90deg, #f2c14e, #ffdd85);
+  color: #3a2a00;
+}
+
+.capsule-reveal img {
+  width: 100%;
+  max-height: 60vh;
+  min-height: 200px;
+  object-fit: contain;
+  border-radius: 16px;
+  background: #0f1115;
+}
+
+.capsule-reveal h3 {
+  margin: 0;
+  font-size: 18px;
+  text-align: center;
+}
+
+.cap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.cap-cell {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--card);
+  cursor: pointer;
+}
+
+.cap-cell img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cap-cell.is-rare {
+  box-shadow: inset 0 0 0 2px #f2c14e;
+}
+
+.cap-cell.is-empty {
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--track);
+  background: none;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--muted);
+  cursor: default;
+}
+
+.cap-count {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: rgb(0 0 0 / 0.65);
+  font-size: 12px;
+  font-weight: 800;
+}

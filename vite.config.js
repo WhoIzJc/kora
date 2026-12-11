@@ -29,7 +29,7 @@ export default defineConfig({
       },
       workbox: {
         // Alles für den Offline-Betrieb zwischenspeichern (inkl. Kora-Bilder)
-        globPatterns: ['**/*.{js,css,html,png,webp,svg}'],
+        globPatterns: ['**/*.{js,css,html,png,webp,svg,json,bin}'],
       },
     }),
   ],

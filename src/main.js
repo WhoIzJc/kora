@@ -1,5 +1,5 @@
 import { categories, activeCategories } from './categories.js';
-import { tabBar, questsView, capsulesView, profileView } from './views.js';
+import { tabBar, questsView, profileView } from './views.js';
 import { journalTab, cal, shiftMonth } from './journal.js';
 import { savePhoto, deletePhoto, shrinkImage, hydratePhotos, forgetPhotoUrl } from './photos.js';
 import { taskById, timerPoints, taskFull, variantState } from './tasks.js';
@@ -29,6 +29,8 @@ import { ob, onboardingView, resetOnboarding, ONBOARDING_LAST, EDIT_LAST } from 
 import { ensureOffers, generateOffers, logDecision, offerById } from './offers.js';
 import { offerCard } from './offer-card.js';
 import { settingsView } from './personal.js';
+import { gatePassed, gateView, gateInput, gateCheck } from './gate.js';
+import { capsulesView, capsuleAction, capsuleSubmit, hydrateCapsules } from './capsules.js';
 import { PROFILES, profileFor, mainQuests, oneTimeQuests } from './profiles.js';
 
 let revealing = false; // Aufdeck-Animation nur einmal abspielen
@@ -95,6 +97,13 @@ let editingProfile = false; // Name/Ziel nachträglich ändern
 function render() {
   const state = loadState();
   activeTimer = state.timer;
+  // Türsteher-Fragen vor allem anderen (nur beim allerersten Mal)
+  if (!gatePassed()) {
+    app.innerHTML = gateView();
+    nav.innerHTML = '';
+    document.body.classList.add('is-onboarding');
+    return;
+  }
   if (!state.name || editingProfile) {
     app.innerHTML = onboardingView();
     nav.innerHTML = '';
@@ -119,6 +128,7 @@ function render() {
   nav.innerHTML = tabBar(tab, state);
   revealing = false;
   hydratePhotos(app);
+  hydrateCapsules(app, render);
   // Persönliche Begrüßung von Kora – einmal pro Profil, auf der Startseite
   const profile = profileFor(state);
   const key = state.name.trim().toLowerCase();
@@ -454,6 +464,10 @@ app.addEventListener('click', (e) => {
   }
   const btn = e.target.closest('[data-action]');
   if (!btn) return;
+  if (btn.dataset.action.startsWith('capsule-')) {
+    capsuleAction(btn, { render, showToast });
+    return;
+  }
   if (btn.dataset.action.startsWith('offer-')) {
     offerAction(btn.dataset.action, btn.dataset.offer);
     return;
@@ -657,7 +671,20 @@ app.addEventListener('click', (e) => {
 
 // ---------- Eigene Quest hinzufügen ----------
 
-app.addEventListener('submit', (e) => {
+app.addEventListener('submit', async (e) => {
+  if (e.target.matches('[data-gate-form]')) {
+    e.preventDefault();
+    const ok = await gateCheck();
+    render();
+    window.scrollTo(0, 0);
+    if (ok) showToast('<strong>Willkommen im Club!</strong> Du gehörst eindeutig dazu 🎉', { mood: 'jump' });
+    return;
+  }
+  if (e.target.matches('[data-capsule-form]')) {
+    e.preventDefault();
+    capsuleSubmit(e.target, { render, showToast });
+    return;
+  }
   const form = e.target.closest('.add-form');
   if (!form) return;
   e.preventDefault();
@@ -682,6 +709,7 @@ app.addEventListener('submit', (e) => {
 // Journal-Entwurf laufend sichern
 app.addEventListener('input', (e) => {
   if (e.target.matches('[data-journal-draft]')) saveDraft(e.target.value);
+  if (e.target.matches('[data-gate]')) gateInput(e.target);
   // Eigener Name: Knopf live anpassen, ohne das Tippen zu unterbrechen
   if (e.target.matches('[data-ob-name]')) {
     ob.name = e.target.value;

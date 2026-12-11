@@ -50,6 +50,7 @@ function defaults() {
     questDone: {}, // { questId: 'JJJJ-MM-TT' } – erledigte Einmal-Quests
     mainDone: {}, // { mainQuestId: Anzahl geschaffter Etappen }
     introsSeen: [], // Profile, deren Begrüßung Kora schon gemacht hat
+    capsules: {}, // { kapselId: Anzahl } – gezogene Kapseln
     seenSpecials: [], // einmalige Nachrichten, die schon gelesen wurden
     moodLog: {}, // { 'JJJJ-MM-TT': 'super' | 'okay' | 'schlecht' | 'muede' } – aus dem Check-in mit Kora
   };
