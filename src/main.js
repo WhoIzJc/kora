@@ -38,6 +38,7 @@ import { friendsView, hydrateFriends, friendsAction } from './friends.js';
 import { tradeAction, homeInbox, syncInbox } from './trade.js';
 import { rescueCard, streakAction } from './streak.js';
 import { enablePush, disablePush, syncPush } from './push.js';
+import { gameCard, openGame, GAME_POINTS } from './game.js';
 
 const START_GIFT = 200; // Tokens zum Start – zwei Kapseln
 let revealing = false; // Aufdeck-Animation nur einmal abspielen
@@ -58,6 +59,7 @@ function homeView(state) {
     ${homeInbox(state)}
     ${offerCard(state, { revealing })}
     ${renderRing(state)}
+    ${gameCard(state)}
   `;
 }
 
@@ -610,6 +612,10 @@ app.addEventListener('click', (e) => {
     shareToggle(btn.dataset.action, btn.checked);
     return;
   }
+  if (btn.dataset.action === 'game-open') {
+    openGame(loadState(), { onReward: gameReward });
+    return;
+  }
   if (btn.dataset.action.startsWith('push-')) {
     pushToggle(btn);
     return;
@@ -905,6 +911,17 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && !typing) render();
 });
 render();
+
+// Minispiel vorbei: Rekord merken, erste Runde des Tages gibt Punkte
+function gameReward({ score, firstToday }) {
+  const s = loadState();
+  if (score > (s.gameBest || 0)) s.gameBest = score;
+  if (firstToday && !isImitating()) {
+    addEntry(s, { task: 'game:berries', cat: 'leben', label: 'Beerenjagd mit Kora', points: GAME_POINTS });
+  } else saveState(s);
+  render();
+  return loadState();
+}
 
 // Benachrichtigungen an/aus + Einstellungen
 async function pushToggle(btn) {
