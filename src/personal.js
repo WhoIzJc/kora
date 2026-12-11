@@ -127,7 +127,7 @@ export function settingsView(state) {
       </section>
 
       <section class="set-card">
-        <h3>Interessen</h3>
+        <h3 data-debug-tap>Interessen</h3>
         <p>Daraus baut Kora deine Daily Offers.</p>
         <button class="set-btn" data-action="edit-interests">🎯 Interessen ändern</button>
       </section>

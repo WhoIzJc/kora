@@ -30,9 +30,11 @@ import { ensureOffers, generateOffers, logDecision, offerById } from './offers.j
 import { offerCard } from './offer-card.js';
 import { settingsView } from './personal.js';
 import { gatePassed, gateView, gateInput, gateCheck } from './gate.js';
+import { debugAllowed, debugTap, debugView, debugBanner, isImitating, startImitation, stopImitation } from './debug.js';
 import { capsulesView, capsuleAction, capsuleSubmit, hydrateCapsules } from './capsules.js';
 import { PROFILES, profileFor, mainQuests, oneTimeQuests } from './profiles.js';
 
+const START_GIFT = 100; // Tokens zum Start – genau eine Kapsel
 let revealing = false; // Aufdeck-Animation nur einmal abspielen
 
 const app = document.getElementById('app');
@@ -115,20 +117,32 @@ function render() {
   const id = location.hash.replace('#/', '');
   const category = activeCategories(state).find((c) => c.id === id);
   const pages = { quests: questsView, journal: journalTab, kapseln: capsulesView, profil: profileView, einstellungen: settingsView };
+  if (debugAllowed(state)) pages.debug = debugView;
   let tab = 'home';
   if (category) {
     app.innerHTML = categoryView(state, category);
     tab = 'quests';
   } else if (pages[id]) {
     app.innerHTML = pages[id](state);
-    tab = id === 'einstellungen' ? 'profil' : id;
+    tab = id === 'einstellungen' || id === 'debug' ? 'profil' : id;
   } else {
     app.innerHTML = homeView(state);
   }
+  if (isImitating()) app.insertAdjacentHTML('afterbegin', debugBanner(state));
   nav.innerHTML = tabBar(tab, state);
   revealing = false;
   hydratePhotos(app);
   hydrateCapsules(app, render);
+  // Start-Geschenk: Kora schenkt jedem einmal 100 Tokens für den Kapselautomaten
+  if (!state.startGift) {
+    state.startGift = true;
+    state.tokens = (state.tokens || 0) + START_GIFT;
+    saveState(state);
+    setTimeout(
+      () => showToast(`<strong>🎁 Geschenk von mir!</strong> +${START_GIFT} 🪙 – damit kannst du gleich an den Kapselautomaten`, { mood: 'love' }),
+      3800
+    );
+  }
   // Persönliche Begrüßung von Kora – einmal pro Profil, auf der Startseite
   const profile = profileFor(state);
   const key = state.name.trim().toLowerCase();
@@ -382,6 +396,39 @@ toast.addEventListener('click', (e) => {
 
 // ---------- Klicks in der App ----------
 
+// ---------- Debug (nur Jesse) ----------
+
+function debugAction(btn) {
+  const state = loadState();
+  if (!debugAllowed(state)) return;
+  switch (btn.dataset.action) {
+    case 'debug-as':
+      startImitation(btn.dataset.name);
+      location.hash = '#/';
+      render();
+      showToast(`<strong>🛠️ Du bist jetzt ${esc(loadState().name)}</strong> – oben geht’s zurück`, { mood: 'wink' });
+      return;
+    case 'debug-stop':
+      stopImitation();
+      location.hash = '#/profil';
+      render();
+      showToast('<strong>Willkommen zurück, Jesse!</strong> Alles wie vorher 🌿', { mood: 'cheer' });
+      return;
+    case 'debug-intro':
+      state.introsSeen = state.introsSeen.filter((n) => n !== state.name.trim().toLowerCase());
+      state.seenSpecials = [];
+      saveState(state);
+      location.hash = '#/';
+      render();
+      return;
+    case 'debug-tokens':
+      state.tokens += 500;
+      saveState(state);
+      render();
+      showToast('<strong>+500 🪙</strong>', { mood: 'starry' });
+  }
+}
+
 // ---------- Erster Start ----------
 
 function onboardingClick(btn) {
@@ -452,6 +499,12 @@ function onboardingClick(btn) {
 }
 
 app.addEventListener('click', (e) => {
+  // Geheimes Debug-Menü: 5× auf „Interessen“ in den Einstellungen
+  if (e.target.closest('[data-debug-tap]') && debugTap(loadState())) {
+    location.hash = '#/debug';
+    showToast('<strong>🛠️ Debug-Menü</strong> – psst, nur für dich', { mood: 'wink' });
+    return;
+  }
   const obBtn = e.target.closest('[data-ob]');
   if (obBtn) {
     onboardingClick(obBtn);
@@ -464,6 +517,10 @@ app.addEventListener('click', (e) => {
   }
   const btn = e.target.closest('[data-action]');
   if (!btn) return;
+  if (btn.dataset.action.startsWith('debug-')) {
+    debugAction(btn);
+    return;
+  }
   if (btn.dataset.action.startsWith('capsule-')) {
     capsuleAction(btn, { render, showToast });
     return;
