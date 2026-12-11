@@ -32,13 +32,15 @@ async function config() {
   return Object.fromEntries((data || []).map((r) => [r.key, r.value]));
 }
 
+const errors: string[] = []; // für die Antwort (Fehlersuche)
 async function send(subs: any[], payload: object) {
   let sent = 0;
   for (const s of subs) {
     try {
-      await webpush.sendNotification(s.sub, JSON.stringify(payload), { TTL: 3600 * 6 });
+      await webpush.sendNotification(s.sub, JSON.stringify(payload), { TTL: 3600 * 6, urgency: 'high' });
       sent++;
     } catch (err: any) {
+      errors.push(`${err?.statusCode || ''} ${String(err?.body || err?.message || err).slice(0, 120)}`.trim());
       // Abo gibt es nicht mehr (App gelöscht / Erlaubnis entzogen) → aufräumen
       if (err?.statusCode === 404 || err?.statusCode === 410) await db.from('push_subs').delete().eq('id', s.id);
     }
@@ -57,7 +59,9 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
   const cfg = await config();
   if (!cfg.vapid_public || !cfg.vapid_private) return json({ error: 'not configured' }, 500);
-  webpush.setVapidDetails('mailto:kora-app@example.invalid', cfg.vapid_public, cfg.vapid_private);
+  // Apple verlangt eine echte Kontakt-Adresse (https oder mailto) – die App-Adresse reicht
+  webpush.setVapidDetails('https://whoizjc.github.io/kora/', cfg.vapid_public, cfg.vapid_private);
+  errors.length = 0;
   const body = await req.json().catch(() => ({}));
 
   if (body.type === 'daily') {
@@ -73,7 +77,7 @@ Deno.serve(async (req) => {
       sent += await send([s], { title: 'Kora', body: text, url: './', tag: 'kora-daily' });
       await db.from('push_subs').update({ daily_sent: localNow(s.tz_offset ?? -60).day }).eq('id', s.id);
     }
-    return json({ due: due.length, sent });
+    return json({ due: due.length, sent, errors });
   }
 
   if (body.type === 'reaction') {
@@ -90,7 +94,7 @@ Deno.serve(async (req) => {
     const text = String(body.text || 'Jemand hat auf dein Tagesfoto reagiert').slice(0, 120);
     const { data: subs } = await db.from('push_subs').select('id,sub').eq('owner', photo.owner).eq('reactions', true);
     const sent = await send(subs || [], { title: 'Kora', body: text, url: './#/freunde', tag: `kora-react-${photoId}` });
-    return json({ sent });
+    return json({ sent, devices: (subs || []).length, errors });
   }
 
   return json({ error: 'type' }, 400);
