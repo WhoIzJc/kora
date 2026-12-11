@@ -1,6 +1,7 @@
 // Freunde-Seite: Scoreboard + Tagesfotos der anderen
 import { cache, refresh, stale, hasPass, PHOTO_DAYS, REACTIONS, react, photoImage, loadPhotoImage } from './cloud.js';
 import { loadState } from './store.js';
+import { notifyReaction } from './push.js';
 import { koraBubble } from './kora.js';
 import { presetAvatar } from './profiles.js';
 import { dayKey } from './store.js';
@@ -199,8 +200,12 @@ export function friendsAction(btn, { render }) {
     case 'feed-react': {
       const p = cache.photos?.[bigPhoto];
       if (!p) return true;
-      react(loadState(), p.id, btn.dataset.emoji)
-        .then(render)
+      const st = loadState();
+      react(st, p.id, btn.dataset.emoji)
+        .then((emoji) => {
+          if (emoji) notifyReaction(p.id, st.name.trim(), emoji);
+          render();
+        })
         .catch(() => {});
       return true;
     }

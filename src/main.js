@@ -37,6 +37,7 @@ import { schedulePush, sharePhoto, unsharePhoto, removeMe } from './cloud.js';
 import { friendsView, hydrateFriends, friendsAction } from './friends.js';
 import { tradeAction, homeInbox, syncInbox } from './trade.js';
 import { rescueCard, streakAction } from './streak.js';
+import { enablePush, disablePush, syncPush } from './push.js';
 
 const START_GIFT = 200; // Tokens zum Start – zwei Kapseln
 let revealing = false; // Aufdeck-Animation nur einmal abspielen
@@ -143,6 +144,7 @@ function render() {
   // Eigenen Stand fürs Scoreboard hochladen (nur wenn sich was geändert hat; beim Imitieren nie)
   if (!isImitating()) {
     schedulePush(state);
+    syncPush(state); // Erinnerungs-Einstellungen + Tagesziel geschafft?
     // Geschenke abholen, Tauschangebote + Reaktionen prüfen (höchstens 1× pro Minute)
     syncInbox(render, showToast);
   }
@@ -608,6 +610,10 @@ app.addEventListener('click', (e) => {
     shareToggle(btn.dataset.action, btn.checked);
     return;
   }
+  if (btn.dataset.action.startsWith('push-')) {
+    pushToggle(btn);
+    return;
+  }
   const state = loadState();
   const task = taskById(btn.dataset.task);
 
@@ -899,6 +905,34 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && !typing) render();
 });
 render();
+
+// Benachrichtigungen an/aus + Einstellungen
+async function pushToggle(btn) {
+  if (isImitating()) return render();
+  const s = loadState();
+  s.push = { ...(s.push || {}) };
+  const a = btn.dataset.action;
+  if (a === 'push-on') {
+    if (btn.checked) {
+      try {
+        await enablePush({ ...s, push: { ...s.push, on: true } });
+        s.push.on = true;
+        showToast('<strong>🔔 An!</strong> Ich melde mich bei dir.', { mood: 'love' });
+      } catch (err) {
+        s.push.on = false;
+        const msg = err.message === 'nopass' ? 'Erst im Kapselautomaten das Passwort eingeben.' : err.message === 'denied' ? 'Du hast es nicht erlaubt – geht in den Handy-Einstellungen.' : 'Hat nicht geklappt – bist du online?';
+        showToast(msg, { mood: 'sad' });
+      }
+    } else {
+      s.push.on = false;
+      disablePush();
+    }
+  } else if (a === 'push-reactions') s.push.reactions = btn.checked;
+  else if (a === 'push-daily') s.push.daily = btn.checked;
+  else if (a === 'push-hour') s.push.hour = Number(btn.dataset.hour);
+  saveState(s);
+  render();
+}
 
 // trade.js lädt die Freundesliste nach und bittet dann ums Neuzeichnen
 document.addEventListener('kora-render', () => render());

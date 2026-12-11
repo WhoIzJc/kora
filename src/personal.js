@@ -3,6 +3,7 @@ import { categories } from './categories.js';
 import { mainQuests, availableQuests, lockedQuestCount, avatarHtml, profileFor } from './profiles.js';
 import { GOALS } from './onboarding.js';
 import { esc } from './util.js';
+import { pushStatus, REMIND_HOURS } from './push.js';
 
 const fmt = (n) => n.toLocaleString('de-DE');
 const catOf = (id) => categories.find((c) => c.id === id) || categories[0];
@@ -77,6 +78,42 @@ export function personalSection(state) {
 
 // ---------- Einstellungen ----------
 
+function pushCard(state) {
+  const p = state.push || {};
+  const status = pushStatus();
+  let body;
+  if (status === 'install') {
+    body = '<p>Auf dem iPhone gehen Benachrichtigungen nur, wenn Kora auf dem Home-Bildschirm ist: in Safari auf <strong>Teilen → Zum Home-Bildschirm</strong>, dann von dort öffnen.</p>';
+  } else if (status === 'unsupported') {
+    body = '<p>Dieser Browser kann leider keine Benachrichtigungen.</p>';
+  } else if (status === 'denied') {
+    body = '<p>Benachrichtigungen sind blockiert. Erlaube sie in den Handy-Einstellungen bei Kora.</p>';
+  } else {
+    const hours = REMIND_HOURS.map(
+      (h) => `<button class="set-chip ${(p.hour || 19) === h ? 'is-on' : ''}" data-action="push-hour" data-hour="${h}">${h}:00</button>`
+    ).join('');
+    body = `
+      <label class="set-toggle">
+        <input type="checkbox" data-action="push-on" ${p.on ? 'checked' : ''} />
+        <span><strong>Benachrichtigungen</strong><br /><small>Kora meldet sich bei dir</small></span>
+      </label>
+      ${
+        p.on
+          ? `<label class="set-toggle">
+              <input type="checkbox" data-action="push-reactions" ${p.reactions !== false ? 'checked' : ''} />
+              <span><strong>Reaktionen</strong><br /><small>Wenn jemand auf dein Tagesfoto reagiert</small></span>
+            </label>
+            <label class="set-toggle">
+              <input type="checkbox" data-action="push-daily" ${p.daily !== false ? 'checked' : ''} />
+              <span><strong>Tägliche Erinnerung</strong><br /><small>Nur wenn dein Tagesziel noch offen ist</small></span>
+            </label>
+            ${p.daily !== false ? `<div class="set-chips">${hours}</div>` : ''}`
+          : ''
+      }`;
+  }
+  return `<section class="set-card"><h3>🔔 Benachrichtigungen</h3>${body}</section>`;
+}
+
 export function settingsView(state) {
   const p = profileFor(state);
   const goals = GOALS.map(
@@ -119,6 +156,8 @@ export function settingsView(state) {
         <h3>Tagesziel</h3>
         <div class="set-chips">${goals}</div>
       </section>
+
+      ${pushCard(state)}
 
       <section class="set-card">
         <h3>Social Media</h3>

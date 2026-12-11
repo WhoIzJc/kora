@@ -30,6 +30,8 @@ export default defineConfig({
       workbox: {
         // Alles für den Offline-Betrieb zwischenspeichern (inkl. Kora-Bilder)
         globPatterns: ['**/*.{js,css,html,png,webp,svg,json,bin}'],
+        // Push-Benachrichtigungen (public/push-sw.js)
+        importScripts: ['push-sw.js'],
       },
     }),
   ],

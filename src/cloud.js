@@ -85,6 +85,20 @@ async function api(path, { method = 'GET', body, prefer } = {}) {
   return method === 'GET' || prefer?.includes('return=representation') ? r.json() : null;
 }
 
+export { api };
+
+// Supabase-Funktion aufrufen (angemeldet)
+export async function callFunction(name, body) {
+  const s = await token();
+  const r = await fetch(`${URL_BASE}/functions/v1/${name}`, {
+    method: 'POST',
+    headers: { apikey: API_KEY, Authorization: `Bearer ${s.access_token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error(`fn ${r.status}`);
+  return r.json();
+}
+
 export async function myId() {
   return (await token()).uid;
 }
