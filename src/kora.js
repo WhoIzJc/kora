@@ -41,6 +41,7 @@ const STONED_LINES = [
 ];
 export function isStoned(state, now = new Date()) {
   if (!profileFor(state)?.stoned) return false;
+  if (Number(state.stonedUntil) > now.getTime()) return true; // von Jesse ferngesteuert 😄
   if (now.getHours() === 16 && now.getMinutes() >= 20) return true;
   return pick([true, false, false], `${dayKey()}-bubatz`);
 }

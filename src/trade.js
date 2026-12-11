@@ -160,8 +160,19 @@ export function homeInbox(state) {
 export async function syncInbox(render, showToast, force = false) {
   const changed = await pollInbox(force);
   if (!changed) return;
-  const arrivals = inbox.gifts.filter((g) => g.incoming && (g.kind === 'gift' || g.kind === 'return'));
   const msgs = [];
+  // Stimmungs-Überraschung (z. B. stoned Kora für eine Weile) – höchstens 3 Stunden
+  for (const g of inbox.gifts.filter((x) => x.incoming && x.kind === 'mood')) {
+    if (!(await takeGift(g.id).catch(() => false))) continue;
+    const s = loadState();
+    const until = Math.min(Number(g.until) || 0, Date.now() + 3 * 3600e3);
+    if (g.mood === 'stoned' && until > Date.now()) {
+      s.stonedUntil = until;
+      saveState(s);
+      msgs.push('<strong>🌿 Psst …</strong> ich bin grad ein bisschen … entspannt 😮‍💨');
+    }
+  }
+  const arrivals = inbox.gifts.filter((g) => g.incoming && (g.kind === 'gift' || g.kind === 'return'));
   for (const g of arrivals) {
     if (!ID.test(g.give)) continue;
     if (!(await takeGift(g.id).catch(() => false))) continue;
