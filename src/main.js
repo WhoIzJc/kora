@@ -920,7 +920,7 @@ async function pushToggle(btn) {
         showToast('<strong>🔔 An!</strong> Ich melde mich bei dir.', { mood: 'love' });
       } catch (err) {
         s.push.on = false;
-        const msg = err.message === 'nopass' ? 'Erst im Kapselautomaten das Passwort eingeben.' : err.message === 'denied' ? 'Du hast es nicht erlaubt – geht in den Handy-Einstellungen.' : 'Hat nicht geklappt – bist du online?';
+        const msg = err.message === 'nopass' ? 'Erst im Kapselautomaten das Passwort eingeben.' : err.message === 'denied' ? 'Du hast es nicht erlaubt – geht in den Handy-Einstellungen.' : `Hat nicht geklappt 😕<br /><small>${esc(String(err.message || err).slice(0, 160))}</small>`;
         showToast(msg, { mood: 'sad' });
       }
     } else {

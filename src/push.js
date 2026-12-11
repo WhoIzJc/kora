@@ -53,13 +53,25 @@ export async function enablePush(state) {
   if (!hasPass()) throw new Error('nopass');
   const perm = await Notification.requestPermission();
   if (perm !== 'granted') throw new Error('denied');
-  const reg = await navigator.serviceWorker.ready;
-  const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(VAPID_PUBLIC) }));
-  await api('push_subs?on_conflict=endpoint', {
+  const step = (name, p) => p.catch((err) => Promise.reject(new Error(`${name}: ${err?.name || ''} ${err?.message || err}`.trim())));
+  const reg = await step('SW', navigator.serviceWorker.getRegistration().then((r) => r || navigator.serviceWorker.ready));
+  if (!reg?.pushManager) throw new Error('SW: kein PushManager');
+  const opts = { userVisibleOnly: true, applicationServerKey: b64ToBytes(VAPID_PUBLIC) };
+  let sub = await reg.pushManager.getSubscription();
+  // Alte Anmeldung mit anderem Schlüssel? → weg damit
+  if (sub && sub.options?.applicationServerKey) {
+    const old = new Uint8Array(sub.options.applicationServerKey);
+    if (old.join() !== opts.applicationServerKey.join()) {
+      await sub.unsubscribe().catch(() => {});
+      sub = null;
+    }
+  }
+  if (!sub) sub = await step('Abo', reg.pushManager.subscribe(opts));
+  await step('Server', api('push_subs?on_conflict=endpoint', {
     method: 'POST',
     body: row(state, sub, await myId()),
     prefer: 'resolution=merge-duplicates,return=minimal',
-  });
+  }));
   lastSig = '';
 }
 
