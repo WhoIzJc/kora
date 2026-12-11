@@ -3,6 +3,7 @@
 import { todayPoints, entriesToday, dayKey } from './store.js';
 import { esc } from './util.js';
 import { profileFor, activeDays, toneOf } from './profiles.js';
+import { specialToday, adventLine, flavorLine, memoryLine, qotdToday, freshChats } from './content.js';
 
 // Einmalige Nachricht, die gerade fällig ist (z. B. Gruß von Jesse an Hanna)
 export function pendingSpecial(state) {
@@ -71,7 +72,17 @@ export function koraHome(state) {
     return {
       mood: pick(['starry', 'love', 'cheer'], seed),
       text: pick(
-        [`Tagesziel geschafft${name ? `, ${name}` : ''}! Ich bin so stolz auf dich 🎉`,'Kreis voll! Alles ab jetzt ist Bonus 🌟', 'Wow, Tagesziel erreicht! Gönn dir was 🍓'],
+        [
+          `Tagesziel geschafft${name ? `, ${name}` : ''}! Ich bin so stolz auf dich 🎉`,
+          'Kreis voll! Alles ab jetzt ist Bonus 🌟',
+          'Wow, Tagesziel erreicht! Gönn dir was 🍓',
+          'Kreis voll! Ich mach den Quokka-Hops für dich 💃',
+          'Geschafft! Heute darfst du dich richtig feiern 🥳',
+          `${pts} Punkte! Du bist heute eine Legende 👑`,
+          'Ziel erreicht! Jetzt Kapselautomat oder Couch? Beides verdient 🎁🛋️',
+          'Ich hab’s gewusst – du schaffst das! Tagesziel ✅',
+          'Voller Kreis = glückliche Kora 🥹',
+        ],
         seed
       ),
     };
@@ -94,25 +105,52 @@ export function koraHome(state) {
   if (feeling === 'muede' && pts < goal / 2) {
     return { mood: 'calm', text: 'Heute ganz entspannt – jede Kleinigkeit zählt 🌿' };
   }
+  // Besondere Tage (Feiertage, Advent …)
+  const special = specialToday();
+  if (special) return special;
+  // Frage des Tages – Kora will dich kennenlernen
+  if (!qotdToday(state)) {
+    return { mood: 'question', text: pick(['Ich hab eine Frage des Tages für dich 🎲', 'Darf ich dich was fragen? Heute will ich was über dich wissen 🤔', 'Frage des Tages! Ich bin so neugierig 👀'], seed), button: '❓ Frage beantworten', dialog: 'qotd' };
+  }
+  const advent = pick([true, false], seed + 'adv') ? adventLine() : null;
+  if (advent) return advent;
   if (stoned) return stonedLine(state, seed);
   if (personal) return personal;
+  // Manchmal erinnert sich Kora an deine Antworten
+  const memory = pick([true, false, false], seed + 'm') ? memoryLine(state, seed) : null;
+  if (memory) return memory;
+  // Neue Gespräche freigeschaltet → Kora will reden
+  if (freshChats(state) && pick([true, false, false], seed + 'c')) {
+    return { mood: 'starry', text: pick(['Ich muss dir was erzählen! 🗣️', 'Hast du kurz Zeit? Mir ist was eingefallen 💭', 'Psst … ich hab eine Geschichte für dich 🤫'], seed), button: '💬 Erzähl!', dialog: 'chat' };
+  }
   if (pts === 0) {
     return {
-      mood: 'wink',
-      text:
-        hour < 11
-          ? pick([`Guten Morgen${name ? `, ${name}` : ''}! ☀️ Lust auf eine kleine Quest zum Start?`, 'Morgen! Ein paar Liegestütze zum Wachwerden? 💪'], seed)
-          : pick([`${hey} Wie wär’s mit einer schnellen Quest?`, `Schön, dass du da bist${name ? `, ${name}` : ''}! Womit fangen wir an?`], seed),
+      mood: pick(['wink', 'cheer', 'neutral'], seed),
+      text: pick(
+        [
+          hour < 11 ? `Guten Morgen${name ? `, ${name}` : ''}! ☀️ Lust auf eine kleine Quest zum Start?` : `${hey} Wie wär’s mit einer schnellen Quest?`,
+          hour < 11 ? 'Morgen! Ein paar Liegestütze zum Wachwerden? 💪' : `Schön, dass du da bist${name ? `, ${name}` : ''}! Womit fangen wir an?`,
+          'Der Kreis ist noch leer – lass uns den ersten Punkt holen! ⭕',
+          'Ich hab Lust auf eine Quest. Du auch? 🐾',
+          flavorLine(seed),
+          flavorLine(seed + 'x'),
+        ],
+        seed
+      ),
     };
   }
   const left = goal - pts;
   return {
-    mood: pick(['neutral', 'cheer', 'wink'], seed),
+    mood: pick(['neutral', 'cheer', 'wink', 'starry'], seed),
     text: pick(
       [
         `Noch ${left} Punkte bis zum Tagesziel – du schaffst das!`,
         `Schon ${pts} Punkte heute. Noch ${left}, dann ist der Kreis voll!`,
         `Läuft bei dir${name ? `, ${name}` : ''}! Nur noch ${left} Punkte 🌿`,
+        `${pts} Punkte! Ich hüpf schon vor Freude 🦘`,
+        `Nur noch ${left}! Das ist ungefähr ${Math.max(1, Math.ceil(left / 15))} kleine Quest${left > 15 ? 's' : ''} ✨`,
+        `Guter Fortschritt! ${left} Punkte trennen dich vom vollen Kreis ⭕`,
+        flavorLine(seed),
       ],
       seed
     ),

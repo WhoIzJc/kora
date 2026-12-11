@@ -13,6 +13,7 @@ import { todayPoints, entriesToday, dayKey } from './store.js';
 import { esc } from './util.js';
 import { profileFor, PROFILE_DIALOGS } from './profiles.js';
 import { pendingSpecial } from './kora.js';
+import { FACTS, MOTIVATION, JOKES, RIDDLES, questionFor, qotdToday, answerQuestion, nextChat, freshChats, QUESTIONS } from './content.js';
 
 // Zufällig wählen, aber nie zweimal hintereinander dasselbe
 const lastPick = new Map();
@@ -41,25 +42,20 @@ function questIdea(state) {
   return { task: t, points: best };
 }
 
-const QUOKKA_FACTS = [
-  { mood: 'starry', text: 'Quokkas leben vor allem auf Rottnest Island vor Perth in Westaustralien. Traumhaft da! 🏝️' },
-  { mood: 'grumpy', text: 'Rottnest heißt „Rattennest“ – ein holländischer Seefahrer hielt uns für große Ratten. Frechheit! 😤' },
-  { mood: 'love', text: 'Wir sind Beuteltiere, wie Kängurus. Unsere Babys heißen Joeys und wachsen im Beutel auf.' },
-  { mood: 'cheer', text: 'Wegen unseres Lächelns nennt man uns „das glücklichste Tier der Welt“. Stimmt ja auch 😄' },
-  { mood: 'surprised', text: 'Wir können ziemlich lange ohne zu trinken auskommen – viel Wasser holen wir uns aus Pflanzen.' },
-  { mood: 'question', text: 'Bitte nie Quokkas füttern oder anfassen – auf Rottnest ist das sogar verboten. Selfies aus der Ferne sind okay 📸' },
-];
+const QUOKKA_FACTS = FACTS;
 
-const MOTIVATION = [
-  'Jeder Punkt heute ist ein Punkt mehr als gestern!',
-  'Du musst nicht perfekt sein – nur dranbleiben.',
-  'Kleine Quests, große Wirkung 🌱',
-  'Auch ich hab mal ganz klein angefangen – als winziges Joey im Beutel!',
-  'Heute ein bisschen besser als gestern. Mehr braucht’s nicht.',
-  'Dein zukünftiges Ich wird dir für heute danken 💛',
-];
+// ---------- Frage des Tages / Gespräche / Witze (Zustand während eines Dialogs) ----------
+let lastAnswer = null;
+let chatRun = null; // { chat, step, reply }
+let joke = null;
+let riddle = null;
+const askedToday = (state) => Object.keys(state.qotd || {}).filter((k) => k.startsWith(dayKey())).length;
+const markChat = (s) => {
+  if (chatRun && !s.chatsSeen.includes(chatRun.chat.id)) s.chatsSeen.push(chatRun.chat.id);
+};
+const CHAT_ENDS = ['Schön, mit dir zu quatschen 💛', 'Danke fürs Zuhören! 🥹', 'Das war nett. Bis gleich 😊', 'Ich mag unsere Gespräche 💛'];
 
-const MENU_GREETINGS = ['Na, worüber wollen wir reden?', 'Hi du! Was gibt’s?', 'Ich bin ganz Ohr! 👂'];
+const MENU_GREETINGS =['Na, worüber wollen wir reden?', 'Hi du! Was gibt’s?', 'Ich bin ganz Ohr! 👂'];
 const HYPE_MOODS = ['jump', 'cheer', 'starry'];
 
 export const DIALOGS = {
@@ -216,11 +212,15 @@ export const DIALOGS = {
     options: (state) => [
       { label: 'Wie geht’s dir, Kora?', next: 'koraFeel' },
       ...(profileFor(state)?.menu || []),
+      ...(qotdToday(state) ? [] : [{ label: '❓ Frage des Tages', next: 'qotd' }]),
+      { label: `💬 Erzähl mir was${freshChats(state) ? ' ✨' : ''}`, set: () => { chatRun = null; }, next: 'chat' },
       { label: '💡 Gib mir eine Quest-Idee', next: 'idea' },
       { label: '🔥 Motivier mich!', next: 'motivate' },
       ...(state.moodLog[dayKey()] ? [] : [{ label: 'Ich erzähl dir, wie’s mir geht', next: 'checkin' }]),
-      { label: 'Wie funktionieren Punkte & Rang?', next: 'explain1' },
+      { label: '😂 Erzähl einen Witz', next: 'joke' },
+      { label: '🧩 Gib mir ein Rätsel', next: 'riddle' },
       { label: '🐾 Erzähl was über Quokkas', next: 'fact' },
+      { label: 'Wie funktionieren Punkte & Rang?', next: 'explain1' },
       { label: 'Tschüss!', next: 'bye' },
     ],
   },
@@ -289,6 +289,120 @@ export const DIALOGS = {
       { label: 'Zurück', next: 'menu' },
     ],
   },
+
+  // ---------- Frage des Tages ----------
+  qotd: {
+    prepare: (state, ctx) => {
+      ctx.n = askedToday(state);
+      ctx.q = questionFor(state, ctx.n);
+    },
+    mood: 'question',
+    text: (state, ctx) => `<small>${ctx.n ? '🎲 Noch eine Frage' : '❓ Frage des Tages'}</small><br />${esc(ctx.q.text)}`,
+    options: (state, ctx) => [
+      ...ctx.q.options.map((o, i) => ({
+        label: o.l,
+        set: (s) => {
+          lastAnswer = answerQuestion(s, ctx.q, i);
+        },
+        next: 'qotdReply',
+      })),
+      { label: 'Später', close: true },
+    ],
+  },
+  qotdReply: {
+    mood: () => lastAnswer?.m || rnd(['cheer', 'love', 'wink', 'starry']),
+    text: () => esc(lastAnswer?.r || 'Danke, dass du’s mir erzählt hast 💛'),
+    options: (state) => [
+      ...(askedToday(state) < 3 ? [{ label: '🎲 Noch eine Frage', next: 'qotd' }] : []),
+      { label: '💬 Erzähl du mal was', set: () => { chatRun = null; }, next: 'chat' },
+      { label: 'Danke, Kora! 👋', close: true },
+    ],
+  },
+
+  // ---------- Gespräche (werden über die Zeit freigeschaltet) ----------
+  chat: {
+    prepare: (state) => {
+      if (!chatRun) chatRun = { chat: nextChat(state), step: 0, reply: null };
+    },
+    mood: () => (chatRun.reply ? chatRun.reply.m || 'cheer' : chatRun.chat.steps[chatRun.step].m),
+    text: () => esc(chatRun.reply ? chatRun.reply.a : chatRun.chat.steps[chatRun.step].t),
+    options: () => {
+      const last = chatRun.step >= chatRun.chat.steps.length - 1;
+      if (chatRun.reply) {
+        return last
+          ? [
+              { label: '💬 Erzähl noch was', set: (s) => { markChat(s); chatRun = null; }, next: 'chat' },
+              { label: '💛', set: (s) => { markChat(s); chatRun = null; }, close: true },
+            ]
+          : [{ label: 'Weiter', set: () => { chatRun.reply = null; chatRun.step++; }, next: 'chat' }];
+      }
+      return chatRun.chat.steps[chatRun.step].o.map((raw) => {
+        const o = typeof raw === 'string' ? { l: raw } : raw;
+        return {
+          label: o.l,
+          set: (s) => {
+            markChat(s);
+            if (o.a) chatRun.reply = o;
+            else chatRun.step++;
+          },
+          next: () => (chatRun.reply || chatRun.step < chatRun.chat.steps.length ? 'chat' : 'chatEnd'),
+        };
+      });
+    },
+  },
+  chatEnd: {
+    prepare: () => {
+      chatRun = null;
+    },
+    mood: () => rnd(['love', 'cheer', 'wink']),
+    text: () => rnd(CHAT_ENDS),
+    options: (state) => [
+      { label: `💬 Erzähl noch was${freshChats(state) ? ' ✨' : ''}`, set: () => { chatRun = null; }, next: 'chat' },
+      { label: 'Zurück', next: 'menu' },
+      { label: '👋', close: true },
+    ],
+  },
+
+  // ---------- Witze & Rätsel ----------
+  joke: {
+    prepare: () => {
+      joke = rnd(JOKES);
+    },
+    mood: 'wink',
+    text: () => esc(joke.q),
+    options: [{ label: 'Keine Ahnung 🤔', next: 'jokeA' }, { label: 'Sag schon!', next: 'jokeA' }],
+  },
+  jokeA: {
+    mood: () => rnd(['jump', 'cheer', 'starry']),
+    text: () => esc(joke.a),
+    options: [
+      { label: '😂 Noch einer!', next: 'joke' },
+      { label: '🙄 Oh Kora …', next: 'jokeGroan' },
+      { label: 'Zurück', next: 'menu' },
+    ],
+  },
+  jokeGroan: {
+    mood: 'grumpy',
+    text: () => rnd(['Hey! Der war gut! 😤', 'Ich hab den drei Tage geübt! 😤', 'Pfff. Pip hat gelacht 😤']),
+    options: [{ label: 'Na gut, noch einer', next: 'joke' }, { label: 'Zurück', next: 'menu' }],
+  },
+  riddle: {
+    prepare: () => {
+      riddle = rnd(RIDDLES);
+    },
+    mood: 'question',
+    text: () => `🧩 ${esc(riddle.q)}`,
+    options: [{ label: 'Ich glaub, ich weiß es!', next: 'riddleA' }, { label: 'Auflösung bitte', next: 'riddleA' }],
+  },
+  riddleA: {
+    mood: 'starry',
+    text: () => `Lösung: <strong>${esc(riddle.a)}</strong>`,
+    options: [
+      { label: '🧩 Noch ein Rätsel', next: 'riddle' },
+      { label: 'Zurück', next: 'menu' },
+    ],
+  },
+
   bye: {
     mood: 'wink',
     text: 'Bis später! Ich bin hier, wenn du mich brauchst 😉',

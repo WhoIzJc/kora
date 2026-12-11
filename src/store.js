@@ -80,7 +80,9 @@ export function loadState() {
   if (!Array.isArray(state.customTasks)) state.customTasks = [];
   if (!state.moodLog || typeof state.moodLog !== 'object') state.moodLog = {};
   for (const k of ['questDone', 'mainDone']) if (!state[k] || typeof state[k] !== 'object') state[k] = {};
-  for (const k of ['introsSeen', 'seenSpecials']) if (!Array.isArray(state[k])) state[k] = [];
+  for (const k of ['introsSeen', 'seenSpecials', 'chatsSeen']) if (!Array.isArray(state[k])) state[k] = [];
+  // Frage des Tages + was Kora sich über dich gemerkt hat
+  for (const k of ['qotd', 'facts']) if (!state[k] || typeof state[k] !== 'object' || Array.isArray(state[k])) state[k] = {};
   setCustomTasks(state.customTasks);
   setProfileTasks(profileFor(state)?.tasks);
   // Altes Format (nur ein Tag) übernehmen
