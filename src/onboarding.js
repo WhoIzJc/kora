@@ -2,6 +2,7 @@
 // Erscheint, solange noch kein Name gespeichert ist.
 import { koraImg } from './kora.js';
 import { esc } from './util.js';
+import { INTERESTS } from './offers.js';
 
 export const PRESET_NAMES = ['Jesse', 'Hanna', 'Laurin', 'Uli'];
 
@@ -11,14 +12,15 @@ export const GOALS = [
   { points: 150, title: 'Ehrgeizig', text: 'Für Tage voller Energie' },
 ];
 
-const STEPS = 5;
+const STEPS = 6;
 
 // Zwischenstand, bis alles bestätigt ist
-export const ob = { step: 0, name: '', custom: false, goal: 100, editing: false };
+export const ob = { step: 0, name: '', custom: false, goal: 100, interests: [], editing: false };
 
 export function resetOnboarding(state, startStep = 0) {
   ob.step = startStep;
   ob.editing = startStep > 0;
+  ob.interests = [...(state.interests || [])];
   ob.name = state.name || '';
   ob.custom = Boolean(state.name && !PRESET_NAMES.includes(state.name));
   ob.goal = state.dailyGoal || 100;
@@ -100,6 +102,21 @@ function nameStep() {
   });
 }
 
+function interestStep() {
+  const chips = INTERESTS.map(
+    (i) =>
+      `<button class="ob-chip ob-chip-sm ${ob.interests.includes(i.id) ? 'is-on' : ''}" data-ob="interest" data-interest="${i.id}">${i.label}</button>`
+  ).join('');
+  const n = ob.interests.length;
+  return frame({
+    mood: 'wink',
+    title: 'Was magst du?',
+    text: 'Daraus baue ich dir jeden Morgen deine persönlichen Angebote. Wähl so viele du willst.',
+    body: `<div class="ob-chips">${chips}</div>`,
+    primary: n ? `Weiter (${n} gewählt)` : 'Überspringen',
+  });
+}
+
 function goalStep() {
   const options = GOALS.map(
     (g) => `
@@ -121,6 +138,7 @@ function howStep() {
   const items = [
     ['🎯', 'Quests erledigen', 'Sport, Struktur, Leben & Gesundheit – jede Quest bringt Punkte. Vertippt? Einfach zurücknehmen.'],
     ['⭕', 'Kreis füllen', `Jeden Tag ${ob.goal} Punkte – um Mitternacht startet ein neuer Kreis.`],
+    ['✦', 'Daily Offer', 'Jeden Morgen stelle ich dir drei Überraschungs-Angebote zusammen. Nimm an, was dich reizt.'],
     ['⭐', 'Level', 'Alle Punkte zählen für immer. Je höher, desto länger dauert der nächste Aufstieg.'],
     ['🏆', 'Rang', 'Zählt nur die letzten 30 Tage – dranbleiben lohnt sich!'],
   ]
@@ -152,7 +170,8 @@ function doneStep() {
 }
 
 export function onboardingView() {
-  return [welcome, nameStep, goalStep, howStep, doneStep][ob.step]();
+  return [welcome, nameStep, interestStep, goalStep, howStep, doneStep][ob.step]();
 }
 
 export const ONBOARDING_LAST = STEPS - 1;
+export const EDIT_LAST = 3; // beim Ändern: Name → Interessen → Ziel → speichern

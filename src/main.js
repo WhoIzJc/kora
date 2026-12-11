@@ -23,7 +23,11 @@ import { koraHome, koraBubble, koraImg, koraReaction, FULL_BODY } from './kora.j
 import { DIALOGS } from './dialogs.js';
 import { levelInfo } from './level.js';
 import { esc, newId } from './util.js';
-import { ob, onboardingView, resetOnboarding, ONBOARDING_LAST } from './onboarding.js';
+import { ob, onboardingView, resetOnboarding, ONBOARDING_LAST, EDIT_LAST } from './onboarding.js';
+import { ensureOffers, generateOffers, logDecision, offerById } from './offers.js';
+import { offerCard } from './offer-card.js';
+
+let revealing = false; // Aufdeck-Animation nur einmal abspielen
 
 const app = document.getElementById('app');
 const toast = document.getElementById('toast');
@@ -48,6 +52,7 @@ function homeView(state) {
   return `
     ${timerBanner(state)}
     ${koraBubble(koraHome(state))}
+    ${offerCard(state, { revealing })}
     ${renderRing(state)}
     <h2 class="section-title">Kategorien</h2>
     <ul class="categories">${items}</ul>
@@ -123,11 +128,72 @@ function render() {
     return;
   }
   document.body.classList.remove('is-onboarding');
+  if (ensureOffers(state)) saveState(state); // neuer Tag → neue Angebote
   const id = location.hash.replace('#/', '');
   const category = categories.find((c) => c.id === id);
   if (id === 'journal') app.innerHTML = journalView(state);
   else app.innerHTML = category ? categoryView(state, category) : homeView(state);
+  revealing = false;
 }
+
+// ---------- Daily Offer ----------
+
+function offerAction(action, id) {
+  const state = loadState();
+  const offers = state.offers;
+  if (!offers || offers.day !== dayKey()) return render();
+  const entry = offers.items.find((i) => i.id === id);
+  switch (action) {
+    case 'offer-reveal':
+      offers.revealed = true;
+      revealing = true;
+      saveState(state);
+      render();
+      return;
+    case 'offer-accept':
+      if (!entry || entry.status !== 'open') return;
+      entry.status = 'accepted';
+      logDecision(state, id, 'a');
+      saveState(state);
+      render();
+      showToast(`<strong>Angenommen!</strong> ${offerById(id).title} – ich glaub an dich 💪`, { mood: 'cheer' });
+      return;
+    case 'offer-drop':
+      if (!entry || entry.status !== 'accepted') return;
+      entry.status = 'open';
+      saveState(state);
+      render();
+      return;
+    case 'offer-done': {
+      if (!entry || entry.status !== 'accepted') return;
+      const o = offerById(id);
+      entry.status = 'done';
+      award(state, { task: `offer:${id}`, cat: o.cat, variant: 0, label: `Daily Offer · ${o.title}`, points: o.points });
+      return;
+    }
+    case 'offer-reroll': {
+      if (offers.rerolled || offers.items.some((i) => i.status !== 'open')) return;
+      const old = offers.items.map((i) => i.id);
+      old.forEach((oid) => logDecision(state, oid, 'd'));
+      offers.rerolled = true;
+      offers.items = generateOffers(state, old);
+      revealing = true;
+      saveState(state);
+      render();
+      showToast('Okay! Hier sind drei ganz andere 🎲', { mood: 'wink' });
+    }
+  }
+}
+
+// Aus einem Kora-Dialog heraus etwas in der App auslösen
+const DIALOG_ACTIONS = {
+  'edit-interests': () => {
+    resetOnboarding(loadState(), 2);
+    editingProfile = true;
+    render();
+    window.scrollTo(0, 0);
+  },
+};
 
 // ---------- Rückmeldung unten (mit Kora) ----------
 
@@ -219,6 +285,11 @@ dialogEl.addEventListener('click', (e) => {
     return;
   }
   if (o.close) return closeDialog();
+  if (o.action) {
+    closeDialog();
+    DIALOG_ACTIONS[o.action]?.();
+    return;
+  }
   openDialog(typeof o.next === 'function' ? o.next(loadState()) : o.next);
 });
 
@@ -253,6 +324,11 @@ function onboardingClick(btn) {
     case 'goal':
       ob.goal = Number(btn.dataset.goal);
       break;
+    case 'interest': {
+      const id = btn.dataset.interest;
+      ob.interests = ob.interests.includes(id) ? ob.interests.filter((x) => x !== id) : [...ob.interests, id];
+      break;
+    }
     case 'back':
       if (editingProfile && ob.step <= 1) {
         editingProfile = false;
@@ -263,7 +339,7 @@ function onboardingClick(btn) {
     case 'next': {
       if (ob.step === 1 && !ob.name.trim()) return;
       // Beim Ändern: nach dem Ziel direkt speichern
-      const finish = ob.step === ONBOARDING_LAST || (editingProfile && ob.step === 2);
+      const finish = ob.step === ONBOARDING_LAST || (editingProfile && ob.step === EDIT_LAST);
       if (!finish) {
         ob.step += 1;
         break;
@@ -272,6 +348,12 @@ function onboardingClick(btn) {
       const wasNew = !state.name;
       state.name = ob.name.trim().slice(0, 20);
       state.dailyGoal = ob.goal;
+      const interestsChanged = JSON.stringify(state.interests || []) !== JSON.stringify(ob.interests);
+      state.interests = [...ob.interests];
+      // Neue Interessen → heutige Angebote neu zusammenstellen (solange noch nichts angenommen ist)
+      if (interestsChanged && state.offers && !state.offers.items.some((i) => i.status !== 'open')) {
+        state.offers.items = generateOffers(state);
+      }
       state.koraMet = true; // Kora hat sich im Start-Menü vorgestellt
       saveState(state);
       editingProfile = false;
@@ -301,6 +383,10 @@ app.addEventListener('click', (e) => {
   }
   const btn = e.target.closest('[data-action]');
   if (!btn) return;
+  if (btn.dataset.action.startsWith('offer-')) {
+    offerAction(btn.dataset.action, btn.dataset.offer);
+    return;
+  }
   const state = loadState();
   const task = taskById(btn.dataset.task);
 

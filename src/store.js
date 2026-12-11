@@ -27,6 +27,11 @@ function emptyDay() {
 function defaults() {
   return {
     name: '', // Spielername (aus dem Start-Menü)
+    interests: [], // z. B. ['musik', 'natur'] – für die Daily Offers
+    offers: null, // heutige Daily Offers { day, number, revealed, rerolled, items: [{ id, status, why }] }
+    offerCount: 0, // wie viele Daily Offers es schon gab (#001, #002 …)
+    offerHistory: [], // Angebote der letzten Tage (für Abwechslung)
+    offerLog: {}, // { offerId: { a: angenommen, d: abgelehnt } } – daraus lernt Kora
     totalPoints: 0, // alle jemals gesammelten Punkte (= XP fürs Level)
     dailyGoal: 100, // so viele Punkte füllen den Kreis
     history: {}, // { 'JJJJ-MM-TT': { sport: 10, struktur: 0, leben: 5 } }
@@ -128,6 +133,11 @@ export function removeEntry(state, id) {
   if (i < 0) return;
   const [e] = state.entries.splice(i, 1);
   changePoints(state, e.day, e.cat, -e.points);
+  // Daily Offer zurückgenommen → wieder "angenommen"
+  if (e.task?.startsWith('offer:') && state.offers?.day === e.day) {
+    const item = state.offers.items.find((it) => `offer:${it.id}` === e.task);
+    if (item) item.status = 'accepted';
+  }
   saveState(state);
 }
 

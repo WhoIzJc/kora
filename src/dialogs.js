@@ -97,6 +97,25 @@ export const DIALOGS = {
     ],
   },
 
+  // ---------- Daily Offer ----------
+  offerInfo: {
+    mood: 'starry',
+    text: 'Ich bin dein Game Director! 🎬 Jeden Morgen stelle ich dir drei Angebote zusammen – passend zu deinen Interessen, zu dem, was liegen geblieben ist, und zu deiner Stimmung.',
+    options: [
+      { label: 'Und woher weißt du, was ich mag?', next: 'offerInfo2' },
+      { label: '🎯 Interessen ändern', action: 'edit-interests' },
+      { label: 'Cool, danke!', close: true },
+    ],
+  },
+  offerInfo2: {
+    mood: 'wink',
+    text: 'Ich merke mir, was du annimmst und was du wegwürfelst. Je öfter du spielst, desto besser passen meine Angebote. Und keine Sorge: Alles bleibt auf deinem Handy 🤫',
+    options: [
+      { label: '🎯 Interessen ändern', action: 'edit-interests' },
+      { label: 'Verstanden!', close: true },
+    ],
+  },
+
   // ---------- Täglicher Check-in ----------
   checkin: {
     mood: 'neutral',
