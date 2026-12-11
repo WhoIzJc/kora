@@ -15,6 +15,28 @@
 //   persönliche Quests ≈ 25–70 P (leicht über normalen Quests)
 //   Main Quests ≈ 400–1200 P insgesamt, verteilt auf Etappen
 
+const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
+
+// Für Uli 🦖
+const DINO_FACTS = [
+  'Der T-Rex lebte näher an unserer Zeit als am Stegosaurus. Der Stegosaurus war schon 80 Millionen Jahre ausgestorben, als der T-Rex auftauchte!',
+  'Vögel SIND Dinosaurier. Jede Taube vor deinem Fenster ist ein kleiner Velociraptor 🐦',
+  'Echte Velociraptoren waren ungefähr so groß wie ein Truthahn – und hatten Federn. Hollywood hat gelogen.',
+  'Der Argentinosaurus war bis zu 35 Meter lang. Das sind ungefähr drei Straßenbahnen hintereinander 🚋',
+  'Die T-Rex-Ärmchen waren gar nicht so schwach: Sie konnten um die 200 kg heben. Nur halt nicht bis zum Mund.',
+  'Ein T-Rex-Zahn konnte bis zu 30 cm lang werden – mit Wurzel. So lang wie ein Lineal 📏',
+  'Der Stegosaurus hatte ein Gehirn ungefähr so groß wie eine Walnuss. Und hat trotzdem überlebt. Hoffnung für uns alle.',
+  'Es wurden schon versteinerte Dino-Kackhaufen gefunden. Die heißen Koprolithen. Bitte merken, für die nächste Party 💩',
+  'Manche Dinos hatten Federn, Schnäbel und brüteten auf ihren Eiern – wie riesige Hühner 🐔',
+  'Der Name „Dinosaurier“ heißt „schreckliche Echse“. Dabei waren viele eher wie große, verwirrte Vögel.',
+  'Der Triceratops hatte bis zu 800 Zähne – die wuchsen ständig nach. Zahnarzt unnötig 🦷',
+  'Der Spinosaurus war vermutlich ein halber Wasserdino und hat Fische gejagt. Ein Dino mit Schwimmbrille, quasi 🏊',
+  'Die Dinos haben rund 165 Millionen Jahre die Erde regiert. Menschen gibt es erst seit ungefähr 300.000 Jahren. Wir sind Praktikanten.',
+  'Auch in Deutschland gab es Dinos: Der Archaeopteryx (halb Dino, halb Vogel) wurde in Bayern gefunden 🪶',
+  'Der kleinste bekannte Dino, Microraptor, war so groß wie eine Krähe und hatte vier Flügel.',
+  'Kein Dino hat je einen Menschen gesehen. Nicht mal Feuerstein-Style. Sorry.',
+];
+
 export const PROFILES = {
   // ---------------------------------------------------------------- Jesse
   jesse: {
@@ -230,15 +252,121 @@ export const PROFILES = {
         text: 'Ich hab dich auch lieb, Uli 💛 … und deine Füße.',
         options: [{ label: '😑', close: true }],
       },
+      // --- Zauberküche
+      uliWork: {
+        mood: 'sad',
+        text: 'Oh nein … war die Zauberküche wieder anstrengend? 🪄🍳 Erzähl, was war los?',
+        options: [
+          { label: 'Stress pur 😮‍💨', next: 'uliWorkStress' },
+          { label: 'Die Leute … 🙄', next: 'uliWorkPeople' },
+          { label: 'Ging eigentlich 🤷', next: 'uliWorkOk' },
+        ],
+      },
+      uliWorkStress: {
+        mood: 'love',
+        text: 'Komm her, virtuelle Quokka-Umarmung 🫂 Du hast die Schicht überlebt – das allein ist schon eine Quest wert. Füße hoch (ja, ich weiß 🦶) und durchatmen.',
+        options: [{ label: 'Danke Kora 💛', close: true }],
+      },
+      uliWorkPeople: {
+        mood: 'wink',
+        text: 'Wenn ich zaubern könnte, würde ich sie alle in Quokkas verwandeln. Dann wären sie wenigstens süß 🪄🐾',
+        options: [{ label: 'Haha, bitte mach das', close: true }],
+      },
+      uliWorkOk: {
+        mood: 'cheer',
+        text: 'Ein „ging eigentlich“ in der Zauberküche? Das ist ja quasi Magie! ✨ Ich bin stolz.',
+        options: [{ label: '😌', close: true }],
+      },
+      // --- Bachelorarbeit
+      uliBa: {
+        mood: 'question',
+        text: 'Uli … darf ich was fragen? Wie läuft’s eigentlich mit der Bachelorarbeit? 👀',
+        options: [
+          { label: 'Mit der was? 🫣', next: 'uliBaDeny' },
+          { label: 'Ich fang morgen an. Echt.', next: 'uliBaMorgen' },
+          { label: 'Ich hab heute dran gesessen!', next: 'uliBaYes' },
+        ],
+      },
+      uliBaDeny: {
+        mood: 'surprised',
+        text: 'Ach stimmt, die existiert ja offiziell nicht 🤫 Genau wie der Dino unter deinem Bett. Aber falls sie doch mal existiert – 25 Minuten reichen schon für einen Anfang.',
+        options: [{ label: 'Ich hab nichts gehört 🙉', close: true }],
+      },
+      uliBaMorgen: {
+        mood: 'wink',
+        text: '„Morgen“ ist mein Lieblingstag! Der war gestern auch schon morgen 😏 Wie wär’s mit 10 Minuten heute? Nur Dokument öffnen. Mehr nicht.',
+        options: [{ label: '… okay, 10 Minuten', close: true }, { label: 'Nein 🦖', close: true }],
+      },
+      uliBaYes: {
+        mood: 'starry',
+        text: 'WAS?! Sie existiert?! 😱🎉 Uli, ich bin so stolz! Trag es gleich als „Bachelorarbeit“ ein, das gibt Extrapunkte!',
+        options: [{ label: 'Ich bin ein Held 🦸', close: true }],
+      },
+      // --- Dinos
+      uliDino: {
+        mood: 'starry',
+        text: () => `🦖 Dino-Fakt: ${pickRandom(DINO_FACTS)}`,
+        options: [
+          { label: '🦕 Noch einer!', next: 'uliDino' },
+          { label: 'Dinos > alles', close: true },
+        ],
+      },
     },
-    menu: [{ label: '🦶 Warum redest du ständig über Füße?', next: 'uliFeet' }],
+    menu: [
+      { label: '🦶 Warum redest du ständig über Füße?', next: 'uliFeet' },
+      { label: '🪄 Die Arbeit war heute nervig …', next: 'uliWork' },
+      { label: '🦖 Erzähl mir was über Dinos!', next: 'uliDino' },
+      { label: '📚 Frag mich nach der Bachelorarbeit', next: 'uliBa' },
+    ],
     lines: [
       { mood: 'wink', text: 'Uli! Schon die Füße hochgelegt heute? 🦶 … rein entspannungstechnisch natürlich.' },
       { mood: 'surprised', text: 'Ich hab gehört, Zehen sind dein Lieblings-Körperteil. Nur ein Gerücht! 👀' },
       { mood: 'question', text: 'Barfuß oder Socken heute? Frag für einen Freund 🧦' },
       { mood: 'wink', text: 'Kleine Quest gefällig? Kannst sie auch mit dem großen Zeh antippen 🦶😏' },
+      { mood: 'calm', text: 'Heute Zauberküche? Ich drück dir die Pfoten, dass alle nett sind 🪄🐾' },
+      { mood: 'cheer', text: 'Schicht überlebt? Dann bist du offiziell ein Zauberer 🧙 (Magdeburgs bester!)' },
+      { mood: 'love', text: 'Grüß Gritt mal von mir! Und trink nen Käffchen mit ihr ☕💛' },
+      { mood: 'wink', text: 'Wie geht’s Max? Hast du ihn heute schon genervt? Wäre schade drum 😈' },
+      { mood: 'question', text: 'Kurze Frage … die Bachelorarbeit. Existiert die schon? 👀📚' },
+      { mood: 'surprised', text: 'Gerücht aus Magdeburg: Ulis Bachelorarbeit wurde zuletzt 2019 gesichtet. Unbestätigt. 🕵️' },
+      { mood: 'starry', text: 'RAWR! 🦖 Das heißt auf Dino: „Du schaffst heute alles“.' },
+      { mood: 'cheer', text: 'Ein T-Rex hätte die Quests heute nicht geschafft. Zu kurze Arme. Du schon! 🦖💪' },
+      { mood: 'wink', text: 'Lieblingsdino? Ich tippe auf alle. Hab ich recht? 🦕' },
+    ],
+    specials: [
+      { id: 'uli-ba-geist', after: 4, mood: 'surprised', button: '👻 Ich hab nichts gesehen',
+        text: 'Uli, ich muss dir was sagen … ich hab heute Nacht einen Geist gesehen. Er hat „Kapitel 1“ geflüstert und ist dann wieder verschwunden. 👻📚' },
+      { id: 'uli-dino-tag', after: 12, mood: 'starry', button: '🦖 RAWR!',
+        text: 'Ich hab beschlossen: Heute ist offiziell Uli-Dino-Tag 🦖🦕 Alle Quests zählen doppelt so laut.' },
+    ],
+    tasks: [
+      { id: 'zauberkueche', cat: 'struktur', name: 'Schicht in der Zauberküche überlebt', icon: '🪄', note: 'jede Schicht zählt', limit: 1,
+        variants: [{ label: 'Überlebt', points: 15 }] },
+      { id: 'bachelorarbeit', cat: 'struktur', name: 'An der Bachelorarbeit gesessen', icon: '📚', note: '25+ min – ja, die gibt’s', limit: 2,
+        variants: [{ label: 'Gesessen', points: 25, decay: 10, min: 15 }] },
+      { id: 'gritt-kaffee', cat: 'soziales', name: 'Käffchen mit Gritt', icon: '☕', note: 'Mama-Zeit', limit: 1,
+        variants: [{ label: 'Getrunken', points: 15 }] },
     ],
     quests: [
+      { id: 'uli-max', cat: 'soziales', icon: '😈', title: 'Max mal so richtig dick aufn Sack gehen', points: 35,
+        text: 'Dein Bruder Max hat es verdient. Nerv ihn heute so richtig – liebevoll natürlich. (Ein bisschen.)' },
+      { id: 'uli-gritt-anruf', cat: 'soziales', icon: '📞', title: 'Gritt anrufen', points: 25,
+        text: 'Ruf Gritt einfach so an. Ohne Grund. Mamas lieben das.' },
+      { id: 'uli-ba-ordner', cat: 'struktur', icon: '📂', title: 'Der Ordner', points: 30, after: 2,
+        text: 'Leg einen Ordner „Bachelorarbeit“ an. Mehr nicht. Er muss nur … existieren.' },
+      { id: 'uli-dino-doku', cat: 'leben', icon: '🦖', title: 'Dino-Doku-Abend', points: 30, after: 3,
+        text: 'Schau eine Dino-Doku. Für die Bildung. Und weil Dinos einfach geil sind.' },
+      { id: 'uli-gritt-kochen', cat: 'soziales', icon: '🍲', title: 'Mit Gritt kochen', points: 45, after: 8,
+        text: 'Koch mit Gritt zusammen – oder lass dir ihr bestes Rezept zeigen.' },
+      { id: 'uli-max-2', cat: 'soziales', icon: '🎭', title: 'Max, die Fortsetzung', points: 40, after: 16,
+        text: 'Max hat sich gerade erholt? Perfekt. Runde zwei. Kreativität wird belohnt 😈' },
+      { id: 'uli-museum', cat: 'leben', icon: '🦕', title: 'Ab ins Museum', points: 50, after: 18,
+        text: 'Besuch ein Naturkundemuseum mit Dino-Skeletten. Magdeburg hat eins! 🦴' },
+      { id: 'uli-gritt-ausflug', cat: 'soziales', icon: '🌳', title: 'Ausflug mit Gritt', points: 55, after: 28,
+        text: 'Mach mit Gritt einen kleinen Ausflug – Spaziergang, Café, irgendwas Schönes.' },
+      { id: 'uli-zauber-urlaub', cat: 'leben', icon: '🏖️', title: 'Zauberküchen-Pause', points: 40, after: 35,
+        text: 'Plan einen freien Tag, an dem du NICHTS mit Arbeit zu tun hast. Kein Handy-Check. Gar nix.' },
+
       { id: 'uli-playlist', cat: 'soziales', icon: '🎧', title: 'Eine vernünftige Playlist', points: 40,
         text: 'Erstelle eine vernünftige Spotify-Playlist: mit Namen, Cover und mindestens 20 Songs, die du wirklich feierst.' },
       { id: 'uli-socken', cat: 'soziales', icon: '🧦', title: 'Socken-Check', points: 25, after: 5,
@@ -260,6 +388,22 @@ export const PROFILES = {
           { label: 'Saiten gecheckt & gestimmt', points: 60 },
           { label: 'Erstes Riff gelernt', points: 100 },
           { label: 'Ein ganzes Lied gespielt 🎸', points: 300 },
+        ],
+      },
+      {
+        id: 'bachelor',
+        cat: 'struktur',
+        icon: '📚',
+        title: 'Die Bachelorarbeit (existiert nicht)',
+        text: 'Es gibt Gerüchte über eine Bachelorarbeit. Niemand hat sie je gesehen. Zeit, sie aus dem Nebel zu holen 👻',
+        note: 'Schritt für Schritt. Jede Etappe zählt – auch die kleinen.',
+        steps: [
+          { label: 'Zugegeben, dass sie existiert 🫣', points: 30 },
+          { label: 'Thema in einem Satz aufgeschrieben', points: 60 },
+          { label: 'Gliederung steht', points: 100 },
+          { label: 'Die erste Seite ist geschrieben', points: 120 },
+          { label: 'Die Hälfte ist geschafft', points: 250 },
+          { label: 'Abgegeben!!! 🎓🦖', points: 600 },
         ],
       },
     ],
