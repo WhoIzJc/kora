@@ -1086,7 +1086,8 @@ a {
   border-radius: 28px 28px 0 0;
   background: linear-gradient(180deg, #2a2420 0%, #1a1d24 55%);
   box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 220, 180, 0.12);
-  transform: translateY(105%);
+  /* + Platz für Koras Bild, das oben aus dem Dialog herausragt */
+  transform: translateY(calc(100% + 140px));
   transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.1);
 }
 
@@ -1766,6 +1767,210 @@ body:not(.is-onboarding) .toast {
   margin-top: -6px;
   font-size: 13px;
   color: #f0c9a8;
+}
+
+/* ---------- Kapselautomat ---------- */
+
+.gacha {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 18px 0 16px;
+}
+
+.gacha-dome {
+  position: relative;
+  width: 230px;
+  height: 210px;
+  border-radius: 50% 50% 20px 20px / 58% 58% 20px 20px;
+  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.04) 60%);
+  border: 4px solid #c9d3e0;
+  border-bottom: 0;
+  overflow: hidden;
+  box-shadow: inset 0 -10px 30px rgb(0 0 0 / 0.35);
+}
+
+.capsule {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--c) 50%, #f4f1ea 50%);
+  box-shadow: inset -4px -5px 8px rgb(0 0 0 / 0.25), inset 3px 3px 6px rgb(255 255 255 / 0.35);
+  transform: rotate(var(--r));
+  animation: capsule-jiggle 4s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.3s);
+}
+
+@keyframes capsule-jiggle {
+  0%,
+  85%,
+  100% {
+    transform: rotate(var(--r));
+  }
+  90% {
+    transform: rotate(var(--r)) translateY(-3px);
+  }
+}
+
+.gacha-shine {
+  position: absolute;
+  top: 14px;
+  left: 30px;
+  width: 40px;
+  height: 90px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.35), transparent);
+  transform: rotate(20deg);
+}
+
+.gacha-body {
+  position: relative;
+  width: 250px;
+  height: 150px;
+  border-radius: 18px 18px 26px 26px;
+  background: linear-gradient(180deg, #e64980, #b02a5f);
+  box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.25), 0 12px 30px rgb(230 73 128 / 0.2);
+}
+
+.gacha-label {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-weight: 900;
+  letter-spacing: 0.25em;
+  color: #ffe3ee;
+}
+
+.gacha-knob {
+  position: absolute;
+  top: 48px;
+  left: 34px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fff, #d9d9e3 60%, #a9a9b8);
+  box-shadow: 0 4px 0 #8a1f4a;
+}
+
+.gacha-knob::after {
+  content: '';
+  position: absolute;
+  top: 26px;
+  left: 6px;
+  right: 6px;
+  height: 12px;
+  border-radius: 6px;
+  background: #b02a5f;
+}
+
+.gacha-slot {
+  position: absolute;
+  right: 30px;
+  bottom: 24px;
+  width: 70px;
+  height: 56px;
+  border-radius: 12px 12px 20px 20px;
+  background: #3a0f22;
+  box-shadow: inset 0 6px 10px rgb(0 0 0 / 0.5);
+}
+
+.gacha-btn {
+  width: 100%;
+  margin-top: 18px;
+  padding: 15px;
+  border: 0;
+  border-radius: 14px;
+  background: #e64980;
+  color: #fff;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.gacha-btn:disabled {
+  opacity: 0.45;
+}
+
+.gacha .slot-soon {
+  margin-top: 8px;
+}
+
+/* ---------- Mehr Quests ---------- */
+
+.catalog-count {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: var(--color);
+  color: #fff;
+  font-size: 12px;
+}
+
+.cat-items {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 14px 14px;
+  list-style: none;
+}
+
+.cat-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #20232b;
+}
+
+.cat-item .q-icon {
+  width: 38px;
+  height: 38px;
+  font-size: 20px;
+}
+
+.cat-item-txt {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cat-item-txt strong {
+  font-size: 15px;
+  color: var(--text);
+}
+
+.cat-item-pts {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color);
+}
+
+.cat-add {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hide-btn {
+  margin-right: auto;
+  opacity: 0.6;
 }
 
 /* ---------- Journal-Kalender ---------- */

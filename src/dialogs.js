@@ -8,10 +8,9 @@
 //              go:    eine Seite öffnen (z. B. '#/sport') und den Dialog schließen
 //              close: Dialog schließen
 //              set:   etwas speichern, Funktion(state)
-import { allTasks, taskFull, variantState } from './tasks.js';
+import { allTasks, taskFull, variantState, taskActive } from './tasks.js';
 import { todayPoints, entriesToday, dayKey } from './store.js';
 import { esc } from './util.js';
-import { activeCategories } from './categories.js';
 
 // Zufällig wählen, aber nie zweimal hintereinander dasselbe
 const lastPick = new Map();
@@ -31,8 +30,7 @@ const backFromExplain = (state) => (state.koraMet ? 'menu' : 'intro3');
 let lastIdea = null;
 function questIdea(state) {
   const today = entriesToday(state);
-  const cats = activeCategories(state).map((c) => c.id);
-  let open = allTasks().filter((t) => !t.journal && !t.hidden && cats.includes(t.cat) && !taskFull(t, today));
+  let open = allTasks().filter((t) => !t.journal && taskActive(state, t) && !taskFull(t, today));
   if (!open.length) return null;
   if (open.length > 1) open = open.filter((t) => t.id !== lastIdea);
   const t = open[Math.floor(Math.random() * open.length)];
@@ -97,6 +95,26 @@ export const DIALOGS = {
         next: 'checkin',
       },
     ],
+  },
+
+  // ---------- Soziales: beim ersten Öffnen ----------
+  socialAsk: {
+    mood: 'question',
+    text: 'Bevor’s losgeht: Hast du auch Lust, Social Media zu machen? Stories, TikToks, Posts – dafür gäbe es dann auch Punkte.',
+    options: [
+      { label: '📱 Ja, ich poste gern', set: (s) => { s.socialMedia = true; }, next: 'socialYes' },
+      { label: '🤝 Nein, lieber im echten Leben', set: (s) => { s.socialMedia = false; }, next: 'socialNo' },
+    ],
+  },
+  socialYes: {
+    mood: 'jump',
+    text: 'Yay, ein Creator! 🎬 Ich hab dir Stories, TikToks und Posts dazugelegt – lange TikToks bringen am meisten. Und die echten Leute vergessen wir trotzdem nicht 😉',
+    options: [{ label: 'Los geht’s!', close: true }],
+  },
+  socialNo: {
+    mood: 'love',
+    text: 'Find ich super! Hier geht’s dann um echte Menschen: Komplimente, alte Freunde anschreiben, Treffen. Du kannst das jederzeit unten auf der Seite ändern.',
+    options: [{ label: 'Alles klar!', close: true }],
   },
 
   // ---------- Daily Offer ----------

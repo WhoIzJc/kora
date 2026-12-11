@@ -161,15 +161,87 @@ export const tasks = [
     cat: 'leben',
     name: 'Foto des Tages',
     icon: '📷',
-    hidden: true,
+    internal: true,
     daily: true,
     variants: [{ label: 'Foto hinzugefügt', points: 5 }],
   },
 
-  // ---------- Soziales (Extra-Skill, muss freigeschaltet werden) ----------
+  // ---------- Soziales ----------
+  {
+    id: 'kompliment',
+    cat: 'soziales',
+    name: 'Kompliment an eine fremde Person',
+    icon: '💐',
+    limit: 2,
+    variants: [{ label: 'Gemacht', points: 10, decay: 5, min: 5 }],
+  },
+  {
+    id: 'freund-schreiben',
+    cat: 'soziales',
+    name: 'Alten Freund angeschrieben',
+    icon: '💌',
+    note: 'jemand, dem du länger nicht geschrieben hast',
+    limit: 2,
+    variants: [{ label: 'Geschrieben', points: 10, decay: 5, min: 5 }],
+  },
+  {
+    id: 'anrufen',
+    cat: 'soziales',
+    name: 'Jemanden angerufen',
+    icon: '📞',
+    limit: 1,
+    variants: [{ label: 'Telefoniert', points: 15 }],
+  },
+  {
+    id: 'treffen',
+    cat: 'soziales',
+    name: 'Mit Freunden getroffen',
+    icon: '🍻',
+    limit: 1,
+    variants: [{ label: 'Getroffen', points: 25 }],
+  },
+  {
+    id: 'helfen',
+    cat: 'soziales',
+    name: 'Jemandem geholfen',
+    icon: '🤝',
+    extra: true,
+    limit: 2,
+    variants: [{ label: 'Geholfen', points: 15, decay: 5, min: 5 }],
+  },
+  {
+    id: 'familie',
+    cat: 'soziales',
+    name: 'Zeit mit Familie',
+    icon: '👨‍👩‍👧',
+    extra: true,
+    daily: true,
+    variants: [{ label: 'Erledigt', points: 15 }],
+  },
+  {
+    id: 'neue-person',
+    cat: 'soziales',
+    name: 'Neue Person kennengelernt',
+    icon: '👋',
+    extra: true,
+    daily: true,
+    variants: [{ label: 'Kennengelernt', points: 20 }],
+  },
+  {
+    id: 'danke',
+    cat: 'soziales',
+    name: 'Ehrlich Danke gesagt',
+    icon: '🙏',
+    extra: true,
+    limit: 3,
+    variants: [{ label: 'Gesagt', points: 5 }],
+  },
+
+  // Social Media – nur sichtbar, wenn man bei Kora "Ja" gesagt hat.
   // TikToks geben bewusst mehr – die sind die meiste Arbeit.
   {
     id: 'story',
+    media: true,
     cat: 'soziales',
     name: 'Story posten',
     icon: '📸',
@@ -178,6 +250,7 @@ export const tasks = [
   },
   {
     id: 'tiktok-kurz',
+    media: true,
     cat: 'soziales',
     name: 'Kurzes TikTok',
     icon: '🎬',
@@ -187,6 +260,7 @@ export const tasks = [
   },
   {
     id: 'tiktok-lang',
+    media: true,
     cat: 'soziales',
     name: 'Längeres TikTok',
     icon: '🎥',
@@ -196,6 +270,7 @@ export const tasks = [
   },
   {
     id: 'post',
+    media: true,
     cat: 'soziales',
     name: 'Beitrag posten',
     icon: '🖼️',
@@ -204,6 +279,88 @@ export const tasks = [
     variants: [{ label: 'Gepostet', points: 15, decay: 5, min: 5 }],
   },
 ];
+
+// ---------- Neue Quests ----------
+// Ohne "extra" sind sie sofort dabei, mit "extra: true" liegen sie unter
+// "Mehr Quests" in der Kategorie und können mit einem Tipp hinzugefügt werden.
+// Punkte orientieren sich an den bestehenden Quests (≈ 1 P pro Minute Aufwand,
+// Mini-Gewohnheiten 5–10 P, große Sachen 20–25 P).
+tasks.push(
+  // Sport
+  { id: 'plank', cat: 'sport', name: 'Plank', icon: '🧱', note: '1 Minute', limit: 3,
+    variants: [{ label: '1 Minute gehalten', points: 10 }] },
+  { id: 'joggen', cat: 'sport', name: 'Joggen', icon: '🏃', extra: true, limit: 1,
+    variants: [{ label: 'Gelaufen', points: 25 }], timer: { minutes: [15, 20, 30, 45], rate: 1.2 } },
+  { id: 'spazieren', cat: 'sport', name: 'Spaziergang', icon: '🚶', note: 'mind. 20 min', extra: true, limit: 2,
+    variants: [{ label: 'Erledigt', points: 12 }] },
+  { id: 'radfahren', cat: 'sport', name: 'Fahrrad fahren', icon: '🚴', extra: true, limit: 1,
+    variants: [{ label: 'Gefahren', points: 25 }], timer: { minutes: [20, 30, 45, 60], rate: 0.9 } },
+  { id: 'dehnen', cat: 'sport', name: 'Dehnen / Yoga', icon: '🧘', note: '10+ min', extra: true, limit: 1,
+    variants: [{ label: 'Erledigt', points: 12 }] },
+  { id: 'klimmzuege', cat: 'sport', name: 'Klimmzüge', icon: '🧗', extra: true,
+    variants: [
+      { label: '5 Stück', points: 10, limit: 5 },
+      { label: 'Muskelversagen', points: 25, decay: 5, min: 5, limit: 5, disables: [0] },
+    ] },
+  { id: 'seilspringen', cat: 'sport', name: 'Seilspringen', icon: '🪢', extra: true, limit: 3,
+    variants: [{ label: '100 Sprünge', points: 10 }] },
+
+  // Struktur
+  { id: 'waesche', cat: 'struktur', name: 'Wäsche', icon: '🧺',
+    variants: [
+      { label: 'Gewaschen', points: 8, limit: 1 },
+      { label: 'Aufgehängt', points: 8, limit: 1 },
+      { label: 'Zusammengelegt', points: 10, limit: 1 },
+    ] },
+  { id: 'bett', cat: 'struktur', name: 'Bett gemacht', icon: '🛌', extra: true, daily: true,
+    variants: [{ label: 'Erledigt', points: 5 }] },
+  { id: 'bad', cat: 'struktur', name: 'Bad putzen', icon: '🛁', extra: true, limit: 1,
+    variants: [{ label: 'Erledigt', points: 25 }], timer: { minutes: [15, 20, 30], rate: 1.1 } },
+  { id: 'fenster', cat: 'struktur', name: 'Fenster putzen', icon: '🪟', extra: true, limit: 1,
+    variants: [{ label: 'Erledigt', points: 20 }] },
+  { id: 'einkaufen', cat: 'struktur', name: 'Einkaufen', icon: '🛒', extra: true, limit: 1,
+    variants: [{ label: 'Erledigt', points: 15 }] },
+  { id: 'pflanzen', cat: 'struktur', name: 'Pflanzen gegossen', icon: '🪴', extra: true, daily: true,
+    variants: [{ label: 'Gegossen', points: 5 }] },
+  { id: 'kuehlschrank', cat: 'struktur', name: 'Kühlschrank ausmisten', icon: '🧊', extra: true, limit: 1,
+    variants: [{ label: 'Erledigt', points: 15 }] },
+
+  // Leben & Gesundheit
+  { id: 'wasser', cat: 'leben', name: 'Genug Wasser getrunken', icon: '💧', note: 'ca. 2 Liter', daily: true,
+    variants: [{ label: 'Geschafft', points: 8 }] },
+  { id: 'frueh-schlafen', cat: 'leben', name: 'Vor 23 Uhr im Bett', icon: '🌙', extra: true, daily: true,
+    variants: [{ label: 'Geschafft', points: 10 }] },
+  { id: 'lesen', cat: 'leben', name: 'Gelesen', icon: '📖', note: '15+ min', extra: true, limit: 2,
+    variants: [{ label: 'Erledigt', points: 10, decay: 5, min: 5 }] },
+  { id: 'meditation', cat: 'leben', name: 'Meditiert', icon: '🫧', note: '5+ min', extra: true, daily: true,
+    variants: [{ label: 'Erledigt', points: 10 }] },
+  { id: 'handyfrei', cat: 'leben', name: 'Kein Handy vorm Schlafen', icon: '📵', note: '30 min vorher', extra: true, daily: true,
+    variants: [{ label: 'Geschafft', points: 10 }] },
+  { id: 'zahnseide', cat: 'leben', name: 'Zahnseide', icon: '🦷', extra: true, daily: true,
+    variants: [{ label: 'Erledigt', points: 5 }] },
+  { id: 'draussen', cat: 'leben', name: 'Draußen gewesen', icon: '☀️', note: 'frische Luft', extra: true, daily: true,
+    variants: [{ label: 'Erledigt', points: 8 }] }
+);
+
+// Ist die Quest bei dieser Person gerade aktiv (sichtbar)?
+//   internal: nie als Karte (z. B. Foto des Tages)
+//   media:    nur mit Social Media
+//   taskPrefs: { id: 'on' | 'off' } – selbst hinzugefügt / ausgeblendet
+export function taskActive(state, task) {
+  if (task.internal) return false;
+  if (task.media && state.socialMedia !== true) return false;
+  if (task.custom) return true;
+  const pref = state.taskPrefs?.[task.id];
+  if (pref) return pref === 'on';
+  return !task.extra;
+}
+
+// Quests einer Kategorie, die man noch hinzufügen kann
+export function catalogTasks(state, cat) {
+  return allTasks().filter(
+    (t) => t.cat === cat && !t.internal && !t.custom && !(t.media && state.socialMedia !== true) && !taskActive(state, t)
+  );
+}
 
 // Eigene Quests (vom Handy aus hinzugefügt) – werden beim Laden gesetzt
 let customTasks = [];

@@ -28,7 +28,8 @@ function defaults() {
   return {
     name: '', // Spielername (aus dem Start-Menü)
     tokens: 0, // Tokens: 1 pro verdientem Punkt, aber ausgebbar (Slot Machine) – Punkte bleiben fürs Level
-    skills: [], // freigeschaltete Extra-Skills, z. B. ['soziales']
+    socialMedia: null, // null = Kora hat noch nicht gefragt · true/false = Antwort
+    taskPrefs: {}, // { questId: 'on' | 'off' } – Quests hinzugefügt / ausgeblendet
     photoDays: [], // Tage mit Foto des Tages (Bilder selbst liegen in IndexedDB, siehe photos.js)
     interests: [], // z. B. ['musik', 'natur'] – für die Daily Offers
     offers: null, // heutige Daily Offers { day, number, revealed, rerolled, items: [{ id, status, why }] }
@@ -58,7 +59,10 @@ export function loadState() {
   }
   // Wer schon vor den Tokens gespielt hat, bekommt seine bisherigen Punkte als Start-Tokens
   if (saved && saved.tokens === undefined) state.tokens = state.totalPoints || 0;
-  if (!Array.isArray(state.skills)) state.skills = [];
+  // Wer den alten Skill "Soziales" freigeschaltet hatte, wollte Social Media
+  if (state.socialMedia == null && Array.isArray(saved?.skills) && saved.skills.includes('soziales')) state.socialMedia = true;
+  delete state.skills;
+  if (!state.taskPrefs || typeof state.taskPrefs !== 'object') state.taskPrefs = {};
   if (!Array.isArray(state.photoDays)) state.photoDays = [];
   if (!state.history || typeof state.history !== 'object') state.history = {};
   if (!Array.isArray(state.entries)) state.entries = [];

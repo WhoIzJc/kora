@@ -1,5 +1,5 @@
 import { categories, activeCategories } from './categories.js';
-import { tabBar, questsView, slotsView, profileView } from './views.js';
+import { tabBar, questsView, capsulesView, profileView } from './views.js';
 import { journalTab, cal, shiftMonth } from './journal.js';
 import { savePhoto, deletePhoto, shrinkImage, hydratePhotos, forgetPhotoUrl } from './photos.js';
 import { taskById, timerPoints, taskFull, variantState } from './tasks.js';
@@ -103,7 +103,7 @@ function render() {
   if (ensureOffers(state)) saveState(state); // neuer Tag → neue Angebote
   const id = location.hash.replace('#/', '');
   const category = activeCategories(state).find((c) => c.id === id);
-  const pages = { quests: questsView, journal: journalTab, slots: slotsView, profil: profileView };
+  const pages = { quests: questsView, journal: journalTab, kapseln: capsulesView, profil: profileView };
   let tab = 'home';
   if (category) {
     app.innerHTML = categoryView(state, category);
@@ -117,6 +117,10 @@ function render() {
   nav.innerHTML = tabBar(tab);
   revealing = false;
   hydratePhotos(app);
+  // Soziales zum ersten Mal geöffnet → Kora fragt nach Social Media
+  if (category?.id === 'soziales' && state.socialMedia == null && !dialogEl.classList.contains('is-open')) {
+    setTimeout(() => openDialog('socialAsk'), 350);
+  }
 }
 
 // ---------- Foto des Tages ----------
@@ -516,24 +520,22 @@ app.addEventListener('click', (e) => {
     case 'photo-delete':
       removePhoto();
       break;
-    case 'skill-unlock': {
-      const c = categories.find((x) => x.id === btn.dataset.skill);
-      if (!c || state.skills.includes(c.id)) return;
-      state.skills.push(c.id);
+    case 'task-hide': {
+      if (!task) return;
+      state.taskPrefs[task.id] = 'off';
       saveState(state);
-      location.hash = `#/${c.id}`;
-      showToast(`<strong>Skill freigeschaltet!</strong> ${c.icon} ${c.name} ist jetzt dabei`, { mood: 'starry' });
+      render();
+      showToast(`<strong>${esc(task.name)}</strong> ausgeblendet – unter „Mehr Quests“ holst du sie zurück`, { mood: 'wink' });
       break;
     }
-    case 'skill-hide': {
-      const c = categories.find((x) => x.id === btn.dataset.skill);
-      if (!c || !confirm(`Skill „${c.name}“ ausblenden? Deine Punkte bleiben, du kannst ihn jederzeit wieder freischalten.`)) return;
-      state.skills = state.skills.filter((s) => s !== c.id);
+    case 'task-show': {
+      if (!task) return;
+      state.taskPrefs[task.id] = 'on';
       saveState(state);
-      location.hash = '#/quests';
+      render();
+      showToast(`<strong>Neue Quest!</strong> ${esc(task.icon)} ${esc(task.name)} ist jetzt dabei`, { mood: 'cheer' });
       break;
-    }
-    case 'edit-profile': {
+    }    case 'edit-profile': {
       resetOnboarding(state, 1);
       editingProfile = true;
       render();

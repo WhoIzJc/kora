@@ -1,6 +1,6 @@
-// Tab-Seiten: Quests, Slots, Profil + die Leiste unten
-import { activeCategories, lockedSkills } from './categories.js';
-import { allTasks } from './tasks.js';
+// Tab-Seiten: Quests, Kapseln, Profil + die Leiste unten
+import { activeCategories } from './categories.js';
+import { allTasks, taskActive } from './tasks.js';
 import { dayPoints, entriesToday } from './store.js';
 import { renderProfile } from './profile.js';
 import { koraBubble, koraImg } from './kora.js';
@@ -10,7 +10,7 @@ export const TABS = [
   { id: 'home', href: '#/', icon: '🏠', label: 'Start' },
   { id: 'quests', href: '#/quests', icon: '⚔️', label: 'Quests' },
   { id: 'journal', href: '#/journal', icon: '📓', label: 'Journal' },
-  { id: 'slots', href: '#/slots', icon: '🎰', label: 'Slots' },
+  { id: 'kapseln', href: '#/kapseln', icon: '🫧', label: 'Kapseln' },
   { id: 'profil', href: '#/profil', icon: '👤', label: 'Profil' },
 ];
 
@@ -36,7 +36,7 @@ export function questsView(state) {
   const doneToday = entriesToday(state);
   const cards = activeCategories(state)
     .map((c) => {
-      const list = allTasks().filter((t) => t.cat === c.id && !t.hidden);
+      const list = allTasks().filter((t) => t.cat === c.id && taskActive(state, t));
       const touched = list.filter((t) => doneToday.some((e) => e.task === t.id)).length;
       const share = Math.min(today[c.id] / state.dailyGoal, 1) * 100;
       return `
@@ -54,23 +54,6 @@ export function questsView(state) {
     })
     .join('');
 
-  const locked = lockedSkills(state)
-    .map(
-      (c) => `
-      <section class="skill-lock" style="--color:${c.color}">
-        <span class="skill-badge">Neuer Skill</span>
-        <div class="skill-row">
-          <span class="qcat-icon">${c.icon}</span>
-          <div>
-            <h3>${c.name}</h3>
-            <p>${c.pitch}</p>
-          </div>
-        </div>
-        <button class="skill-btn" data-action="skill-unlock" data-skill="${c.id}">🔓 Freischalten</button>
-      </section>`
-    )
-    .join('');
-
   return `
     <div class="tab-page">
       <header class="tab-head">
@@ -78,21 +61,31 @@ export function questsView(state) {
         <span class="tab-sub">Heute schon ${Object.values(today).reduce((a, b) => a + b, 0)} von ${state.dailyGoal} Punkten</span>
       </header>
       <ul class="qcats">${cards}</ul>
-      ${locked ? `<h2 class="section-title section-gap">Extra-Skills</h2>${locked}` : ''}
     </div>`;
 }
 
-// ---------- Slots (kommt später) ----------
+// ---------- Kapselautomat (kommt später) ----------
 
-export const SPIN_COST = 50; // vorläufig – wird mit den Bildern zusammen gebalanced
+export const CAPSULE_COST = 50; // vorläufig – wird mit den Bildern zusammen gebalanced
+const CAPSULE_COLORS = ['#ff6b35', '#3d8bfd', '#2ec27e', '#e64980', '#f2c14e', '#a77bff', '#4fd1c5', '#ff8fab', '#ffd166'];
 
-export function slotsView(state) {
-  const reels = ['?', '?', '?'].map((r, i) => `<span class="reel" style="--i:${i}">${r}</span>`).join('');
+export function capsulesView(state) {
+  // Kapseln im Glas: feste Positionen, damit es bei jedem Zeichnen gleich aussieht
+  const spots = [
+    [18, 70], [38, 74], [60, 72], [80, 68], [28, 54], [50, 56], [71, 52], [16, 38], [40, 36],
+    [62, 38], [83, 42], [30, 20], [52, 22], [72, 24],
+  ];
+  const caps = spots
+    .map(([x, y], i) => {
+      const c = CAPSULE_COLORS[i % CAPSULE_COLORS.length];
+      return `<span class="capsule" style="--x:${x}%; --y:${y}%; --c:${c}; --r:${(i * 47) % 360}deg; --i:${i}"></span>`;
+    })
+    .join('');
   return `
     <div class="tab-page">
       <header class="tab-head">
-        <h1 class="page-title">Slot Machine</h1>
-        <span class="tab-sub">Lustige Bilder gewinnen – mit deinen Tokens</span>
+        <h1 class="page-title">Kapselautomat</h1>
+        <span class="tab-sub">Lustige Bilder sammeln – mit deinen Tokens</span>
       </header>
       <section class="token-card">
         <span class="token-coin" aria-hidden="true">🪙</span>
@@ -101,17 +94,21 @@ export function slotsView(state) {
           <span class="token-label">Tokens</span>
         </div>
       </section>
-      <section class="slot">
-        <div class="slot-top">KORA SLOTS</div>
-        <div class="reels">${reels}</div>
-        <button class="slot-spin" disabled>Drehen · ${SPIN_COST} 🪙</button>
+      <section class="gacha">
+        <div class="gacha-dome">${caps}<span class="gacha-shine"></span></div>
+        <div class="gacha-body">
+          <span class="gacha-label">KORA</span>
+          <span class="gacha-knob" aria-hidden="true"></span>
+          <span class="gacha-slot" aria-hidden="true"></span>
+        </div>
+        <button class="gacha-btn" disabled>Kapsel ziehen · ${CAPSULE_COST} 🪙</button>
         <span class="slot-soon">Bald verfügbar</span>
       </section>
-      ${koraBubble({ mood: 'wink', text: 'Hier baue ich gerade etwas Lustiges auf 🎰 Sammle schon mal Tokens – für jeden Punkt bekommst du einen!' }, true)}
+      ${koraBubble({ mood: 'wink', text: 'Hier baue ich gerade etwas Lustiges auf 🫧 Sammle schon mal Tokens – für jeden Punkt bekommst du einen!' }, true)}
       <section class="info-card">
         <h3>Punkte oder Tokens?</h3>
         <p><strong>Punkte</strong> bleiben für immer – sie zählen für Level, Rang und Stats.</p>
-        <p><strong>Tokens</strong> bekommst du genauso viele dazu. Die darfst du aber ausgeben: hier in der Slot Machine. Deine Punkte verlierst du dabei nie.</p>
+        <p><strong>Tokens</strong> bekommst du genauso viele dazu. Die darfst du aber ausgeben: hier am Kapselautomaten. Deine Punkte verlierst du dabei nie.</p>
       </section>
     </div>`;
 }

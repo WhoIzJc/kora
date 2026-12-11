@@ -1,6 +1,6 @@
 // Kategorie-Seite mit den Quests
 import { categories } from './categories.js';
-import { allTasks, taskById, timerPoints, taskFull, variantState } from './tasks.js';
+import { allTasks, taskById, timerPoints, taskFull, variantState, taskActive, catalogTasks } from './tasks.js';
 import { entriesToday, dayPoints, timerRemaining, formatMs } from './store.js';
 import { koraBubble, koraTips } from './kora.js';
 import { esc } from './util.js';
@@ -129,7 +129,7 @@ function questHead(task, meta, badge) {
 function cardFooter(task, canUndo) {
   const del = task.custom
     ? `<button class="undo-btn del-btn" data-action="custom-delete" data-task="${task.id}">Quest entfernen</button>`
-    : '';
+    : `<button class="undo-btn hide-btn" data-action="task-hide" data-task="${task.id}">Ausblenden</button>`;
   const undo = canUndo
     ? `<button class="undo-btn" data-action="undo-last" data-task="${task.id}">↶ Zurücknehmen</button>`
     : '';
@@ -195,12 +195,14 @@ function addForm(category) {
 
 export function categoryView(state, category) {
   const today = entriesToday(state);
-  const catTasks = allTasks().filter((t) => t.cat === category.id && !t.hidden);
+  const catTasks = allTasks().filter((t) => t.cat === category.id && taskActive(state, t));
   const list = catTasks
     .map((t) => (t.journal ? journalCard(state, t, today) : taskCard(state, t, today)))
     .join('');
 
   const touched = catTasks.filter((t) => today.some((e) => e.task === t.id)).length;
+  const rawTip = koraTips[category.id];
+  const tip = typeof rawTip === 'function' ? rawTip(state) : rawTip;
   const pts = dayPoints(state)[category.id];
   const share = Math.min(pts / state.dailyGoal, 1) * 100;
 
@@ -243,16 +245,45 @@ export function categoryView(state, category) {
         </div>
         <div class="cat-bar" aria-hidden="true"><span style="width:${share}%"></span></div>
       </header>
-      ${koraTips[category.id] ? koraBubble(koraTips[category.id], true) : ''}
+      ${tip ? koraBubble(tip, true) : ''}
       <ul class="quests">${list}</ul>
+      ${list ? '' : '<p class="j-empty">Alle Quests ausgeblendet – füg unten welche hinzu.</p>'}
+      ${catalog(state, category)}
       ${addForm(category)}
       ${doneList}
       ${
-        category.optional
-          ? `<button class="link-btn skill-hide" data-action="skill-hide" data-skill="${category.id}">Skill „${category.name}“ ausblenden</button>`
+        category.id === 'soziales' && state.socialMedia != null
+          ? `<button class="link-btn skill-hide" data-dialog="socialAsk">📱 Social Media: ${state.socialMedia ? 'an' : 'aus'} · ändern</button>`
           : ''
       }
     </div>`;
+}
+
+// Quests, die man noch hinzufügen kann (neue Extras + selbst ausgeblendete)
+function catalog(state, category) {
+  const list = catalogTasks(state, category.id);
+  if (!list.length) return '';
+  const items = list
+    .map((t) => {
+      const best = Math.max(...t.variants.map((v) => v.points));
+      const wasHidden = state.taskPrefs[t.id] === 'off';
+      return `
+        <li class="cat-item">
+          <span class="q-icon" aria-hidden="true">${esc(t.icon)}</span>
+          <span class="cat-item-txt">
+            <strong>${esc(t.name)}</strong>
+            <span>${[t.note, wasHidden ? 'ausgeblendet' : 'neu'].filter(Boolean).map(esc).join(' · ')}</span>
+          </span>
+          <span class="cat-item-pts">+${best}</span>
+          <button class="cat-add" data-action="task-show" data-task="${t.id}" aria-label="${esc(t.name)} hinzufügen">＋</button>
+        </li>`;
+    })
+    .join('');
+  return `
+    <details class="add-quest catalog">
+      <summary>✨ Mehr Quests <span class="catalog-count">${list.length}</span></summary>
+      <ul class="cat-items">${items}</ul>
+    </details>`;
 }
 
 

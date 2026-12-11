@@ -9,26 +9,15 @@
 //             Sport     ~30 P/Tag  →  27.000
 //             Struktur  ~45 P/Tag  →  40.000
 //             Leben     ~42 P/Tag  →  38.000
-//             Soziales  ~30 P/Tag  →  27.000
+//             Soziales  ~25 P/Tag  →  22.000  (mit Social Media eher mehr)
 export const categories = [
   { id: 'sport', name: 'Sport', short: 'Sport', icon: '🏋️', color: '#ff6b35', statMax: 27000 },
   { id: 'struktur', name: 'Struktur', short: 'Struktur', icon: '🏠', color: '#3d8bfd', statMax: 40000 },
   { id: 'leben', name: 'Leben & Gesundheit', short: 'Leben', icon: '🌿', color: '#2ec27e', statMax: 38000 },
-  {
-    id: 'soziales',
-    name: 'Soziales',
-    short: 'Social',
-    icon: '📱',
-    color: '#e64980',
-    statMax: 27000,
-    optional: true,
-    pitch: 'Für Content Creator & Influencer: Stories, TikToks und Posts bringen Punkte.',
-  },
+  { id: 'soziales', name: 'Soziales', short: 'Social', icon: '🫂', color: '#e64980', statMax: 22000 },
 ];
 
-// Kategorien, die diese Person gerade nutzt (Extra-Skills nur, wenn freigeschaltet)
-export function activeCategories(state) {
-  return categories.filter((c) => !c.optional || state.skills?.includes(c.id));
+// (früher gab es freischaltbare Kategorien – jetzt sind alle immer da)
+export function activeCategories() {
+  return categories;
 }
-
-export const lockedSkills = (state) => categories.filter((c) => c.optional && !state.skills?.includes(c.id));

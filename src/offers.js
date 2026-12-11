@@ -207,7 +207,8 @@ function recentIds(state) {
 export function generateOffers(state, exclude = []) {
   const rnd = seedFrom(`${dayKey()}|${state.name}|${state.offers?.rerolled ? 'r' : ''}`);
   const recent = recentIds(state);
-  return categories.filter((c) => !c.optional).map((c) => {
+  // Ein Angebot pro Kategorie, für die es Angebote gibt (Sport, Struktur, Leben)
+  return categories.filter((c) => OFFERS.some((o) => o.cat === c.id)).map((c) => {
     const pool = OFFERS.filter((o) => o.cat === c.id && !exclude.includes(o.id)).map((o) => ({ o, ...score(state, o, recent) }));
     const total = pool.reduce((a, p) => a + p.s, 0);
     let r = rnd() * total;
