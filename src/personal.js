@@ -1,0 +1,147 @@
+// Main Quests, persönliche Einmal-Quests und die Einstellungen
+import { categories } from './categories.js';
+import { mainQuests, availableQuests, lockedQuestCount, avatarHtml, profileFor } from './profiles.js';
+import { GOALS } from './onboarding.js';
+import { esc } from './util.js';
+
+const fmt = (n) => n.toLocaleString('de-DE');
+const catOf = (id) => categories.find((c) => c.id === id) || categories[0];
+
+function mainCard(state, m) {
+  const done = state.mainDone[m.id] || 0;
+  const total = m.steps.reduce((a, s) => a + s.points, 0);
+  const earned = m.steps.slice(0, done).reduce((a, s) => a + s.points, 0);
+  const finished = done >= m.steps.length;
+  const steps = m.steps
+    .map((s, i) => {
+      const state_ = i < done ? 'is-done' : i === done ? 'is-next' : '';
+      return `
+        <li class="main-step ${state_}">
+          <span class="main-dot">${i < done ? '✓' : i + 1}</span>
+          <span class="main-step-label">${esc(s.label)}</span>
+          ${
+            i === done
+              ? `<button class="main-go" data-action="main-step" data-main="${m.id}">+${fmt(s.points)}</button>`
+              : `<span class="main-step-pts">+${fmt(s.points)}</span>`
+          }
+        </li>`;
+    })
+    .join('');
+  return `
+    <section class="main-quest ${finished ? 'is-finished' : ''}" style="--color:${catOf(m.cat).color}">
+      <span class="main-badge">★ Main Quest</span>
+      <div class="main-head">
+        <span class="main-icon" aria-hidden="true">${m.icon}</span>
+        <div>
+          <h3>${esc(m.title)}</h3>
+          <p>${esc(m.text)}</p>
+        </div>
+      </div>
+      ${m.note ? `<p class="main-note">${esc(m.note)}</p>` : ''}
+      <div class="main-bar"><i style="width:${(earned / total) * 100}%"></i></div>
+      <span class="main-sum">${fmt(earned)} / ${fmt(total)} P · Etappe ${Math.min(done + 1, m.steps.length)} von ${m.steps.length}</span>
+      ${finished ? '<p class="main-win">🏆 Geschafft! Legendär.</p>' : `<ol class="main-steps">${steps}</ol>`}
+    </section>`;
+}
+
+function questRow(q) {
+  const c = catOf(q.cat);
+  return `
+    <li class="pq" style="--color:${c.color}">
+      <span class="q-icon" aria-hidden="true">${q.icon}</span>
+      <span class="pq-txt">
+        <strong>${esc(q.title)}</strong>
+        <span>${esc(q.text)}</span>
+        <em>${c.icon} ${c.short}</em>
+      </span>
+      <button class="pq-done" data-action="quest-done" data-quest="${q.id}">✓<span>+${q.points}</span></button>
+    </li>`;
+}
+
+// Oben im Quests-Tab
+export function personalSection(state) {
+  const mains = mainQuests(state).map((m) => mainCard(state, m)).join('');
+  const open = availableQuests(state);
+  const locked = lockedQuestCount(state);
+  const list = open.length
+    ? `<ul class="pqs">${open.map(questRow).join('')}</ul>`
+    : '<p class="j-empty">Alles erledigt – neue Quests kommen mit der Zeit 🌱</p>';
+  return `
+    ${mains}
+    <h2 class="section-title">🎯 Für dich</h2>
+    <p class="pq-hint">Bleiben, bis du sie geschafft hast – und bringen extra viele Punkte.</p>
+    ${list}
+    ${locked ? `<p class="pq-locked">🔒 ${locked} weitere ${locked === 1 ? 'Quest schaltet' : 'Quests schalten'} sich frei, je öfter du spielst</p>` : ''}
+    <h2 class="section-title section-gap">Täglich</h2>`;
+}
+
+// ---------- Einstellungen ----------
+
+export function settingsView(state) {
+  const p = profileFor(state);
+  const goals = GOALS.map(
+    (g) =>
+      `<button class="set-chip ${state.dailyGoal === g.points ? 'is-on' : ''}" data-action="settings-goal" data-goal="${g.points}">${g.points}<span>${g.title}</span></button>`
+  ).join('');
+  const social = [
+    [true, '📱 An'],
+    [false, '🤝 Aus'],
+  ]
+    .map(
+      ([v, l]) =>
+        `<button class="set-chip ${state.socialMedia === v ? 'is-on' : ''}" data-action="settings-social" data-on="${v}">${l}</button>`
+    )
+    .join('');
+  const hasOwn = Boolean(state.avatarData);
+  return `
+    <div class="tab-page settings">
+      <a class="back" href="#/profil">‹ Profil</a>
+      <h1 class="page-title">Einstellungen</h1>
+
+      <section class="set-card set-avatar">
+        ${avatarHtml(state, 112)}
+        <div class="set-avatar-btns">
+          <label class="set-btn">📷 Foto wählen<input type="file" accept="image/*" data-avatar-input hidden /></label>
+          ${hasOwn || state.avatarOff ? `<button class="set-btn is-quiet" data-action="avatar-reset">${p?.avatar ? '↺ Standardbild' : '✕ Entfernen'}</button>` : ''}
+          ${!hasOwn && !state.avatarOff && p?.avatar ? '<button class="set-btn is-quiet" data-action="avatar-off">✕ Kein Bild</button>' : ''}
+        </div>
+      </section>
+
+      <section class="set-card">
+        <h3>Name</h3>
+        <div class="set-row">
+          <input class="ob-input set-input" data-settings-name maxlength="20" value="${esc(state.name)}" autocomplete="given-name" />
+          <button class="set-btn" data-action="settings-name">Speichern</button>
+        </div>
+      </section>
+
+      <section class="set-card">
+        <h3>Tagesziel</h3>
+        <div class="set-chips">${goals}</div>
+      </section>
+
+      <section class="set-card">
+        <h3>Social Media</h3>
+        <p>Stories, TikToks & Posts als Quests bei Soziales</p>
+        <div class="set-chips">${social}</div>
+      </section>
+
+      <section class="set-card">
+        <h3>Interessen</h3>
+        <p>Daraus baut Kora deine Daily Offers.</p>
+        <button class="set-btn" data-action="edit-interests">🎯 Interessen ändern</button>
+      </section>
+
+      <section class="set-card">
+        <h3>Datensicherung</h3>
+        <p>Alles ist nur auf diesem Handy gespeichert. Mach ab und zu eine Sicherung – z. B. in „Dateien“ oder per AirDrop. (Fotos sind nicht enthalten.)</p>
+        <div class="data-actions">
+          <button class="opt" data-action="backup-export"><span class="opt-label">💾 Sicherung erstellen</span></button>
+          <label class="opt data-import">
+            <span class="opt-label">📂 Sicherung laden</span>
+            <input type="file" accept="application/json,.json" data-backup-import hidden />
+          </label>
+        </div>
+      </section>
+    </div>`;
+}

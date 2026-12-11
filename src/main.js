@@ -28,6 +28,8 @@ import { esc, newId } from './util.js';
 import { ob, onboardingView, resetOnboarding, ONBOARDING_LAST, EDIT_LAST } from './onboarding.js';
 import { ensureOffers, generateOffers, logDecision, offerById } from './offers.js';
 import { offerCard } from './offer-card.js';
+import { settingsView } from './personal.js';
+import { PROFILES, profileFor, mainQuests, oneTimeQuests } from './profiles.js';
 
 let revealing = false; // Aufdeck-Animation nur einmal abspielen
 
@@ -103,20 +105,34 @@ function render() {
   if (ensureOffers(state)) saveState(state); // neuer Tag → neue Angebote
   const id = location.hash.replace('#/', '');
   const category = activeCategories(state).find((c) => c.id === id);
-  const pages = { quests: questsView, journal: journalTab, kapseln: capsulesView, profil: profileView };
+  const pages = { quests: questsView, journal: journalTab, kapseln: capsulesView, profil: profileView, einstellungen: settingsView };
   let tab = 'home';
   if (category) {
     app.innerHTML = categoryView(state, category);
     tab = 'quests';
   } else if (pages[id]) {
     app.innerHTML = pages[id](state);
-    tab = id;
+    tab = id === 'einstellungen' ? 'profil' : id;
   } else {
     app.innerHTML = homeView(state);
   }
-  nav.innerHTML = tabBar(tab);
+  nav.innerHTML = tabBar(tab, state);
   revealing = false;
   hydratePhotos(app);
+  // Persönliche Begrüßung von Kora – einmal pro Profil, auf der Startseite
+  const profile = profileFor(state);
+  const key = state.name.trim().toLowerCase();
+  if (tab === 'home' && profile?.intro && !state.introsSeen.includes(key) && !dialogEl.classList.contains('is-open')) {
+    // Erst merken, wenn der Dialog wirklich aufgeht (falls die App vorher neu lädt)
+    setTimeout(() => {
+      const s = loadState();
+      if (s.introsSeen.includes(key) || dialogEl.classList.contains('is-open') || location.hash.replace('#/', '')) return;
+      s.introsSeen.push(key);
+      saveState(s);
+      openDialog(profile.intro);
+    }, 600);
+    return;
+  }
   // Soziales zum ersten Mal geöffnet → Kora fragt nach Social Media
   if (category?.id === 'soziales' && state.socialMedia == null && !dialogEl.classList.contains('is-open')) {
     setTimeout(() => openDialog('socialAsk'), 350);
@@ -159,6 +175,30 @@ async function removePhoto() {
   if (entry) removeEntry(state, entry.id);
   else saveState(state);
   render();
+}
+
+// ---------- Eigenes Profilbild ----------
+
+// Quadratisch zuschneiden, auf 256 px verkleinern, als kleine Daten-URL speichern
+async function setAvatar(input) {
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+  try {
+    const bmp = await createImageBitmap(file);
+    const side = Math.min(bmp.width, bmp.height);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 256;
+    canvas.getContext('2d').drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 256, 256);
+    const state = loadState();
+    state.avatarData = canvas.toDataURL('image/jpeg', 0.82);
+    state.avatarOff = false;
+    saveState(state);
+    render();
+    showToast('<strong>Neues Profilbild!</strong> Steht dir 😍', { mood: 'love' });
+  } catch {
+    showToast('Das Bild konnte nicht geladen werden 😕', { mood: 'sad' });
+  }
 }
 
 // ---------- Daily Offer ----------
@@ -249,7 +289,7 @@ function award(state, data) {
       mood: 'starry',
     });
   } else {
-    const r = koraReaction(entry.id);
+    const r = koraReaction(entry.id, state);
     showToast(`<strong>${r.text}</strong> +${entry.points} P · ${esc(entry.label)}`, {
       entryId: entry.id,
       mood: r.mood,
@@ -336,10 +376,14 @@ toast.addEventListener('click', (e) => {
 
 function onboardingClick(btn) {
   switch (btn.dataset.ob) {
-    case 'name':
+    case 'name': {
       ob.name = btn.dataset.name;
       ob.custom = false;
+      // Bekannte Person → passende Interessen schon vorauswählen
+      const p = PROFILES[ob.name.toLowerCase()];
+      if (p?.interests && !ob.editing && !ob.interests.length) ob.interests = [...p.interests];
       break;
+    }
     case 'custom':
       if (!ob.custom) ob.name = '';
       ob.custom = true;
@@ -380,6 +424,8 @@ function onboardingClick(btn) {
         state.offers.items = generateOffers(state);
       }
       state.koraMet = true; // Kora hat sich im Start-Menü vorgestellt
+      const prof = profileFor(state);
+      if (wasNew && prof && prof.socialMedia != null && state.socialMedia == null) state.socialMedia = prof.socialMedia;
       saveState(state);
       editingProfile = false;
       if (wasNew) location.hash = '#/';
@@ -535,7 +581,61 @@ app.addEventListener('click', (e) => {
       render();
       showToast(`<strong>Neue Quest!</strong> ${esc(task.icon)} ${esc(task.name)} ist jetzt dabei`, { mood: 'cheer' });
       break;
-    }    case 'edit-profile': {
+    }
+    case 'quest-done': {
+      const q = oneTimeQuests(state).find((x) => x.id === btn.dataset.quest);
+      if (!q || state.questDone[q.id]) return;
+      state.questDone[q.id] = dayKey();
+      award(state, { task: `quest:${q.id}`, cat: q.cat, variant: 0, label: q.title, points: q.points });
+      break;
+    }
+    case 'main-step': {
+      const m = mainQuests(state).find((x) => x.id === btn.dataset.main);
+      if (!m) return;
+      const i = state.mainDone[m.id] || 0;
+      const step = m.steps[i];
+      if (!step) return;
+      const last = i === m.steps.length - 1;
+      if (!confirm(last ? `Wirklich geschafft: „${step.label}“? 🏆` : `Etappe geschafft: „${step.label}“?`)) return;
+      state.mainDone[m.id] = i + 1;
+      award(state, { task: `main:${m.id}:${i}`, cat: m.cat, variant: 0, label: `${m.title} · ${step.label}`, points: step.points });
+      break;
+    }
+    case 'settings-name': {
+      const input = app.querySelector('[data-settings-name]');
+      const name = (input?.value || '').trim().slice(0, 20);
+      if (!name) return input?.focus();
+      state.name = name;
+      saveState(state);
+      render();
+      showToast(`<strong>Gespeichert!</strong> Hallo ${esc(name)} 👋`, { mood: 'wink' });
+      break;
+    }
+    case 'settings-goal':
+      state.dailyGoal = Number(btn.dataset.goal);
+      saveState(state);
+      render();
+      break;
+    case 'settings-social':
+      state.socialMedia = btn.dataset.on === 'true';
+      saveState(state);
+      render();
+      break;
+    case 'avatar-reset':
+      state.avatarData = null;
+      state.avatarOff = false;
+      saveState(state);
+      render();
+      break;
+    case 'avatar-off':
+      state.avatarData = null;
+      state.avatarOff = true;
+      saveState(state);
+      render();
+      break;
+    case 'edit-interests':
+      DIALOG_ACTIONS['edit-interests']();
+      break;    case 'edit-profile': {
       resetOnboarding(state, 1);
       editingProfile = true;
       render();
@@ -603,6 +703,7 @@ app.addEventListener('keydown', (e) => {
 app.addEventListener('change', (e) => {
   if (e.target.matches('[data-backup-import]')) importBackup(e.target);
   if (e.target.matches('[data-photo-input]')) addPhoto(e.target);
+  if (e.target.matches('[data-avatar-input]')) setAvatar(e.target);
 });
 
 requestPersistentStorage();

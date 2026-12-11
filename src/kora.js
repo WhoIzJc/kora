@@ -2,6 +2,13 @@
 // Bilder liegen in public/kora/ (ausgeschnitten mit tools/kora-sprites.mjs).
 import { todayPoints, entriesToday, dayKey } from './store.js';
 import { esc } from './util.js';
+import { profileFor, activeDays, toneOf } from './profiles.js';
+
+// Einmalige Nachricht, die gerade fällig ist (z. B. Gruß von Jesse an Hanna)
+export function pendingSpecial(state) {
+  const days = activeDays(state);
+  return (profileFor(state)?.specials || []).find((s) => s.after <= days && !state.seenSpecials.includes(s.id)) || null;
+}
 
 // Gesichter:   neutral, cheer, starry, question, sad, surprised, wink, calm, grumpy, love
 // Ganzkörper:  stand, jump, sleepy
@@ -31,6 +38,12 @@ export function koraHome(state) {
   if (!state.koraMet) {
     return { mood: 'cheer', text: 'Hi! Ich bin Kora 🌿 Schön, dich kennenzulernen!', button: 'Hallo Kora!', dialog: 'intro1' };
   }
+  if (pendingSpecial(state)) {
+    return { mood: 'love', text: 'Psst … ich hab eine Nachricht für dich 💌', button: '💌 Nachricht lesen', dialog: 'special' };
+  }
+  // Persönliche Sprüche – an etwa jedem zweiten Tag/Punktestand
+  const lines = profileFor(state)?.lines;
+  const personal = lines?.length && pick([true, false], seed + 'p') ? pick(lines, seed) : null;
   if (pts >= goal) {
     return {
       mood: pick(['starry', 'love', 'cheer'], seed),
@@ -58,6 +71,7 @@ export function koraHome(state) {
   if (feeling === 'muede' && pts < goal / 2) {
     return { mood: 'calm', text: 'Heute ganz entspannt – jede Kleinigkeit zählt 🌿' };
   }
+  if (personal) return personal;
   if (pts === 0) {
     return {
       mood: 'wink',
@@ -109,7 +123,25 @@ export const koraTips = {
       : { mood: 'love', text: 'Ein Kompliment kostet nichts und macht zwei Leute glücklich – dich und die andere Person 💐' },
 };
 
-export function koraReaction(seed) {
+const REACTIONS = {
+  cute: [
+    { mood: 'love', text: 'Sooo toll! 💕' },
+    { mood: 'starry', text: 'Quokka-stolz! 🐾' },
+    { mood: 'jump', text: 'Yaaay! 🌸' },
+    { mood: 'cheer', text: 'Du Süße, stark! 💖' },
+    { mood: 'love', text: 'Hach, toll gemacht 🥹' },
+  ],
+  calm: [
+    { mood: 'neutral', text: 'Sauber.' },
+    { mood: 'wink', text: 'Gut gemacht.' },
+    { mood: 'cheer', text: 'Läuft.' },
+    { mood: 'calm', text: 'Solide.' },
+  ],
+};
+
+export function koraReaction(seed, state) {
+  const own = state && REACTIONS[toneOf(state)];
+  if (own) return pick(own, seed);
   return pick(
     [
       { mood: 'cheer', text: 'Stark!' },

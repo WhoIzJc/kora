@@ -79,7 +79,9 @@ function taskCard(state, task, today) {
   const myTimer = timer && timer.taskId === task.id;
   const pointsToday = today.filter((e) => e.task === task.id).reduce((a, e) => a + e.points, 0);
 
-  const meta = [task.custom ? 'Eigene Quest' : task.note, task.daily && 'täglich'].filter(Boolean).join(' · ');
+  const meta = [task.custom ? 'Eigene Quest' : task.note, task.personal && 'nur für dich', task.daily && 'täglich']
+    .filter(Boolean)
+    .join(' · ');
 
   let body = '';
   if (myTimer) {

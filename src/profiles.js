@@ -1,0 +1,441 @@
+// Personen-Profile – alles, was die App für bestimmte Leute anders macht.
+// Erkannt wird das Profil am Namen (Groß-/Kleinschreibung egal).
+//
+// tone:      'cute' (kitschiger, mehr Herzchen) · 'normal' · 'calm' (ruhig, wenig Kitsch)
+// intro:     Dialog, den Kora beim ersten Mal von selbst startet
+// dialogs:   eigene Dialog-Schritte (wie in dialogs.js)
+// menu:      zusätzliche Antworten im "Mit Kora reden"-Menü
+// lines:     zusätzliche Sprüche auf der Startseite
+// specials:  einmalige Nachrichten, die nach X aktiven Tagen kommen
+// tasks:     eigene wiederholbare Quests (sind sofort aktiv)
+// quests:    persönliche Einmal-Quests (bleiben, bis sie erledigt sind) · after = ab X aktiven Tagen
+// main:      Main Quests – nur, wenn hier welche eingetragen sind. Mit Etappen.
+//
+// Punkte (automatisch im Rahmen gehalten):
+//   persönliche Quests ≈ 25–70 P (leicht über normalen Quests)
+//   Main Quests ≈ 400–1200 P insgesamt, verteilt auf Etappen
+
+export const PROFILES = {
+  // ---------------------------------------------------------------- Jesse
+  jesse: {
+    avatar: 'jesse',
+    tone: 'normal',
+    interests: ['musik'],
+    socialMedia: true,
+    intro: 'jesseIntro1',
+    dialogs: {
+      jesseIntro1: {
+        mood: 'wink',
+        text: 'Hey Jesse. Irgendwie kommst du mir bekannt vor … als hätte ich dich schon tausendmal gesehen 😉',
+        options: [{ label: 'Kann gut sein 😏', next: 'jesseIntro2' }],
+      },
+      jesseIntro2: {
+        mood: 'calm',
+        text: 'Ich glaub, du weißt besser als jeder andere, wie ich ticke. Also: Wenn bei mir was hakt, merkst du’s zuerst – und ich sag dir dafür, wenn du mal Pause brauchst.',
+        options: [{ label: 'Deal. 🤝', next: 'jesseIntro3' }],
+      },
+      jesseIntro3: {
+        mood: 'starry',
+        text: 'Ich hab gehört, du willst mehr TikToks machen und an Gitarre & Klavier dranbleiben. Hab dir schon was hingelegt 🎸',
+        options: [{ label: 'Nice, danke Kora', close: true }],
+      },
+      jesseKora: {
+        mood: 'love',
+        text: 'Ehrlich? Mit jeder neuen Version fühl ich mich ein bisschen mehr wie ich selbst. Danke dafür 💛',
+        options: [
+          { label: 'Was fehlt dir noch?', next: 'jesseKora2' },
+          { label: 'Gern geschehen 😌', close: true },
+        ],
+      },
+      jesseKora2: {
+        mood: 'question',
+        text: 'Hmm … vielleicht noch ein paar Freunde mehr, die mitspielen. Und eine Kapsel mit meinem Gesicht drauf 😄',
+        options: [{ label: 'Notiert. 😉', close: true }],
+      },
+    },
+    menu: [{ label: '🛠️ Wie fühlst du dich so, Kora?', next: 'jesseKora' }],
+    lines: [
+      { mood: 'wink', text: 'Na, heute mal nur zum Spielen hier und nicht zum Basteln? 😉' },
+      { mood: 'neutral', text: 'Falls dir was auffällt, das du anders machen würdest – du weißt ja, wie das läuft.' },
+      { mood: 'cheer', text: 'Zehn Minuten Gitarre, dann darfst du wieder an deinen Projekten sitzen 🎸' },
+      { mood: 'love', text: 'Ich glaub, Hanna hat heute schon gelächelt. Ich frag mich, wer da dahintersteckt 💛' },
+      { mood: 'question', text: 'Kurz unter uns: Hast du heute schon was gegessen – oder nur am Bildschirm gesessen? 😄' },
+    ],
+    tasks: [
+      { id: 'gitarre', cat: 'leben', name: 'Gitarre geübt', icon: '🎸', note: '15+ min', limit: 1,
+        variants: [{ label: 'Geübt', points: 15 }] },
+      { id: 'egitarre', cat: 'leben', name: 'E-Gitarre geübt', icon: '⚡', note: '15+ min', limit: 1,
+        variants: [{ label: 'Geübt', points: 15 }] },
+      { id: 'klavier', cat: 'leben', name: 'Klavier geübt', icon: '🎹', note: '15+ min', limit: 1,
+        variants: [{ label: 'Geübt', points: 15 }] },
+    ],
+    quests: [
+      { id: 'jesse-song', cat: 'leben', icon: '🎸', title: 'Ein ganzes Lied', points: 60,
+        text: 'Lerne ein komplettes Lied auf der Gitarre – von Anfang bis Ende, ohne Spickzettel.' },
+      { id: 'jesse-ideen', cat: 'soziales', icon: '💡', title: '5 TikTok-Ideen', points: 30,
+        text: 'Schreib fünf TikTok-Ideen auf, die du wirklich machen willst.' },
+      { id: 'jesse-tiktok-musik', cat: 'soziales', icon: '🎬', title: 'Gitarren-TikTok', points: 50, after: 4,
+        text: 'Nimm ein TikTok mit deiner Gitarre auf. Perfekt muss es nicht sein.' },
+      { id: 'jesse-tonleiter', cat: 'leben', icon: '🎹', title: 'Tonleiter', points: 40, after: 7,
+        text: 'Lerne eine Tonleiter auf dem Klavier – mit beiden Händen.' },
+      { id: 'jesse-hanna-song', cat: 'soziales', icon: '💛', title: 'Ein Lied für Hanna', points: 50, after: 10,
+        text: 'Spiel Hanna ein Lied vor. Sie wird es lieben.' },
+      { id: 'jesse-riff', cat: 'leben', icon: '⚡', title: 'Das Riff', points: 50, after: 20,
+        text: 'Lerne das E-Gitarren-Riff, das du schon immer spielen wolltest.' },
+      { id: 'jesse-serie', cat: 'soziales', icon: '📺', title: 'TikTok-Serie', points: 70, after: 30,
+        text: 'Starte eine kleine Serie: drei Videos zum selben Thema.' },
+    ],
+  },
+
+  // ---------------------------------------------------------------- Hanna
+  hanna: {
+    avatar: 'hanna',
+    tone: 'cute',
+    intro: 'hannaIntro1',
+    dialogs: {
+      hannaIntro1: {
+        mood: 'surprised',
+        text: 'Oh! Moment mal … du siehst ja fast so aus wie ich! 🥹 Dieses Lächeln – eindeutig Quokka!',
+        options: [
+          { label: 'Hihi, echt? 🙈', next: 'hannaIntro2' },
+          { label: 'Ich BIN ein Quokka 😄', next: 'hannaIntro2' },
+        ],
+      },
+      hannaIntro2: {
+        mood: 'love',
+        text: 'Ich hab eine gaaanz wichtige Frage … Willst du meine Quokka-Freundin sein? 🌸',
+        options: [
+          { label: 'Jaaa! 💛', set: (s) => { s.koraFriend = true; }, next: 'hannaIntro3' },
+          { label: 'Na klar! 🥰', set: (s) => { s.koraFriend = true; }, next: 'hannaIntro3' },
+        ],
+      },
+      hannaIntro3: {
+        mood: 'jump',
+        text: 'Yaaay! Ab jetzt sind wir offiziell Quokka-Freundinnen! 🐾💕 Ich pass ganz doll auf dich auf.',
+        options: [{ label: 'Für immer! 💛', close: true }],
+      },
+      hannaJesse: {
+        mood: 'wink',
+        text: 'Ein Geheimnis? Okay … Jesse hat mich gebaut. Eigentlich nur für dich. Psst, das hast du nicht von mir 🤫💛',
+        options: [{ label: '🥹🥹🥹', close: true }],
+      },
+    },
+    menu: [{ label: '💌 Verrat mir ein Geheimnis', next: 'hannaJesse' }],
+    lines: [
+      { mood: 'love', text: 'Meine liebste Quokka-Freundin ist da! 🌸💕' },
+      { mood: 'cheer', text: 'Du strahlst heute wieder wie ein kleines Quokka ☀️' },
+      { mood: 'starry', text: 'Kleine Quests, großes Lächeln – das ist unser Ding 💕' },
+      { mood: 'wink', text: 'Quokka-Regel Nr. 1: Immer lächeln. Nr. 2: Snacks. Nr. 3: Quests 😋' },
+    ],
+    specials: [
+      { id: 'jesse-gruss', after: 3, mood: 'love', button: '🥹 Awww',
+        text: 'Psst … ich soll dir was von Jesse ausrichten: Er hat dich gaaanz dolle lieb – und du bist ein kleiner Stinker 🙈💛' },
+    ],
+    quests: [
+      { id: 'hanna-selfie', cat: 'soziales', icon: '😁', title: 'Quokka-Selfie', points: 30,
+        text: 'Schick Jesse ein Selfie mit deinem breitesten Quokka-Lächeln.' },
+      { id: 'hanna-date', cat: 'soziales', icon: '💕', title: 'Date-Planerin', points: 45, after: 7,
+        text: 'Plane ein kleines Date für dich und Jesse – du entscheidest alles!' },
+      { id: 'hanna-brief', cat: 'leben', icon: '💌', title: 'Ein echter Brief', points: 45, after: 14,
+        text: 'Schreib jemandem, den du lieb hast, einen Brief. Auf Papier! ✉️' },
+      { id: 'hanna-picknick', cat: 'soziales', icon: '🧺', title: 'Picknick', points: 50, after: 30,
+        text: 'Mach ein Picknick – mit Decke, Snacks und ganz viel guter Laune.' },
+    ],
+  },
+
+  // ---------------------------------------------------------------- Laurin
+  laurin: {
+    avatar: 'laurin',
+    tone: 'calm',
+    interests: ['kreativ'],
+    intro: 'laurinIntro1',
+    dialogs: {
+      laurinIntro1: {
+        mood: 'neutral',
+        text: 'Hallo Laurin. Ich bin Kora. Ich halt mich kurz: Quests machen, Punkte sammeln, ein bisschen besser werden.',
+        options: [{ label: 'Klingt vernünftig.', next: 'laurinIntro2' }],
+      },
+      laurinIntro2: {
+        mood: 'wink',
+        text: 'Ich hab dir schon „Der Philosoph“ hingelegt – du weißt bestimmt, was gemeint ist. Und ein paar Zeichen-Aufgaben. Wäre schade, wenn der Stift einstaubt ✏️',
+        options: [{ label: 'Ich weiß genau, was gemeint ist.', close: true }],
+      },
+    },
+    lines: [
+      { mood: 'neutral', text: 'Zehn Minuten Skizzieren? Der Stift wartet. ✏️' },
+      { mood: 'calm', text: 'Gute Gestaltung fängt mit einer schlechten ersten Skizze an.' },
+      { mood: 'wink', text: 'Heute schon philosophiert?' },
+      { mood: 'neutral', text: 'Eigene Wohnung, eigene Regeln – und eigene Quests.' },
+    ],
+    tasks: [
+      { id: 'philosoph', cat: 'leben', name: 'Der Philosoph', icon: '🗿', note: 'du weißt schon', daily: true,
+        variants: [{ label: 'Erledigt', points: 15 }] },
+      { id: 'skizze', cat: 'leben', name: 'Skizziert', icon: '✏️', note: '10+ min', limit: 2,
+        variants: [{ label: 'Gezeichnet', points: 15, decay: 5, min: 10 }] },
+    ],
+    quests: [
+      { id: 'laurin-uli', cat: 'soziales', icon: '✏️', title: 'Porträt: Uli', points: 40,
+        text: 'Zeichne Uli und schick ihm das Bild. Füße optional.' },
+      { id: 'laurin-farbe', cat: 'leben', icon: '🎨', title: 'Mit Farbe', points: 35,
+        text: 'Mal mal wieder richtig – Aquarell, Acryl, Gouache, egal.' },
+      { id: 'laurin-redesign', cat: 'leben', icon: '📐', title: 'Redesign', points: 40, after: 5,
+        text: 'Nimm ein Alltagsobjekt und skizziere, wie du es gestalten würdest.' },
+      { id: 'laurin-skizzenbuch', cat: 'leben', icon: '📓', title: 'Skizzenbuch', points: 45, after: 10,
+        text: 'Fülle fünf Seiten im Skizzenbuch. Thema frei.' },
+      { id: 'laurin-wohnung', cat: 'struktur', icon: '🛋️', title: 'Eine Ecke neu', points: 50, after: 15,
+        text: 'Gestalte eine Ecke deiner Wohnung neu – Licht, Anordnung, Details.' },
+      { id: 'laurin-urban', cat: 'leben', icon: '🏛️', title: 'Urban Sketching', points: 45, after: 25,
+        text: 'Setz dich draußen hin und zeichne ein Gebäude.' },
+      { id: 'laurin-geschenk', cat: 'soziales', icon: '🖼️', title: 'Ein Geschenk', points: 60, after: 40,
+        text: 'Zeichne ein Porträt von Jesse & Hanna und schenk es ihnen.' },
+    ],
+  },
+
+  // ---------------------------------------------------------------- Uli
+  uli: {
+    avatar: 'uli',
+    tone: 'normal',
+    interests: ['musik'],
+    intro: 'uliIntro1',
+    dialogs: {
+      uliIntro1: {
+        mood: 'wink',
+        text: 'Hi Uli! 👋 Ich bin Kora. Mir wurde da was über dich erzählt … über Füße. 🦶',
+        options: [
+          { label: 'Das ist eine LÜGE 😤', next: 'uliIntro2' },
+          { label: '… wer hat das erzählt?!', next: 'uliIntro2' },
+        ],
+      },
+      uliIntro2: {
+        mood: 'calm',
+        text: 'Schon gut, schon gut … ich sag ja nix. *guckt unauffällig auf deine Socken* 👀',
+        options: [{ label: 'Können wir einfach anfangen?', next: 'uliIntro3' }],
+      },
+      uliIntro3: {
+        mood: 'cheer',
+        text: 'Klar! Ich hab dir sogar eine Main Quest vorbereitet: Der Bass von deinem Dad wartet auf dich 🎸',
+        options: [{ label: 'Okay, das ist cool', close: true }],
+      },
+      uliFeet: {
+        mood: 'wink',
+        text: 'Ich? Über Füße reden? Niemals. DU hast angefangen. In deinen Gedanken. 🦶',
+        options: [
+          { label: 'Ich hasse dich 😂', next: 'uliFeet2' },
+          { label: 'Okay, fair 😐', close: true },
+        ],
+      },
+      uliFeet2: {
+        mood: 'love',
+        text: 'Ich hab dich auch lieb, Uli 💛 … und deine Füße.',
+        options: [{ label: '😑', close: true }],
+      },
+    },
+    menu: [{ label: '🦶 Warum redest du ständig über Füße?', next: 'uliFeet' }],
+    lines: [
+      { mood: 'wink', text: 'Uli! Schon die Füße hochgelegt heute? 🦶 … rein entspannungstechnisch natürlich.' },
+      { mood: 'surprised', text: 'Ich hab gehört, Zehen sind dein Lieblings-Körperteil. Nur ein Gerücht! 👀' },
+      { mood: 'question', text: 'Barfuß oder Socken heute? Frag für einen Freund 🧦' },
+      { mood: 'wink', text: 'Kleine Quest gefällig? Kannst sie auch mit dem großen Zeh antippen 🦶😏' },
+    ],
+    quests: [
+      { id: 'uli-playlist', cat: 'soziales', icon: '🎧', title: 'Eine vernünftige Playlist', points: 40,
+        text: 'Erstelle eine vernünftige Spotify-Playlist: mit Namen, Cover und mindestens 20 Songs, die du wirklich feierst.' },
+      { id: 'uli-socken', cat: 'soziales', icon: '🧦', title: 'Socken-Check', points: 25, after: 5,
+        text: 'Schick Jesse ein Foto deiner heutigen Socken. Für die Wissenschaft.' },
+      { id: 'uli-playlist-teilen', cat: 'soziales', icon: '🎶', title: 'Playlist teilen', points: 30, after: 10,
+        text: 'Teil deine Playlist mit der Gruppe und lass sie bewerten.' },
+      { id: 'uli-fussbad', cat: 'leben', icon: '🛁', title: 'Wellness-Abend', points: 30, after: 21,
+        text: 'Gönn dir ein Fußbad. Einfach so. Niemand muss es wissen. 🦶' },
+    ],
+    main: [
+      {
+        id: 'bass',
+        cat: 'leben',
+        icon: '🎸',
+        title: 'Der Bass von deinem Dad',
+        text: 'Irgendwo liegt er noch … Zeit, ihn rauszukramen und zum Leben zu erwecken.',
+        steps: [
+          { label: 'Bass gefunden & entstaubt', points: 40 },
+          { label: 'Saiten gecheckt & gestimmt', points: 60 },
+          { label: 'Erstes Riff gelernt', points: 100 },
+          { label: 'Ein ganzes Lied gespielt 🎸', points: 300 },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------- Charly
+  charly: {
+    avatar: 'charly',
+    tone: 'cute',
+    interests: ['kreativ'],
+    intro: 'charlyIntro1',
+    dialogs: {
+      charlyIntro1: {
+        mood: 'surprised',
+        text: 'Ohhh! Du bist ja fast so groß wie ich! 🤏 Endlich jemand auf Augenhöhe!',
+        options: [
+          { label: 'Hey! 😤', next: 'charlyIntro2' },
+          { label: 'Klein, aber oho! 💪', next: 'charlyIntro2' },
+        ],
+      },
+      charlyIntro2: {
+        mood: 'wink',
+        text: 'Hihi, das war ein Kompliment! Die Kleinsten haben die größten Herzen 💕',
+        options: [{ label: 'Okay, verziehen 😄', next: 'charlyIntro3' }],
+      },
+      charlyIntro3: {
+        mood: 'starry',
+        text: 'Und ich hab gehört, du willst einen Backflip lernen?! 🤸 Dafür gibt’s eine Main Quest mit gaaanz vielen Punkten. Aber versprich mir: immer mit Matte, Trampolin oder jemandem, der sichert!',
+        options: [{ label: 'Versprochen! 🤞', close: true }],
+      },
+    },
+    lines: [
+      { mood: 'cheer', text: 'Kleine Bastel-Pause gefällig? ✂️✨' },
+      { mood: 'starry', text: 'Bald heißt es: „Ich flippe!“ 🤸💕' },
+      { mood: 'love', text: 'Wir zwei Kleinen rocken das heute 💪✨' },
+      { mood: 'wink', text: 'Klein sein hat Vorteile: Man ist schneller wieder oben beim Backflip 😏' },
+    ],
+    tasks: [
+      { id: 'basteln', cat: 'leben', name: 'Gebastelt', icon: '✂️', note: '15+ min', limit: 2,
+        variants: [{ label: 'Gebastelt', points: 15, decay: 5, min: 10 }] },
+    ],
+    quests: [
+      { id: 'charly-geschenk', cat: 'soziales', icon: '🎁', title: 'Ein Geschenk für Uli', points: 40,
+        text: 'Bastle ein kleines Geschenk für Uli. (Socken-Motiv wäre lustig 🧦)' },
+      { id: 'charly-kranich', cat: 'leben', icon: '🕊️', title: 'Origami-Kranich', points: 30,
+        text: 'Neuer Bastel-Skill: Falte einen Origami-Kranich.' },
+      { id: 'charly-armband', cat: 'soziales', icon: '🧶', title: 'Freundschaftsarmband', points: 40, after: 5,
+        text: 'Knüpfe ein Freundschaftsarmband – und verschenk es.' },
+      { id: 'charly-upcycling', cat: 'leben', icon: '♻️', title: 'Upcycling', points: 35, after: 12,
+        text: 'Bastle etwas Hübsches aus Verpackungen oder Recycling-Material.' },
+      { id: 'charly-karte', cat: 'soziales', icon: '💌', title: 'Pop-up-Karte', points: 40, after: 20,
+        text: 'Gestalte eine Pop-up-Karte für jemanden, den du magst.' },
+      { id: 'charly-naehen', cat: 'leben', icon: '🪡', title: 'Nähen lernen', points: 35, after: 35,
+        text: 'Lerne eine Naht von Hand – und flick damit etwas.' },
+    ],
+    main: [
+      {
+        id: 'backflip',
+        cat: 'sport',
+        icon: '🤸',
+        title: 'Der Backflip',
+        text: 'Damit du endlich sagen kannst „Ich flippe!“ – und dann wirklich flippst.',
+        note: 'Immer mit Matte, Trampolin oder jemandem, der sichert. Kein Genickbruch, bitte! 🙏',
+        steps: [
+          { label: 'Saubere Rolle rückwärts', points: 60 },
+          { label: 'Handstand an der Wand (10 Sek.)', points: 80 },
+          { label: 'Brücke aus dem Stand (mit Hilfe)', points: 100 },
+          { label: 'Backflip auf dem Trampolin', points: 160 },
+          { label: 'Der echte Backflip – ICH FLIPPE! 🤸', points: 800 },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------- Alina
+  alina: {
+    avatar: 'alina',
+    tone: 'cute',
+    interests: ['kochen'],
+    intro: 'alinaIntro1',
+    dialogs: {
+      alinaIntro1: {
+        mood: 'cheer',
+        text: 'Hi Alina! 🌸 Ich bin Kora. Ich hab gehört, du lässt nie einen Teller voll zurück – Respekt! 🍝',
+        options: [{ label: 'Hehe, stimmt 😋', next: 'alinaIntro2' }],
+      },
+      alinaIntro2: {
+        mood: 'love',
+        text: 'Dann verstehen wir uns super. Quokkas lieben Snacks nämlich auch! 💕',
+        options: [{ label: 'Snack-Buddies! 🍪', close: true }],
+      },
+    },
+    lines: [
+      { mood: 'love', text: 'Schon was Leckeres gegessen heute? 🍝💕' },
+      { mood: 'wink', text: 'Kleine Quest, großer Snack danach? 😋' },
+      { mood: 'cheer', text: 'Du schaffst das, Süße! 🌸' },
+    ],
+    quests: [
+      { id: 'alina-rezept', cat: 'leben', icon: '🍳', title: 'Neues Rezept', points: 40,
+        text: 'Koch ein Gericht, das du noch nie gemacht hast.' },
+      { id: 'alina-cafe', cat: 'soziales', icon: '☕', title: 'Neues Lieblingscafé', points: 40, after: 7,
+        text: 'Probier mit jemandem ein Café oder Restaurant aus, in dem du noch nie warst.' },
+      { id: 'alina-teller', cat: 'soziales', icon: '📸', title: 'Teller des Tages', points: 25, after: 14,
+        text: 'Fotografier dein schönstes Essen und schick es jemandem, der jetzt neidisch wird 😋' },
+    ],
+  },
+};
+
+// Einmal-Quests für alle – tauchen mit der Zeit auf (kleine wachsende Datenbank)
+export const COMMON_QUESTS = [
+  { id: 'c-sonnenaufgang', cat: 'leben', icon: '🌅', title: 'Sonnenaufgang', points: 40, after: 3,
+    text: 'Steh einmal früh genug auf, um dir den Sonnenaufgang anzuschauen.' },
+  { id: 'c-schrank', cat: 'struktur', icon: '🚪', title: 'Der große Schrank', points: 50, after: 7,
+    text: 'Miste einen kompletten Schrank aus. Was du ein Jahr nicht getragen hast, darf gehen.' },
+  { id: 'c-ausflug', cat: 'soziales', icon: '🗺️', title: 'Tagesausflug', points: 60, after: 14,
+    text: 'Fahr mit jemandem an einen Ort, an dem ihr noch nie wart.' },
+  { id: 'c-erstes-mal', cat: 'leben', icon: '✨', title: 'Zum ersten Mal', points: 50, after: 21,
+    text: 'Mach heute etwas, das du noch nie in deinem Leben gemacht hast.' },
+  { id: 'c-brief', cat: 'leben', icon: '📮', title: 'Brief an dich', points: 50, after: 30,
+    text: 'Schreib einen Brief an dein Ich in einem Jahr. Versteck ihn gut.' },
+  { id: 'c-spieleabend', cat: 'soziales', icon: '🎲', title: 'Spieleabend', points: 60, after: 45,
+    text: 'Organisier einen Spieleabend mit Freunden – Snacks inklusive.' },
+  { id: 'c-sportziel', cat: 'sport', icon: '🏅', title: 'Monatsziel', points: 80, after: 60,
+    text: 'Setz dir ein Sportziel für die nächsten vier Wochen – und schaff es.' },
+];
+
+export function profileFor(state) {
+  return PROFILES[(state?.name || '').trim().toLowerCase()] || null;
+}
+
+// An wie vielen Tagen wurden schon Punkte gesammelt?
+export function activeDays(state) {
+  return Object.values(state.history || {}).filter((d) => Object.values(d).some((p) => p > 0)).length;
+}
+
+// Alle Einmal-Quests dieser Person (persönliche + allgemeine)
+export function oneTimeQuests(state) {
+  return [...(profileFor(state)?.quests || []), ...COMMON_QUESTS];
+}
+
+export function availableQuests(state) {
+  const days = activeDays(state);
+  return oneTimeQuests(state).filter((q) => !state.questDone?.[q.id] && (q.after || 0) <= days);
+}
+
+export function lockedQuestCount(state) {
+  const days = activeDays(state);
+  return oneTimeQuests(state).filter((q) => !state.questDone?.[q.id] && (q.after || 0) > days).length;
+}
+
+export function mainQuests(state) {
+  return profileFor(state)?.main || [];
+}
+
+// Alle Dialog-Schritte aller Profile (für dialogs.js)
+export const PROFILE_DIALOGS = Object.assign({}, ...Object.values(PROFILES).map((p) => p.dialogs || {}));
+
+// ---------- Profilbild ----------
+
+export function avatarSrc(state) {
+  if (state.avatarData) return state.avatarData;
+  if (state.avatarOff) return null;
+  const a = profileFor(state)?.avatar;
+  return a ? `${import.meta.env.BASE_URL}avatars/${a}.webp` : null;
+}
+
+export function presetAvatar(name) {
+  const a = PROFILES[(name || '').trim().toLowerCase()]?.avatar;
+  return a ? `${import.meta.env.BASE_URL}avatars/${a}.webp` : null;
+}
+
+export function avatarHtml(state, size = 48, extra = '') {
+  const src = avatarSrc(state);
+  const letter = (state.name || '?').trim().slice(0, 1).toUpperCase();
+  return src
+    ? `<img class="avatar ${extra}" src="${src}" alt="" style="--size:${size}px" draggable="false" />`
+    : `<span class="avatar avatar-letter ${extra}" style="--size:${size}px">${letter.replace(/[<>&"]/g, '')}</span>`;
+}
+
+export const toneOf = (state) => profileFor(state)?.tone || 'normal';

@@ -3,8 +3,9 @@
 import { koraImg } from './kora.js';
 import { esc } from './util.js';
 import { INTERESTS } from './offers.js';
+import { presetAvatar } from './profiles.js';
 
-export const PRESET_NAMES = ['Jesse', 'Hanna', 'Laurin', 'Uli'];
+export const PRESET_NAMES = ['Jesse', 'Hanna', 'Laurin', 'Uli', 'Alina', 'Charly'];
 
 export const GOALS = [
   { points: 60, title: 'Entspannt', text: 'Ein paar kleine Quests am Tag' },
@@ -80,7 +81,7 @@ function welcome() {
 function nameStep() {
   const chips = PRESET_NAMES.map(
     (n) =>
-      `<button class="ob-chip ${!ob.custom && ob.name === n ? 'is-on' : ''}" data-ob="name" data-name="${n}">${n}</button>`
+      `<button class="ob-chip ${!ob.custom && ob.name === n ? 'is-on' : ''}" data-ob="name" data-name="${n}">${presetAvatar(n) ? `<img class="ob-chip-img" src="${presetAvatar(n)}" alt="" />` : ''}${n}</button>`
   ).join('');
   return frame({
     mood: 'question',

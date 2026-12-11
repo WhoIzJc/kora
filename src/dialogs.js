@@ -11,6 +11,8 @@
 import { allTasks, taskFull, variantState, taskActive } from './tasks.js';
 import { todayPoints, entriesToday, dayKey } from './store.js';
 import { esc } from './util.js';
+import { profileFor, PROFILE_DIALOGS } from './profiles.js';
+import { pendingSpecial } from './kora.js';
 
 // Zufällig wählen, aber nie zweimal hintereinander dasselbe
 const lastPick = new Map();
@@ -61,6 +63,27 @@ const MENU_GREETINGS = ['Na, worüber wollen wir reden?', 'Hi du! Was gibt’s?'
 const HYPE_MOODS = ['jump', 'cheer', 'starry'];
 
 export const DIALOGS = {
+  // Persönliche Dialoge (Begrüßungen, Insider …) aus profiles.js
+  ...PROFILE_DIALOGS,
+
+  // Einmalige Nachricht (z. B. ein Gruß) – siehe specials in profiles.js
+  special: {
+    prepare: (state, ctx) => {
+      ctx.s = pendingSpecial(state);
+    },
+    mood: (state, ctx) => ctx.s?.mood || 'love',
+    text: (state, ctx) => ctx.s?.text || 'Hmm, ich hab’s vergessen … 🙈',
+    options: (state, ctx) => [
+      {
+        label: ctx.s?.button || 'Okay',
+        set: (s) => {
+          if (ctx.s) s.seenSpecials.push(ctx.s.id);
+        },
+        close: true,
+      },
+    ],
+  },
+
   // ---------- Erste Begegnung ----------
   intro1: {
     mood: 'cheer',
@@ -189,9 +212,10 @@ export const DIALOGS = {
   // ---------- Menü (Kora antippen) ----------
   menu: {
     mood: () => (new Date().getHours() >= 23 ? 'sleepy' : 'neutral'),
-    text: () => rnd(MENU_GREETINGS),
+    text: (state) => (state.koraFriend && Math.random() < 0.4 ? 'Hiii, meine Quokka-Freundin! 💕 Was gibt’s?' : rnd(MENU_GREETINGS)),
     options: (state) => [
       { label: 'Wie geht’s dir, Kora?', next: 'koraFeel' },
+      ...(profileFor(state)?.menu || []),
       { label: '💡 Gib mir eine Quest-Idee', next: 'idea' },
       { label: '🔥 Motivier mich!', next: 'motivate' },
       ...(state.moodLog[dayKey()] ? [] : [{ label: 'Ich erzähl dir, wie’s mir geht', next: 'checkin' }]),

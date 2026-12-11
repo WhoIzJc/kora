@@ -7,7 +7,8 @@
 // customTasks: eigene Quests
 // koraMet:     hat Kora sich schon vorgestellt?
 import { categories } from './categories.js';
-import { setCustomTasks } from './tasks.js';
+import { setCustomTasks, setProfileTasks } from './tasks.js';
+import { profileFor } from './profiles.js';
 
 const KEY = 'level-notizen-v1';
 const DRAFT_KEY = 'level-notizen-journal-entwurf';
@@ -44,6 +45,12 @@ function defaults() {
     journal: [],
     customTasks: [],
     koraMet: false,
+    avatarData: null, // eigenes Profilbild (klein, als Daten-URL)
+    avatarOff: false, // true = gar kein Bild, nur Anfangsbuchstabe
+    questDone: {}, // { questId: 'JJJJ-MM-TT' } – erledigte Einmal-Quests
+    mainDone: {}, // { mainQuestId: Anzahl geschaffter Etappen }
+    introsSeen: [], // Profile, deren Begrüßung Kora schon gemacht hat
+    seenSpecials: [], // einmalige Nachrichten, die schon gelesen wurden
     moodLog: {}, // { 'JJJJ-MM-TT': 'super' | 'okay' | 'schlecht' | 'muede' } – aus dem Check-in mit Kora
   };
 }
@@ -69,7 +76,10 @@ export function loadState() {
   if (!Array.isArray(state.journal)) state.journal = [];
   if (!Array.isArray(state.customTasks)) state.customTasks = [];
   if (!state.moodLog || typeof state.moodLog !== 'object') state.moodLog = {};
+  for (const k of ['questDone', 'mainDone']) if (!state[k] || typeof state[k] !== 'object') state[k] = {};
+  for (const k of ['introsSeen', 'seenSpecials']) if (!Array.isArray(state[k])) state[k] = [];
   setCustomTasks(state.customTasks);
+  setProfileTasks(profileFor(state)?.tasks);
   // Altes Format (nur ein Tag) übernehmen
   if (state.day) {
     state.history[state.day.date] = state.day.points;
@@ -152,6 +162,12 @@ export function removeEntry(state, id) {
   if (e.task?.startsWith('offer:') && state.offers?.day === e.day) {
     const item = state.offers.items.find((it) => `offer:${it.id}` === e.task);
     if (item) item.status = 'accepted';
+  }
+  // Einmal-Quest / Main-Quest-Etappe zurückgenommen
+  if (e.task?.startsWith('quest:')) delete state.questDone[e.task.slice(6)];
+  if (e.task?.startsWith('main:')) {
+    const [, mid, step] = e.task.split(':');
+    state.mainDone[mid] = Math.min(state.mainDone[mid] || 0, Number(step));
   }
   saveState(state);
 }

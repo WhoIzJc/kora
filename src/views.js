@@ -5,6 +5,8 @@ import { dayPoints, entriesToday } from './store.js';
 import { renderProfile } from './profile.js';
 import { koraBubble, koraImg } from './kora.js';
 import { esc } from './util.js';
+import { personalSection } from './personal.js';
+import { avatarHtml, avatarSrc } from './profiles.js';
 
 export const TABS = [
   { id: 'home', href: '#/', icon: '🏠', label: 'Start' },
@@ -14,13 +16,13 @@ export const TABS = [
   { id: 'profil', href: '#/profil', icon: '👤', label: 'Profil' },
 ];
 
-export function tabBar(active) {
+export function tabBar(active, state) {
   return `
     <nav class="tabbar" aria-label="Navigation">
       ${TABS.map(
         (t) => `
         <a class="tab ${t.id === active ? 'is-active' : ''}" href="${t.href}" ${t.id === active ? 'aria-current="page"' : ''}>
-          <span class="tab-icon" aria-hidden="true">${t.icon}</span>
+          <span class="tab-icon" aria-hidden="true">${t.id === 'profil' && state && avatarSrc(state) ? avatarHtml(state, 26, 'tab-avatar') : t.icon}</span>
           <span class="tab-label">${t.label}</span>
         </a>`
       ).join('')}
@@ -60,6 +62,7 @@ export function questsView(state) {
         <h1 class="page-title">Quests</h1>
         <span class="tab-sub">Heute schon ${Object.values(today).reduce((a, b) => a + b, 0)} von ${state.dailyGoal} Punkten</span>
       </header>
+      ${personalSection(state)}
       <ul class="qcats">${cards}</ul>
     </div>`;
 }
@@ -123,24 +126,13 @@ export function profileView(state) {
           <h1 class="page-title">${esc(state.name)}</h1>
           <span class="tab-sub">Gesamt ${fmt(state.totalPoints)} Punkte · 🪙 ${fmt(state.tokens)} Tokens</span>
         </div>
-        <span class="tab-kora">${koraImg('cheer', 64)}</span>
+        <a class="tab-avatar-big" href="#/einstellungen" aria-label="Profilbild ändern">${avatarHtml(state, 64)}</a>
       </header>
       ${renderProfile(state)}
-      <h2 class="section-title section-gap">Deine Daten</h2>
-      <section class="data-card">
-        <button class="data-me" data-action="edit-profile">
-          <span class="data-me-avatar">${esc(state.name.slice(0, 1).toUpperCase())}</span>
-          <span class="data-me-txt"><strong>${esc(state.name)}</strong>Tagesziel ${state.dailyGoal} Punkte</span>
-          <span class="data-me-edit">Ändern ›</span>
-        </button>
-        <p>Alles ist nur auf diesem Handy gespeichert. Mach ab und zu eine Sicherung – z. B. in „Dateien“ oder per AirDrop. (Fotos sind nicht in der Sicherung enthalten.)</p>
-        <div class="data-actions">
-          <button class="opt" data-action="backup-export"><span class="opt-label">💾 Sicherung erstellen</span></button>
-          <label class="opt data-import">
-            <span class="opt-label">📂 Sicherung laden</span>
-            <input type="file" accept="application/json,.json" data-backup-import hidden />
-          </label>
-        </div>
-      </section>
+      <a class="data-me settings-link" href="#/einstellungen">
+        ${avatarHtml(state, 44)}
+        <span class="data-me-txt"><strong>Profil & Einstellungen</strong>Bild, Name, Tagesziel, Sicherung</span>
+        <span class="data-me-edit">›</span>
+      </a>
     </div>`;
 }

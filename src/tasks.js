@@ -368,8 +368,14 @@ export function setCustomTasks(list) {
   customTasks = Array.isArray(list) ? list : [];
 }
 
+// Persönliche Quests aus profiles.js (z. B. Gitarre für Jesse) – werden beim Laden gesetzt
+let profileTasks = [];
+export function setProfileTasks(list) {
+  profileTasks = (list || []).map((t) => ({ ...t, personal: true }));
+}
+
 export function allTasks() {
-  return [...tasks, ...customTasks];
+  return [...tasks, ...profileTasks, ...customTasks];
 }
 
 export function taskById(id) {
