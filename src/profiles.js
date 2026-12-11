@@ -147,6 +147,7 @@ export const PROFILES = {
   laurin: {
     avatar: 'laurin',
     tone: 'calm',
+    stoned: true, // Kora ist bei Laurin manchmal ganz entspannt unterwegs 🌿 (siehe kora.js)
     interests: ['kreativ'],
     intro: 'laurinIntro1',
     dialogs: {

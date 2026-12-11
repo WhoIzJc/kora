@@ -16,7 +16,7 @@ export const FULL_BODY = ['stand', 'jump', 'sleepy'];
 
 export function koraImg(mood = 'neutral', size = 64) {
   const src = `${import.meta.env.BASE_URL}kora/${mood}.webp`;
-  return `<img class="kora-img ${FULL_BODY.includes(mood) ? 'is-full' : ''}" src="${src}" alt="" draggable="false" style="--size:${size}px" />`;
+  return `<img class="kora-img ${FULL_BODY.includes(mood) ? 'is-full' : ''}${mood === 'stoned' ? ' is-stoned' : ''}" src="${src}" alt="" draggable="false" style="--size:${size}px" />`;
 }
 
 // Wählt einen Spruch – bleibt gleich, solange sich nichts ändert (kein Flackern)
@@ -25,6 +25,26 @@ export function pick(list, seed) {
   for (const ch of String(seed)) h = (h * 31 + ch.charCodeAt(0)) | 0;
   return list[Math.abs(h) % list.length];
 }
+
+// „Stoned Kora“ – nur bei Profilen mit stoned: true (Laurin).
+// An etwa jedem dritten Tag den ganzen Tag (bleibt über den Tag gleich), und immer ab 16:20 bis 17 Uhr.
+const STONED_LINES = [
+  'Alter … hast du schon mal deine Hände richtig angeguckt? 🌿',
+  'Quests? Klar, gleich … erstmal kurz chillen 😮‍💨',
+  'Mir fällt grad auf: Quokkas lächeln eigentlich immer. Krass, oder? 😶‍🌫️',
+  'Hast du Snacks da? Ich frag für einen Freund … 🍪',
+  'Bro … Punkte sind doch eigentlich auch nur Zahlen, oder? 🌀',
+  'Ich hab dich lieb, Mann. So richtig. 🫶',
+  'Wenn du jetzt Sport machst, mach ich mental mit 💨',
+  'Was, wenn wir alle nur Quests in einem größeren Spiel sind? 🤯',
+  'Ich hab vergessen, was ich sagen wollte … war aber wichtig 😌',
+];
+export function isStoned(state, now = new Date()) {
+  if (!profileFor(state)?.stoned) return false;
+  if (now.getHours() === 16 && now.getMinutes() >= 20) return true;
+  return pick([true, false, false], `${dayKey()}-bubatz`);
+}
+const stonedLine = (state, seed) => ({ mood: 'stoned', text: pick(STONED_LINES, seed) });
 
 // Was Kora auf der Startseite sagt + welcher Dialog sich beim Antippen öffnet
 export function koraHome(state) {
@@ -44,7 +64,9 @@ export function koraHome(state) {
   // Persönliche Sprüche – an etwa jedem zweiten Tag/Punktestand
   const lines = profileFor(state)?.lines;
   const personal = lines?.length && pick([true, false], seed + 'p') ? pick(lines, seed) : null;
+  const stoned = isStoned(state) && !(hour >= 23 || hour < 5);
   if (pts >= goal) {
+    if (stoned) return { mood: 'stoned', text: pick(['Kreis voll … Zeit für ’nen Bubatz zur Belohnung 😮‍💨', 'Tagesziel geschafft, Bro. Ich bin so stolz … und so entspannt 🌿'], seed) };
     return {
       mood: pick(['starry', 'love', 'cheer'], seed),
       text: pick(
@@ -71,6 +93,7 @@ export function koraHome(state) {
   if (feeling === 'muede' && pts < goal / 2) {
     return { mood: 'calm', text: 'Heute ganz entspannt – jede Kleinigkeit zählt 🌿' };
   }
+  if (stoned) return stonedLine(state, seed);
   if (personal) return personal;
   if (pts === 0) {
     return {
