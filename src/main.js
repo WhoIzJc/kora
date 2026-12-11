@@ -35,6 +35,8 @@ import { capsulesView, capsuleAction, capsuleSubmit, hydrateCapsules } from './c
 import { PROFILES, profileFor, mainQuests, oneTimeQuests } from './profiles.js';
 import { schedulePush, sharePhoto, unsharePhoto, removeMe } from './cloud.js';
 import { friendsView, hydrateFriends, friendsAction } from './friends.js';
+import { tradeAction, homeInbox, syncInbox } from './trade.js';
+import { rescueCard, streakAction } from './streak.js';
 
 const START_GIFT = 200; // Tokens zum Start – zwei Kapseln
 let revealing = false; // Aufdeck-Animation nur einmal abspielen
@@ -51,6 +53,8 @@ function homeView(state) {
   return `
     ${timerBanner(state)}
     ${koraBubble(koraHome(state))}
+    ${rescueCard(state)}
+    ${homeInbox(state)}
     ${offerCard(state, { revealing })}
     ${renderRing(state)}
   `;
@@ -137,7 +141,11 @@ function render() {
   hydrateCapsules(app, render);
   hydrateFriends(app, render);
   // Eigenen Stand fürs Scoreboard hochladen (nur wenn sich was geändert hat; beim Imitieren nie)
-  if (!isImitating()) schedulePush(state);
+  if (!isImitating()) {
+    schedulePush(state);
+    // Geschenke abholen, Tauschangebote + Reaktionen prüfen (höchstens 1× pro Minute)
+    syncInbox(render, showToast);
+  }
   // Start-Geschenk: Kora schenkt jedem einmal 100 Tokens für den Kapselautomaten
   // (startGift = schon geschenkte Menge; altes "true" = 100 → bekommt den Rest nachgeliefert)
   const gifted = state.startGift === true ? 100 : Number(state.startGift) || 0;
@@ -576,6 +584,26 @@ app.addEventListener('click', (e) => {
     return;
   }
   if (friendsAction(btn, { render })) return;
+  if (btn.dataset.action.startsWith('trade-')) {
+    if (isImitating()) return;
+    tradeAction(btn, { render, showToast });
+    return;
+  }
+  if (btn.dataset.action.startsWith('streak-')) {
+    if (isImitating()) return;
+    const s = loadState();
+    const msg = streakAction(btn.dataset.action, s);
+    if (msg) {
+      saveState(s);
+      showToast(msg, { mood: btn.dataset.action === 'streak-rescue' ? 'love' : 'wink' });
+    }
+    render();
+    return;
+  }
+  if (btn.dataset.action === 'reactions-seen') {
+    tradeAction(btn, { render, showToast });
+    return;
+  }
   if (btn.dataset.action === 'share-score' || btn.dataset.action === 'share-photos') {
     shareToggle(btn.dataset.action, btn.checked);
     return;
@@ -871,3 +899,6 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && !typing) render();
 });
 render();
+
+// trade.js lädt die Freundesliste nach und bittet dann ums Neuzeichnen
+document.addEventListener('kora-render', () => render());

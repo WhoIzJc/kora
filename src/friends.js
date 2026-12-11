@@ -1,5 +1,6 @@
 // Freunde-Seite: Scoreboard + Tagesfotos der anderen
-import { cache, refresh, stale, hasPass, PHOTO_DAYS } from './cloud.js';
+import { cache, refresh, stale, hasPass, PHOTO_DAYS, REACTIONS, react, photoImage, loadPhotoImage } from './cloud.js';
+import { loadState } from './store.js';
 import { koraBubble } from './kora.js';
 import { presetAvatar } from './profiles.js';
 import { dayKey } from './store.js';
@@ -80,7 +81,8 @@ function feed(state) {
     }
     html += `
       <button class="feed-card" data-action="feed-open" data-index="${i}">
-        <img src="data:image/jpeg;base64,${p.img}" alt="" loading="lazy" />
+        ${imgTag(p)}
+        ${reactionChips(p)}
         <span class="feed-name">${esc(p.name)}${p.me ? ' (du)' : ''}</span>
       </button>`;
   });
@@ -88,13 +90,40 @@ function feed(state) {
   return html;
 }
 
+// Bild kommt entschlüsselt aus dem Speicher – sonst Platzhalter, der nachgeladen wird
+function imgTag(p) {
+  const d = photoImage(p.id);
+  return d?.img && /^[A-Za-z0-9+/=]+$/.test(d.img)
+    ? `<img src="data:image/jpeg;base64,${d.img}" alt="" />`
+    : `<span class="feed-load" data-feed-img="${p.id}">📸</span>`;
+}
+
+function reactionChips(p) {
+  if (!p.reactions.length) return '';
+  const counts = {};
+  for (const r of p.reactions) counts[r.emoji] = (counts[r.emoji] || 0) + 1;
+  return `<span class="feed-reacts">${Object.entries(counts)
+    .map(([e, n]) => `<span>${e}${n > 1 ? n : ''}</span>`)
+    .join('')}</span>`;
+}
+
 function photoOverlay() {
   const p = bigPhoto != null && cache.photos?.[bigPhoto];
   if (!p) return '';
+  const mine = p.reactions.find((r) => r.me)?.emoji;
+  const who = p.reactions.map((r) => `${r.emoji} ${esc(r.name)}${r.me ? ' (du)' : ''}`).join(' · ');
   return `
     <div class="feed-big" data-action="feed-close">
-      <img src="data:image/jpeg;base64,${p.img}" alt="" />
+      ${imgTag(p)}
       <span>${esc(p.name)} · ${dayLabel(p.day)}</span>
+      ${
+        p.me
+          ? ''
+          : `<div class="react-bar">${REACTIONS.map(
+              (e) => `<button class="react-btn ${e === mine ? 'is-on' : ''}" data-action="feed-react" data-emoji="${e}" aria-label="Reagieren mit ${e}">${e}</button>`
+            ).join('')}</div>`
+      }
+      ${who ? `<small class="react-who">${who}</small>` : p.me ? '<small class="react-who">Noch keine Reaktionen</small>' : ''}
     </div>`;
 }
 
@@ -134,7 +163,16 @@ export function friendsView(state) {
 }
 
 // Nach dem Zeichnen: Daten holen, wenn nötig
+let imgRender = null;
 export function hydrateFriends(root, render) {
+  // Fehlende Fotos nachladen (ein Neuzeichnen, wenn ein paar fertig sind)
+  const waiting = [...root.querySelectorAll('[data-feed-img]')].map((el) => Number(el.dataset.feedImg));
+  if (waiting.length) {
+    Promise.all(waiting.map((id) => loadPhotoImage(id).catch(() => null))).then(() => {
+      clearTimeout(imgRender);
+      imgRender = setTimeout(render, 50);
+    });
+  }
   if (!root.querySelector('[data-friends-boot]') && !(location.hash === '#/freunde' && hasPass() && stale() && !cache.loading && cache.members)) return;
   refresh().then(render);
 }
@@ -158,6 +196,14 @@ export function friendsAction(btn, { render }) {
       bigPhoto = null;
       render();
       return true;
+    case 'feed-react': {
+      const p = cache.photos?.[bigPhoto];
+      if (!p) return true;
+      react(loadState(), p.id, btn.dataset.emoji)
+        .then(render)
+        .catch(() => {});
+      return true;
+    }
   }
   return false;
 }

@@ -81,7 +81,12 @@ async function api(path, { method = 'GET', body, prefer } = {}) {
   if (prefer) headers.Prefer = prefer;
   const r = await fetch(`${URL_BASE}/rest/v1/${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   if (!r.ok) throw new Error(`api ${r.status}`);
-  return r.status === 204 || method !== 'GET' ? null : r.json();
+  if (r.status === 204) return method === 'GET' ? [] : null;
+  return method === 'GET' || prefer?.includes('return=representation') ? r.json() : null;
+}
+
+export async function myId() {
+  return (await token()).uid;
 }
 
 // ---------- Verschlüsselung ----------
@@ -132,17 +137,9 @@ async function open(text) {
 
 // ---------- Eigener Stand → Scoreboard ----------
 
-export function streakOf(state) {
-  const d = new Date();
-  const has = (k) => Object.values(state.history[k] || {}).some((v) => v > 0);
-  if (!has(dayKey(d))) d.setDate(d.getDate() - 1); // heute noch nichts → Serie zählt bis gestern
-  let n = 0;
-  while (has(dayKey(d)) && n < 3650) {
-    n++;
-    d.setDate(d.getDate() - 1);
-  }
-  return n;
-}
+export { streakOf } from './streak.js';
+import { streakOf } from './streak.js';
+
 
 function sumDays(state, days) {
   const d = new Date();
@@ -173,6 +170,7 @@ export function summary(state) {
     todayDay: dayKey(),
     streak: streakOf(state),
     capsules: Object.keys(state.capsules || {}).length,
+    owned: { ...(state.capsules || {}) }, // { kapselId: Anzahl } – fürs Tauschen
   };
 }
 
@@ -230,6 +228,7 @@ export async function sharePhoto(state, day, blob) {
     body: { owner: s.uid, day, data },
     prefer: 'resolution=merge-duplicates,return=minimal',
   });
+  images.clear(); // eigenes Bild könnte sich geändert haben
   // Eigene alte Fotos aufräumen
   const cutoff = dayKey(new Date(Date.now() - PHOTO_DAYS * 864e5));
   await api(`photos?owner=eq.${s.uid}&day=lt.${cutoff}`, { method: 'DELETE' }).catch(() => {});
@@ -246,7 +245,7 @@ export async function unsharePhoto(day) {
 
 // ---------- Lesen (mit kurzem Zwischenspeicher) ----------
 
-export const cache = { members: null, photos: null, at: 0, loading: false, error: '' };
+export const cache = { members: null, photos: null, nameOf: new Map(), at: 0, loading: false, error: '' };
 
 export async function refresh() {
   if (cache.loading) return;
@@ -255,29 +254,43 @@ export async function refresh() {
   try {
     const s = await token();
     const cutoff = dayKey(new Date(Date.now() - PHOTO_DAYS * 864e5));
+    // Fotos erst ohne Bild laden (klein) – die Bilder kommen einzeln, wenn sie zu sehen sind
     const [rows, pics] = await Promise.all([
       api('members?select=id,data,updated_at&order=updated_at.desc'),
-      api(`photos?select=owner,day,data,created_at&day=gte.${cutoff}&order=day.desc,created_at.desc&limit=200`),
+      api(`photos?select=id,owner,day&day=gte.${cutoff}&order=day.desc,created_at.desc&limit=200`),
     ]);
     // Nach Name zusammenführen (gleiche Person auf neuem Handy) – neuester Stand gewinnt
     const byName = new Map();
+    const nameOf = new Map(); // uid → Name (auch für ältere Handys derselben Person)
     for (const r of rows) {
       const m = await open(r.data);
       if (!m?.name) continue;
+      nameOf.set(r.id, m.name);
       const k = m.name.toLowerCase();
       if (byName.has(k)) continue;
       // Woche/Heute nur zählen, wenn der Stand aus dieser Woche / von heute ist
       if (m.weekStart !== summaryWeekStart()) m.week = 0;
       if (m.todayDay !== dayKey()) m.today = 0;
-      byName.set(k, { ...m, me: r.id === s.uid, updated: r.updated_at });
+      byName.set(k, { ...m, id: r.id, me: r.id === s.uid, updated: r.updated_at });
     }
     cache.members = [...byName.values()];
-    const photos = [];
-    for (const p of pics) {
-      const d = await open(p.data);
-      if (d?.img) photos.push({ day: p.day, name: d.name, img: d.img, me: p.owner === s.uid });
+    cache.nameOf = nameOf;
+    const ids = pics.map((p) => p.id);
+    const reacts = ids.length ? await api(`reactions?select=photo_id,owner,data&photo_id=in.(${ids.join(',')})`).catch(() => []) : [];
+    const byPhoto = new Map();
+    for (const r of reacts) {
+      const d = await open(r.data);
+      if (!REACTIONS.includes(d?.emoji)) continue;
+      if (!byPhoto.has(r.photo_id)) byPhoto.set(r.photo_id, []);
+      byPhoto.get(r.photo_id).push({ emoji: d.emoji, name: nameOf.get(r.owner) || d.name, me: r.owner === s.uid });
     }
-    cache.photos = photos;
+    cache.photos = pics.map((p) => ({
+      id: p.id,
+      day: p.day,
+      name: nameOf.get(p.owner) || images.get(p.id)?.name || '…',
+      me: p.owner === s.uid,
+      reactions: byPhoto.get(p.id) || [],
+    }));
     cache.at = Date.now();
   } catch (err) {
     cache.error = err.message === 'nopass' ? 'nopass' : 'offline';
@@ -288,3 +301,106 @@ export async function refresh() {
 const summaryWeekStart = () => dayKey(new Date(Date.now() - ((new Date().getDay() + 6) % 7) * 864e5));
 
 export const stale = () => !cache.members || Date.now() - cache.at > 30000;
+
+// ---------- Bilder einzeln nachladen ----------
+
+const images = new Map(); // photoId → { name, img } (entschlüsselt, nur im Speicher)
+const imageLoads = new Map();
+export const photoImage = (id) => images.get(id);
+export function loadPhotoImage(id) {
+  if (images.has(id)) return Promise.resolve(images.get(id));
+  if (!imageLoads.has(id)) {
+    imageLoads.set(
+      id,
+      api(`photos?select=data&id=eq.${Number(id)}`)
+        .then(async ([row]) => {
+          const d = row && (await open(row.data));
+          if (d?.img) images.set(id, d);
+          return images.get(id);
+        })
+        .finally(() => imageLoads.delete(id))
+    );
+  }
+  return imageLoads.get(id);
+}
+
+// ---------- Reaktionen ----------
+
+export const REACTIONS = ['😂', '❤️', '🔥', '😳', '🦶'];
+
+export async function react(state, photoId, emoji) {
+  const s = await token();
+  const photo = cache.photos?.find((p) => p.id === photoId);
+  const mine = photo?.reactions.find((r) => r.me);
+  if (!emoji || mine?.emoji === emoji) {
+    // gleiche nochmal = zurücknehmen
+    await api(`reactions?photo_id=eq.${Number(photoId)}&owner=eq.${s.uid}`, { method: 'DELETE' });
+    if (photo) photo.reactions = photo.reactions.filter((r) => !r.me);
+    return null;
+  }
+  if (!REACTIONS.includes(emoji)) return null;
+  await api('reactions?on_conflict=photo_id,owner', {
+    method: 'POST',
+    body: { photo_id: Number(photoId), owner: s.uid, data: await seal({ emoji, name: state.name.trim() }), created_at: new Date().toISOString() },
+    prefer: 'resolution=merge-duplicates,return=minimal',
+  });
+  if (photo) photo.reactions = [...photo.reactions.filter((r) => !r.me), { emoji, name: state.name.trim(), me: true }];
+  return emoji;
+}
+
+// ---------- Postfach: Reaktionen auf eigene Fotos + Geschenke/Tausch ----------
+
+export const inbox = { reactions: [], gifts: [], at: 0, loading: false };
+
+export async function pollInbox(force = false) {
+  if (!hasPass() || inbox.loading || (!force && Date.now() - inbox.at < 60000)) return false;
+  inbox.loading = true;
+  try {
+    const s = await token();
+    const [mine, gifts] = await Promise.all([
+      api(`photos?select=id,day&owner=eq.${s.uid}`),
+      api('gifts?select=id,sender,recipient,data,created_at&order=created_at.asc'),
+    ]);
+    const ids = mine.map((p) => p.id);
+    const reacts = ids.length
+      ? await api(`reactions?select=photo_id,owner,data,created_at&photo_id=in.(${ids.join(',')})&owner=neq.${s.uid}&order=created_at.desc`)
+      : [];
+    const list = [];
+    for (const r of reacts) {
+      const d = await open(r.data);
+      if (REACTIONS.includes(d?.emoji)) list.push({ emoji: d.emoji, name: d.name, at: r.created_at, day: mine.find((p) => p.id === r.photo_id)?.day });
+    }
+    inbox.reactions = list;
+    const g = [];
+    for (const row of gifts) {
+      const d = await open(row.data);
+      if (!d?.kind) continue;
+      g.push({ ...d, id: row.id, incoming: row.recipient === s.uid, sender: row.sender, recipient: row.recipient, at: row.created_at });
+    }
+    inbox.gifts = g;
+    inbox.at = Date.now();
+    return true;
+  } catch {
+    return false;
+  } finally {
+    inbox.loading = false;
+  }
+}
+
+// Geschenk / Angebot / Rücksendung schicken
+export async function sendGift(recipient, payload) {
+  const s = await token();
+  await api('gifts', {
+    method: 'POST',
+    body: { sender: s.uid, recipient, data: await seal(payload) },
+    prefer: 'return=minimal',
+  });
+  inbox.at = 0;
+}
+
+// Zeile entfernen und zurückgeben, ob WIR sie entfernt haben (verhindert doppeltes Einlösen)
+export async function takeGift(id) {
+  const rows = await api(`gifts?id=eq.${Number(id)}`, { method: 'DELETE', prefer: 'return=representation' });
+  inbox.gifts = inbox.gifts.filter((x) => x.id !== id);
+  return Array.isArray(rows) && rows.length > 0;
+}

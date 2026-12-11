@@ -69,6 +69,7 @@ for (const c of list) {
   await writeFile(`${OUT}/${file}`, enc.data);
   // focus: [x%, y%] – welcher Bildteil im quadratischen Sammlungs-Feld zu sehen ist
   const item = { id: stable('id', c.file, 10), file, iv: b64(enc.iv), title: c.title, rarity: c.rarity };
+  if (c.set) item.set = String(c.set);
   if (Array.isArray(c.focus)) item.focus = c.focus.map((n) => Math.max(0, Math.min(100, Number(n) || 0)));
   items.push(item);
   console.log(`${MARK[c.rarity]} ${c.file}`);

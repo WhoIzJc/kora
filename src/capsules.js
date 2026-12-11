@@ -3,18 +3,31 @@
 import { loadState, saveState } from './store.js';
 import { koraBubble } from './kora.js';
 import { esc } from './util.js';
+import { tradeButtons, tradePanel, tradeInbox, flowActive } from './trade.js';
 
-// Balancing: Tagesziel ≈ 100 Tokens → etwa eine Kapsel pro vollem Tag.
+export const capsuleItems = () => session.items;
+
+// Balancing: Tagesziel ≈ 100 Tokens → etwas mehr als eine Kapsel pro vollem Tag.
 // Doppelte geben einen Teil zurück, damit Pech nicht zu sehr frustet.
-export const CAPSULE_COST = 100;
+export const CAPSULE_COST = 75;
 // Seltenheit: erst wird die Stufe gewürfelt (chance), dann ein Bild daraus.
 // So bleiben die Chancen gleich, egal wie viele Bilder pro Stufe drin sind.
-// Doppelte geben je nach Stufe Tokens zurück (Legendär doppelt = fast eine Gratis-Kapsel).
+// Rückgabe für Doppelte ≈ 20 / 35 / 60 / 90 % des Preises (auf 5 gerundet).
+const refund = (share) => Math.round((CAPSULE_COST * share) / 5) * 5;
 export const RARITIES = {
-  haeufig: { label: 'Häufig', icon: '·', chance: 0.6, refund: 20 },
-  selten: { label: 'Selten', icon: '★', chance: 0.26, refund: 35 },
-  episch: { label: 'Episch', icon: '◆', chance: 0.11, refund: 60 },
-  legendaer: { label: 'Legendär', icon: '👑', chance: 0.03, refund: 90 },
+  haeufig: { label: 'Häufig', icon: '·', chance: 0.6, refund: refund(0.2) },
+  selten: { label: 'Selten', icon: '★', chance: 0.26, refund: refund(0.35) },
+  episch: { label: 'Episch', icon: '◆', chance: 0.11, refund: refund(0.6) },
+  legendaer: { label: 'Legendär', icon: '👑', chance: 0.03, refund: refund(0.9) },
+};
+// Kapsel-Sets (nur zum Sortieren, noch ohne Bonus)
+export const SETS = {
+  party: '🎉 Partynächte',
+  ko: '😴 Komplett k.o.',
+  nah: '🔍 Zu nah dran',
+  unterwegs: '✈️ Unterwegs',
+  futter: '🍜 Futter',
+  peinlich: '🤡 Einfach peinlich',
 };
 // alte Liste kannte nur rare: true/false
 const rarityOf = (item) => (RARITIES[item.rarity] ? item.rarity : item.rare ? 'selten' : 'haeufig');
@@ -134,8 +147,20 @@ function revealCard() {
       <span class="capsule-tag">${r.icon} ${r.label}${status ? ` · ${status}` : ''}</span>
       <img data-capsule-img="${item.id}" alt="" />
       <h3>${esc(item.title)}</h3>
+      ${tradeButtons(item.id, loadState().capsules?.[item.id] > 0)}
       <button class="set-btn" data-action="capsule-close">Weiter</button>
     </section>`;
+}
+
+const focusStyle = (i) => (Array.isArray(i.focus) ? ` style="object-position:${Number(i.focus[0])}% ${Number(i.focus[1])}%"` : '');
+
+export function capCell(i, owned, action = 'capsule-show') {
+  return owned[i.id]
+    ? `<button class="cap-cell is-${rarityOf(i)}" data-action="${action}" data-capsule="${i.id}">
+        <img data-capsule-img="${i.id}" alt=""${focusStyle(i)} />
+        ${owned[i.id] > 1 ? `<span class="cap-count">×${owned[i.id]}</span>` : ''}
+      </button>`
+    : `<span class="cap-cell is-empty is-${rarityOf(i)}">${rarityOf(i) === 'haeufig' ? '?' : R(i).icon}</span>`;
 }
 
 function collection(state) {
@@ -143,25 +168,26 @@ function collection(state) {
   const items = session.items || [];
   if (!items.length) return '';
   const have = items.filter((i) => owned[i.id]).length;
-  // Sortiert nach Seltenheit: Legendär oben
+  // Nach Sets gruppiert, darin nach Seltenheit (Legendär zuerst)
   const order = Object.keys(RARITIES).reverse();
-  const sorted = [...items].sort((a, b) => order.indexOf(rarityOf(a)) - order.indexOf(rarityOf(b)));
-  const cells = sorted
-    .map((i) =>
-      owned[i.id]
-        ? `<button class="cap-cell is-${rarityOf(i)}" data-action="capsule-show" data-capsule="${i.id}">
-            <img data-capsule-img="${i.id}" alt=""${Array.isArray(i.focus) ? ` style="object-position:${Number(i.focus[0])}% ${Number(i.focus[1])}%"` : ''} />
-            ${owned[i.id] > 1 ? `<span class="cap-count">×${owned[i.id]}</span>` : ''}
-          </button>`
-        : `<span class="cap-cell is-empty is-${rarityOf(i)}">${rarityOf(i) === 'haeufig' ? '?' : R(i).icon}</span>`
-    )
+  const groups = [...Object.keys(SETS), '']
+    .map((setId) => {
+      const list = items
+        .filter((i) => (SETS[i.set] ? i.set : '') === setId)
+        .sort((a, b) => order.indexOf(rarityOf(a)) - order.indexOf(rarityOf(b)));
+      if (!list.length) return '';
+      const got = list.filter((i) => owned[i.id]).length;
+      return `
+        <h3 class="cap-set">${setId ? SETS[setId] : '✨ Sonstige'} <span class="tab-sub">${got} / ${list.length}${got === list.length ? ' ✅' : ''}</span></h3>
+        <div class="cap-grid">${list.map((i) => capCell(i, owned)).join('')}</div>`;
+    })
     .join('');
   const odds = Object.values(RARITIES)
     .map((r) => `${r.icon} ${r.label} ${Math.round(r.chance * 100)} %`)
     .join(' · ');
   return `
     <h2 class="section-title section-gap">Deine Sammlung <span class="tab-sub">${have} / ${items.length}</span></h2>
-    <div class="cap-grid">${cells}</div>
+    ${groups}
     <p class="cap-odds">${odds}</p>`;
 }
 
@@ -176,13 +202,14 @@ export function capsulesView(state) {
     const empty = !session.items.length;
     const poor = state.tokens < CAPSULE_COST;
     body = `
-      ${revealCard()}
+      ${flowActive() ? tradePanel(state) : revealCard()}
       ${tokenCard(state)}
       ${machine(state, {
         label: busy ? '…' : `Kapsel ziehen · ${CAPSULE_COST} 🪙`,
         disabled: empty || poor || busy,
         hint: empty ? 'Jesse befüllt den Automaten gerade 🫧' : poor ? `Noch ${CAPSULE_COST - state.tokens} Tokens – sammel weiter!` : '',
       })}
+      ${tradeInbox(state)}
       ${collection(state)}`;
   }
   return `
