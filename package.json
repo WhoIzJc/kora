@@ -1,0 +1,16 @@
+{
+  "name": "level-notizen",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.5",
+    "vite": "^6.4.6",
+    "vite-plugin-pwa": "^1.3.0"
+  }
+}

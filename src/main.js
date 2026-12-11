@@ -1,0 +1,403 @@
+import { categories } from './categories.js';
+import { taskById, timerPoints, taskFull, variantState } from './tasks.js';
+import {
+  loadState,
+  saveState,
+  dayKey,
+  dayPoints,
+  addEntry,
+  removeEntry,
+  entriesToday,
+  timerRemaining,
+  formatMs,
+  saveDraft,
+  exportData,
+  parseBackup,
+  restoreState,
+  requestPersistentStorage,
+} from './store.js';
+import { renderRing } from './ring.js';
+import { renderProfile } from './profile.js';
+import { categoryView, journalView, timerBanner } from './quests.js';
+import { koraHome, koraBubble, koraImg, koraReaction, FULL_BODY } from './kora.js';
+import { DIALOGS } from './dialogs.js';
+import { levelInfo } from './level.js';
+import { esc, newId } from './util.js';
+
+const app = document.getElementById('app');
+const toast = document.getElementById('toast');
+const dialogEl = document.getElementById('dialog');
+
+// Startseite: Kora + Punkte-Kreis + Kategorien + Profil
+function homeView(state) {
+  const today = dayPoints(state);
+  const items = categories
+    .map(
+      (c) => `
+      <li>
+        <a class="category" href="#/${c.id}" style="--color:${c.color}">
+          <span class="category-name">${c.name}</span>
+          <span class="category-points">${today[c.id]} P</span>
+          <span class="chevron" aria-hidden="true">›</span>
+        </a>
+      </li>`
+    )
+    .join('');
+
+  return `
+    ${timerBanner(state)}
+    ${koraBubble(koraHome(state))}
+    ${renderRing(state)}
+    <h2 class="section-title">Kategorien</h2>
+    <ul class="categories">${items}</ul>
+    <h2 class="section-title section-gap">Rang &amp; Profil</h2>
+    ${renderProfile(state)}
+    <h2 class="section-title section-gap">Deine Daten</h2>
+    <section class="data-card">
+      <p>Alles ist nur auf diesem Handy gespeichert. Mach ab und zu eine Sicherung – z. B. in „Dateien“ oder per AirDrop.</p>
+      <div class="data-actions">
+        <button class="opt" data-action="backup-export"><span class="opt-label">💾 Sicherung erstellen</span></button>
+        <label class="opt data-import">
+          <span class="opt-label">📂 Sicherung laden</span>
+          <input type="file" accept="application/json,.json" data-backup-import hidden />
+        </label>
+      </div>
+    </section>
+  `;
+}
+
+// ---------- Datensicherung ----------
+
+async function exportBackup() {
+  const name = `kora-sicherung-${dayKey()}.json`;
+  const blob = new Blob([exportData()], { type: 'application/json' });
+  const file = new File([blob], name, { type: 'application/json' });
+  // iPhone: Teilen-Menü (In „Dateien“ sichern, AirDrop, an sich selbst schicken …)
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: 'Kora-Sicherung' });
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  // Sonst: normal herunterladen
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+async function importBackup(fileInput) {
+  const file = fileInput.files?.[0];
+  fileInput.value = '';
+  if (!file) return;
+  try {
+    const restored = parseBackup(await file.text());
+    if (!confirm('Sicherung laden? Die aktuellen Daten auf diesem Handy werden dabei ersetzt.')) return;
+    restoreState(restored);
+    render();
+    showToast('<strong>Sicherung geladen!</strong> Willkommen zurück 🌿', { mood: 'love' });
+  } catch (err) {
+    showToast(err.message, { mood: 'sad' });
+  }
+}
+
+let activeTimer = null;
+
+function render() {
+  const state = loadState();
+  activeTimer = state.timer;
+  const id = location.hash.replace('#/', '');
+  const category = categories.find((c) => c.id === id);
+  if (id === 'journal') app.innerHTML = journalView(state);
+  else app.innerHTML = category ? categoryView(state, category) : homeView(state);
+}
+
+// ---------- Rückmeldung unten (mit Kora) ----------
+
+let toastTimeout;
+function showToast(html, { entryId, mood = 'neutral' } = {}) {
+  toast.innerHTML = `
+    <span class="toast-kora">${koraImg(mood, 40)}</span>
+    <span class="toast-text">${html}</span>
+    ${entryId ? `<button data-entry="${entryId}">Rückgängig</button>` : ''}`;
+  toast.classList.add('is-visible');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => toast.classList.remove('is-visible'), entryId ? 5000 : 3500);
+}
+
+function hideToast() {
+  toast.classList.remove('is-visible');
+}
+
+// Punkte vergeben, neu zeichnen, Rückmeldung (inkl. Level-up)
+function award(state, data) {
+  const before = levelInfo(state.totalPoints).level;
+  const entry = addEntry(state, data);
+  const after = levelInfo(state.totalPoints).level;
+  render();
+  if (after > before) {
+    showToast(`<strong>Level ${after} erreicht! 🎉</strong> +${entry.points} P · ${esc(entry.label)}`, {
+      entryId: entry.id,
+      mood: 'starry',
+    });
+  } else {
+    const r = koraReaction(entry.id);
+    showToast(`<strong>${r.text}</strong> +${entry.points} P · ${esc(entry.label)}`, {
+      entryId: entry.id,
+      mood: r.mood,
+    });
+  }
+}
+
+// ---------- Dialoge mit Kora ----------
+
+let dialogOptions = null;
+
+function openDialog(id) {
+  const node = DIALOGS[id];
+  if (!node) return closeDialog();
+  const state = loadState();
+  const ctx = {};
+  node.prepare?.(state, ctx);
+  const val = (v) => (typeof v === 'function' ? v(state, ctx) : v);
+  const mood = val(node.mood) || 'neutral';
+  dialogOptions = val(node.options);
+  dialogEl.innerHTML = `
+    <div class="dlg-backdrop" data-dlg-close></div>
+    <div class="dlg-sheet" role="dialog" aria-modal="true" aria-label="Gespräch mit Kora">
+      <button class="dlg-x" data-dlg-close aria-label="Schließen">×</button>
+      <div class="dlg-kora ${FULL_BODY.includes(mood) ? 'is-full' : ''}">${koraImg(mood, FULL_BODY.includes(mood) ? 170 : 130)}</div>
+      <span class="kora-name">Kora</span>
+      <p class="dlg-text">${val(node.text)}</p>
+      <div class="dlg-options">
+        ${dialogOptions.map((o, i) => `<button class="dlg-opt" data-opt="${i}">${o.label}</button>`).join('')}
+      </div>
+    </div>`;
+  dialogEl.classList.add('is-open');
+  document.body.classList.add('dlg-open');
+}
+
+function closeDialog() {
+  dialogEl.classList.remove('is-open');
+  document.body.classList.remove('dlg-open');
+  dialogOptions = null;
+  render();
+}
+
+dialogEl.addEventListener('click', (e) => {
+  if (e.target.closest('[data-dlg-close]')) return closeDialog();
+  const btn = e.target.closest('[data-opt]');
+  if (!btn || !dialogOptions) return;
+  const o = dialogOptions[Number(btn.dataset.opt)];
+  if (o.set) {
+    const s = loadState();
+    o.set(s);
+    saveState(s);
+  }
+  if (o.go) {
+    const sameRoute = location.hash === o.go;
+    location.hash = o.go;
+    closeDialog();
+    if (!sameRoute) window.scrollTo(0, 0);
+    return;
+  }
+  if (o.close) return closeDialog();
+  openDialog(typeof o.next === 'function' ? o.next(loadState()) : o.next);
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && dialogEl.classList.contains('is-open')) closeDialog();
+});
+
+toast.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-entry]');
+  if (!btn) return;
+  removeEntry(loadState(), btn.dataset.entry);
+  hideToast();
+  render();
+});
+
+// ---------- Klicks in der App ----------
+
+app.addEventListener('click', (e) => {
+  const talk = e.target.closest('[data-dialog]');
+  if (talk) {
+    openDialog(talk.dataset.dialog);
+    return;
+  }
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const state = loadState();
+  const task = taskById(btn.dataset.task);
+
+  switch (btn.dataset.action) {
+    case 'complete': {
+      const index = Number(btn.dataset.variant);
+      const s = variantState(task, index, entriesToday(state));
+      if (s.disabled) return;
+      const v = task.variants[index];
+      const label = task.variants.length > 1 ? `${task.name} · ${v.label}` : task.name;
+      award(state, { task: task.id, cat: task.cat, variant: index, label, points: s.points });
+      break;
+    }
+    case 'undo-last': {
+      const last = entriesToday(state)
+        .filter((en) => en.task === task.id)
+        .sort((a, b) => b.t - a.t)[0];
+      if (last) removeEntry(state, last.id);
+      hideToast();
+      render();
+      break;
+    }
+    case 'undo': {
+      removeEntry(state, btn.dataset.entry);
+      hideToast();
+      render();
+      break;
+    }
+    case 'timer-start': {
+      if (state.timer || taskFull(task, entriesToday(state))) return;
+      state.timer = { taskId: task.id, minutes: Number(btn.dataset.min), start: Date.now() };
+      saveState(state);
+      render();
+      break;
+    }
+    case 'timer-cancel': {
+      if (!confirm('Timer abbrechen? Dann gibt es keine Punkte.')) return;
+      state.timer = null;
+      saveState(state);
+      render();
+      break;
+    }
+    case 'timer-claim': {
+      const t = state.timer;
+      if (!t || timerRemaining(t) > 0) return;
+      const tt = taskById(t.taskId);
+      state.timer = null;
+      if (!tt) {
+        saveState(state);
+        render();
+        return;
+      }
+      award(state, {
+        task: tt.id,
+        cat: tt.cat,
+        variant: 'timer',
+        label: `${tt.name} · ${t.minutes} min`,
+        points: timerPoints(tt, t.minutes),
+      });
+      break;
+    }
+    case 'journal-save': {
+      const input = app.querySelector('[data-journal-draft]');
+      const text = input ? input.value.trim() : '';
+      if (text.length < 10) {
+        showToast('Schreib noch ein paar Worte mehr 🙂', { mood: 'question' });
+        input?.focus();
+        return;
+      }
+      state.journal.push({ id: newId(), t: Date.now(), day: dayKey(), text });
+      saveDraft('');
+      if (!taskFull(task, entriesToday(state))) {
+        award(state, { task: task.id, cat: task.cat, variant: 0, label: task.name, points: task.variants[0].points });
+      } else {
+        saveState(state);
+        render();
+        showToast('<strong>Gespeichert!</strong> Danke, dass du schreibst 📓', { mood: 'love' });
+      }
+      break;
+    }
+    case 'journal-delete': {
+      if (!confirm('Diesen Journal-Eintrag löschen? Das kann nicht rückgängig gemacht werden.')) return;
+      state.journal = state.journal.filter((j) => j.id !== btn.dataset.id);
+      saveState(state);
+      render();
+      break;
+    }
+    case 'custom-delete': {
+      if (!confirm(`Quest „${task.name}“ entfernen? Bereits gesammelte Punkte bleiben.`)) return;
+      state.customTasks = state.customTasks.filter((t) => t.id !== task.id);
+      if (state.timer?.taskId === task.id) state.timer = null;
+      saveState(state);
+      render();
+      break;
+    }
+    case 'backup-export': {
+      exportBackup();
+      break;
+    }
+    case 'kora-hello': {
+      state.koraMet = true;
+      saveState(state);
+      render();
+      break;
+    }
+  }
+});
+
+// ---------- Eigene Quest hinzufügen ----------
+
+app.addEventListener('submit', (e) => {
+  const form = e.target.closest('.add-form');
+  if (!form) return;
+  e.preventDefault();
+  const data = new FormData(form);
+  const name = String(data.get('name') || '').trim();
+  if (!name) return;
+  const state = loadState();
+  state.customTasks.push({
+    id: `c-${newId()}`,
+    cat: form.dataset.cat,
+    name,
+    icon: String(data.get('icon') || '⭐'),
+    custom: true,
+    limit: Number(data.get('limit')) || 1,
+    variants: [{ label: 'Erledigt', points: Number(data.get('points')) || 10 }],
+  });
+  saveState(state);
+  render();
+  showToast(`<strong>Neue Quest!</strong> ${esc(name)} ist jetzt dabei 🌿`, { mood: 'cheer' });
+});
+
+// Journal-Entwurf laufend sichern
+app.addEventListener('input', (e) => {
+  if (e.target.matches('[data-journal-draft]')) saveDraft(e.target.value);
+});
+
+app.addEventListener('change', (e) => {
+  if (e.target.matches('[data-backup-import]')) importBackup(e.target);
+});
+
+requestPersistentStorage();
+
+// ---------- Timer-Anzeige jede Sekunde aktualisieren ----------
+
+setInterval(() => {
+  if (!activeTimer) return;
+  const rest = timerRemaining(activeTimer);
+  if (rest === 0) {
+    render(); // zeigt "Punkte abholen"
+    activeTimer = null;
+    return;
+  }
+  for (const el of document.querySelectorAll('[data-timer]')) el.textContent = formatMs(rest);
+  for (const el of document.querySelectorAll('[data-ring]')) {
+    el.style.strokeDashoffset = el.dataset.c * (1 - rest / el.dataset.ring);
+  }
+}, 1000);
+
+window.addEventListener('hashchange', () => {
+  render();
+  window.scrollTo(0, 0);
+});
+// Beim Zurückkehren in die App (z. B. Handy entsperrt) neu zeichnen –
+// aber nicht, während du gerade tippst
+document.addEventListener('visibilitychange', () => {
+  const typing = document.activeElement?.matches('input, textarea');
+  if (!document.hidden && !typing) render();
+});
+render();

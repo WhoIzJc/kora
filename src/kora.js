@@ -1,0 +1,116 @@
+// Kora – ein kleiner Quokka, der dich durch die App begleitet.
+// Bilder liegen in public/kora/ (ausgeschnitten mit tools/kora-sprites.mjs).
+import { todayPoints, entriesToday, dayKey } from './store.js';
+
+// Gesichter:   neutral, cheer, starry, question, sad, surprised, wink, calm, grumpy, love
+// Ganzkörper:  stand, jump, sleepy
+export const FULL_BODY = ['stand', 'jump', 'sleepy'];
+
+export function koraImg(mood = 'neutral', size = 64) {
+  const src = `${import.meta.env.BASE_URL}kora/${mood}.webp`;
+  return `<img class="kora-img ${FULL_BODY.includes(mood) ? 'is-full' : ''}" src="${src}" alt="" draggable="false" style="--size:${size}px" />`;
+}
+
+// Wählt einen Spruch – bleibt gleich, solange sich nichts ändert (kein Flackern)
+export function pick(list, seed) {
+  let h = 0;
+  for (const ch of String(seed)) h = (h * 31 + ch.charCodeAt(0)) | 0;
+  return list[Math.abs(h) % list.length];
+}
+
+// Was Kora auf der Startseite sagt + welcher Dialog sich beim Antippen öffnet
+export function koraHome(state) {
+  const hour = new Date().getHours();
+  const pts = todayPoints(state);
+  const goal = state.dailyGoal;
+  const seed = dayKey() + pts;
+
+  if (!state.koraMet) {
+    return { mood: 'cheer', text: 'Hi! Ich bin Kora 🌿 Schön, dich kennenzulernen!', button: 'Hallo Kora!', dialog: 'intro1' };
+  }
+  if (pts >= goal) {
+    return {
+      mood: pick(['starry', 'love', 'cheer'], seed),
+      text: pick(
+        ['Tagesziel geschafft! Ich bin so stolz auf dich 🎉', 'Kreis voll! Alles ab jetzt ist Bonus 🌟', 'Wow, Tagesziel erreicht! Gönn dir was 🍓'],
+        seed
+      ),
+    };
+  }
+  if (hour >= 23 || hour < 5) {
+    return { mood: 'sleepy', text: 'Es ist spät … Schlaf ist auch eine Quest. Gute Nacht! 😴' };
+  }
+  if (!state.moodLog[dayKey()]) {
+    return { mood: 'neutral', text: 'Hey! Wie geht’s dir heute?', button: 'Erzählen', dialog: 'checkin' };
+  }
+  const meds = entriesToday(state).some((e) => e.task === 'medikamente');
+  if (!meds && hour >= 9) {
+    return { mood: 'question', text: 'Kleine Erinnerung von mir: Hast du heute schon deine Medikamente genommen? 💊' };
+  }
+  // Auf die Stimmung vom Check-in eingehen
+  const feeling = state.moodLog[dayKey()];
+  if (feeling === 'schlecht') {
+    return { mood: 'calm', text: 'Ich bin da, wenn du reden willst 🤎 Eine kleine Quest reicht heute völlig.' };
+  }
+  if (feeling === 'muede' && pts < goal / 2) {
+    return { mood: 'calm', text: 'Heute ganz entspannt – jede Kleinigkeit zählt 🌿' };
+  }
+  if (pts === 0) {
+    return {
+      mood: 'wink',
+      text:
+        hour < 11
+          ? pick(['Guten Morgen! ☀️ Lust auf eine kleine Quest zum Start?', 'Morgen! Ein paar Liegestütze zum Wachwerden? 💪'], seed)
+          : pick(['Hey! Wie wär’s mit einer schnellen Quest?', 'Schön, dass du da bist! Womit fangen wir an?'], seed),
+    };
+  }
+  const left = goal - pts;
+  return {
+    mood: pick(['neutral', 'cheer', 'wink'], seed),
+    text: pick(
+      [
+        `Noch ${left} Punkte bis zum Tagesziel – du schaffst das!`,
+        `Schon ${pts} Punkte heute. Noch ${left}, dann ist der Kreis voll!`,
+        `Läuft bei dir! Nur noch ${left} Punkte 🌿`,
+      ],
+      seed
+    ),
+  };
+}
+
+// Sprechblase. Antippen von Kora öffnet einen Dialog.
+export function koraBubble({ mood, text, button, dialog }, mini = false) {
+  const open = dialog || 'menu';
+  return `
+    <section class="kora ${mini ? 'kora-mini' : ''}">
+      <button class="kora-avatar" data-dialog="${open}" aria-label="Mit Kora reden">${koraImg(mood, mini ? 52 : 84)}</button>
+      <div class="kora-bubble">
+        ${mini ? '' : '<span class="kora-name">Kora</span>'}
+        <p>${text}</p>
+        ${
+          mini
+            ? ''
+            : `<button class="kora-btn ${button ? '' : 'is-quiet'}" data-dialog="${open}">${button || '💬 Mit Kora reden'}</button>`
+        }
+      </div>
+    </section>`;
+}
+
+export const koraTips = {
+  sport: { mood: 'wink', text: 'Muskelversagen bringt am meisten – aber jedes Mal 5 Punkte weniger. Danach lieber eine andere Übung 😉' },
+  struktur: { mood: 'neutral', text: 'Tipp: Mit Timer gibt es Punkte nach Zeit. Ich passe auf die Uhr auf ⏱' },
+  leben: { mood: 'calm', text: 'Schon ein paar Sätze im Journal tun gut. Ich lese nicht mit, versprochen 🙈' },
+};
+
+export function koraReaction(seed) {
+  return pick(
+    [
+      { mood: 'cheer', text: 'Stark!' },
+      { mood: 'starry', text: 'Weiter so!' },
+      { mood: 'love', text: 'Kora ist stolz!' },
+      { mood: 'wink', text: 'Nice!' },
+      { mood: 'surprised', text: 'Wow!' },
+    ],
+    seed
+  );
+}
