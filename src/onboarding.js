@@ -1,0 +1,158 @@
+// Erster Start: Willkommen → Name → Tagesziel → So funktioniert's → Fertig.
+// Erscheint, solange noch kein Name gespeichert ist.
+import { koraImg } from './kora.js';
+import { esc } from './util.js';
+
+export const PRESET_NAMES = ['Jesse', 'Hanna', 'Laurin', 'Uli'];
+
+export const GOALS = [
+  { points: 60, title: 'Entspannt', text: 'Ein paar kleine Quests am Tag' },
+  { points: 100, title: 'Normal', text: 'Eine gute Mischung – empfohlen', recommended: true },
+  { points: 150, title: 'Ehrgeizig', text: 'Für Tage voller Energie' },
+];
+
+const STEPS = 5;
+
+// Zwischenstand, bis alles bestätigt ist
+export const ob = { step: 0, name: '', custom: false, goal: 100, editing: false };
+
+export function resetOnboarding(state, startStep = 0) {
+  ob.step = startStep;
+  ob.editing = startStep > 0;
+  ob.name = state.name || '';
+  ob.custom = Boolean(state.name && !PRESET_NAMES.includes(state.name));
+  ob.goal = state.dailyGoal || 100;
+}
+
+function isStandalone() {
+  return window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true;
+}
+
+function isIos() {
+  return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function dots() {
+  return `<div class="ob-dots" aria-hidden="true">${Array.from(
+    { length: STEPS },
+    (_, i) => `<span class="${i === ob.step ? 'is-on' : i < ob.step ? 'is-done' : ''}"></span>`
+  ).join('')}</div>`;
+}
+
+function frame({ mood, size = 150, title, text, body = '', primary, primaryDisabled = false, back = true }) {
+  return `
+    <section class="ob">
+      <div class="ob-top">
+        ${back && ob.step > 0 ? '<button class="ob-back" data-ob="back" aria-label="Zurück">‹ Zurück</button>' : '<span></span>'}
+        ${dots()}
+        <span></span>
+      </div>
+      <div class="ob-kora">${koraImg(mood, size)}</div>
+      <h1 class="ob-title">${title}</h1>
+      ${text ? `<p class="ob-text">${text}</p>` : ''}
+      <div class="ob-body">${body}</div>
+      <button class="ob-next" data-ob="next" ${primaryDisabled ? 'disabled' : ''}>${primary}</button>
+    </section>`;
+}
+
+function welcome() {
+  const hint =
+    isIos() && !isStandalone()
+      ? `<div class="ob-hint">
+          <strong>📲 Tipp zuerst:</strong> Füge die App zum Home-Bildschirm hinzu
+          (Teilen <span class="ob-share">⬆︎</span> → „Zum Home-Bildschirm“) und öffne sie dann über das Kora-Icon.
+          Sonst bleiben deine Punkte nur hier in Safari.
+        </div>`
+      : '';
+  return frame({
+    mood: 'jump',
+    size: 190,
+    title: 'Willkommen!',
+    text: 'Ich bin <strong>Kora</strong>, ein Quokka aus Australien 🌿<br>Zusammen machen wir aus deinem Alltag ein Spiel: Quests erledigen, Punkte sammeln, aufleveln.',
+    body: hint,
+    primary: 'Los geht’s',
+    back: false,
+  });
+}
+
+function nameStep() {
+  const chips = PRESET_NAMES.map(
+    (n) =>
+      `<button class="ob-chip ${!ob.custom && ob.name === n ? 'is-on' : ''}" data-ob="name" data-name="${n}">${n}</button>`
+  ).join('');
+  return frame({
+    mood: 'question',
+    title: 'Wie heißt du?',
+    text: 'Damit ich weiß, wen ich anfeuere 😊',
+    body: `
+      <div class="ob-chips">
+        ${chips}
+        <button class="ob-chip ob-chip-add ${ob.custom ? 'is-on' : ''}" data-ob="custom">＋ Name hinzufügen</button>
+      </div>
+      ${
+        ob.custom
+          ? `<input class="ob-input" data-ob-name type="text" maxlength="20" autocomplete="given-name"
+               placeholder="Dein Name" value="${esc(ob.name)}" />`
+          : ''
+      }`,
+    primary: ob.name.trim() ? `Weiter als ${esc(ob.name.trim())}` : 'Weiter',
+    primaryDisabled: !ob.name.trim(),
+  });
+}
+
+function goalStep() {
+  const options = GOALS.map(
+    (g) => `
+      <button class="ob-goal ${ob.goal === g.points ? 'is-on' : ''}" data-ob="goal" data-goal="${g.points}">
+        <span class="ob-goal-pts">${g.points}</span>
+        <span class="ob-goal-txt"><strong>${g.title}</strong>${g.text}</span>
+      </button>`
+  ).join('');
+  return frame({
+    mood: 'starry',
+    title: `Dein Tagesziel, ${esc(ob.name.trim())}`,
+    text: 'So viele Punkte füllen jeden Tag deinen Kreis. Du kannst das später ändern.',
+    body: `<div class="ob-goals">${options}</div>`,
+    primary: ob.editing ? 'Speichern' : 'Weiter',
+  });
+}
+
+function howStep() {
+  const items = [
+    ['🎯', 'Quests erledigen', 'Sport, Struktur, Leben & Gesundheit – jede Quest bringt Punkte. Vertippt? Einfach zurücknehmen.'],
+    ['⭕', 'Kreis füllen', `Jeden Tag ${ob.goal} Punkte – um Mitternacht startet ein neuer Kreis.`],
+    ['⭐', 'Level', 'Alle Punkte zählen für immer. Je höher, desto länger dauert der nächste Aufstieg.'],
+    ['🏆', 'Rang', 'Zählt nur die letzten 30 Tage – dranbleiben lohnt sich!'],
+  ]
+    .map(
+      ([icon, title, text]) => `
+      <li class="ob-how">
+        <span class="ob-how-icon">${icon}</span>
+        <span><strong>${title}</strong>${text}</span>
+      </li>`
+    )
+    .join('');
+  return frame({
+    mood: 'neutral',
+    size: 120,
+    title: 'So funktioniert’s',
+    body: `<ul class="ob-hows">${items}</ul>`,
+    primary: 'Verstanden',
+  });
+}
+
+function doneStep() {
+  return frame({
+    mood: 'love',
+    size: 170,
+    title: `Schön, dich kennenzulernen, ${esc(ob.name.trim())}!`,
+    text: 'Tipp mich jederzeit an, wenn du reden willst oder eine Idee brauchst. Ich freu mich auf uns 💛',
+    primary: 'App starten 🚀',
+  });
+}
+
+export function onboardingView() {
+  return [welcome, nameStep, goalStep, howStep, doneStep][ob.step]();
+}
+
+export const ONBOARDING_LAST = STEPS - 1;

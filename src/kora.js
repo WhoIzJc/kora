@@ -1,6 +1,7 @@
 // Kora – ein kleiner Quokka, der dich durch die App begleitet.
 // Bilder liegen in public/kora/ (ausgeschnitten mit tools/kora-sprites.mjs).
 import { todayPoints, entriesToday, dayKey } from './store.js';
+import { esc } from './util.js';
 
 // Gesichter:   neutral, cheer, starry, question, sad, surprised, wink, calm, grumpy, love
 // Ganzkörper:  stand, jump, sleepy
@@ -24,6 +25,8 @@ export function koraHome(state) {
   const pts = todayPoints(state);
   const goal = state.dailyGoal;
   const seed = dayKey() + pts;
+  const name = state.name ? esc(state.name) : '';
+  const hey = name ? `Hey ${name}!` : 'Hey!';
 
   if (!state.koraMet) {
     return { mood: 'cheer', text: 'Hi! Ich bin Kora 🌿 Schön, dich kennenzulernen!', button: 'Hallo Kora!', dialog: 'intro1' };
@@ -32,7 +35,7 @@ export function koraHome(state) {
     return {
       mood: pick(['starry', 'love', 'cheer'], seed),
       text: pick(
-        ['Tagesziel geschafft! Ich bin so stolz auf dich 🎉', 'Kreis voll! Alles ab jetzt ist Bonus 🌟', 'Wow, Tagesziel erreicht! Gönn dir was 🍓'],
+        [`Tagesziel geschafft${name ? `, ${name}` : ''}! Ich bin so stolz auf dich 🎉`,'Kreis voll! Alles ab jetzt ist Bonus 🌟', 'Wow, Tagesziel erreicht! Gönn dir was 🍓'],
         seed
       ),
     };
@@ -41,7 +44,7 @@ export function koraHome(state) {
     return { mood: 'sleepy', text: 'Es ist spät … Schlaf ist auch eine Quest. Gute Nacht! 😴' };
   }
   if (!state.moodLog[dayKey()]) {
-    return { mood: 'neutral', text: 'Hey! Wie geht’s dir heute?', button: 'Erzählen', dialog: 'checkin' };
+    return { mood: 'neutral', text: `${hey} Wie geht’s dir heute?`, button: 'Erzählen', dialog: 'checkin' };
   }
   const meds = entriesToday(state).some((e) => e.task === 'medikamente');
   if (!meds && hour >= 9) {
@@ -60,8 +63,8 @@ export function koraHome(state) {
       mood: 'wink',
       text:
         hour < 11
-          ? pick(['Guten Morgen! ☀️ Lust auf eine kleine Quest zum Start?', 'Morgen! Ein paar Liegestütze zum Wachwerden? 💪'], seed)
-          : pick(['Hey! Wie wär’s mit einer schnellen Quest?', 'Schön, dass du da bist! Womit fangen wir an?'], seed),
+          ? pick([`Guten Morgen${name ? `, ${name}` : ''}! ☀️ Lust auf eine kleine Quest zum Start?`, 'Morgen! Ein paar Liegestütze zum Wachwerden? 💪'], seed)
+          : pick([`${hey} Wie wär’s mit einer schnellen Quest?`, `Schön, dass du da bist${name ? `, ${name}` : ''}! Womit fangen wir an?`], seed),
     };
   }
   const left = goal - pts;
@@ -71,7 +74,7 @@ export function koraHome(state) {
       [
         `Noch ${left} Punkte bis zum Tagesziel – du schaffst das!`,
         `Schon ${pts} Punkte heute. Noch ${left}, dann ist der Kreis voll!`,
-        `Läuft bei dir! Nur noch ${left} Punkte 🌿`,
+        `Läuft bei dir${name ? `, ${name}` : ''}! Nur noch ${left} Punkte 🌿`,
       ],
       seed
     ),

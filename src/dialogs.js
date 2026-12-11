@@ -100,7 +100,7 @@ export const DIALOGS = {
   // ---------- Täglicher Check-in ----------
   checkin: {
     mood: 'neutral',
-    text: 'Wie geht’s dir heute?',
+    text: (state) => (state.name ? `Wie geht’s dir heute, ${esc(state.name)}?` : 'Wie geht’s dir heute?'),
     options: [
       { label: '😄 Super', set: setMood('super'), next: 'moodSuper' },
       { label: '🙂 Ganz okay', set: setMood('okay'), next: 'moodOkay' },

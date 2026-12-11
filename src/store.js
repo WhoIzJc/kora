@@ -26,6 +26,7 @@ function emptyDay() {
 
 function defaults() {
   return {
+    name: '', // Spielername (aus dem Start-Menü)
     totalPoints: 0, // alle jemals gesammelten Punkte (= XP fürs Level)
     dailyGoal: 100, // so viele Punkte füllen den Kreis
     history: {}, // { 'JJJJ-MM-TT': { sport: 10, struktur: 0, leben: 5 } }

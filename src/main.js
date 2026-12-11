@@ -23,6 +23,7 @@ import { koraHome, koraBubble, koraImg, koraReaction, FULL_BODY } from './kora.j
 import { DIALOGS } from './dialogs.js';
 import { levelInfo } from './level.js';
 import { esc, newId } from './util.js';
+import { ob, onboardingView, resetOnboarding, ONBOARDING_LAST } from './onboarding.js';
 
 const app = document.getElementById('app');
 const toast = document.getElementById('toast');
@@ -54,6 +55,11 @@ function homeView(state) {
     ${renderProfile(state)}
     <h2 class="section-title section-gap">Deine Daten</h2>
     <section class="data-card">
+      <button class="data-me" data-action="edit-profile">
+        <span class="data-me-avatar">${esc(state.name.slice(0, 1).toUpperCase())}</span>
+        <span class="data-me-txt"><strong>${esc(state.name)}</strong>Tagesziel ${state.dailyGoal} Punkte</span>
+        <span class="data-me-edit">Ändern ›</span>
+      </button>
       <p>Alles ist nur auf diesem Handy gespeichert. Mach ab und zu eine Sicherung – z. B. in „Dateien“ oder per AirDrop.</p>
       <div class="data-actions">
         <button class="opt" data-action="backup-export"><span class="opt-label">💾 Sicherung erstellen</span></button>
@@ -106,10 +112,17 @@ async function importBackup(fileInput) {
 }
 
 let activeTimer = null;
+let editingProfile = false; // Name/Ziel nachträglich ändern
 
 function render() {
   const state = loadState();
   activeTimer = state.timer;
+  if (!state.name || editingProfile) {
+    app.innerHTML = onboardingView();
+    document.body.classList.add('is-onboarding');
+    return;
+  }
+  document.body.classList.remove('is-onboarding');
   const id = location.hash.replace('#/', '');
   const category = categories.find((c) => c.id === id);
   if (id === 'journal') app.innerHTML = journalView(state);
@@ -223,7 +236,64 @@ toast.addEventListener('click', (e) => {
 
 // ---------- Klicks in der App ----------
 
+// ---------- Erster Start ----------
+
+function onboardingClick(btn) {
+  switch (btn.dataset.ob) {
+    case 'name':
+      ob.name = btn.dataset.name;
+      ob.custom = false;
+      break;
+    case 'custom':
+      if (!ob.custom) ob.name = '';
+      ob.custom = true;
+      render();
+      app.querySelector('[data-ob-name]')?.focus();
+      return;
+    case 'goal':
+      ob.goal = Number(btn.dataset.goal);
+      break;
+    case 'back':
+      if (editingProfile && ob.step <= 1) {
+        editingProfile = false;
+      } else {
+        ob.step = Math.max(0, ob.step - 1);
+      }
+      break;
+    case 'next': {
+      if (ob.step === 1 && !ob.name.trim()) return;
+      // Beim Ändern: nach dem Ziel direkt speichern
+      const finish = ob.step === ONBOARDING_LAST || (editingProfile && ob.step === 2);
+      if (!finish) {
+        ob.step += 1;
+        break;
+      }
+      const state = loadState();
+      const wasNew = !state.name;
+      state.name = ob.name.trim().slice(0, 20);
+      state.dailyGoal = ob.goal;
+      state.koraMet = true; // Kora hat sich im Start-Menü vorgestellt
+      saveState(state);
+      editingProfile = false;
+      location.hash = '#/';
+      render();
+      window.scrollTo(0, 0);
+      showToast(wasNew ? `<strong>Los geht’s, ${esc(state.name)}!</strong> Ich bin hier oben, wenn du mich brauchst 🌿` : '<strong>Gespeichert!</strong>', {
+        mood: wasNew ? 'cheer' : 'wink',
+      });
+      return;
+    }
+  }
+  render();
+  if (btn.dataset.ob === 'next' || btn.dataset.ob === 'back') window.scrollTo(0, 0);
+}
+
 app.addEventListener('click', (e) => {
+  const obBtn = e.target.closest('[data-ob]');
+  if (obBtn) {
+    onboardingClick(obBtn);
+    return;
+  }
   const talk = e.target.closest('[data-dialog]');
   if (talk) {
     openDialog(talk.dataset.dialog);
@@ -326,6 +396,13 @@ app.addEventListener('click', (e) => {
       render();
       break;
     }
+    case 'edit-profile': {
+      resetOnboarding(state, 1);
+      editingProfile = true;
+      render();
+      window.scrollTo(0, 0);
+      break;
+    }
     case 'backup-export': {
       exportBackup();
       break;
@@ -366,6 +443,22 @@ app.addEventListener('submit', (e) => {
 // Journal-Entwurf laufend sichern
 app.addEventListener('input', (e) => {
   if (e.target.matches('[data-journal-draft]')) saveDraft(e.target.value);
+  // Eigener Name: Knopf live anpassen, ohne das Tippen zu unterbrechen
+  if (e.target.matches('[data-ob-name]')) {
+    ob.name = e.target.value;
+    const next = app.querySelector('.ob-next');
+    const n = ob.name.trim();
+    next.disabled = !n;
+    next.textContent = n ? `Weiter als ${n}` : 'Weiter';
+  }
+});
+
+// Enter im Namensfeld = Weiter
+app.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.matches('[data-ob-name]')) {
+    e.preventDefault();
+    app.querySelector('.ob-next')?.click();
+  }
 });
 
 app.addEventListener('change', (e) => {

@@ -4,6 +4,7 @@ import { categories } from './categories.js';
 import { levelInfo } from './level.js';
 import { RANKS, RANK_DAYS, rankInfo } from './rank.js';
 import { recentPoints, allTimePoints } from './store.js';
+import { esc } from './util.js';
 
 // Stat 0–100 pro Kategorie aus allen jemals gesammelten Punkten.
 // Die Kurve sorgt dafür, dass es am Anfang schneller wächst und nach oben hin
@@ -113,7 +114,7 @@ export function renderProfile(state) {
     <section class="profile" style="--rank:${rank.color}">
       <div class="profile-head">
         <div>
-          <span class="eyebrow">Spielerprofil</span>
+          <span class="eyebrow">${state.name ? esc(state.name) : 'Spielerprofil'}</span>
           <h3 class="profile-level">Level ${lvl.level}</h3>
           <span class="profile-rank">Rang ${rank.id} · ${rank.name}</span>
         </div>
