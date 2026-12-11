@@ -34,7 +34,7 @@ import { debugAllowed, debugTap, debugView, debugBanner, isImitating, startImita
 import { capsulesView, capsuleAction, capsuleSubmit, hydrateCapsules } from './capsules.js';
 import { PROFILES, profileFor, mainQuests, oneTimeQuests } from './profiles.js';
 
-const START_GIFT = 100; // Tokens zum Start – genau eine Kapsel
+const START_GIFT = 200; // Tokens zum Start – zwei Kapseln
 let revealing = false; // Aufdeck-Animation nur einmal abspielen
 
 const app = document.getElementById('app');
@@ -134,12 +134,15 @@ function render() {
   hydratePhotos(app);
   hydrateCapsules(app, render);
   // Start-Geschenk: Kora schenkt jedem einmal 100 Tokens für den Kapselautomaten
-  if (!state.startGift) {
-    state.startGift = true;
-    state.tokens = (state.tokens || 0) + START_GIFT;
+  // (startGift = schon geschenkte Menge; altes "true" = 100 → bekommt den Rest nachgeliefert)
+  const gifted = state.startGift === true ? 100 : Number(state.startGift) || 0;
+  if (gifted < START_GIFT) {
+    const add = START_GIFT - gifted;
+    state.startGift = START_GIFT;
+    state.tokens = (state.tokens || 0) + add;
     saveState(state);
     setTimeout(
-      () => showToast(`<strong>🎁 Geschenk von mir!</strong> +${START_GIFT} 🪙 – damit kannst du gleich an den Kapselautomaten`, { mood: 'love' }),
+      () => showToast(`<strong>🎁 Geschenk von mir!</strong> +${add} 🪙 – damit kannst du gleich an den Kapselautomaten`, { mood: 'love' }),
       3800
     );
   }

@@ -7,8 +7,18 @@ import { esc } from './util.js';
 // Balancing: Tagesziel ≈ 100 Tokens → etwa eine Kapsel pro vollem Tag.
 // Doppelte geben einen Teil zurück, damit Pech nicht zu sehr frustet.
 export const CAPSULE_COST = 100;
-const DUPLICATE_REFUND = 30;
-const RARE_WEIGHT = 0.25; // seltene Kapseln kommen 4× seltener
+// Seltenheit: erst wird die Stufe gewürfelt (chance), dann ein Bild daraus.
+// So bleiben die Chancen gleich, egal wie viele Bilder pro Stufe drin sind.
+// Doppelte geben je nach Stufe Tokens zurück (Legendär doppelt = fast eine Gratis-Kapsel).
+export const RARITIES = {
+  haeufig: { label: 'Häufig', icon: '·', chance: 0.6, refund: 20 },
+  selten: { label: 'Selten', icon: '★', chance: 0.26, refund: 35 },
+  episch: { label: 'Episch', icon: '◆', chance: 0.11, refund: 60 },
+  legendaer: { label: 'Legendär', icon: '👑', chance: 0.03, refund: 90 },
+};
+// alte Liste kannte nur rare: true/false
+const rarityOf = (item) => (RARITIES[item.rarity] ? item.rarity : item.rare ? 'selten' : 'haeufig');
+const R = (item) => RARITIES[rarityOf(item)];
 
 const PASS_KEY = 'kora-capsule-pass';
 const BASE = `${import.meta.env.BASE_URL}capsules/`;
@@ -117,9 +127,11 @@ function revealCard() {
   if (!reveal) return '';
   const item = session.items?.find((i) => i.id === reveal.id);
   if (!item) return '';
+  const r = R(item);
+  const status = reveal.view ? '' : reveal.duplicate ? `Doppelt · +${r.refund} 🪙 zurück` : '✨ Neu!';
   return `
-    <section class="capsule-reveal ${item.rare ? 'is-rare' : ''}">
-      <span class="capsule-tag">${reveal.view ? (item.rare ? '★ Selten' : 'Aus deiner Sammlung') : item.rare ? '★ Selten!' : reveal.duplicate ? `Doppelt · +${DUPLICATE_REFUND} 🪙 zurück` : '✨ Neu!'}</span>
+    <section class="capsule-reveal is-${rarityOf(item)}">
+      <span class="capsule-tag">${r.icon} ${r.label}${status ? ` · ${status}` : ''}</span>
       <img data-capsule-img="${item.id}" alt="" />
       <h3>${esc(item.title)}</h3>
       <button class="set-btn" data-action="capsule-close">Weiter</button>
@@ -131,19 +143,26 @@ function collection(state) {
   const items = session.items || [];
   if (!items.length) return '';
   const have = items.filter((i) => owned[i.id]).length;
-  const cells = items
+  // Sortiert nach Seltenheit: Legendär oben
+  const order = Object.keys(RARITIES).reverse();
+  const sorted = [...items].sort((a, b) => order.indexOf(rarityOf(a)) - order.indexOf(rarityOf(b)));
+  const cells = sorted
     .map((i) =>
       owned[i.id]
-        ? `<button class="cap-cell ${i.rare ? 'is-rare' : ''}" data-action="capsule-show" data-capsule="${i.id}">
-            <img data-capsule-img="${i.id}" alt="" />
+        ? `<button class="cap-cell is-${rarityOf(i)}" data-action="capsule-show" data-capsule="${i.id}">
+            <img data-capsule-img="${i.id}" alt=""${Array.isArray(i.focus) ? ` style="object-position:${Number(i.focus[0])}% ${Number(i.focus[1])}%"` : ''} />
             ${owned[i.id] > 1 ? `<span class="cap-count">×${owned[i.id]}</span>` : ''}
           </button>`
-        : `<span class="cap-cell is-empty">${i.rare ? '★' : '?'}</span>`
+        : `<span class="cap-cell is-empty is-${rarityOf(i)}">${rarityOf(i) === 'haeufig' ? '?' : R(i).icon}</span>`
     )
     .join('');
+  const odds = Object.values(RARITIES)
+    .map((r) => `${r.icon} ${r.label} ${Math.round(r.chance * 100)} %`)
+    .join(' · ');
   return `
     <h2 class="section-title section-gap">Deine Sammlung <span class="tab-sub">${have} / ${items.length}</span></h2>
-    <div class="cap-grid">${cells}</div>`;
+    <div class="cap-grid">${cells}</div>
+    <p class="cap-odds">${odds}</p>`;
 }
 
 export function capsulesView(state) {
@@ -221,13 +240,19 @@ export async function capsuleSubmit(form, { render, showToast }) {
 }
 
 function drawItem(items) {
-  const weights = items.map((i) => (i.rare ? RARE_WEIGHT : 1));
-  let r = Math.random() * weights.reduce((a, b) => a + b, 0);
-  for (let i = 0; i < items.length; i++) {
-    r -= weights[i];
-    if (r <= 0) return items[i];
+  // Nur Stufen, die auch Bilder haben (Chancen werden darauf hochgerechnet)
+  const tiers = Object.entries(RARITIES).filter(([k]) => items.some((i) => rarityOf(i) === k));
+  let r = Math.random() * tiers.reduce((a, [, t]) => a + t.chance, 0);
+  let tier = tiers[tiers.length - 1][0];
+  for (const [k, t] of tiers) {
+    r -= t.chance;
+    if (r <= 0) {
+      tier = k;
+      break;
+    }
   }
-  return items[items.length - 1];
+  const pool = items.filter((i) => rarityOf(i) === tier);
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
 export function capsuleAction(btn, { render }) {
@@ -239,7 +264,7 @@ export function capsuleAction(btn, { render }) {
       if (!state.capsules || typeof state.capsules !== 'object') state.capsules = {};
       const duplicate = Boolean(state.capsules[item.id]);
       state.tokens -= CAPSULE_COST;
-      if (duplicate) state.tokens += DUPLICATE_REFUND;
+      if (duplicate) state.tokens += R(item).refund;
       state.capsules[item.id] = (state.capsules[item.id] || 0) + 1;
       saveState(state);
       // Bild schon mal entschlüsseln, während die Kapsel fällt

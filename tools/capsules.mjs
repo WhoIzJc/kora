@@ -1,14 +1,12 @@
 // Kapselbilder verschlüsseln.  Aufruf (PowerShell):
 //   $env:KORA_PASS = 'das-passwort'; node tools/capsules.mjs; Remove-Item Env:KORA_PASS
 //
-// Bilder kommen nach design/capsules/ (wird NICHT hochgeladen).
-//   Dateiname = Titel der Kapsel, z. B. "Uli im Pilzwald.jpg"
-//   Beginnt der Name mit "selten-", ist es eine seltene Kapsel (kommt seltener).
+// Bilder kommen nach design/capsules/ (wird NICHT hochgeladen), Titel/Seltenheit siehe unten.
 // Ergebnis: public/capsules/ – nur verschlüsselte Daten mit zufälligen Namen.
 // Ohne Passwort kann niemand Bilder, Titel oder Anzahl sehen.
 import sharp from 'sharp';
 import { webcrypto as crypto, createHash } from 'node:crypto';
-import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 
 const PASS = process.env.KORA_PASS;
@@ -43,17 +41,37 @@ const encrypt = async (data) => {
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
 
-const files = existsSync(SRC) ? (await readdir(SRC)).filter((f) => /\.(jpe?g|png|webp|gif|avif|tiff?)$/i.test(f)).sort() : [];
+// Liste: design/capsules/kapseln.json  →  [{ file, title, rarity, rotate? }]
+//   rarity: haeufig | selten | episch | legendaer
+// Ohne Liste: Dateiname = Titel, Präfix "selten-"/"episch-"/"legendaer-" = Seltenheit.
+const RARITIES = ['haeufig', 'selten', 'episch', 'legendaer'];
+const MARK = { haeufig: '·', selten: '★', episch: '◆', legendaer: '👑' };
+let list;
+if (existsSync(`${SRC}/kapseln.json`)) {
+  list = JSON.parse(await readFile(`${SRC}/kapseln.json`, 'utf8'));
+} else {
+  const files = existsSync(SRC) ? (await readdir(SRC)).filter((f) => /\.(jpe?g|png|webp|gif|avif|tiff?)$/i.test(f)).sort() : [];
+  list = files.map((f) => {
+    const raw = f.replace(/\.[^.]+$/, '');
+    const m = raw.match(/^(selten|episch|legendaer)-/i);
+    return { file: f, title: raw.replace(/^(selten|episch|legendaer)-/i, '').trim(), rarity: m ? m[1].toLowerCase() : 'haeufig' };
+  });
+}
+
 const items = [];
-for (const f of files) {
-  const img = await sharp(`${SRC}/${f}`).rotate().resize(900, 900, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
-  const enc = await encrypt(img);
-  const file = `${stable('file', f, 16)}.bin`;
+for (const c of list) {
+  if (!RARITIES.includes(c.rarity)) throw new Error(`Unbekannte Seltenheit "${c.rarity}" bei ${c.file}`);
+  let img = sharp(`${SRC}/${c.file}`).rotate();
+  if (c.rotate) img = sharp(await img.toBuffer()).rotate(c.rotate);
+  const buf = await img.resize(900, 900, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
+  const enc = await encrypt(buf);
+  const file = `${stable('file', c.file, 16)}.bin`;
   await writeFile(`${OUT}/${file}`, enc.data);
-  const raw = f.replace(/\.[^.]+$/, '');
-  const rare = /^selten-/i.test(raw);
-  items.push({ id: stable('id', raw.replace(/^selten-/i, ''), 10), file, iv: b64(enc.iv), title: raw.replace(/^selten-/i, '').trim(), rare });
-  console.log(`${rare ? '★' : '·'} ${raw}`);
+  // focus: [x%, y%] – welcher Bildteil im quadratischen Sammlungs-Feld zu sehen ist
+  const item = { id: stable('id', c.file, 10), file, iv: b64(enc.iv), title: c.title, rarity: c.rarity };
+  if (Array.isArray(c.focus)) item.focus = c.focus.map((n) => Math.max(0, Math.min(100, Number(n) || 0)));
+  items.push(item);
+  console.log(`${MARK[c.rarity]} ${c.file}`);
 }
 
 const index = await encrypt(new TextEncoder().encode(JSON.stringify({ items })));

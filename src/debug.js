@@ -68,7 +68,7 @@ function fakeState(name) {
     interests: [...(p?.interests || [])],
     socialMedia: p?.socialMedia ?? false,
     koraMet: true,
-    startGift: true,
+    startGift: 200,
     introsSeen: [], // Begrüßung kommt beim Imitieren nochmal – zum Ausprobieren
     seenSpecials: [],
   };
