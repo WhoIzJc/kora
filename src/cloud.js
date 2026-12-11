@@ -1,0 +1,290 @@
+// Gemeinsamer Teil: Scoreboard + geteilte Tagesfotos über Supabase.
+//
+// Alles wird HIER auf dem Handy mit dem Gruppen-Passwort (dasselbe wie beim Kapselautomaten)
+// verschlüsselt, bevor es hochgeht. Supabase speichert nur Datensalat.
+// Jedes Handy meldet sich anonym an und darf nur seine eigenen Zeilen ändern (siehe supabase/setup.sql).
+import { dayKey } from './store.js';
+import { levelInfo } from './level.js';
+
+// Öffentlicher Schlüssel – darf in der App stehen (Schutz kommt über die Regeln in setup.sql)
+const URL_BASE = 'https://itqyrwzopwdzvzhitmgb.supabase.co';
+const API_KEY = 'sb_publishable_U9YULwM6WvtTkSDMGRfJJg_KKRwo0ai';
+
+const SESSION_KEY = 'kora-cloud-session';
+const PASS_KEY = 'kora-capsule-pass';
+const SALT = new TextEncoder().encode('kora-cloud-v1'); // anders als beim Automaten → eigener Schlüssel
+const ITER = 250000;
+export const PHOTO_DAYS = 14; // so lange bleiben geteilte Fotos online
+const PHOTO_SIDE = 720;
+
+export const hasPass = () => {
+  try {
+    return Boolean(localStorage.getItem(PASS_KEY));
+  } catch {
+    return false;
+  }
+};
+
+// ---------- Anmeldung (anonym, einmal pro Handy) ----------
+
+let session = null;
+function loadSession() {
+  if (session) return session;
+  try {
+    session = JSON.parse(localStorage.getItem(SESSION_KEY));
+  } catch {
+    session = null;
+  }
+  return session;
+}
+function storeSession(s) {
+  session = { access_token: s.access_token, refresh_token: s.refresh_token, expires_at: s.expires_at || Math.floor(Date.now() / 1000) + (s.expires_in || 3600), uid: s.user?.id };
+  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  return session;
+}
+
+async function auth(path, body) {
+  const r = await fetch(`${URL_BASE}/auth/v1/${path}`, {
+    method: 'POST',
+    headers: { apikey: API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) throw new Error(`auth ${r.status}`);
+  return r.json();
+}
+
+let signingIn = null;
+async function token() {
+  const s = loadSession();
+  if (s?.access_token && s.expires_at - 60 > Date.now() / 1000) return s;
+  signingIn ||= (async () => {
+    try {
+      if (s?.refresh_token) {
+        try {
+          return storeSession(await auth('token?grant_type=refresh_token', { refresh_token: s.refresh_token }));
+        } catch {
+          // Refresh abgelaufen → neu anmelden (alte Zeile bleibt, wird beim Lesen nach Name zusammengeführt)
+        }
+      }
+      return storeSession(await auth('signup', {}));
+    } finally {
+      signingIn = null;
+    }
+  })();
+  return signingIn;
+}
+
+async function api(path, { method = 'GET', body, prefer } = {}) {
+  const s = await token();
+  const headers = { apikey: API_KEY, Authorization: `Bearer ${s.access_token}` };
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (prefer) headers.Prefer = prefer;
+  const r = await fetch(`${URL_BASE}/rest/v1/${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  if (!r.ok) throw new Error(`api ${r.status}`);
+  return r.status === 204 || method !== 'GET' ? null : r.json();
+}
+
+// ---------- Verschlüsselung ----------
+
+let keyPromise = null;
+let keyFor = null;
+function cryptoKey() {
+  const pass = localStorage.getItem(PASS_KEY);
+  if (!pass) throw new Error('nopass');
+  if (keyFor !== pass) {
+    keyFor = pass;
+    keyPromise = crypto.subtle
+      .importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey'])
+      .then((base) =>
+        crypto.subtle.deriveKey({ name: 'PBKDF2', salt: SALT, iterations: ITER, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, [
+          'encrypt',
+          'decrypt',
+        ])
+      );
+  }
+  return keyPromise;
+}
+
+const toB64 = (buf) => {
+  const bytes = new Uint8Array(buf);
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+
+async function seal(obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await cryptoKey(), new TextEncoder().encode(JSON.stringify(obj)));
+  return `v1.${toB64(iv)}.${toB64(data)}`;
+}
+
+async function open(text) {
+  const [v, iv, data] = String(text).split('.');
+  if (v !== 'v1') return null;
+  try {
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(iv) }, await cryptoKey(), fromB64(data));
+    return JSON.parse(new TextDecoder().decode(plain));
+  } catch {
+    return null; // anderes Passwort / kaputt → ignorieren
+  }
+}
+
+// ---------- Eigener Stand → Scoreboard ----------
+
+export function streakOf(state) {
+  const d = new Date();
+  const has = (k) => Object.values(state.history[k] || {}).some((v) => v > 0);
+  if (!has(dayKey(d))) d.setDate(d.getDate() - 1); // heute noch nichts → Serie zählt bis gestern
+  let n = 0;
+  while (has(dayKey(d)) && n < 3650) {
+    n++;
+    d.setDate(d.getDate() - 1);
+  }
+  return n;
+}
+
+function sumDays(state, days) {
+  const d = new Date();
+  let sum = 0;
+  for (let i = 0; i < days; i++) {
+    sum += Object.values(state.history[dayKey(d)] || {}).reduce((a, b) => a + b, 0);
+    d.setDate(d.getDate() - 1);
+  }
+  return sum;
+}
+
+// Montag dieser Woche bis heute
+function weekPoints(state) {
+  const back = (new Date().getDay() + 6) % 7;
+  return sumDays(state, back + 1);
+}
+
+export function summary(state) {
+  return {
+    name: state.name.trim(),
+    avatar: state.avatarOff ? null : state.avatarData || null,
+    avatarOff: Boolean(state.avatarOff),
+    total: state.totalPoints,
+    level: levelInfo(state.totalPoints).level,
+    week: weekPoints(state),
+    weekStart: summaryWeekStart(),
+    today: sumDays(state, 1),
+    todayDay: dayKey(),
+    streak: streakOf(state),
+    capsules: Object.keys(state.capsules || {}).length,
+  };
+}
+
+let lastPushed = '';
+let pushTimer = null;
+export function schedulePush(state) {
+  if (!hasPass() || state.shareScore === false || !state.name) return;
+  const sum = summary(state);
+  const sig = JSON.stringify(sum);
+  if (sig === lastPushed) return;
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(async () => {
+    try {
+      const s = await token();
+      await api('members?on_conflict=id', {
+        method: 'POST',
+        body: { id: s.uid, data: await seal(sum), updated_at: new Date().toISOString() },
+        prefer: 'resolution=merge-duplicates,return=minimal',
+      });
+      lastPushed = sig;
+      cache.members = null; // beim nächsten Öffnen frisch laden
+    } catch {
+      // offline o. Ä. – beim nächsten Mal wieder
+    }
+  }, 2500);
+}
+
+export async function removeMe() {
+  const s = await token();
+  await api(`members?id=eq.${s.uid}`, { method: 'DELETE' });
+  lastPushed = '';
+  cache.members = null;
+}
+
+// ---------- Tagesfotos ----------
+
+async function smallJpeg(blob) {
+  const bmp = await createImageBitmap(blob);
+  const scale = Math.min(1, PHOTO_SIDE / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * scale);
+  c.height = Math.round(bmp.height * scale);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close?.();
+  const out = await new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('jpeg'))), 'image/jpeg', 0.72));
+  return toB64(await out.arrayBuffer());
+}
+
+export async function sharePhoto(state, day, blob) {
+  if (!hasPass() || !state.sharePhotos || !blob) return;
+  const s = await token();
+  const data = await seal({ name: state.name.trim(), img: await smallJpeg(blob) });
+  await api('photos?on_conflict=owner,day', {
+    method: 'POST',
+    body: { owner: s.uid, day, data },
+    prefer: 'resolution=merge-duplicates,return=minimal',
+  });
+  // Eigene alte Fotos aufräumen
+  const cutoff = dayKey(new Date(Date.now() - PHOTO_DAYS * 864e5));
+  await api(`photos?owner=eq.${s.uid}&day=lt.${cutoff}`, { method: 'DELETE' }).catch(() => {});
+  cache.photos = null;
+}
+
+export async function unsharePhoto(day) {
+  if (!loadSession()) return;
+  const s = await token();
+  const filter = day ? `&day=eq.${day}` : '';
+  await api(`photos?owner=eq.${s.uid}${filter}`, { method: 'DELETE' });
+  cache.photos = null;
+}
+
+// ---------- Lesen (mit kurzem Zwischenspeicher) ----------
+
+export const cache = { members: null, photos: null, at: 0, loading: false, error: '' };
+
+export async function refresh() {
+  if (cache.loading) return;
+  cache.loading = true;
+  cache.error = '';
+  try {
+    const s = await token();
+    const cutoff = dayKey(new Date(Date.now() - PHOTO_DAYS * 864e5));
+    const [rows, pics] = await Promise.all([
+      api('members?select=id,data,updated_at&order=updated_at.desc'),
+      api(`photos?select=owner,day,data,created_at&day=gte.${cutoff}&order=day.desc,created_at.desc&limit=200`),
+    ]);
+    // Nach Name zusammenführen (gleiche Person auf neuem Handy) – neuester Stand gewinnt
+    const byName = new Map();
+    for (const r of rows) {
+      const m = await open(r.data);
+      if (!m?.name) continue;
+      const k = m.name.toLowerCase();
+      if (byName.has(k)) continue;
+      // Woche/Heute nur zählen, wenn der Stand aus dieser Woche / von heute ist
+      if (m.weekStart !== summaryWeekStart()) m.week = 0;
+      if (m.todayDay !== dayKey()) m.today = 0;
+      byName.set(k, { ...m, me: r.id === s.uid, updated: r.updated_at });
+    }
+    cache.members = [...byName.values()];
+    const photos = [];
+    for (const p of pics) {
+      const d = await open(p.data);
+      if (d?.img) photos.push({ day: p.day, name: d.name, img: d.img, me: p.owner === s.uid });
+    }
+    cache.photos = photos;
+    cache.at = Date.now();
+  } catch (err) {
+    cache.error = err.message === 'nopass' ? 'nopass' : 'offline';
+  }
+  cache.loading = false;
+}
+
+const summaryWeekStart = () => dayKey(new Date(Date.now() - ((new Date().getDay() + 6) % 7) * 864e5));
+
+export const stale = () => !cache.members || Date.now() - cache.at > 30000;

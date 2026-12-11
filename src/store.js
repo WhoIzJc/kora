@@ -52,6 +52,8 @@ function defaults() {
     introsSeen: [], // Profile, deren Begrüßung Kora schon gemacht hat
     capsules: {}, // { kapselId: Anzahl } – gezogene Kapseln
     seenSpecials: [], // einmalige Nachrichten, die schon gelesen wurden
+    shareScore: true, // im gemeinsamen Scoreboard auftauchen (Freunde-Seite)
+    sharePhotos: false, // Tagesfotos mit der Gruppe teilen – nur wenn man es selbst einschaltet
     moodLog: {}, // { 'JJJJ-MM-TT': 'super' | 'okay' | 'schlecht' | 'muede' } – aus dem Check-in mit Kora
   };
 }

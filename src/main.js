@@ -1,7 +1,7 @@
 import { categories, activeCategories } from './categories.js';
 import { tabBar, questsView, profileView } from './views.js';
 import { journalTab, cal, shiftMonth } from './journal.js';
-import { savePhoto, deletePhoto, shrinkImage, hydratePhotos, forgetPhotoUrl } from './photos.js';
+import { savePhoto, loadPhoto, deletePhoto, shrinkImage, hydratePhotos, forgetPhotoUrl } from './photos.js';
 import { taskById, timerPoints, taskFull, variantState } from './tasks.js';
 import {
   loadState,
@@ -33,6 +33,8 @@ import { gatePassed, gateView, gateInput, gateCheck } from './gate.js';
 import { debugAllowed, debugTap, debugView, debugBanner, isImitating, startImitation, stopImitation } from './debug.js';
 import { capsulesView, capsuleAction, capsuleSubmit, hydrateCapsules } from './capsules.js';
 import { PROFILES, profileFor, mainQuests, oneTimeQuests } from './profiles.js';
+import { schedulePush, sharePhoto, unsharePhoto, removeMe } from './cloud.js';
+import { friendsView, hydrateFriends, friendsAction } from './friends.js';
 
 const START_GIFT = 200; // Tokens zum Start – zwei Kapseln
 let revealing = false; // Aufdeck-Animation nur einmal abspielen
@@ -116,7 +118,7 @@ function render() {
   if (ensureOffers(state)) saveState(state); // neuer Tag → neue Angebote
   const id = location.hash.replace('#/', '');
   const category = activeCategories(state).find((c) => c.id === id);
-  const pages = { quests: questsView, journal: journalTab, kapseln: capsulesView, profil: profileView, einstellungen: settingsView };
+  const pages = { quests: questsView, journal: journalTab, kapseln: capsulesView, freunde: friendsView, profil: profileView, einstellungen: settingsView };
   if (debugAllowed(state)) pages.debug = debugView;
   let tab = 'home';
   if (category) {
@@ -133,6 +135,9 @@ function render() {
   revealing = false;
   hydratePhotos(app);
   hydrateCapsules(app, render);
+  hydrateFriends(app, render);
+  // Eigenen Stand fürs Scoreboard hochladen (nur wenn sich was geändert hat; beim Imitieren nie)
+  if (!isImitating()) schedulePush(state);
   // Start-Geschenk: Kora schenkt jedem einmal 100 Tokens für den Kapselautomaten
   // (startGift = schon geschenkte Menge; altes "true" = 100 → bekommt den Rest nachgeliefert)
   const gifted = state.startGift === true ? 100 : Number(state.startGift) || 0;
@@ -179,6 +184,7 @@ async function addPhoto(input) {
     forgetPhotoUrl(day);
     const state = loadState();
     if (!state.photoDays.includes(day)) state.photoDays.push(day);
+    if (state.sharePhotos && !isImitating()) sharePhoto(state, day, blob).catch(() => showToast('Foto gespeichert – Teilen klappt gerade nicht (offline?)', { mood: 'sad' }));
     const task = taskById('foto');
     if (!taskFull(task, entriesToday(state))) {
       award(state, { task: 'foto', cat: 'leben', variant: 0, label: task.name, points: task.variants[0].points });
@@ -196,11 +202,48 @@ async function removePhoto() {
   const day = dayKey();
   await deletePhoto(day).catch(() => {});
   forgetPhotoUrl(day);
+  if (!isImitating()) unsharePhoto(day).catch(() => {});
   const state = loadState();
   state.photoDays = state.photoDays.filter((d) => d !== day);
   const entry = entriesToday(state).find((e) => e.task === 'foto');
   if (entry) removeEntry(state, entry.id);
   else saveState(state);
+  render();
+}
+
+// ---------- Teilen mit der Gruppe (Freunde-Seite) ----------
+
+async function shareToggle(action, on) {
+  const state = loadState();
+  if (isImitating()) {
+    showToast('Beim Imitieren wird nichts geteilt 🛠️', { mood: 'wink' });
+    render();
+    return;
+  }
+  if (action === 'share-score') {
+    state.shareScore = on;
+    saveState(state);
+    if (!on) await removeMe().catch(() => {});
+    render();
+    showToast(on ? '<strong>Du bist im Scoreboard!</strong> 🏆' : 'Du bist jetzt unsichtbar 🫥', { mood: on ? 'happy' : 'wink' });
+    return;
+  }
+  state.sharePhotos = on;
+  saveState(state);
+  try {
+    if (on) {
+      // Heutiges Foto (falls schon da) gleich mitteilen
+      const day = dayKey();
+      const blob = state.photoDays.includes(day) ? await loadPhoto(day) : null;
+      if (blob) await sharePhoto(state, day, blob);
+      showToast('<strong>Tagesfotos werden geteilt</strong> 📸', { mood: 'love' });
+    } else {
+      await unsharePhoto();
+      showToast('Deine geteilten Fotos sind wieder weg', { mood: 'wink' });
+    }
+  } catch {
+    showToast('Hat gerade nicht geklappt – bist du online?', { mood: 'sad' });
+  }
   render();
 }
 
@@ -530,6 +573,11 @@ app.addEventListener('click', (e) => {
   }
   if (btn.dataset.action.startsWith('offer-')) {
     offerAction(btn.dataset.action, btn.dataset.offer);
+    return;
+  }
+  if (friendsAction(btn, { render })) return;
+  if (btn.dataset.action === 'share-score' || btn.dataset.action === 'share-photos') {
+    shareToggle(btn.dataset.action, btn.checked);
     return;
   }
   const state = loadState();
