@@ -330,7 +330,7 @@ tasks.push(
     variants: [{ label: 'Geschafft', points: 8 }] },
   { id: 'frueh-schlafen', cat: 'leben', name: 'Vor 23 Uhr im Bett', icon: '🌙', extra: true, daily: true,
     variants: [{ label: 'Geschafft', points: 10 }] },
-  { id: 'lesen', cat: 'leben', name: 'Gelesen', icon: '📖', note: '15+ min', extra: true, limit: 2,
+  { id: 'lesen', cat: 'wissen', name: 'Gelesen', icon: '📖', note: '15+ min', limit: 2,
     variants: [{ label: 'Erledigt', points: 10, decay: 5, min: 5 }] },
   { id: 'meditation', cat: 'leben', name: 'Meditiert', icon: '🫧', note: '5+ min', extra: true, daily: true,
     variants: [{ label: 'Erledigt', points: 10 }] },
@@ -339,7 +339,23 @@ tasks.push(
   { id: 'zahnseide', cat: 'leben', name: 'Zahnseide', icon: '🦷', extra: true, daily: true,
     variants: [{ label: 'Erledigt', points: 5 }] },
   { id: 'draussen', cat: 'leben', name: 'Draußen gewesen', icon: '☀️', note: 'frische Luft', extra: true, daily: true,
-    variants: [{ label: 'Erledigt', points: 8 }] }
+    variants: [{ label: 'Erledigt', points: 8 }] },
+
+  // Wissen
+  { id: 'doku', cat: 'wissen', name: 'Doku geschaut', icon: '🎬', note: 'mind. 20 min', limit: 1,
+    variants: [{ label: 'Geschaut', points: 15 }] },
+  { id: 'sprache', cat: 'wissen', name: 'Sprache gelernt', icon: '🗣️', note: 'z. B. Duolingo, 10+ min', daily: true,
+    variants: [{ label: 'Gelernt', points: 10 }] },
+  { id: 'neues-gelernt', cat: 'wissen', name: 'Was Neues gelernt', icon: '💡', note: 'Artikel, Video, Wikipedia-Loch', limit: 2,
+    variants: [{ label: 'Gelernt', points: 8, decay: 3, min: 5 }] },
+  { id: 'lern-podcast', cat: 'wissen', name: 'Wissens-Podcast / Hörbuch', icon: '🎧', note: '20+ min', extra: true, limit: 1,
+    variants: [{ label: 'Gehört', points: 12 }] },
+  { id: 'kurs', cat: 'wissen', name: 'Kurs / Tutorial', icon: '🧑‍💻', note: 'etwas Neues können', extra: true, limit: 1,
+    variants: [{ label: 'Gemacht', points: 20 }], timer: { minutes: [20, 30, 45, 60], rate: 1 } },
+  { id: 'nachrichten', cat: 'wissen', name: 'Nachrichten gelesen', icon: '📰', note: 'Was ist los in der Welt?', extra: true, daily: true,
+    variants: [{ label: 'Gelesen', points: 5 }] },
+  { id: 'quiz', cat: 'wissen', name: 'Quiz / Rätsel gelöst', icon: '🧩', note: 'Kreuzworträtsel, Sudoku, Quiz', extra: true, limit: 1,
+    variants: [{ label: 'Gelöst', points: 8 }] }
 );
 
 // Ist die Quest bei dieser Person gerade aktiv (sichtbar)?

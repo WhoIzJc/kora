@@ -179,6 +179,7 @@ export const koraTips = {
   sport: { mood: 'wink', text: 'Muskelversagen bringt am meisten – aber jedes Mal 5 Punkte weniger. Danach lieber eine andere Übung 😉' },
   struktur: { mood: 'neutral', text: 'Tipp: Mit Timer gibt es Punkte nach Zeit. Ich passe auf die Uhr auf ⏱' },
   leben: { mood: 'calm', text: 'Schon ein paar Sätze im Journal tun gut. Ich lese nicht mit, versprochen 🙈' },
+  wissen: { mood: 'starry', text: 'Jeden Tag ein kleines bisschen schlauer – Quokka-Gehirne wachsen auch! 🧠 Mit Timer gibt’s Punkte nach Zeit.' },
   soziales: (state) =>
     state.socialMedia
       ? { mood: 'starry', text: 'TikToks bringen am meisten – die sind ja auch die meiste Arbeit. Ich bin dein größter Fan! 🎬' }

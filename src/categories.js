@@ -15,6 +15,8 @@ export const categories = [
   { id: 'struktur', name: 'Struktur', short: 'Struktur', icon: '🏠', color: '#3d8bfd', statMax: 40000 },
   { id: 'leben', name: 'Leben & Gesundheit', short: 'Leben', icon: '🌿', color: '#2ec27e', statMax: 38000 },
   { id: 'soziales', name: 'Soziales', short: 'Social', icon: '🫂', color: '#e64980', statMax: 22000 },
+  //   Wissen  ~30 P/Tag (Schüler:innen mit Lernen eher mehr)  →  27.000
+  { id: 'wissen', name: 'Wissen', short: 'Wissen', icon: '🧠', color: '#9775fa', statMax: 27000 },
 ];
 
 // (früher gab es freischaltbare Kategorien – jetzt sind alle immer da)

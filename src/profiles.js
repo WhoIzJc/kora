@@ -37,6 +37,62 @@ const DINO_FACTS = [
   'Kein Dino hat je einen Menschen gesehen. Nicht mal Feuerstein-Style. Sorry.',
 ];
 
+// Für Schüler:innen (Abi 2027, Sachsen-Anhalt) – Alina & Charly
+const ABI_TASKS = [
+  { id: 'abi-lernen', cat: 'wissen', name: 'Fürs Abi gelernt', icon: '📚', note: 'Timer = Punkte nach Zeit', limit: 3,
+    variants: [{ label: 'Gelernt', points: 20, decay: 5, min: 10 }], timer: { minutes: [25, 45, 60, 90], rate: 1 } },
+  { id: 'hausaufgaben', cat: 'wissen', name: 'Hausaufgaben erledigt', icon: '✏️', limit: 1,
+    variants: [{ label: 'Erledigt', points: 15 }] },
+  { id: 'karteikarten', cat: 'wissen', name: 'Karteikarten gelernt', icon: '🗂️', note: 'Vokabeln, Formeln, Daten', limit: 2,
+    variants: [{ label: 'Gelernt', points: 10, decay: 5, min: 5 }] },
+  { id: 'altabi', cat: 'wissen', name: 'Alte Abi-Aufgabe gerechnet', icon: '📝', note: 'Altabi / Probeklausur', limit: 1,
+    variants: [{ label: 'Gerechnet', points: 25 }] },
+  { id: 'zusammenfassung', cat: 'wissen', name: 'Zusammenfassung geschrieben', icon: '🧾', note: 'ein Thema auf einer Seite', limit: 1,
+    variants: [{ label: 'Geschrieben', points: 20 }] },
+];
+const ABI_QUESTS = [
+  { id: 'abi-faecher', cat: 'wissen', icon: '🗺️', title: 'Die Abi-Landkarte', points: 30,
+    text: 'Schreib alle Prüfungsfächer und ihre Themen auf eine Seite. Dann weißt du genau, was auf dich zukommt.' },
+  { id: 'abi-lernplan', cat: 'wissen', icon: '📅', title: 'Lernplan bis April', points: 45, after: 2,
+    text: 'Mach einen Lernplan bis zu den Prüfungen am 13. April – mit Pausen und freien Tagen!' },
+  { id: 'abi-lerngruppe', cat: 'soziales', icon: '👯', title: 'Lerngruppe', points: 40, after: 4,
+    text: 'Triff dich mit Leuten aus deinem Jahrgang zum gemeinsamen Lernen. Snacks sind Pflicht.' },
+  { id: 'abi-mathe', cat: 'wissen', icon: '📐', title: 'Ein komplettes Mathe-Altabi', points: 60, after: 7,
+    text: 'Rechne ein ganzes altes Mathe-Abi durch – unter Prüfungsbedingungen, mit Zeit stoppen.' },
+  { id: 'abi-deutsch', cat: 'wissen', icon: '📜', title: 'Probe-Interpretation', points: 55, after: 10,
+    text: 'Schreib eine komplette Deutsch-Interpretation / Erörterung zur Übung und lass sie gegenlesen.' },
+  { id: 'abi-englisch', cat: 'wissen', icon: '🇬🇧', title: 'English Mock Exam', points: 50, after: 14,
+    text: 'Bearbeite eine alte Englisch-Abi-Aufgabe. Bonus: Danach eine Folge Serie auf Englisch zur Belohnung.' },
+  { id: 'abi-muendlich', cat: 'wissen', icon: '🎤', title: 'Mündliche Generalprobe', points: 45, after: 20,
+    text: 'Halte deinen Vortrag für die mündliche Prüfung einmal vor jemandem – Familie, Freunde oder Kora zählt nicht 😉' },
+  { id: 'abi-pause', cat: 'leben', icon: '🛋️', title: 'Ein ganzer freier Tag', points: 30, after: 25,
+    text: 'Nimm dir einen kompletten Tag frei vom Lernen. Ohne schlechtes Gewissen. Pausen gehören zum Plan!' },
+  { id: 'abi-zukunft', cat: 'wissen', icon: '🧭', title: 'Was kommt danach?', points: 40, after: 30,
+    text: 'Recherchiere drei Sachen, die du nach dem Abi machen könntest – Studium, Ausbildung, Reisen, FSJ …' },
+];
+const ABI_MAIN = {
+  id: 'abitur',
+  cat: 'wissen',
+  icon: '🎓',
+  title: 'Das Abitur 2027',
+  text: 'Der große Endgegner. Schritt für Schritt bis zum Abizeugnis am 9. Juli 2027.',
+  note: 'Prüfungen ab 13. April · Zeugnisse bis 9. Juli. Du schaffst das! 💪',
+  steps: [
+    { label: 'Lernplan steht', points: 60 },
+    { label: 'Jedes Prüfungsfach einmal komplett wiederholt', points: 150 },
+    { label: 'Ein Altabi in jedem schriftlichen Fach geschafft', points: 200 },
+    { label: 'Schriftliche Prüfungen geschafft ✍️', points: 300 },
+    { label: 'Mündliche Prüfung geschafft 🎤', points: 200 },
+    { label: 'ABIZEUGNIS IN DER HAND 🎓🎉', points: 500 },
+  ],
+};
+const ABI_LINES = [
+  { mood: 'cheer', text: 'Abi-Modus aktiviert! 📚 Eine Lern-Session heute und ich mach einen Freudentanz.' },
+  { mood: 'calm', text: 'Kleiner Tipp: 25 Minuten lernen, 5 Minuten Pause. Quokkas schwören drauf 🍅' },
+  { mood: 'wink', text: 'Wenn du später Abi-Präsidentin bist, will ich einen Platz in der ersten Reihe 🎓' },
+  { mood: 'love', text: 'Egal wie die Noten werden: Ich bin jetzt schon stolz auf dich 💛' },
+];
+
 export const PROFILES = {
   // ---------------------------------------------------------------- Jesse
   jesse: {
@@ -342,7 +398,7 @@ export const PROFILES = {
     tasks: [
       { id: 'zauberkueche', cat: 'struktur', name: 'Schicht in der Zauberküche überlebt', icon: '🪄', note: 'jede Schicht zählt', limit: 1,
         variants: [{ label: 'Überlebt', points: 15 }] },
-      { id: 'bachelorarbeit', cat: 'struktur', name: 'An der Bachelorarbeit gesessen', icon: '📚', note: '25+ min – ja, die gibt’s', limit: 2,
+      { id: 'bachelorarbeit', cat: 'wissen', name: 'An der Bachelorarbeit gesessen', icon: '📚', note: '25+ min – ja, die gibt’s', limit: 2,
         variants: [{ label: 'Gesessen', points: 25, decay: 10, min: 15 }] },
       { id: 'gritt-kaffee', cat: 'soziales', name: 'Käffchen mit Gritt', icon: '☕', note: 'Mama-Zeit', limit: 1,
         variants: [{ label: 'Getrunken', points: 15 }] },
@@ -352,9 +408,9 @@ export const PROFILES = {
         text: 'Dein Bruder Max hat es verdient. Nerv ihn heute so richtig – liebevoll natürlich. (Ein bisschen.)' },
       { id: 'uli-gritt-anruf', cat: 'soziales', icon: '📞', title: 'Gritt anrufen', points: 25,
         text: 'Ruf Gritt einfach so an. Ohne Grund. Mamas lieben das.' },
-      { id: 'uli-ba-ordner', cat: 'struktur', icon: '📂', title: 'Der Ordner', points: 30, after: 2,
+      { id: 'uli-ba-ordner', cat: 'wissen', icon: '📂', title: 'Der Ordner', points: 30, after: 2,
         text: 'Leg einen Ordner „Bachelorarbeit“ an. Mehr nicht. Er muss nur … existieren.' },
-      { id: 'uli-dino-doku', cat: 'leben', icon: '🦖', title: 'Dino-Doku-Abend', points: 30, after: 3,
+      { id: 'uli-dino-doku', cat: 'wissen', icon: '🦖', title: 'Dino-Doku-Abend', points: 30, after: 3,
         text: 'Schau eine Dino-Doku. Für die Bildung. Und weil Dinos einfach geil sind.' },
       { id: 'uli-gritt-kochen', cat: 'soziales', icon: '🍲', title: 'Mit Gritt kochen', points: 45, after: 8,
         text: 'Koch mit Gritt zusammen – oder lass dir ihr bestes Rezept zeigen.' },
@@ -392,7 +448,7 @@ export const PROFILES = {
       },
       {
         id: 'bachelor',
-        cat: 'struktur',
+        cat: 'wissen',
         icon: '📚',
         title: 'Die Bachelorarbeit (existiert nicht)',
         text: 'Es gibt Gerüchte über eine Bachelorarbeit. Niemand hat sie je gesehen. Zeit, sie aus dem Nebel zu holen 👻',
@@ -413,6 +469,7 @@ export const PROFILES = {
   charly: {
     avatar: 'charly',
     tone: 'cute',
+    school: true, // 12. Klasse, Abi 2027
     interests: ['kreativ'],
     intro: 'charlyIntro1',
     dialogs: {
@@ -440,10 +497,13 @@ export const PROFILES = {
       { mood: 'starry', text: 'Bald heißt es: „Ich flippe!“ 🤸💕' },
       { mood: 'love', text: 'Wir zwei Kleinen rocken das heute 💪✨' },
       { mood: 'wink', text: 'Klein sein hat Vorteile: Man ist schneller wieder oben beim Backflip 😏' },
+      { mood: 'starry', text: 'Erst Abi, dann Backflip zur Feier. Das wird legendär 🎓🤸' },
+      ...ABI_LINES,
     ],
     tasks: [
       { id: 'basteln', cat: 'leben', name: 'Gebastelt', icon: '✂️', note: '15+ min', limit: 2,
         variants: [{ label: 'Gebastelt', points: 15, decay: 5, min: 10 }] },
+      ...ABI_TASKS,
     ],
     quests: [
       { id: 'charly-geschenk', cat: 'soziales', icon: '🎁', title: 'Ein Geschenk für Uli', points: 40,
@@ -458,6 +518,7 @@ export const PROFILES = {
         text: 'Gestalte eine Pop-up-Karte für jemanden, den du magst.' },
       { id: 'charly-naehen', cat: 'leben', icon: '🪡', title: 'Nähen lernen', points: 35, after: 35,
         text: 'Lerne eine Naht von Hand – und flick damit etwas.' },
+      ...ABI_QUESTS,
     ],
     main: [
       {
@@ -475,6 +536,7 @@ export const PROFILES = {
           { label: 'Der echte Backflip – ICH FLIPPE! 🤸', points: 800 },
         ],
       },
+      ABI_MAIN,
     ],
   },
 
@@ -482,6 +544,7 @@ export const PROFILES = {
   alina: {
     avatar: 'alina',
     tone: 'cute',
+    school: true, // 12. Klasse, Abi 2027
     interests: ['kochen'],
     intro: 'alinaIntro1',
     dialogs: {
@@ -500,14 +563,61 @@ export const PROFILES = {
       { mood: 'love', text: 'Schon was Leckeres gegessen heute? 🍝💕' },
       { mood: 'wink', text: 'Kleine Quest, großer Snack danach? 😋' },
       { mood: 'cheer', text: 'Du schaffst das, Süße! 🌸' },
+      { mood: 'starry', text: 'Heute Training? Bagger, Pritsche, Schmetterball – und danach Snacks! 🏐' },
+      { mood: 'cheer', text: 'Ein Ass von dir und ich flipp aus! 🏐💥' },
+      { mood: 'wink', text: 'Quokkas wären mies im Volleyball. Zu kurze Arme. Deshalb feuer ich dich an 📣' },
+      { mood: 'love', text: 'Volleyball, Abi UND gut essen – du bist ein Multitalent 💕' },
+      ...ABI_LINES,
+    ],
+    tasks: [
+      { id: 'volleyball', cat: 'sport', name: 'Volleyball', icon: '🏐', limit: 1,
+        variants: [
+          { label: 'Training', points: 30 },
+          { label: 'Spiel / Turnier', points: 40 },
+        ] },
+      { id: 'aufschlag', cat: 'sport', name: 'Aufschläge geübt', icon: '🎯', note: '20 Stück', limit: 2,
+        variants: [{ label: '20 Aufschläge', points: 10 }] },
+      { id: 'wandpass', cat: 'sport', name: 'Pritschen & Baggern an der Wand', icon: '🧱', note: '10+ min', limit: 1,
+        variants: [{ label: 'Geübt', points: 12 }] },
+      { id: 'sprungkraft', cat: 'sport', name: 'Sprungkraft-Training', icon: '🦘', note: 'Squat Jumps, Box Jumps …', limit: 1,
+        variants: [{ label: 'Gemacht', points: 15 }] },
+      ...ABI_TASKS,
     ],
     quests: [
+      { id: 'alina-ass', cat: 'sport', icon: '💥', title: 'Das Ass', points: 40,
+        text: 'Schlag im Training oder Spiel ein Ass – einen Aufschlag, den keiner annimmt.' },
+      { id: 'alina-video', cat: 'sport', icon: '📹', title: 'Profi-Analyse', points: 30, after: 3,
+        text: 'Schau dir ein Profi-Volleyballspiel an und achte nur auf deine Position. Was machen die anders?' },
+      { id: 'alina-team', cat: 'soziales', icon: '🍕', title: 'Teamabend', points: 45, after: 6,
+        text: 'Organisier einen Abend mit deinem Volleyball-Team – Pizza, Spiele, gute Laune.' },
+      { id: 'alina-flatter', cat: 'sport', icon: '🍃', title: 'Flatteraufschlag', points: 50, after: 12,
+        text: 'Lerne einen sauberen Flatteraufschlag – der Ball soll wackeln wie ein Quokka beim Hüpfen.' },
+      { id: 'alina-beach', cat: 'sport', icon: '🏖️', title: 'Beach-Tag', points: 50, after: 25,
+        text: 'Spiel einmal Beachvolleyball – Sand zwischen den Zehen inklusive.' },
+      ...ABI_QUESTS,
       { id: 'alina-rezept', cat: 'leben', icon: '🍳', title: 'Neues Rezept', points: 40,
         text: 'Koch ein Gericht, das du noch nie gemacht hast.' },
       { id: 'alina-cafe', cat: 'soziales', icon: '☕', title: 'Neues Lieblingscafé', points: 40, after: 7,
         text: 'Probier mit jemandem ein Café oder Restaurant aus, in dem du noch nie warst.' },
       { id: 'alina-teller', cat: 'soziales', icon: '📸', title: 'Teller des Tages', points: 25, after: 14,
         text: 'Fotografier dein schönstes Essen und schick es jemandem, der jetzt neidisch wird 😋' },
+    ],
+    main: [
+      {
+        id: 'sprungaufschlag',
+        cat: 'sport',
+        icon: '🏐',
+        title: 'Der Sprungaufschlag',
+        text: 'Anlauf, Absprung, BAM. Der Aufschlag, vor dem alle Angst haben.',
+        steps: [
+          { label: 'Aufschlag von oben sitzt sicher', points: 60 },
+          { label: 'Anlauf & Absprung ohne Ball geübt', points: 80 },
+          { label: 'Erster Sprungaufschlag übers Netz', points: 150 },
+          { label: '5 von 10 landen im Feld', points: 250 },
+          { label: 'Sprungaufschlag im echten Spiel 🔥', points: 400 },
+        ],
+      },
+      ABI_MAIN,
     ],
   },
 };

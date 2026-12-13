@@ -39,6 +39,7 @@ import { tradeAction, homeInbox, syncInbox } from './trade.js';
 import { rescueCard, streakAction } from './streak.js';
 import { enablePush, disablePush, syncPush } from './push.js';
 import { gameCard, openGame, GAME_POINTS } from './game.js';
+import { countdownSection, countdownAction, countdownSubmit } from './countdowns.js';
 
 const START_GIFT = 200; // Tokens zum Start – zwei Kapseln
 let revealing = false; // Aufdeck-Animation nur einmal abspielen
@@ -59,6 +60,7 @@ function homeView(state) {
     ${homeInbox(state)}
     ${offerCard(state, { revealing })}
     ${renderRing(state)}
+    ${countdownSection(state)}
     ${gameCard(state)}
   `;
 }
@@ -635,6 +637,13 @@ app.addEventListener('click', (e) => {
     shareToggle(btn.dataset.action, btn.checked);
     return;
   }
+  if (btn.dataset.action.startsWith('cd-')) {
+    const s = loadState();
+    if (countdownAction(btn.dataset.action, btn, s) === 'save') saveState(s);
+    render();
+    if (btn.dataset.action === 'cd-new') app.querySelector('.cd-form input')?.focus();
+    return;
+  }
   if (btn.dataset.action === 'game-open') {
     openGame(loadState(), { onReward: gameReward });
     return;
@@ -849,6 +858,17 @@ app.addEventListener('submit', async (e) => {
     render();
     window.scrollTo(0, 0);
     if (ok) showToast('<strong>Willkommen im Club!</strong> Du gehörst eindeutig dazu 🎉', { mood: 'jump' });
+    return;
+  }
+  if (e.target.matches('[data-cd-form]')) {
+    e.preventDefault();
+    const s = loadState();
+    const msg = countdownSubmit(e.target, s);
+    if (msg) {
+      saveState(s);
+      render();
+      showToast(msg, { mood: 'starry' });
+    }
     return;
   }
   if (e.target.matches('[data-capsule-form]')) {
