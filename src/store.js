@@ -142,6 +142,17 @@ function changePoints(state, key, cat, delta) {
 }
 
 // Erledigte Quest eintragen: { task, cat, label, points }
+// Tokens: höchstens 300 pro Tag aus Quests/Angeboten/Spielen (Punkte fürs Level bleiben unbegrenzt).
+// Große Quests (Main-Quest-Etappen, persönliche Einmal-Quests) zählen nicht mit.
+export const TOKEN_DAY_CAP = 300;
+const uncapped = (task) => /^(main:|quest:|kora-gift)/.test(task || '');
+export function tokensToday(state) {
+  let n = 0;
+  const today = dayKey();
+  for (const e of state.entries) if (e.day === today && !uncapped(e.task)) n += e.tok ?? e.points;
+  return Math.max(0, n);
+}
+
 export function addEntry(state, entry) {
   const e = {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -149,9 +160,10 @@ export function addEntry(state, entry) {
     day: dayKey(),
     ...entry,
   };
+  e.tok = uncapped(e.task) ? e.points : Math.max(0, Math.min(e.points, TOKEN_DAY_CAP - tokensToday(state)));
   state.entries.push(e);
   changePoints(state, e.day, e.cat, e.points);
-  state.tokens = (state.tokens || 0) + e.points;
+  state.tokens = (state.tokens || 0) + e.tok;
   saveState(state);
   return e;
 }
@@ -162,7 +174,7 @@ export function removeEntry(state, id) {
   if (i < 0) return;
   const [e] = state.entries.splice(i, 1);
   changePoints(state, e.day, e.cat, -e.points);
-  state.tokens = Math.max(0, (state.tokens || 0) - e.points);
+  state.tokens = Math.max(0, (state.tokens || 0) - (e.tok ?? e.points));
   // Daily Offer zurückgenommen → wieder "angenommen"
   if (e.task?.startsWith('offer:') && state.offers?.day === e.day) {
     const item = state.offers.items.find((it) => `offer:${it.id}` === e.task);

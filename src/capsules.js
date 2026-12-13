@@ -1,3 +1,6 @@
+import { koraImg } from './kora.js';
+import { dealBanner } from './deals.js';
+import { tokensToday, TOKEN_DAY_CAP } from './store.js';
 import { seasonShop } from './events.js';
 import { themeShop } from './themes.js';
 // Kapselautomat: Bilder liegen verschlüsselt in public/capsules/ (siehe tools/capsules.mjs).
@@ -121,6 +124,7 @@ function tokenCard(state) {
         <strong class="token-amount">${state.tokens.toLocaleString('de-DE')}</strong>
         <span class="token-label">Tokens</span>
       </div>
+      <span class="token-today ${tokensToday(state) >= TOKEN_DAY_CAP ? 'is-full' : ''}" title="Aus Quests kannst du höchstens ${TOKEN_DAY_CAP} Tokens pro Tag sammeln – Punkte gibt’s weiter unbegrenzt.">heute ${Math.min(tokensToday(state), TOKEN_DAY_CAP)} / ${TOKEN_DAY_CAP} 🪙</span>
     </section>`;
 }
 
@@ -227,6 +231,7 @@ export function capsulesView(state) {
         <span class="tab-sub">Kapseln ziehen, Farbschemata kaufen – mit deinen Tokens</span>
       </header>
       ${body}
+      ${dealBanner(state, koraImg)}
       ${seasonShop(state)}
       ${themeShop(state)}
       ${koraBubble({ mood: 'wink', text: 'Was hier rauskommt, bleibt unter uns 🤫 Für jeden Punkt bekommst du einen Token.' }, true)}

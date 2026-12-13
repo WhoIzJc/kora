@@ -62,7 +62,7 @@ export const OFFERS = [
   { id: 'photo-hunt', cat: 'leben', icon: '📷', title: 'Photo Hunt', min: 15, tags: ['kreativ', 'natur'],
     text: 'Mach fünf Fotos von Dingen, die dir heute gefallen. Nur fünf.' },
   { id: 'chefs-special', effort: 1.1, cat: 'leben', icon: '👨‍🍳', title: 'Chef’s Special', min: 30, tags: ['kochen'], task: 'gekocht',
-    text: 'Koch etwas, das du noch nie gemacht hast.' },
+    text: 'Koch was mit dem, was gerade da ist – aber einmal anders als sonst (neues Gewürz, neue Kombi).' },
   { id: 'vitamin', cat: 'leben', icon: '🥝', title: 'Vitamin Boost', min: 5, tags: ['kochen'], easy: true, task: 'fruechte',
     text: 'Mach dir einen kleinen Snack aus Obst oder Gemüse – schön angerichtet.' },
   { id: 'sunlight', cat: 'leben', icon: '☀️', title: 'Sunlight Walk', min: 20, tags: ['natur'],
@@ -123,8 +123,8 @@ export const OFFERS = [
     text: 'Rucksack oder Tasche komplett ausleeren. Was davon braucht da wirklich keiner?' },
   { id: 'week-plan', cat: 'struktur', icon: '🗓️', title: 'Week Planner', min: 10,
     text: 'Plan die nächsten sieben Tage grob: Termine, eine Sport-Session, eine Pause.' },
-  { id: 'donate-box', cat: 'struktur', icon: '📦', title: 'Donate Box', min: 15,
-    text: 'Fünf Dinge finden, die du nicht mehr brauchst – ab in eine Spenden-Kiste.' },
+  { id: 'donate-box', cat: 'struktur', icon: '📦', title: 'Kann-weg-Kiste', min: 10,
+    text: 'Such fünf Dinge, die du nicht mehr brauchst, und leg sie in eine Kiste oder Tüte. Was damit passiert, entscheidest du später.' },
   { id: 'window-wipe', cat: 'struktur', icon: '🪟', title: 'Clear View', min: 10,
     text: 'Ein Fenster putzen. Nur eins. Und dann staunen, wie viel heller es ist.' },
 
@@ -133,8 +133,6 @@ export const OFFERS = [
     text: 'Eine Mahlzeit mit mindestens vier verschiedenen Farben. Je bunter, desto besser.' },
   { id: 'podcast-walk', cat: 'leben', icon: '🎧', title: 'Podcast Walk', min: 25, tags: ['lesen', 'natur'],
     text: 'Eine Folge von einem Podcast, der dich interessiert – beim Spazierengehen.' },
-  { id: 'letter', cat: 'leben', icon: '✉️', title: 'Snail Mail', min: 15, tags: ['freunde', 'kreativ'],
-    text: 'Schreib eine Karte oder einen kleinen Brief – auf Papier. Abschicken optional.' },
   { id: 'cold-splash', cat: 'leben', icon: '🧊', title: 'Cold Splash', min: 5, easy: true,
     text: 'Zum Ende der Dusche 30 Sekunden kalt. Danach fühlst du dich wie ein Superheld.' },
   { id: 'sky-watch', cat: 'leben', icon: '🌌', title: 'Sky Watch', min: 10, tags: ['natur', 'achtsam'], easy: true,
@@ -149,8 +147,6 @@ export const OFFERS = [
     text: 'Mach dir einen Tee und trink ihn ohne Handy. Nur du und die Tasse.' },
   { id: 'new-word', cat: 'leben', icon: '🔤', title: 'Word of the Day', min: 5, tags: ['lesen'], easy: true,
     text: 'Lern ein neues Wort (gern auf Englisch) und benutz es heute dreimal.' },
-  { id: 'meal-prep', effort: 1.1, cat: 'leben', icon: '🍱', title: 'Meal Prep', min: 30, tags: ['kochen'],
-    text: 'Koch heute einmal für zwei Tage. Dein Morgen-Ich isst schon mit.' },
   { id: 'gaming-detox', cat: 'leben', icon: '🕹️', title: 'Retro Hour', min: 30, tags: ['gaming'],
     text: 'Spiel ein altes Lieblingsspiel – aber nur eine Runde und dann bewusst aufhören.' },
   { id: 'compliment-self', cat: 'leben', icon: '🪞', title: 'Mirror Talk', min: 5, easy: true,
@@ -169,21 +165,261 @@ export const OFFERS = [
     text: 'Fünf Sonnengrüße hintereinander. Langsam, bewusst, mit Atmung.' },
   { id: 'burpee-ten', effort: 1.4, cat: 'sport', icon: '💥', title: 'Burpee Ten', min: 5,
     text: 'Zehn Burpees. Hart, kurz, und danach bist du offiziell wach.' },
-  { id: 'bike-ride', effort: 1.1, cat: 'sport', icon: '🚲', title: 'Bike Ride', min: 30, tags: ['natur'],
-    text: 'Eine Runde Fahrrad fahren – egal wohin. Auf Rottnest machen das alle! 🏝️' },
   { id: 'balance', cat: 'sport', icon: '🦩', title: 'Flamingo', min: 5, easy: true,
     text: 'Eine Minute auf einem Bein stehen, dann wechseln. Bonus: Augen zu.' },
   { id: 'shadow-box', effort: 1.3, cat: 'sport', icon: '🥊', title: 'Shadow Boxing', min: 6,
     text: 'Drei Runden à zwei Minuten Schattenboxen. Musik an, Fäuste hoch!' },
   { id: 'step-goal', cat: 'sport', icon: '👟', title: 'Step Hunter', min: null, tags: ['natur'],
-    text: 'Heute 8.000 Schritte. Nimm Treppen, geh Umwege, lauf beim Telefonieren.' },
+    text: 'Heute 6.000 Schritte. Nimm Treppen, geh Umwege, lauf beim Telefonieren.' },
   { id: 'core-five', effort: 1.25, cat: 'sport', icon: '🔥', title: 'Core Five', min: 5,
     text: 'Fünf Minuten Bauch: Crunches, Plank, Beinheben – je eine Minute, dann von vorn.' },
   { id: 'mobility', cat: 'sport', icon: '🌀', title: 'Mobility Minute', min: 8, easy: true,
     text: 'Schultern kreisen, Hüfte öffnen, Nacken lockern. Acht Minuten Wartung für den Körper.' },
   { id: 'game-dance', cat: 'sport', icon: '🕺', title: 'Just Dance', min: 15, tags: ['gaming', 'musik'],
     text: 'Ein Tanzspiel oder Tanzvideo nachmachen. 15 Minuten, volle Energie.' },
+
+  // ---------- Immer machbar: Struktur ----------
+  { id: 'surface-one', cat: 'struktur', icon: '🧽', title: 'One Surface', min: 5, easy: true,
+    text: 'Such dir eine einzige Fläche aus (Nachttisch, Kommode, Regalbrett) und mach sie komplett frei und sauber.' },
+  { id: 'floor-free', cat: 'struktur', icon: '🧦', title: 'Floor is Lava', min: 8, easy: true,
+    text: 'Alles, was im Zimmer auf dem Boden liegt und da nicht hingehört, kommt weg.' },
+  { id: 'dish-five', cat: 'struktur', icon: '🍽️', title: 'Dish Duty', min: 8, easy: true, task: 'geschirr',
+    text: 'Spül oder räum genau das Geschirr weg, das gerade rumsteht. Nicht mehr, nicht weniger.' },
+  { id: 'fold-now', cat: 'struktur', icon: '👕', title: 'Fold It', min: 10,
+    text: 'Leg die Wäsche zusammen, die gerade rumliegt – oder sortier einen Stapel Klamotten im Schrank neu.' },
+  { id: 'mini-plan', cat: 'struktur', icon: '📋', title: 'Mini Plan', min: 5, easy: true,
+    text: 'Schreib auf, was du heute noch schaffen willst – maximal drei Punkte. Hak mindestens einen ab.' },
+  { id: 'reset-room', cat: 'struktur', icon: '🔁', title: '10-Minute Reset', min: 10,
+    text: 'Timer auf 10 Minuten: Zimmer so aufräumen, als würde gleich Besuch kommen.' },
+  { id: 'shopping-list', cat: 'struktur', icon: '🛒', title: 'Smart List', min: 5, easy: true,
+    text: 'Schau in Küche und Bad, was fehlt, und schreib eine Einkaufsliste. Nie wieder ohne Klopapier.' },
+  { id: 'cable-chaos', cat: 'struktur', icon: '🔌', title: 'Cable Chaos', min: 10,
+    text: 'Kabel und Ladegeräte entwirren, sortieren, und alles, was nirgends mehr reinpasst, aussortieren.' },
+  { id: 'photo-clean', cat: 'struktur', icon: '🖼️', title: 'Gallery Cleanup', min: 10, easy: true,
+    text: 'Lösch 50 Fotos aus deiner Galerie, die du nie wieder anschauen wirst. Doppelte, verwackelte, Screenshots.' },
+  { id: 'app-purge', cat: 'struktur', icon: '🧹', title: 'App Purge', min: 5, easy: true,
+    text: 'Lösch drei Apps, die du seit einem Monat nicht benutzt hast.' },
+  { id: 'wipe-down', cat: 'struktur', icon: '🧴', title: 'Wipe Down', min: 5, easy: true,
+    text: 'Einmal mit einem Tuch über Lichtschalter, Türklinken und Handy. Unsichtbar, aber wichtig.' },
+  { id: 'tomorrow-outfit', cat: 'struktur', icon: '👗', title: 'Outfit Ready', min: 5, easy: true,
+    text: 'Leg dir die Sachen für morgen raus. Morgen-Ich spart sich zehn Minuten Grübeln.' },
+  { id: 'bag-pack', cat: 'struktur', icon: '🎒', title: 'Packed & Ready', min: 5, easy: true,
+    text: 'Pack Tasche oder Rucksack für morgen fertig, bevor du schlafen gehst.' },
+  { id: 'bed-make', cat: 'struktur', icon: '🛏️', title: 'Make the Bed', min: 3, easy: true,
+    text: 'Bett machen. Richtig, mit Kissen aufschütteln. Sofort sieht das ganze Zimmer ordentlicher aus.' },
+  { id: 'money-check', cat: 'struktur', icon: '💶', title: 'Money Check', min: 10,
+    text: 'Schau einmal aufs Konto und schreib auf, wofür diese Woche Geld draufging. Ganz ohne Bewertung.' },
+  { id: 'air-out', cat: 'struktur', icon: '🌬️', title: 'Fresh Air', min: 5, easy: true,
+    text: 'Fünf Minuten Stoßlüften. Fenster ganz auf, kurz frieren, dann frische Luft genießen.' },
+
+  // ---------- Immer machbar: Leben & Gesundheit ----------
+  { id: 'veggie-plus', cat: 'leben', icon: '🥦', title: 'Plus One Veggie', min: 5, easy: true,
+    text: 'Pack heute in eine Mahlzeit ein Gemüse oder Obst mehr als sonst.' },
+  { id: 'early-night', cat: 'leben', icon: '🌙', title: 'Early Night', min: null, easy: true,
+    text: 'Heute 30 Minuten früher ins Bett als sonst. Handy außer Reichweite.' },
+  { id: 'screen-free-morning', cat: 'leben', icon: '🌅', title: 'Slow Morning', min: 15, easy: true,
+    text: 'Die erste Viertelstunde nach dem Aufstehen ohne Handy. Erst Wasser, dann Welt.' },
+  { id: 'water-first', cat: 'leben', icon: '🥛', title: 'Water First', min: 2, easy: true,
+    text: 'Ein großes Glas Wasser, bevor du heute irgendwas anderes trinkst.' },
+  { id: 'proper-meal', cat: 'leben', icon: '🍲', title: 'Proper Meal', min: 20,
+    text: 'Iss heute eine Mahlzeit am Tisch, ohne Bildschirm. Schmeckt besser, versprochen.' },
+  { id: 'posture', cat: 'leben', icon: '🦒', title: 'Posture Check', min: null, easy: true,
+    text: 'Jedes Mal, wenn du heute aufs Handy schaust: Schultern runter, Rücken gerade.' },
+  { id: 'gratitude-text', cat: 'leben', icon: '🙏', title: 'Thank You', min: 5, easy: true,
+    text: 'Schreib dir einen Satz auf: Wofür bist du heute dankbar – und warum?' },
+  { id: 'nice-music', cat: 'leben', icon: '🎶', title: 'Mood Song', min: 5, easy: true, tags: ['musik'],
+    text: 'Such dir ein Lied, das genau zu deiner Laune passt, und hör es einmal ganz bewusst – Augen zu.' },
+  { id: 'skin-care', cat: 'leben', icon: '🧖', title: 'Self-Care Minute', min: 10, easy: true,
+    text: 'Gönn dir zehn Minuten Pflege: Gesichtsmaske, Eincremen, Haare – was dir guttut.' },
+  { id: 'stretch-bed', cat: 'leben', icon: '🛌', title: 'Bedtime Stretch', min: 5, easy: true,
+    text: 'Vor dem Schlafen fünf Minuten im Bett dehnen. Der Körper schläft danach besser ein.' },
+  { id: 'brain-dump', cat: 'leben', icon: '🌀', title: 'Brain Dump', min: 5, easy: true, tags: ['achtsam'],
+    text: 'Schreib alles auf, was dir gerade im Kopf rumschwirrt. Einfach raus damit – kein Mensch liest es.' },
+  { id: 'mini-walk', cat: 'leben', icon: '🚶', title: 'Fresh Air Walk', min: 10, easy: true, tags: ['natur'],
+    text: 'Zehn Minuten raus – um den Block reicht völlig. Kopf lüften.' },
+  { id: 'no-snooze', cat: 'leben', icon: '⏰', title: 'No Snooze', min: null,
+    text: 'Morgen beim ersten Wecker aufstehen. Kein Snooze. Du schaffst das!' },
+  { id: 'eyes-break', cat: 'leben', icon: '👀', title: '20-20-20', min: null, easy: true,
+    text: 'Heute alle 20 Minuten am Bildschirm: 20 Sekunden in die Ferne schauen. Deine Augen danken dir.' },
+  { id: 'cozy-corner', cat: 'leben', icon: '🕯️', title: 'Cozy Corner', min: 10, easy: true,
+    text: 'Mach dir eine gemütliche Ecke: Decke, Licht, Getränk – und bleib da zehn Minuten einfach sitzen.' },
+  { id: 'favorite-thing', cat: 'leben', icon: '💛', title: 'Just for You', min: 15, easy: true,
+    text: 'Mach 15 Minuten etwas, nur weil es dir Spaß macht. Kein Ziel, kein Nutzen.' },
+
+  // ---------- Immer machbar: Sport ----------
+  { id: 'squat-20', cat: 'sport', icon: '🦵', title: 'Twenty Squats', min: 3, easy: true, task: 'squats',
+    text: '20 Kniebeugen, sauber und langsam. Egal wo, egal wann.' },
+  { id: 'brush-squats', cat: 'sport', icon: '🪥', title: 'Brush & Squat', min: 3, easy: true,
+    text: 'Beim Zähneputzen Kniebeugen oder auf Zehenspitzen wippen. Zwei Minuten, zwei Fliegen.' },
+  { id: 'calf-raise', cat: 'sport', icon: '🦶', title: 'Calf Raises', min: 4, easy: true,
+    text: '3 × 20 Wadenheben, an der Wand oder Treppenstufe. Brennt ganz schön!' },
+  { id: 'lunge-walk', effort: 1.2, cat: 'sport', icon: '🚶‍♀️', title: 'Lunge Walk', min: 6,
+    text: '3 Runden à 10 Ausfallschritte pro Bein. Durchs Zimmer oder den Flur entlang.' },
+  { id: 'glute-bridge', cat: 'sport', icon: '🌉', title: 'Glute Bridge', min: 5,
+    text: 'Auf den Rücken legen, Hüfte hoch. 3 × 15 Wiederholungen – oben kurz halten.' },
+  { id: 'wall-push', cat: 'sport', icon: '🧱', title: 'Wall Push-ups', min: 4, easy: true,
+    text: '3 × 12 Liegestütze an der Wand. Leicht? Dann geh weiter von der Wand weg.' },
+  { id: 'march', cat: 'sport', icon: '🥁', title: 'Room March', min: 5, easy: true,
+    text: 'Fünf Minuten auf der Stelle marschieren, Knie hoch, mit Musik. Geht sogar im Schlafanzug.' },
+  { id: 'jumping-jacks', effort: 1.2, cat: 'sport', icon: '⭐', title: 'Star Jumps', min: 4,
+    text: '4 Runden: 30 Hampelmänner, 30 Sekunden Pause.' },
+  { id: 'neck-shoulder', cat: 'sport', icon: '💆', title: 'Desk Release', min: 5, easy: true, tags: ['achtsam'],
+    text: 'Nacken und Schultern lockern: kreisen, dehnen, ausschütteln. Perfekt nach langem Sitzen.' },
+  { id: 'hip-opener', cat: 'sport', icon: '🦋', title: 'Hip Opener', min: 8, easy: true,
+    text: 'Schmetterlingssitz, Taube, tiefe Hocke – acht Minuten für deine Hüfte.' },
+  { id: 'plank-30', cat: 'sport', icon: '⏳', title: 'Plank x3', min: 4,
+    text: 'Drei Planks à 30 Sekunden. Zwischendurch 30 Sekunden Pause.' },
+  { id: 'stairs-only', cat: 'sport', icon: '🪜', title: 'No Elevator', min: null, easy: true,
+    text: 'Heute nur Treppe, nie Aufzug oder Rolltreppe. Jede Stufe zählt.' },
+  { id: 'ten-ten', effort: 1.15, cat: 'sport', icon: '🔟', title: '10-10-10', min: 6,
+    text: '10 Squats, 10 Liegestütze (gern auf Knien), 10 Sit-ups. Zwei Runden.' },
+  { id: 'evening-walk', cat: 'sport', icon: '🌆', title: 'Evening Walk', min: 20, easy: true, tags: ['natur'],
+    text: '20 Minuten Abendspaziergang. Gut für Verdauung, Kopf und Schlaf.' },
+  { id: 'toe-touch', cat: 'sport', icon: '🙆', title: 'Toe Touch', min: 5, easy: true,
+    text: 'Fünf Minuten Rückseite dehnen: Kommst du am Ende ein Stück tiefer als am Anfang?' },
+
+  // ---------- Immer machbar: Wissen ----------
+  { id: 'wiki-hole', cat: 'wissen', icon: '🕳️', title: 'Wiki Rabbit Hole', min: 10, easy: true, tags: ['lesen'],
+    text: 'Öffne einen zufälligen Wikipedia-Artikel und klick dich zehn Minuten weiter. Wo landest du?' },
+  { id: 'explain-it', cat: 'wissen', icon: '🧑‍🏫', title: 'Explain It', min: 10, tags: ['lesen'],
+    text: 'Such dir eine Sache aus, die du nur halb verstehst (Zinsen? Gezeiten? WLAN?), und lies nach, bis du sie erklären könntest.' },
+  { id: 'five-words', cat: 'wissen', icon: '🔤', title: 'Five Words', min: 10, easy: true,
+    text: 'Lern fünf Vokabeln in einer Sprache deiner Wahl – und sag sie am Abend noch mal auf.' },
+  { id: 'doc-short', cat: 'wissen', icon: '🎬', title: 'Mini-Doku', min: 15, easy: true,
+    text: 'Schau dir ein kurzes Erklärvideo oder eine Mini-Doku zu einem Thema an, von dem du keine Ahnung hast.' },
+  { id: 'news-five', cat: 'wissen', icon: '📰', title: 'Five-Minute News', min: 5, easy: true,
+    text: 'Lies fünf Minuten seriöse Nachrichten. Merk dir eine Sache, die du vorher nicht wusstest.' },
+  { id: 'read-ten', cat: 'wissen', icon: '📖', title: 'Ten Pages', min: 15, easy: true, tags: ['lesen'],
+    text: 'Zehn Seiten lesen. Buch, E-Book, Comic – alles zählt, solange es keine Social Media ist.' },
+  { id: 'map-game', cat: 'wissen', icon: '🗺️', title: 'Map Master', min: 10, easy: true,
+    text: 'Spiel zehn Minuten ein Länder- oder Flaggen-Quiz. Wie viele Hauptstädte kennst du?' },
+  { id: 'how-made', cat: 'wissen', icon: '⚙️', title: 'How It’s Made', min: 10, easy: true,
+    text: 'Nimm einen Gegenstand neben dir und finde heraus, wie er hergestellt wird.' },
+  { id: 'mental-math', cat: 'wissen', icon: '🧮', title: 'Brain Gym', min: 5, easy: true,
+    text: 'Fünf Minuten Kopfrechnen, Sudoku oder Logikrätsel. Training fürs Gehirn.' },
+  { id: 'fact-share', cat: 'wissen', icon: '💡', title: 'Fun Fact', min: 5, easy: true,
+    text: 'Finde einen verrückten Fakt, den du noch nicht kanntest – und erzähl ihn heute jemandem.' },
+  { id: 'podcast-ep', cat: 'wissen', icon: '🎙️', title: 'Smart Ears', min: 20, easy: true, tags: ['lesen'],
+    text: 'Hör eine Folge Wissens-Podcast – beim Aufräumen, Kochen oder Spazieren.' },
+  { id: 'history-day', cat: 'wissen', icon: '📜', title: 'On This Day', min: 5, easy: true,
+    text: 'Was ist heute vor genau 100 Jahren passiert? Such es raus.' },
+
+  // ---------- Immer machbar: Soziales ----------
+  { id: 'compliment-text', cat: 'soziales', icon: '💌', title: 'Compliment Drop', min: 3, easy: true,
+    text: 'Schick jemandem ein ehrliches Kompliment. Einfach so, ohne Anlass.' },
+  { id: 'meme-share', cat: 'soziales', icon: '😂', title: 'Meme Delivery', min: 3, easy: true,
+    text: 'Schick jemandem ein Meme oder Video, bei dem du an die Person denken musstest.' },
+  { id: 'old-chat', cat: 'soziales', icon: '🔙', title: 'Old Chat', min: 5, easy: true, tags: ['freunde'],
+    text: 'Scroll in deinen Chats nach unten und schreib jemandem, mit dem du ewig nicht geschrieben hast.' },
+  { id: 'voice-note', cat: 'soziales', icon: '🎤', title: 'Voice Note', min: 5, easy: true,
+    text: 'Schick statt einer Textnachricht mal eine Sprachnachricht. Klingt gleich viel persönlicher.' },
+  { id: 'ask-how', cat: 'soziales', icon: '🫶', title: 'Really Asking', min: 5, easy: true,
+    text: 'Frag jemanden „Wie geht’s dir wirklich?“ – und hör dir die Antwort richtig an.' },
+  { id: 'family-hi', cat: 'soziales', icon: '🏡', title: 'Family Ping', min: 5, easy: true,
+    text: 'Melde dich kurz bei jemandem aus deiner Familie. Ein Foto vom Tag reicht schon.' },
+  { id: 'thank-someone', cat: 'soziales', icon: '🙌', title: 'Say Thanks', min: 3, easy: true,
+    text: 'Bedank dich bei jemandem für etwas, das schon länger her ist. Die Person freut sich garantiert.' },
+  { id: 'plan-meet', cat: 'soziales', icon: '📅', title: 'Make a Plan', min: 5, easy: true, tags: ['freunde'],
+    text: 'Schlag jemandem ein konkretes Treffen vor – mit Tag und Uhrzeit, nicht nur „mal wieder“.' },
+  { id: 'kind-act', cat: 'soziales', icon: '🌻', title: 'Tiny Kindness', min: 5, easy: true,
+    text: 'Mach heute eine winzige nette Sache: Tür aufhalten, jemandem helfen, ein Lächeln an der Kasse.' },
+  { id: 'react-friends', cat: 'soziales', icon: '🦘', title: 'Kora Crew', min: 3, easy: true,
+    text: 'Reagier im Freunde-Tab auf die Tagesfotos der anderen – oder teil selbst eins.' },
+  { id: 'story-share', cat: 'soziales', icon: '📸', title: 'Photo of the Day', min: 3, easy: true,
+    text: 'Schick jemandem ein Foto von etwas Schönem, das du heute gesehen hast.' },
+  { id: 'listen-call', cat: 'soziales', icon: '☎️', title: 'Ten-Minute Call', min: 10, tags: ['freunde'],
+    text: 'Telefonier zehn Minuten mit jemandem. Wer zuerst „Na?“ sagt, hat verloren.' },
 ];
+
+// ---------- Persönliche Angebote (kommen nur bei der jeweiligen Person, etwas häufiger) ----------
+export const PROFILE_OFFERS = {
+  jesse: [
+    { id: 'j-riff', cat: 'leben', icon: '🎸', title: 'Riff of the Day', min: 10, tags: ['musik'],
+      text: 'Lerne ein einziges kurzes Riff – zehn Minuten, bis es ohne Hinschauen sitzt.' },
+    { id: 'j-piano', cat: 'leben', icon: '🎹', title: 'Piano Minutes', min: 15, tags: ['musik'],
+      text: 'Fünfzehn Minuten Klavier: erst Fingerübung, dann was, das Spaß macht.' },
+    { id: 'j-hook', cat: 'wissen', icon: '📱', title: 'Hook Hunter', min: 10, easy: true,
+      text: 'Schau dir fünf TikToks an, die richtig gut laufen, und schreib auf, was in den ersten 2 Sekunden passiert.' },
+    { id: 'j-draft', cat: 'struktur', icon: '🎬', title: 'Draft It', min: 15,
+      text: 'Nimm einen TikTok-Entwurf auf. Muss nicht perfekt sein – Hauptsache, er existiert.' },
+    { id: 'j-hanna', cat: 'soziales', icon: '💛', title: 'Hanna Moment', min: 5, easy: true,
+      text: 'Schreib Hanna, was du heute an ihr besonders magst. Konkret, nicht nur „alles“.' },
+    { id: 'j-kora', cat: 'wissen', icon: '🛠️', title: 'Kora-Idee', min: 5, easy: true,
+      text: 'Schreib eine neue Idee für Kora auf. Ich warte schon gespannt 👀' },
+  ],
+  hanna: [
+    { id: 'h-selfcare', cat: 'leben', icon: '🛁', title: 'Spa Evening', min: 20, easy: true,
+      text: 'Gönn dir heute Abend 20 Minuten Wellness: Maske, Tee, Lieblingsplaylist. Du hast es verdient 🌸' },
+    { id: 'h-jesse', cat: 'soziales', icon: '🦘', title: 'Quokka Love', min: 3, easy: true,
+      text: 'Schick Jesse ein Foto von deinem Tag – mit Quokka-Lächeln natürlich.' },
+    { id: 'h-flowers', cat: 'struktur', icon: '💐', title: 'Pretty Corner', min: 10, easy: true,
+      text: 'Mach eine Ecke deiner Wohnung extra hübsch: dekorieren, Kerze, Kissen zurechtzupfen.' },
+    { id: 'h-dance', cat: 'sport', icon: '💃', title: 'Kitchen Disco', min: 8, easy: true,
+      text: 'Drei Lieblingslieder an und durch die Küche tanzen. Bonus, wenn Jesse mitmacht.' },
+    { id: 'h-wish', cat: 'leben', icon: '🌟', title: 'Wish List', min: 5, easy: true,
+      text: 'Schreib drei kleine Dinge auf, auf die du dich diesen Monat freust.' },
+    { id: 'h-friend', cat: 'soziales', icon: '👭', title: 'Girl Talk', min: 10, easy: true,
+      text: 'Ruf eine Freundin an oder schick ihr eine lange Sprachnachricht. Tratsch ausdrücklich erlaubt.' },
+  ],
+  laurin: [
+    { id: 'l-five-sketch', cat: 'leben', icon: '✏️', title: 'Five Sketches', min: 15, tags: ['kreativ'],
+      text: 'Fünf Skizzen, je drei Minuten. Gegenstände, die gerade vor dir liegen.' },
+    { id: 'l-hands', cat: 'leben', icon: '✋', title: 'Hand Study', min: 10, tags: ['kreativ'],
+      text: 'Zeichne deine eigene Hand. Dreimal, in drei Haltungen. Hände sind die Königsdisziplin.' },
+    { id: 'l-think', cat: 'wissen', icon: '🗿', title: 'Big Question', min: 10, easy: true,
+      text: 'Lies über eine philosophische Frage nach (Freier Wille? Schiff des Theseus?) und bilde dir eine Meinung.' },
+    { id: 'l-flat', cat: 'struktur', icon: '🏠', title: 'Own Place', min: 10,
+      text: 'Eigene Wohnung, eigene Regeln: Mach zehn Minuten die Stelle schöner, die dich am meisten nervt.' },
+    { id: 'l-design', cat: 'wissen', icon: '🎨', title: 'Design Eye', min: 10, easy: true,
+      text: 'Such dir ein Plakat, Logo oder eine Verpackung und überleg: Was ist gut, was würdest du ändern?' },
+    { id: 'l-bro', cat: 'soziales', icon: '👬', title: 'Brother Check', min: 3, easy: true,
+      text: 'Schick Jesse irgendwas. Ein Meme, eine Skizze, ein „na?“. Brüder-Pflicht.' },
+  ],
+  uli: [
+    { id: 'u-dino', cat: 'wissen', icon: '🦕', title: 'Dino of the Day', min: 10, easy: true,
+      text: 'Such dir einen Dino, den du noch nicht kennst, und lern drei Fakten über ihn.' },
+    { id: 'u-ba-ten', cat: 'wissen', icon: '📄', title: 'Ten Minutes BA', min: 10,
+      text: 'Nur zehn Minuten an der Bachelorarbeit. Eine Überschrift zählt auch. Sie existiert ja sonst nicht.' },
+    { id: 'u-gritt', cat: 'soziales', icon: '☕', title: 'Gritt-Update', min: 5, easy: true,
+      text: 'Schick Gritt kurz eine Nachricht, wie dein Tag war. Mütter lieben das.' },
+    { id: 'u-after-work', cat: 'leben', icon: '🧙', title: 'After-Zauberküche', min: 15, easy: true,
+      text: 'Nach der Schicht: 15 Minuten nur für dich. Kein Handy, keine Küche, nur Ruhe.' },
+    { id: 'u-bass', cat: 'leben', icon: '🎸', title: 'Bass Groove', min: 15, tags: ['musik'],
+      text: 'Fünfzehn Minuten Bass – eine einzige Basslinie, bis sie groovt.' },
+    { id: 'u-socks', cat: 'struktur', icon: '🧦', title: 'Sock Order', min: 5, easy: true,
+      text: 'Sockenschublade sortieren. Einzelne Socken: Gnadenfrist bis Sonntag.' },
+  ],
+  charly: [
+    { id: 'c-fold', cat: 'leben', icon: '🕊️', title: 'Paper Fold', min: 10, tags: ['kreativ'], easy: true,
+      text: 'Falte irgendwas aus einem Blatt Papier. Kranich, Frosch, Boot – du entscheidest.' },
+    { id: 'c-learn', cat: 'wissen', icon: '📚', title: 'Abi Sprint', min: 20,
+      text: '20 Minuten konzentriert lernen für ein Abi-Fach. Danach fünf Minuten Pause – Pflicht.' },
+    { id: 'c-cards', cat: 'wissen', icon: '🗂️', title: 'Flash Cards', min: 10, easy: true,
+      text: 'Schreib zehn Karteikarten zu einem Thema, das in der nächsten Klausur dran ist.' },
+    { id: 'c-uli', cat: 'soziales', icon: '💛', title: 'Uli Surprise', min: 5, easy: true,
+      text: 'Schick Uli eine kleine Überraschung: ein Foto, ein Dino-Meme, ein „du bist toll“.' },
+    { id: 'c-desk', cat: 'struktur', icon: '🖊️', title: 'Study Space', min: 10, easy: true,
+      text: 'Mach deinen Lernplatz fertig für morgen: Stifte, Unterlagen, Wasserflasche.' },
+    { id: 'c-flip', cat: 'sport', icon: '🤸', title: 'Flip Prep', min: 10,
+      text: 'Zehn Minuten Sprungkraft und Rumpf: Hocksprünge, Sit-ups, Brücke. Der Backflip kommt!' },
+  ],
+  alina: [
+    { id: 'a-wall', cat: 'sport', icon: '🏐', title: 'Wall Touches', min: 10,
+      text: 'Zehn Minuten pritschen gegen die Wand. Zähl, wie viele du am Stück schaffst.' },
+    { id: 'a-jump', cat: 'sport', icon: '🦘', title: 'Jump Power', min: 8,
+      text: 'Sprungkraft: 3 × 10 Hocksprünge, 3 × 15 Wadenheben. Für den Sprungaufschlag!' },
+    { id: 'a-learn', cat: 'wissen', icon: '📚', title: 'Abi Sprint', min: 20,
+      text: '20 Minuten konzentriert lernen für ein Abi-Fach. Danach fünf Minuten Pause – Pflicht.' },
+    { id: 'a-watch', cat: 'wissen', icon: '📺', title: 'Pro Watch', min: 10, easy: true,
+      text: 'Schau zehn Minuten Profi-Volleyball und achte nur auf eine Position. Was macht sie anders?' },
+    { id: 'a-team', cat: 'soziales', icon: '🤝', title: 'Team Spirit', min: 3, easy: true,
+      text: 'Schreib in die Teamgruppe oder einer Mitspielerin was Nettes übers letzte Training.' },
+    { id: 'a-recover', cat: 'leben', icon: '🧊', title: 'Recovery', min: 10, easy: true,
+      text: 'Zehn Minuten Regeneration: Beine hoch, dehnen, viel trinken. Profis machen das auch.' },
+  ],
+};
+const PROFILE_IDS = new Set(Object.values(PROFILE_OFFERS).flat().map((o) => o.id));
+const ownOffers = (state) => PROFILE_OFFERS[(state.name || '').trim().toLowerCase()] || [];
 
 // ---------- Automatische Balance ----------
 // Punkte ergeben sich aus Dauer und Anstrengung – nicht von Hand gesetzt.
@@ -198,9 +434,10 @@ export function balancePoints(o) {
   const effort = (o.effort ?? 1) * (o.easy ? 0.9 : 1);
   return Math.min(60, Math.max(15, round5((8 + 2.2 * minutes ** 0.8) * effort)));
 }
-for (const o of OFFERS) o.points = balancePoints(o);
+for (const o of [...OFFERS, ...Object.values(PROFILE_OFFERS).flat()]) o.points = balancePoints(o);
 
-export const offerById = (id) => OFFERS.find((o) => o.id === id);
+const ALL = [...OFFERS, ...Object.values(PROFILE_OFFERS).flat()];
+export const offerById = (id) => ALL.find((o) => o.id === id);
 
 // ---------- Fester Zufall pro Tag ----------
 
@@ -248,6 +485,10 @@ function score(state, offer, recent) {
   let s = 1;
   let why = '';
 
+  if (PROFILE_IDS.has(offer.id)) {
+    s *= 4; // persönliche Angebote kommen öfter (≈ jeden zweiten Tag eins)
+    why = 'Extra für dich';
+  }
   const match = (offer.tags || []).find((t) => interests.includes(t));
   if (match) {
     s *= 3.5;
@@ -286,12 +527,22 @@ function recentIds(state) {
   return new Set(state.offerHistory?.flatMap((h) => h.ids) || []);
 }
 
+export const OFFERS_PER_DAY = 3;
+
 export function generateOffers(state, exclude = []) {
   const rnd = seedFrom(`${dayKey()}|${state.name}|${state.offers?.rerolled ? 'r' : ''}`);
   const recent = recentIds(state);
-  // Ein Angebot pro Kategorie, für die es Angebote gibt (Sport, Struktur, Leben)
-  return categories.filter((c) => OFFERS.some((o) => o.cat === c.id)).map((c) => {
-    const pool = OFFERS.filter((o) => o.cat === c.id && !exclude.includes(o.id)).map((o) => ({ o, ...score(state, o, recent) }));
+  const all = [...OFFERS, ...ownOffers(state)];
+  // Drei Kategorien pro Tag (von fünf) – vernachlässigte kommen öfter dran
+  const usage = usageDays(state);
+  const cats = categories
+    .filter((c) => all.some((o) => o.cat === c.id))
+    .map((c) => ({ c, w: rnd() * (usage >= 3 && catPointsLastWeek(state, c.id) < 40 ? 1.7 : 1) }))
+    .sort((a, b) => b.w - a.w)
+    .slice(0, OFFERS_PER_DAY)
+    .map((x) => x.c);
+  return cats.map((c) => {
+    const pool = all.filter((o) => o.cat === c.id && !exclude.includes(o.id)).map((o) => ({ o, ...score(state, o, recent) }));
     const total = pool.reduce((a, p) => a + p.s, 0);
     let r = rnd() * total;
     const chosen = pool.find((p) => (r -= p.s) <= 0) || pool[pool.length - 1];

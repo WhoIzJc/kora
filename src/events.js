@@ -3,8 +3,10 @@
 //     (Weihnachten: ganzes Board mit Gesichtern + Posen, sonst ein Outfit-Bild).
 //   • Saison-Hintergründe: nur im jeweiligen Zeitraum im Shop kaufbar, danach für immer behalten.
 //
-// Balancing Hintergründe (Tokens ≈ Punkte): normal 150, große Feste 200, kurze Mini-Events 120.
+// Balancing Hintergründe (Tokens ≈ Punkte, max. 300 Tokens/Tag): kurze Mini-Events 260–275, normal 315–355,
+// große Feste 395–410 – in jedem Zeitraum gut schaffbar. Specials (immer da): 1.180–1.960.
 import { esc } from './util.js';
+import { priceOf, priceLabel, useDeal, isDeal } from './deals.js';
 
 const BASE = import.meta.env.BASE_URL;
 const DAY = 86400000;
@@ -116,28 +118,36 @@ export function eventKora(mood, now = new Date()) {
 // ---------------------------------------------------------------- Hintergründe
 
 export const BACKGROUNDS = [
-  { id: 'xmas', name: 'Weihnachtszauber', icon: '🎄', price: 200, when: XMAS,
+  { id: 'xmas', name: 'Weihnachtszauber', icon: '🎄', price: 410, when: XMAS,
     grad: 'linear-gradient(180deg, rgba(160, 30, 40, 0.35), rgba(20, 90, 50, 0.28) 60%, transparent)', fx: ['❄️', '✨', '⭐', '🎁'] },
-  { id: 'winter', name: 'Winterwunderland', icon: '❄️', price: 150, when: range(12, 1, 2, 28),
+  { id: 'winter', name: 'Winterwunderland', icon: '❄️', price: 330, when: range(12, 1, 2, 28),
     grad: 'linear-gradient(180deg, rgba(120, 170, 230, 0.32), rgba(200, 225, 255, 0.12) 70%, transparent)', fx: ['❄️', '❄️', '·', '❅'] },
-  { id: 'nye', name: 'Silvesternacht', icon: '🎆', price: 120, when: range(12, 27, 1, 3),
+  { id: 'nye', name: 'Silvesternacht', icon: '🎆', price: 260, when: range(12, 27, 1, 3),
     grad: 'radial-gradient(ellipse at 50% 0%, rgba(140, 90, 255, 0.4), rgba(20, 10, 60, 0.25) 60%, transparent)', fx: ['🎆', '✨', '🎇', '🥂'] },
-  { id: 'valentine', name: 'Valentins-Herzen', icon: '💕', price: 120, when: range(2, 1, 2, 14),
+  { id: 'valentine', name: 'Valentins-Herzen', icon: '💕', price: 275, when: range(2, 1, 2, 14),
     grad: 'linear-gradient(180deg, rgba(255, 90, 140, 0.32), rgba(255, 160, 190, 0.12) 70%, transparent)', fx: ['💕', '💗', '💖', '🌹'] },
-  { id: 'easter', name: 'Osterwiese', icon: '🐣', price: 150, when: (y) => [plus(easter(y), -14), plus(easter(y), 1)],
+  { id: 'easter', name: 'Osterwiese', icon: '🐣', price: 345, when: (y) => [plus(easter(y), -14), plus(easter(y), 1)],
     grad: 'linear-gradient(180deg, rgba(255, 220, 120, 0.3), rgba(140, 210, 130, 0.22) 70%, transparent)', fx: ['🥚', '🐣', '🌷', '🐰'] },
-  { id: 'spring', name: 'Frühlingsblüten', icon: '🌸', price: 150, when: range(3, 20, 5, 31),
+  { id: 'spring', name: 'Frühlingsblüten', icon: '🌸', price: 320, when: range(3, 20, 5, 31),
     grad: 'linear-gradient(180deg, rgba(255, 170, 200, 0.32), rgba(180, 230, 170, 0.14) 70%, transparent)', fx: ['🌸', '🌼', '🌸', '🦋'] },
-  { id: 'summer', name: 'Sommer auf Rottnest', icon: '🏝️', price: 150, when: range(6, 21, 8, 31),
+  { id: 'summer', name: 'Sommer auf Rottnest', icon: '🏝️', price: 355, when: range(6, 21, 8, 31),
     grad: 'linear-gradient(180deg, rgba(80, 200, 255, 0.32), rgba(255, 220, 140, 0.2) 75%, transparent)', fx: ['☀️', '🌴', '🐚', '🫧'] },
-  { id: 'autumn', name: 'Herbstlaub', icon: '🍂', price: 150, when: range(9, 22, 11, 20),
+  { id: 'autumn', name: 'Herbstlaub', icon: '🍂', price: 315, when: range(9, 22, 11, 20),
     grad: 'linear-gradient(180deg, rgba(230, 120, 40, 0.32), rgba(150, 70, 20, 0.16) 70%, transparent)', fx: ['🍂', '🍁', '🍂', '🌰'] },
-  { id: 'halloween', name: 'Halloween-Nacht', icon: '🎃', price: 200, when: range(10, 15, 11, 1),
+  { id: 'halloween', name: 'Halloween-Nacht', icon: '🎃', price: 395, when: range(10, 15, 11, 1),
     grad: 'radial-gradient(ellipse at 50% 0%, rgba(255, 120, 20, 0.35), rgba(80, 20, 110, 0.3) 55%, transparent)', fx: ['🦇', '🎃', '👻', '🕸️'] },
+  // ---------- Specials: immer kaufbar, richtig teuer ----------
+  { id: 'aurora', name: 'Polarlicht', icon: '🌌', price: 1180, special: true,
+    grad: 'linear-gradient(170deg, rgba(40, 220, 160, 0.32), rgba(90, 80, 255, 0.3) 45%, rgba(200, 60, 220, 0.18) 75%, transparent)', fx: ['✦', '✧', '·', '✨'] },
+  { id: 'galaxy', name: 'Sternenmeer', icon: '🪐', price: 1490, special: true,
+    grad: 'radial-gradient(ellipse at 30% 10%, rgba(120, 90, 255, 0.4), transparent 55%), radial-gradient(ellipse at 80% 60%, rgba(255, 80, 180, 0.25), transparent 50%)', fx: ['⭐', '🪐', '✨', '🌠'] },
+  { id: 'goldrain', name: 'Goldregen', icon: '💰', price: 1960, special: true,
+    grad: 'linear-gradient(180deg, rgba(255, 200, 60, 0.35), rgba(180, 120, 20, 0.2) 60%, transparent)', fx: ['🪙', '✨', '💛', '🪙'] },
 ];
 const bgById = (id) => BACKGROUNDS.find((b) => b.id === id);
 
 export function bgStatus(bg, now = new Date()) {
+  if (bg.special) return { open: true, daysLeft: null, opensIn: null };
   const t = today0(now);
   const w = span(bg.when, t);
   const daysLeft = w.open ? Math.round((w.end - t) / DAY) : null;
@@ -182,7 +192,7 @@ export function seasonShop(state) {
   const owned = state.bgOwned || [];
   const outfit = currentOutfit();
   const preview = outfit ? eventKora('stand') || eventKora('cheer') : null;
-  const list = BACKGROUNDS.map((b) => ({ b, s: bgStatus(b) }));
+  const list = BACKGROUNDS.filter((b) => !b.special).map((b) => ({ b, s: bgStatus(b) }));
   const open = list.filter((x) => x.s.open).sort((a, b) => a.s.daysLeft - b.s.daysLeft);
   const ownedClosed = list.filter((x) => !x.s.open && owned.includes(x.b.id));
   const soon = list
@@ -197,9 +207,9 @@ export function seasonShop(state) {
     if (mode === 'soon') action = `<span class="season-soon">ab ${fmt(s.start)}</span>`;
     else if (active) action = '<button class="set-btn is-quiet" data-action="bg-off">✓ Aktiv · ausschalten</button>';
     else if (has) action = `<button class="set-btn" data-action="bg-use" data-bg="${b.id}">Benutzen</button>`;
-    else action = `<button class="set-btn" data-action="bg-buy" data-bg="${b.id}" ${state.tokens < b.price ? 'disabled' : ''}>${b.price} 🪙</button>`;
+    else action = `<button class="set-btn" data-action="bg-buy" data-bg="${b.id}" ${state.tokens < priceOf(state, 'bg', b.id, b.price) ? 'disabled' : ''}>${priceLabel(state, 'bg', b.id, b.price)}</button>`;
     return `
-      <article class="season-card ${mode === 'soon' ? 'is-soon' : ''} ${active ? 'is-active' : ''}">
+      <article class="season-card ${mode === 'soon' ? 'is-soon' : ''} ${active ? 'is-active' : ''}${b.special ? ' is-special' : ''}${mode !== 'soon' && !has && isDeal(state, 'bg', b.id) ? ' is-deal' : ''}">
         <div class="season-preview" style="background:${b.grad}, var(--deep)">${b.fx.slice(0, 3).map((e) => `<span>${e}</span>`).join('')}</div>
         <strong>${b.icon} ${esc(b.name)}</strong>
         ${mode === 'open' && !has ? `<span class="season-timer">⏳ ${daysText(s.daysLeft)}</span>` : ''}
@@ -223,6 +233,11 @@ export function seasonShop(state) {
       ${open.map((x) => card(x, 'open')).join('')}
       ${ownedClosed.map((x) => card(x, 'owned')).join('')}
       ${soon.map((x) => card(x, 'soon')).join('')}
+    </div>
+    <h2 class="section-title section-gap">💎 Specials</h2>
+    <p class="tab-sub shop-sub">Die richtig edlen Sachen – für alle, die lange gespart haben.</p>
+    <div class="theme-grid">
+      ${BACKGROUNDS.filter((b) => b.special).map((b) => card({ b, s: bgStatus(b) }, owned.includes(b.id) ? 'owned' : 'special')).join('')}
     </div>`;
 }
 
@@ -239,8 +254,10 @@ export function bgAction(action, id, state) {
     return `${b.icon} ${b.name} ist jetzt dein Hintergrund!`;
   }
   if (action === 'bg-buy' && !owned.includes(b.id)) {
-    if (!bgStatus(b).open || state.tokens < b.price) return null;
-    state.tokens -= b.price;
+    const price = priceOf(state, 'bg', b.id, b.price);
+    if (!bgStatus(b).open || state.tokens < price) return null;
+    state.tokens -= price;
+    useDeal(state, 'bg', b.id);
     state.bgOwned = [...owned, b.id];
     state.bg = b.id;
     return `Gekauft! ${b.icon} ${b.name} gehört jetzt für immer dir ✨`;

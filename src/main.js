@@ -385,7 +385,8 @@ function award(state, data) {
     });
   } else {
     const r = koraReaction(entry.id, state);
-    showToast(`<strong>${r.text}</strong> +${entry.points} P · ${esc(entry.label)}`, {
+    const capped = entry.tok < entry.points ? `<br /><small>🪙 Token-Limit für heute erreicht${entry.tok ? ` (+${entry.tok} 🪙)` : ''} – Punkte gibt’s trotzdem!</small>` : '';
+    showToast(`<strong>${r.text}</strong> +${entry.points} P · ${esc(entry.label)}${capped}`, {
       entryId: entry.id,
       mood: r.mood,
     });
