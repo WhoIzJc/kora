@@ -1,3 +1,4 @@
+import { seasonShop } from './events.js';
 import { themeShop } from './themes.js';
 // Kapselautomat: Bilder liegen verschlüsselt in public/capsules/ (siehe tools/capsules.mjs).
 // Erst mit dem Gruppen-Passwort werden sie hier auf dem Handy entschlüsselt.
@@ -226,6 +227,7 @@ export function capsulesView(state) {
         <span class="tab-sub">Kapseln ziehen, Farbschemata kaufen – mit deinen Tokens</span>
       </header>
       ${body}
+      ${seasonShop(state)}
       ${themeShop(state)}
       ${koraBubble({ mood: 'wink', text: 'Was hier rauskommt, bleibt unter uns 🤫 Für jeden Punkt bekommst du einen Token.' }, true)}
       <section class="info-card">

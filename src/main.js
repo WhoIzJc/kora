@@ -21,7 +21,7 @@ import {
 } from './store.js';
 import { renderRing } from './ring.js';
 import { categoryView, timerBanner } from './quests.js';
-import { koraHome, koraBubble, koraImg, koraReaction, FULL_BODY } from './kora.js';
+import { koraHome, koraBubble, koraImg, koraReaction, FULL_BODY, isFullBody } from './kora.js';
 import { DIALOGS } from './dialogs.js';
 import { levelInfo } from './level.js';
 import { esc, newId } from './util.js';
@@ -41,6 +41,7 @@ import { enablePush, disablePush, syncPush } from './push.js';
 import { gameCard, openGame, GAME_POINTS } from './game.js';
 import { countdownSection, countdownAction, countdownSubmit } from './countdowns.js';
 import { applyTheme, themeAction } from './themes.js';
+import { applyBackground, bgAction, xmasGiftCard, xmasGiftReady, openXmasGift, XMAS_GIFT } from './events.js';
 
 const START_GIFT = 200; // Tokens zum Start – zwei Kapseln
 let revealing = false; // Aufdeck-Animation nur einmal abspielen
@@ -57,6 +58,7 @@ function homeView(state) {
   return `
     ${timerBanner(state)}
     ${koraBubble(koraHome(state))}
+    ${xmasGiftCard(state)}
     ${rescueCard(state)}
     ${homeInbox(state)}
     ${offerCard(state, { revealing })}
@@ -111,6 +113,7 @@ let editingProfile = false; // Name/Ziel nachträglich ändern
 function render() {
   const state = loadState();
   applyTheme(isImitating() ? null : state);
+  applyBackground(isImitating() ? null : state);
   activeTimer = state.timer;
   // Türsteher-Fragen vor allem anderen (nur beim allerersten Mal)
   if (!gatePassed()) {
@@ -400,7 +403,7 @@ function openDialog(id) {
     <div class="dlg-backdrop" data-dlg-close></div>
     <div class="dlg-sheet" role="dialog" aria-modal="true" aria-label="Gespräch mit Kora">
       <button class="dlg-x" data-dlg-close aria-label="Schließen">×</button>
-      <div class="dlg-kora ${FULL_BODY.includes(mood) ? 'is-full' : ''}">${koraImg(mood, FULL_BODY.includes(mood) ? 170 : 130)}</div>
+      <div class="dlg-kora ${isFullBody(mood) ? 'is-full' : ''}">${koraImg(mood, isFullBody(mood) ? 170 : 130)}</div>
       <span class="kora-name">Kora</span>
       <p class="dlg-text">${val(node.text)}</p>
       <div class="dlg-options">
@@ -604,6 +607,29 @@ app.addEventListener('click', (e) => {
   if (!btn) return;
   if (btn.dataset.action.startsWith('debug-')) {
     debugAction(btn);
+    return;
+  }
+  if (btn.dataset.action === 'xmas-gift') {
+    if (isImitating()) return;
+    openXmasGift(() => {
+      const s = loadState();
+      if (!xmasGiftReady(s)) return;
+      s.tokens += XMAS_GIFT; // nur Tokens – keine Punkte, kein Level
+      s.xmasGift = new Date().getFullYear();
+      saveState(s);
+      render();
+    });
+    return;
+  }
+  if (btn.dataset.action.startsWith('bg-')) {
+    if (isImitating()) return;
+    const s = loadState();
+    const msg = bgAction(btn.dataset.action, btn.dataset.bg, s);
+    if (msg) {
+      saveState(s);
+      render();
+      showToast(msg, { mood: 'starry' });
+    }
     return;
   }
   if (btn.dataset.action.startsWith('theme-')) {

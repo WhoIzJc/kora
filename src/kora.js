@@ -4,6 +4,7 @@ import { todayPoints, entriesToday, dayKey } from './store.js';
 import { esc } from './util.js';
 import { profileFor, activeDays, toneOf } from './profiles.js';
 import { specialToday, adventLine, flavorLine, memoryLine, qotdToday, freshChats } from './content.js';
+import { eventKora } from './events.js';
 
 // Einmalige Nachricht, die gerade fällig ist (z. B. Gruß von Jesse an Hanna)
 export function pendingSpecial(state) {
@@ -15,9 +16,17 @@ export function pendingSpecial(state) {
 // Ganzkörper:  stand, jump, sleepy
 export const FULL_BODY = ['stand', 'jump', 'sleepy'];
 
+// Ganzkörper-Bild? (Event-Koras können aus einem Gesicht eine ganze Pose machen)
+export function isFullBody(mood) {
+  const ev = eventKora(mood);
+  return ev ? ev.full : FULL_BODY.includes(mood);
+}
+
 export function koraImg(mood = 'neutral', size = 64) {
-  const src = `${import.meta.env.BASE_URL}kora/${mood}.webp`;
-  return `<img class="kora-img ${FULL_BODY.includes(mood) ? 'is-full' : ''}${mood === 'stoned' ? ' is-stoned' : ''}" src="${src}" alt="" draggable="false" style="--size:${size}px" />`;
+  const ev = eventKora(mood); // Weihnachten, Halloween, Ostern, Jahreszeiten … (events.js)
+  const src = ev ? ev.src : `${import.meta.env.BASE_URL}kora/${mood}.webp`;
+  const full = ev ? ev.full : FULL_BODY.includes(mood);
+  return `<img class="kora-img ${full ? 'is-full' : ''}${ev ? ' is-event' : ''}${mood === 'stoned' ? ' is-stoned' : ''}" src="${src}" alt="" draggable="false" style="--size:${size}px" />`;
 }
 
 // Wählt einen Spruch – bleibt gleich, solange sich nichts ändert (kein Flackern)
