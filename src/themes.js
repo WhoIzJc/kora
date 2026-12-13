@@ -1,0 +1,100 @@
+// Farbschemata 🎨 – im Shop mit Tokens kaufbar, dann jederzeit wechselbar.
+// Jedes Schema setzt die CSS-Variablen aus style.css (:root).
+//
+// Balancing (Tokens ≈ Punkte, ein guter Tag ≈ 100):
+//   Standard gratis · normale Schemata 150 (≈ 2 Kapseln) · besondere 250
+import { esc } from './util.js';
+
+export const THEMES = [
+  {
+    id: 'nacht', name: 'Quokka-Nacht', icon: '🌙', price: 0,
+    vars: { bg: '#0f1115', card: '#1a1d24', track: '#252933', text: '#f2f3f5', muted: '#8b909c', raise: '#20232b', deep: '#15181e',
+      line: '#262a33', 'line-strong': '#3a3f4b', accent: '#a77b56', 'accent-2': '#d9a88a', 'accent-bg': '#2a2420', 'accent-bg-2': '#352c26', 'accent-line': '#3a3029' },
+  },
+  {
+    id: 'ozean', name: 'Rottnest-Ozean', icon: '🌊', price: 150,
+    vars: { bg: '#0a121e', card: '#122035', track: '#1c2d47', text: '#eef5ff', muted: '#8aa2c2', raise: '#15263f', deep: '#0e1828',
+      line: '#1f3150', 'line-strong': '#2f4a72', accent: '#3d8bfd', 'accent-2': '#8fc1ff', 'accent-bg': '#132c52', 'accent-bg-2': '#1a3a68', 'accent-line': '#24497f' },
+  },
+  {
+    id: 'wald', name: 'Eukalyptus-Wald', icon: '🌿', price: 150,
+    vars: { bg: '#0c130f', card: '#15211a', track: '#203126', text: '#eef6f0', muted: '#8ea596', raise: '#18261e', deep: '#101a14',
+      line: '#22362a', 'line-strong': '#335140', accent: '#2ec27e', 'accent-2': '#8fe0b5', 'accent-bg': '#163024', 'accent-bg-2': '#1d3f2f', 'accent-line': '#265a40' },
+  },
+  {
+    id: 'beere', name: 'Beeren-Smoothie', icon: '🍓', price: 150,
+    vars: { bg: '#160d13', card: '#23151e', track: '#33202c', text: '#fcf0f5', muted: '#b394a5', raise: '#281923', deep: '#1b1118',
+      line: '#382230', 'line-strong': '#553447', accent: '#e64980', 'accent-2': '#ff9fc0', 'accent-bg': '#3a1a2b', 'accent-bg-2': '#4a2036', 'accent-line': '#62294a' },
+  },
+  {
+    id: 'lavendel', name: 'Lavendel-Traum', icon: '🪻', price: 150,
+    vars: { bg: '#110e1b', card: '#1d182e', track: '#2a2340', text: '#f4f1ff', muted: '#a39cbe', raise: '#211b35', deep: '#161223',
+      line: '#2d2547', 'line-strong': '#443a68', accent: '#9775fa', 'accent-2': '#c9b8ff', 'accent-bg': '#2a2149', 'accent-bg-2': '#352a5c', 'accent-line': '#463878' },
+  },
+  {
+    id: 'sunset', name: 'Sonnenuntergang', icon: '🌅', price: 250,
+    vars: { bg: '#170d0a', card: '#261711', track: '#38241a', text: '#fff3ea', muted: '#c19e89', raise: '#2c1b14', deep: '#1d110d',
+      line: '#3d271c', 'line-strong': '#5c3b29', accent: '#ff6b35', 'accent-2': '#ffb38f', 'accent-bg': '#40200f', 'accent-bg-2': '#522a14', 'accent-line': '#6e391b' },
+  },
+  {
+    id: 'sand', name: 'Strand am Tag', icon: '🏖️', price: 250, light: true,
+    vars: { bg: '#f3ede3', card: '#fffaf3', track: '#e4dacb', text: '#2b2520', muted: '#7d7268', raise: '#f8f1e7', deep: '#ece3d6',
+      line: '#e2d6c5', 'line-strong': '#cbbba5', accent: '#b07a4a', 'accent-2': '#8a5528', 'accent-bg': '#f1e0cc', 'accent-bg-2': '#ead2b6', 'accent-line': '#dcbf9c' },
+  },
+];
+
+const byId = (id) => THEMES.find((t) => t.id === id) || THEMES[0];
+export const ownsTheme = (state, id) => byId(id).price === 0 || (state.themesOwned || []).includes(id);
+
+export function applyTheme(state) {
+  const t = byId(state?.theme);
+  const root = document.documentElement;
+  for (const [k, v] of Object.entries(t.vars)) root.style.setProperty(`--${k}`, v);
+  root.style.colorScheme = t.light ? 'light' : 'dark';
+  root.classList.toggle('theme-light', !!t.light);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t.vars.bg);
+}
+
+export function themeShop(state) {
+  const current = byId(state.theme).id;
+  return `
+    <h2 class="section-title section-gap">🎨 Farbschemata</h2>
+    <p class="tab-sub shop-sub">Einmal kaufen, für immer behalten – und jederzeit wechseln.</p>
+    <div class="theme-grid">
+      ${THEMES.map((t) => {
+        const owned = ownsTheme(state, t.id);
+        const active = t.id === current;
+        const v = t.vars;
+        const btn = active
+          ? '<span class="theme-state">✓ Aktiv</span>'
+          : owned
+            ? `<button class="set-btn" data-action="theme-use" data-theme="${t.id}">Benutzen</button>`
+            : `<button class="set-btn" data-action="theme-buy" data-theme="${t.id}" ${state.tokens < t.price ? 'disabled' : ''}>${t.price} 🪙</button>`;
+        return `
+          <article class="theme-card ${active ? 'is-active' : ''}" style="--p-bg:${v.bg};--p-card:${v.card};--p-text:${v.text};--p-accent:${v.accent};--p-accent2:${v['accent-2']}">
+            <div class="theme-preview" aria-hidden="true">
+              <span class="tp-bar"></span><span class="tp-card"><i></i><b></b></span><span class="tp-dot"></span>
+            </div>
+            <strong>${t.icon} ${esc(t.name)}</strong>
+            ${btn}
+          </article>`;
+      }).join('')}
+    </div>`;
+}
+
+// gibt eine Toast-Nachricht zurück (oder null)
+export function themeAction(action, id, state) {
+  const t = byId(id);
+  if (action === 'theme-use' && ownsTheme(state, t.id)) {
+    state.theme = t.id;
+    return `${t.icon} ${t.name} ist jetzt aktiv!`;
+  }
+  if (action === 'theme-buy' && !ownsTheme(state, t.id)) {
+    if (state.tokens < t.price) return null;
+    state.tokens -= t.price;
+    state.themesOwned = [...new Set([...(state.themesOwned || []), t.id])];
+    state.theme = t.id;
+    return `Gekauft! ${t.icon} ${t.name} ist jetzt dein Farbschema 🎨`;
+  }
+  return null;
+}

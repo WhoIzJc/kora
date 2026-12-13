@@ -1,3 +1,4 @@
+import { themeShop } from './themes.js';
 // Kapselautomat: Bilder liegen verschlüsselt in public/capsules/ (siehe tools/capsules.mjs).
 // Erst mit dem Gruppen-Passwort werden sie hier auf dem Handy entschlüsselt.
 import { loadState, saveState } from './store.js';
@@ -41,6 +42,7 @@ const COLORS = ['#ff6b35', '#3d8bfd', '#2ec27e', '#e64980', '#f2c14e', '#a77bff'
 const session = { key: null, items: null, urls: new Map(), loading: false, error: '' };
 let reveal = null; // { id, duplicate } – gerade gezogene Kapsel
 let busy = false; // Zieh-Animation läuft
+let showCollection = false; // Sammlung erst auf Wunsch zeigen (Shop-Seite bleibt übersichtlich)
 
 const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const getPass = () => {
@@ -168,6 +170,11 @@ function collection(state) {
   const items = session.items || [];
   if (!items.length) return '';
   const have = items.filter((i) => owned[i.id]).length;
+  if (!showCollection) {
+    return `<button class="shop-collection" data-action="capsule-collection">
+      <span>🗂️</span><span><strong>Deine Sammlung</strong><small>${have} / ${items.length} Kapseln · antippen zum Ansehen</small></span><span>›</span>
+    </button>`;
+  }
   // Nach Sets gruppiert, darin nach Seltenheit (Legendär zuerst)
   const order = Object.keys(RARITIES).reverse();
   const groups = [...Object.keys(SETS), '']
@@ -186,7 +193,7 @@ function collection(state) {
     .map((r) => `${r.icon} ${r.label} ${Math.round(r.chance * 100)} %`)
     .join(' · ');
   return `
-    <h2 class="section-title section-gap">Deine Sammlung <span class="tab-sub">${have} / ${items.length}</span></h2>
+    <h2 class="section-title section-gap">Deine Sammlung <span class="tab-sub">${have} / ${items.length}</span> <button class="cap-hide" data-action="capsule-collection">Zuklappen</button></h2>
     ${groups}
     <p class="cap-odds">${odds}</p>`;
 }
@@ -215,15 +222,16 @@ export function capsulesView(state) {
   return `
     <div class="tab-page">
       <header class="tab-head">
-        <h1 class="page-title">Kapselautomat</h1>
-        <span class="tab-sub">Lustige Bilder sammeln – mit deinen Tokens</span>
+        <h1 class="page-title">Shop</h1>
+        <span class="tab-sub">Kapseln ziehen, Farbschemata kaufen – mit deinen Tokens</span>
       </header>
       ${body}
+      ${themeShop(state)}
       ${koraBubble({ mood: 'wink', text: 'Was hier rauskommt, bleibt unter uns 🤫 Für jeden Punkt bekommst du einen Token.' }, true)}
       <section class="info-card">
         <h3>Punkte oder Tokens?</h3>
         <p><strong>Punkte</strong> bleiben für immer – sie zählen für Level, Rang und Stats.</p>
-        <p><strong>Tokens</strong> bekommst du genauso viele dazu. Die gibst du hier am Kapselautomaten aus. Deine Punkte verlierst du dabei nie.</p>
+        <p><strong>Tokens</strong> bekommst du genauso viele dazu. Die gibst du hier im Shop aus – für Kapseln und Farbschemata. Deine Punkte verlierst du dabei nie.</p>
       </section>
     </div>`;
 }
@@ -284,6 +292,10 @@ function drawItem(items) {
 
 export function capsuleAction(btn, { render }) {
   switch (btn.dataset.action) {
+    case 'capsule-collection':
+      showCollection = !showCollection;
+      render();
+      break;
     case 'capsule-draw': {
       const state = loadState();
       if (busy || !session.items?.length || state.tokens < CAPSULE_COST) return;

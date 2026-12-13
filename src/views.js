@@ -12,7 +12,7 @@ export const TABS = [
   { id: 'home', href: '#/', icon: '🏠', label: 'Start' },
   { id: 'quests', href: '#/quests', icon: '⚔️', label: 'Quests' },
   { id: 'journal', href: '#/journal', icon: '📓', label: 'Journal' },
-  { id: 'kapseln', href: '#/kapseln', icon: '🫧', label: 'Kapseln' },
+  { id: 'kapseln', href: '#/kapseln', icon: '🛍️', label: 'Shop' },
   { id: 'freunde', href: '#/freunde', icon: '🏆', label: 'Freunde' },
   { id: 'profil', href: '#/profil', icon: '👤', label: 'Profil' },
 ];

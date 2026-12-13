@@ -1,94 +1,211 @@
-// Minispiel „Koras Beerenjagd“: Kora mit dem Finger hin und her schieben und Beeren fangen.
-// Läuft als eigene Ebene über der App (eigenes Element am <body>), damit Neuzeichnen der App
-// das Spiel nicht stört.
+// „Spiele mit Kora“ – kleine Minispiele als eigene Ebene über der App (eigenes Element am <body>),
+// damit Neuzeichnen der App das Spiel nicht stört.
 //
-// Balancing: Die erste Runde pro Tag bringt +5 P (wie eine Mini-Quest), danach nur noch Spaß + Highscore.
+// Balancing: Pro Spiel bringt die erste Runde am Tag +3 P (alle vier = 12 P, wie eine kleine Quest).
+// Danach geht es nur noch um Spaß + Rekorde.
 import { dayKey } from './store.js';
 
-export const GAME_POINTS = 5;
-const ROUND_MS = 30000;
-const LIVES = 3;
+export const GAME_POINTS = 3;
 const BASE = import.meta.env.BASE_URL;
+const img = (m) => `${BASE}kora/${m}.webp`;
 
-// Was runterfällt: Wert, Häufigkeit
-const DROPS = [
-  { e: '🍓', pts: 1, w: 60 },
-  { e: '🫐', pts: 2, w: 22 },
-  { e: '🍄', pts: 5, w: 5 }, // für Uli
-  { e: '🐝', pts: 0, w: 13, bad: true },
+export const GAMES = [
+  {
+    id: 'berries',
+    name: 'Koras Beerenjagd',
+    icon: '🍓',
+    hero: 'cheer',
+    text: 'Schieb mich mit dem Finger hin und her und fang so viele Beeren wie möglich!',
+    legend: ['🍓 1', '🫐 2', '🍄 5', '🐝 = ❤️ weg'],
+    unit: 'Punkte',
+    run: runBerries,
+  },
+  {
+    id: 'memory',
+    name: 'Quokka-Memory',
+    icon: '🃏',
+    hero: 'question',
+    text: 'Finde alle 8 Paare! Je weniger Züge du brauchst, desto besser.',
+    legend: ['🍓', '🌿', '🐾', '🌸', '🥕', '🏝️', '🍄', '☀️'],
+    unit: 'Züge',
+    lowBetter: true,
+    run: runMemory,
+  },
+  {
+    id: 'hopper',
+    name: 'Koras Hüpfrennen',
+    icon: '🦘',
+    hero: 'jump',
+    text: 'Ich renne über Rottnest! Tipp irgendwo hin, damit ich über Steine und Kakteen springe.',
+    legend: ['Tippen = springen', '🌵🪨 = aua', 'wird immer schneller'],
+    unit: 'Sprünge',
+    run: runHopper,
+  },
+  {
+    id: 'gulls',
+    name: 'Möwen-Alarm',
+    icon: '🐦',
+    hero: 'surprised',
+    text: 'Hilfe, Möwen! Die wollen meine Snacks 😱 Tipp sie weg – aber nicht meinen Freund Pip!',
+    legend: ['🐦 +1', '🦅 +3', 'Pip antippen = −3'],
+    unit: 'Möwen',
+    run: runGulls,
+  },
 ];
-const WSUM = DROPS.reduce((a, d) => a + d.w, 0);
-const pickDrop = () => {
-  let r = Math.random() * WSUM;
-  for (const d of DROPS) if ((r -= d.w) <= 0) return d;
-  return DROPS[0];
-};
+const gameById = (id) => GAMES.find((g) => g.id === id);
 
-export const playedToday = (state) => (state.entries || []).some((e) => e.task === 'game:berries' && e.day === dayKey());
+export const bestOf = (state, id) => state.gameBests?.[id] ?? (id === 'berries' ? state.gameBest : undefined);
+export const playedToday = (state, id) => (state.entries || []).some((e) => e.task === `game:${id}` && e.day === dayKey());
 
 export function gameCard(state) {
-  const done = playedToday(state);
+  const open = GAMES.filter((g) => !playedToday(state, g.id)).length;
   return `
     <button class="game-card" data-action="game-open">
-      <img src="${BASE}kora/jump.webp" alt="" />
+      <img src="${img('jump')}" alt="" />
       <span>
-        <strong>🎮 Koras Beerenjagd</strong>
-        <small>${done ? `Heute schon gespielt · Rekord ${state.gameBest || 0}` : `Einmal spielen = +${GAME_POINTS} P`}</small>
+        <strong>🎮 Spiele mit Kora</strong>
+        <small>${open ? `${GAMES.length} Spiele · heute noch ${open}× +${GAME_POINTS} P` : 'Heute alles gespielt – jetzt geht’s um Rekorde 🏆'}</small>
       </span>
+      <span class="game-card-icons" aria-hidden="true">${GAMES.map((g) => g.icon).join('')}</span>
     </button>`;
 }
 
 let el = null;
-let raf = 0;
+let stop = null; // beendet das laufende Spiel
+let onRewardFn = null;
 
 export function openGame(state, { onReward }) {
   if (el) return;
+  onRewardFn = onReward;
   el = document.createElement('div');
   el.className = 'game';
   document.body.appendChild(el);
   document.body.classList.add('game-open');
-  intro(state, onReward);
+  menu(state);
 }
 
 function close() {
-  cancelAnimationFrame(raf);
+  stop?.();
+  stop = null;
   el?.remove();
   el = null;
   document.body.classList.remove('game-open');
 }
 
-function intro(state, onReward) {
-  const done = playedToday(state);
-  el.innerHTML = `
-    <div class="game-screen">
-      <button class="game-x" data-g="close" aria-label="Schließen">×</button>
-      <img class="game-hero" src="${BASE}kora/cheer.webp" alt="" />
-      <h2>Koras Beerenjagd</h2>
-      <p>Schieb mich mit dem Finger hin und her und fang so viele Beeren wie möglich!</p>
-      <div class="game-legend"><span>🍓 1</span><span>🫐 2</span><span>🍄 5</span><span>🐝 = ❤️ weg</span></div>
-      <p class="game-note">${done ? `Deine Punkte für heute hast du schon – jetzt geht's um den Rekord (${state.gameBest || 0}).` : `Für die erste Runde heute gibt's +${GAME_POINTS} P.`}</p>
-      <button class="set-btn game-go" data-g="start">Los geht's!</button>
-    </div>`;
+function bind(handlers) {
   el.onclick = (e) => {
-    const a = e.target.closest('[data-g]')?.dataset.g;
-    if (a === 'close') close();
-    if (a === 'start') play(state, onReward);
+    const t = e.target.closest('[data-g]');
+    if (!t) return;
+    const a = t.dataset.g;
+    if (a === 'close') return close();
+    handlers[a]?.(t);
   };
 }
 
-function play(state, onReward) {
-  el.onclick = null;
+function bestLabel(state, g) {
+  const b = bestOf(state, g.id);
+  return b == null ? 'noch kein Rekord' : `Rekord: ${b} ${g.unit}`;
+}
+
+// ---------- Auswahl ----------
+function menu(state) {
   el.innerHTML = `
-    <div class="game-field">
-      <div class="game-hud"><span class="game-score">0</span><span class="game-time">30</span><span class="game-lives">${'❤️'.repeat(LIVES)}</span></div>
-      <img class="game-kora" src="${BASE}kora/stand.webp" alt="" draggable="false" />
+    <div class="game-screen">
+      <button class="game-x" data-g="close" aria-label="Schließen">×</button>
+      <img class="game-hero is-small" src="${img('cheer')}" alt="" />
+      <h2>Spiele mit Kora</h2>
+      <p>Was spielen wir? Die erste Runde in jedem Spiel bringt heute +${GAME_POINTS} P.</p>
+      <div class="game-pick">
+        ${GAMES.map(
+          (g) => `
+          <button class="game-pick-item" data-g="intro" data-id="${g.id}">
+            <span class="game-pick-icon">${g.icon}</span>
+            <strong>${g.name}</strong>
+            <small>${playedToday(state, g.id) ? '✅ heute gespielt' : `+${GAME_POINTS} P`} · ${bestLabel(state, g)}</small>
+          </button>`
+        ).join('')}
+      </div>
     </div>`;
+  bind({ intro: (t) => intro(state, gameById(t.dataset.id)) });
+}
+
+function intro(state, g) {
+  const done = playedToday(state, g.id);
+  el.innerHTML = `
+    <div class="game-screen">
+      <button class="game-x" data-g="close" aria-label="Schließen">×</button>
+      <img class="game-hero" src="${img(g.hero)}" alt="" />
+      <h2>${g.icon} ${g.name}</h2>
+      <p>${g.text}</p>
+      <div class="game-legend">${g.legend.map((l) => `<span>${l}</span>`).join('')}</div>
+      <p class="game-note">${done ? `Punkte hast du heute schon – jetzt geht's um den Rekord (${bestLabel(state, g)}).` : `Für die erste Runde heute gibt's +${GAME_POINTS} P.`}</p>
+      <button class="set-btn game-go" data-g="start">Los geht's!</button>
+      <button class="game-back" data-g="menu">← Anderes Spiel</button>
+    </div>`;
+  bind({ start: () => start(state, g), menu: () => menu(state) });
+}
+
+function start(state, g) {
+  el.onclick = null;
+  el.innerHTML = `<div class="game-field is-${g.id}"><div class="game-hud"></div></div>`;
   const field = el.querySelector('.game-field');
-  const kora = el.querySelector('.game-kora');
-  const hud = { score: el.querySelector('.game-score'), time: el.querySelector('.game-time'), lives: el.querySelector('.game-lives') };
+  const hud = field.querySelector('.game-hud');
+  let ended = false;
+  stop = g.run(field, {
+    hud: (html) => (hud.innerHTML = html),
+    end: (score, extra = {}) => {
+      if (ended) return;
+      ended = true;
+      stop?.();
+      stop = null;
+      finish(state, g, score, extra);
+    },
+  });
+}
+
+function finish(state, g, score, { fail, line } = {}) {
+  const firstToday = !playedToday(state, g.id);
+  const old = bestOf(state, g.id);
+  const counts = !(g.lowBetter && fail); // nicht fertig gespielt → kein Rekord
+  const record = counts && (old == null || (g.lowBetter ? score < old : score > old));
+  const fresh = onRewardFn({ game: g, score, firstToday, record });
+  const mood = record ? 'starry' : fail ? 'sad' : 'love';
+  el.innerHTML = `
+    <div class="game-screen">
+      <button class="game-x" data-g="close" aria-label="Schließen">×</button>
+      <img class="game-hero" src="${img(mood)}" alt="" />
+      <h2>${score} ${g.unit}${record ? ' · Neuer Rekord! 🏆' : ''}</h2>
+      <p>${line || (record ? 'Wahnsinn, ich bin so stolz! 🤩' : 'Gut gespielt! Nochmal?')}</p>
+      ${firstToday ? `<p class="game-reward">+${GAME_POINTS} P für heute ✨</p>` : `<p class="game-note">${bestLabel(fresh, g)}</p>`}
+      <div class="game-btns">
+        <button class="set-btn" data-g="again">Nochmal</button>
+        <button class="set-btn is-quiet" data-g="menu">Anderes Spiel</button>
+      </div>
+    </div>`;
+  bind({ again: () => start(fresh, g), menu: () => menu(fresh) });
+}
+
+// ================= Spiel 1: Beerenjagd =================
+function runBerries(field, { hud, end }) {
+  const ROUND_MS = 30000;
+  const LIVES = 3;
+  const DROPS = [
+    { e: '🍓', pts: 1, w: 60 },
+    { e: '🫐', pts: 2, w: 22 },
+    { e: '🍄', pts: 5, w: 5 }, // für Uli
+    { e: '🐝', pts: 0, w: 13, bad: true },
+  ];
+  const WSUM = DROPS.reduce((a, d) => a + d.w, 0);
+  const pickDrop = () => {
+    let r = Math.random() * WSUM;
+    for (const d of DROPS) if ((r -= d.w) <= 0) return d;
+    return DROPS[0];
+  };
+  field.insertAdjacentHTML('beforeend', `<img class="game-kora" src="${img('stand')}" alt="" draggable="false" />`);
+  const kora = field.querySelector('.game-kora');
   const W = () => field.clientWidth;
   const H = () => field.clientHeight;
-  const KW = 84; // Breite von Kora
+  const KW = 84;
   let x = W() / 2;
   let target = x;
   let score = 0;
@@ -96,45 +213,33 @@ function play(state, onReward) {
   let drops = [];
   let lastSpawn = 0;
   let moodUntil = 0;
-  const start = performance.now();
-  let last = start;
-
+  let raf = 0;
+  const t0 = performance.now();
+  let last = t0;
+  const show = (secs) =>
+    hud(`<span>🍓 ${score}</span><span>⏱ ${secs}</span><span>${'❤️'.repeat(Math.max(0, lives))}${'🤍'.repeat(LIVES - Math.max(0, lives))}</span>`);
+  show(30);
   const move = (e) => {
     const r = field.getBoundingClientRect();
     target = Math.max(KW / 2, Math.min(W() - KW / 2, e.clientX - r.left));
   };
   field.addEventListener('pointerdown', move);
   field.addEventListener('pointermove', move);
-
   const mood = (m, ms = 450) => {
-    kora.src = `${BASE}kora/${m}.webp`;
+    kora.src = img(m);
     moodUntil = performance.now() + ms;
   };
-
-  const pop = (text, px, py, bad) => {
-    const p = document.createElement('span');
-    p.className = `game-pop ${bad ? 'is-bad' : ''}`;
-    p.textContent = text;
-    p.style.left = `${px}px`;
-    p.style.top = `${py}px`;
-    field.appendChild(p);
-    setTimeout(() => p.remove(), 700);
-  };
-
   const tick = (now) => {
-    if (!el) return;
     const dt = Math.min(50, now - last) / 1000;
     last = now;
-    const elapsed = now - start;
-    const t = elapsed / ROUND_MS; // 0 → 1: wird schneller
-    // Kora gleitet zum Finger
+    const elapsed = now - t0;
+    const t = elapsed / ROUND_MS;
     x += (target - x) * Math.min(1, dt * 14);
     kora.style.transform = `translateX(${x - KW / 2}px)`;
     if (moodUntil && now > moodUntil) {
-      kora.src = `${BASE}kora/stand.webp`;
+      kora.src = img('stand');
       moodUntil = 0;
     }
-    // Neue Beeren
     if (now - lastSpawn > 700 - 380 * t) {
       lastSpawn = now;
       const d = pickDrop();
@@ -144,7 +249,6 @@ function play(state, onReward) {
       field.appendChild(node);
       drops.push({ d, node, x: 20 + Math.random() * (W() - 40), y: -30, v: 150 + 170 * t + Math.random() * 60 });
     }
-    // Fallen + fangen
     const catchY = H() - 70;
     for (const o of drops) {
       o.y += o.v * dt;
@@ -154,15 +258,13 @@ function play(state, onReward) {
         o.node.remove();
         if (o.d.bad) {
           lives--;
-          hud.lives.textContent = '❤️'.repeat(Math.max(0, lives)) + '🤍'.repeat(LIVES - Math.max(0, lives));
           mood('surprised', 600);
-          pop('autsch!', x, catchY - 40, true);
+          pop(field, 'autsch!', x, catchY - 40, true);
           navigator.vibrate?.(80);
         } else {
           score += o.d.pts;
-          hud.score.textContent = score;
           mood(o.d.pts >= 5 ? 'starry' : 'cheer');
-          pop(`+${o.d.pts}`, x, catchY - 40);
+          pop(field, `+${o.d.pts}`, x, catchY - 40);
         }
       }
       if (!o.done && o.y > H()) {
@@ -171,36 +273,229 @@ function play(state, onReward) {
       }
     }
     drops = drops.filter((o) => !o.done);
-    hud.time.textContent = Math.max(0, Math.ceil((ROUND_MS - elapsed) / 1000));
-    if (elapsed >= ROUND_MS || lives <= 0) return finish(state, score, lives <= 0, onReward);
+    show(Math.max(0, Math.ceil((ROUND_MS - elapsed) / 1000)));
+    if (elapsed >= ROUND_MS || lives <= 0) {
+      const stung = lives <= 0;
+      return end(score, {
+        line: score >= 40 ? 'Wahnsinn, ich platze gleich! 🤩' : score >= 15 ? 'Lecker, danke dir! 🥰' : stung ? 'Die Bienen waren gemein … 🐝' : undefined,
+      });
+    }
     raf = requestAnimationFrame(tick);
   };
   raf = requestAnimationFrame(tick);
+  return () => cancelAnimationFrame(raf);
 }
 
-function finish(state, score, stung, onReward) {
-  const firstToday = !playedToday(state);
-  const record = score > (state.gameBest || 0);
-  // Belohnung + Rekord speichert main.js (gibt den neuen Stand zurück)
-  const fresh = onReward({ score, firstToday });
-  const mood = score >= 40 ? 'starry' : score >= 15 ? 'love' : stung ? 'sad' : 'wink';
-  const line =
-    score >= 40 ? 'Wahnsinn, ich platze gleich! 🤩' : score >= 15 ? 'Lecker, danke dir! 🥰' : stung ? 'Die Bienen waren gemein … 🐝' : 'Gar nicht schlecht! Nochmal?';
-  el.innerHTML = `
-    <div class="game-screen">
-      <button class="game-x" data-g="close" aria-label="Schließen">×</button>
-      <img class="game-hero" src="${BASE}kora/${mood}.webp" alt="" />
-      <h2>${score} Punkte${record ? ' · Neuer Rekord! 🏆' : ''}</h2>
-      <p>${line}</p>
-      ${firstToday ? `<p class="game-reward">+${GAME_POINTS} P für heute ✨</p>` : `<p class="game-note">Rekord: ${fresh.gameBest || score}</p>`}
-      <div class="game-btns">
-        <button class="set-btn" data-g="again">Nochmal</button>
-        <button class="set-btn is-quiet" data-g="close">Fertig</button>
-      </div>
-    </div>`;
-  el.onclick = (e) => {
-    const a = e.target.closest('[data-g]')?.dataset.g;
-    if (a === 'close') close();
-    if (a === 'again') play(fresh, onReward);
+function pop(field, text, px, py, bad) {
+  const p = document.createElement('span');
+  p.className = `game-pop ${bad ? 'is-bad' : ''}`;
+  p.textContent = text;
+  p.style.left = `${px}px`;
+  p.style.top = `${py}px`;
+  field.appendChild(p);
+  setTimeout(() => p.remove(), 700);
+}
+
+// ================= Spiel 2: Memory =================
+function runMemory(field, { hud, end }) {
+  const faces = ['🍓', '🌿', '🐾', '🌸', '🥕', '🏝️', '🍄', '☀️'];
+  const deck = [...faces, ...faces]
+    .map((f) => ({ f, r: Math.random() }))
+    .sort((a, b) => a.r - b.r)
+    .map((c) => c.f);
+  let moves = 0;
+  let found = 0;
+  let open = [];
+  let lock = false;
+  const t0 = Date.now();
+  let timer = 0;
+  const show = () => hud(`<span>🃏 ${found} / 8</span><span>👣 ${moves} Züge</span><span>⏱ ${Math.floor((Date.now() - t0) / 1000)}s</span>`);
+  show();
+  timer = setInterval(show, 1000);
+  const grid = document.createElement('div');
+  grid.className = 'mem-grid';
+  grid.innerHTML = deck.map((f, i) => `<button class="mem-card" data-i="${i}"><span class="mem-back">🐾</span><span class="mem-front">${f}</span></button>`).join('');
+  field.appendChild(grid);
+  grid.addEventListener('click', (e) => {
+    const c = e.target.closest('.mem-card');
+    if (!c || lock || c.classList.contains('is-open') || c.classList.contains('is-done')) return;
+    c.classList.add('is-open');
+    open.push(c);
+    if (open.length < 2) return;
+    moves++;
+    const [a, b] = open;
+    open = [];
+    if (deck[a.dataset.i] === deck[b.dataset.i]) {
+      a.classList.add('is-done');
+      b.classList.add('is-done');
+      found++;
+      show();
+      if (found === faces.length) {
+        setTimeout(
+          () =>
+            end(moves, {
+              line: moves <= 12 ? 'Was für ein Gedächtnis! 🧠✨' : moves <= 18 ? 'Super gemacht! 🥰' : 'Geschafft! Beim nächsten Mal weniger Züge? 😉',
+            }),
+          500
+        );
+      }
+    } else {
+      lock = true;
+      show();
+      setTimeout(() => {
+        a.classList.remove('is-open');
+        b.classList.remove('is-open');
+        lock = false;
+      }, 750);
+    }
+  });
+  return () => clearInterval(timer);
+}
+
+// ================= Spiel 3: Hüpfrennen =================
+function runHopper(field, { hud, end }) {
+  field.insertAdjacentHTML(
+    'beforeend',
+    `<div class="hop-ground"></div><img class="hop-kora" src="${img('jump')}" alt="" draggable="false" />`
+  );
+  const kora = field.querySelector('.hop-kora');
+  const W = () => field.clientWidth;
+  const KX = 50; // Koras Position von links
+  const KS = 70; // Größe
+  let y = 0; // Höhe über dem Boden
+  let vy = 0;
+  let jumps = 0;
+  let obs = [];
+  let nextSpawn = 0;
+  let raf = 0;
+  let over = false;
+  const t0 = performance.now();
+  let last = t0;
+  const show = () => hud(`<span>🦘 ${jumps}</span><span></span><span>🏝️ Rottnest</span>`);
+  show();
+  const jump = (e) => {
+    e.preventDefault();
+    if (y <= 0.5 && !over) vy = 720;
   };
+  field.addEventListener('pointerdown', jump);
+  const key = (e) => {
+    if (e.code === 'Space' || e.key === 'ArrowUp') jump(e);
+  };
+  document.addEventListener('keydown', key);
+  const tick = (now) => {
+    const dt = Math.min(40, now - last) / 1000;
+    last = now;
+    const sec = (now - t0) / 1000;
+    const speed = 260 + Math.min(340, sec * 14);
+    vy -= 2000 * dt;
+    y = Math.max(0, y + vy * dt);
+    if (y === 0) vy = 0;
+    kora.style.transform = `translateY(${-y}px)`;
+    if (now > nextSpawn) {
+      const big = Math.random() < 0.3;
+      const node = document.createElement('span');
+      node.className = 'hop-obs';
+      node.textContent = big ? '🌵' : '🪨';
+      field.appendChild(node);
+      obs.push({ node, x: W() + 20, w: big ? 34 : 30, h: big ? 40 : 26 });
+      nextSpawn = now + (900 + Math.random() * 900) * (300 / speed);
+    }
+    for (const o of obs) {
+      o.x -= speed * dt;
+      o.node.style.transform = `translateX(${o.x}px)`;
+      // Treffer? (etwas großzügig)
+      if (!o.hit && o.x < KX + KS - 22 && o.x + o.w > KX + 22 && y < o.h - 6) {
+        o.hit = true;
+        over = true;
+        kora.src = img('surprised');
+        navigator.vibrate?.(120);
+        setTimeout(() => end(jumps, { fail: true, line: jumps >= 25 ? 'Was für ein Lauf! 🏃‍♀️💨' : jumps >= 10 ? 'Gar nicht schlecht! 🦘' : 'Aua … mein Fuß! Nochmal? 😅' }), 600);
+        return;
+      }
+      if (!o.passed && o.x + o.w < KX) {
+        o.passed = true;
+        jumps++;
+        show();
+      }
+    }
+    obs = obs.filter((o) => {
+      if (o.x < -60) {
+        o.node.remove();
+        return false;
+      }
+      return true;
+    });
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  return () => {
+    cancelAnimationFrame(raf);
+    document.removeEventListener('keydown', key);
+  };
+}
+
+// ================= Spiel 4: Möwen-Alarm =================
+function runGulls(field, { hud, end }) {
+  const ROUND_MS = 30000;
+  const grid = document.createElement('div');
+  grid.className = 'gull-grid';
+  grid.innerHTML = Array.from({ length: 9 }, (_, i) => `<button class="gull-hole" data-i="${i}"></button>`).join('');
+  field.appendChild(grid);
+  const holes = [...grid.children];
+  let score = 0;
+  let timer = 0;
+  const t0 = Date.now();
+  const show = () => hud(`<span>🐦 ${score}</span><span>⏱ ${Math.max(0, Math.ceil((ROUND_MS - (Date.now() - t0)) / 1000))}</span><span>🍓 Snacks</span>`);
+  show();
+  const spawn = () => {
+    const elapsed = Date.now() - t0;
+    if (elapsed >= ROUND_MS) {
+      return end(score, { line: score >= 35 ? 'Mein Held! Keine Möwe weit und breit 🦸' : score >= 18 ? 'Danke, meine Snacks sind sicher! 🥰' : 'Puh … ein paar haben was geklaut 🐦' });
+    }
+    const t = elapsed / ROUND_MS;
+    const free = holes.filter((h) => !h.dataset.what);
+    if (free.length) {
+      const h = free[Math.floor(Math.random() * free.length)];
+      const r = Math.random();
+      const what = r < 0.16 ? 'pip' : r < 0.28 ? 'big' : 'gull';
+      h.dataset.what = what;
+      h.innerHTML = what === 'pip' ? `<img src="${img('love')}" alt="Pip" />` : `<span>${what === 'big' ? '🦅' : '🐦'}</span>`;
+      h.classList.add('is-up');
+      const stay = 1100 - 550 * t;
+      setTimeout(() => {
+        if (h.dataset.what === what) clear(h);
+      }, stay);
+    }
+    show();
+    timer = setTimeout(spawn, 620 - 330 * t);
+  };
+  const clear = (h) => {
+    delete h.dataset.what;
+    h.classList.remove('is-up', 'is-hit');
+    h.innerHTML = '';
+  };
+  grid.addEventListener('pointerdown', (e) => {
+    const h = e.target.closest('.gull-hole');
+    if (!h?.dataset.what) return;
+    const what = h.dataset.what;
+    const r = h.getBoundingClientRect();
+    const f = field.getBoundingClientRect();
+    const px = r.left - f.left + r.width / 2;
+    const py = r.top - f.top;
+    if (what === 'pip') {
+      score = Math.max(0, score - 3);
+      pop(field, 'Hey! Das ist Pip! −3', px, py, true);
+      navigator.vibrate?.(80);
+    } else {
+      const pts = what === 'big' ? 3 : 1;
+      score += pts;
+      pop(field, `+${pts}`, px, py);
+    }
+    h.classList.add('is-hit');
+    delete h.dataset.what;
+    setTimeout(() => clear(h), 150);
+    show();
+  });
+  timer = setTimeout(spawn, 400);
+  return () => clearTimeout(timer);
 }

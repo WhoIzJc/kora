@@ -40,6 +40,7 @@ import { rescueCard, streakAction } from './streak.js';
 import { enablePush, disablePush, syncPush } from './push.js';
 import { gameCard, openGame, GAME_POINTS } from './game.js';
 import { countdownSection, countdownAction, countdownSubmit } from './countdowns.js';
+import { applyTheme, themeAction } from './themes.js';
 
 const START_GIFT = 200; // Tokens zum Start – zwei Kapseln
 let revealing = false; // Aufdeck-Animation nur einmal abspielen
@@ -109,6 +110,7 @@ let editingProfile = false; // Name/Ziel nachträglich ändern
 
 function render() {
   const state = loadState();
+  applyTheme(isImitating() ? null : state);
   activeTimer = state.timer;
   // Türsteher-Fragen vor allem anderen (nur beim allerersten Mal)
   if (!gatePassed()) {
@@ -604,6 +606,17 @@ app.addEventListener('click', (e) => {
     debugAction(btn);
     return;
   }
+  if (btn.dataset.action.startsWith('theme-')) {
+    if (isImitating()) return;
+    const s = loadState();
+    const msg = themeAction(btn.dataset.action, btn.dataset.theme, s);
+    if (msg) {
+      saveState(s);
+      render();
+      showToast(msg, { mood: 'starry' });
+    }
+    return;
+  }
   if (btn.dataset.action.startsWith('capsule-')) {
     capsuleAction(btn, { render, showToast });
     return;
@@ -956,11 +969,11 @@ document.addEventListener('visibilitychange', () => {
 render();
 
 // Minispiel vorbei: Rekord merken, erste Runde des Tages gibt Punkte
-function gameReward({ score, firstToday }) {
+function gameReward({ game, score, firstToday, record }) {
   const s = loadState();
-  if (score > (s.gameBest || 0)) s.gameBest = score;
+  if (record) s.gameBests = { ...(s.gameBests || {}), [game.id]: score };
   if (firstToday && !isImitating()) {
-    addEntry(s, { task: 'game:berries', cat: 'leben', label: 'Beerenjagd mit Kora', points: GAME_POINTS });
+    addEntry(s, { task: `game:${game.id}`, cat: 'leben', label: `${game.name} mit Kora`, points: GAME_POINTS });
   } else saveState(s);
   render();
   return loadState();
