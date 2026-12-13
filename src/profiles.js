@@ -146,6 +146,10 @@ export const PROFILES = {
         variants: [{ label: 'Geübt', points: 15 }] },
       { id: 'klavier', cat: 'leben', name: 'Klavier geübt', icon: '🎹', note: '15+ min', limit: 1,
         variants: [{ label: 'Geübt', points: 15 }] },
+      { id: 'an-kora', cat: 'wissen', name: 'An Kora gearbeitet', icon: '🦘', note: '30+ min – danke! 💛', limit: 2,
+        variants: [{ label: 'Gearbeitet', points: 25, decay: 10, min: 15 }] },
+      { id: 'jugendfeier-app', cat: 'wissen', name: 'An der Jugendfeier-App gearbeitet', icon: '🎉', note: '30+ min', limit: 2,
+        variants: [{ label: 'Gearbeitet', points: 25, decay: 10, min: 15 }] },
     ],
     quests: [
       { id: 'jesse-song', cat: 'leben', icon: '🎸', title: 'Ein ganzes Lied', points: 60,
