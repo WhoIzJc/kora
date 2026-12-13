@@ -3985,3 +3985,158 @@ body.game-open { overflow: hidden; }
   0%, 100% { transform: rotate(-3deg) translateY(0); }
   50% { transform: rotate(3deg) translateY(2px); }
 }
+
+/* ================= PC-Version (breite Bildschirme) ================= */
+.side-brand,
+.side-install,
+.side-hint {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  :root {
+    --side: 232px;
+  }
+
+  body:not(.is-onboarding) .app {
+    max-width: 760px;
+    margin-left: calc(var(--side) + max(32px, (100vw - var(--side) - 760px) / 2));
+    margin-right: 32px;
+    padding: 40px 0 48px;
+  }
+
+  /* Leiste unten → Seitenleiste links */
+  .tabbar {
+    top: 0;
+    right: auto;
+    width: var(--side);
+    max-width: none;
+    margin: 0;
+    padding: 24px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-top: 0;
+    border-right: 1px solid #22262e;
+  }
+
+  .side-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 10px 22px;
+    font-size: 20px;
+    font-weight: 800;
+  }
+  .side-brand img {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+  .side-brand small {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .tab {
+    flex-direction: row;
+    gap: 12px;
+    padding: 8px 10px;
+    transition: background 0.15s;
+  }
+  .tab:hover {
+    background: #1b1f26;
+    color: var(--text);
+  }
+  .tab:hover .tab-icon {
+    filter: none;
+  }
+  .tab-icon {
+    width: 40px;
+    height: 36px;
+  }
+  .tab-label {
+    font-size: 15px;
+  }
+  .tab.is-active {
+    background: #1f1b18;
+  }
+  .tab.is-active .tab-icon {
+    transform: none;
+  }
+
+  .side-install {
+    display: block;
+    margin-top: auto;
+    padding: 12px 14px;
+    border: 1px solid #3a3029;
+    border-radius: 14px;
+    background: #2a2420;
+    color: var(--text);
+    font: inherit;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+  .side-install:hover {
+    background: #352c26;
+  }
+  .side-install small {
+    display: block;
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .side-hint {
+    display: block;
+    margin-top: 12px;
+    padding: 0 10px;
+    font-size: 11px;
+    color: var(--muted);
+    opacity: 0.6;
+  }
+  .side-install + .side-hint {
+    margin-top: 12px;
+  }
+  .tabbar > .side-hint:first-of-type:not(.side-install + .side-hint) {
+    margin-top: auto;
+  }
+
+  /* Dialoge + Hinweise über dem Inhalt statt am Bildschirmrand */
+  body:not(.is-onboarding) .dlg-sheet {
+    left: var(--side);
+  }
+  body:not(.is-onboarding) .toast {
+    left: calc(var(--side) + 24px);
+    bottom: 24px;
+  }
+
+  /* Maus statt Finger */
+  button,
+  [data-action],
+  [data-dialog],
+  .opt,
+  .qcat {
+    cursor: pointer;
+  }
+
+  /* Quest-Kategorien nebeneinander */
+  .qcats,
+  ul:has(> li > .qcat) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+}
+
+@media (min-width: 1400px) {
+  :root {
+    --side: 260px;
+  }
+  body:not(.is-onboarding) .app {
+    max-width: 860px;
+    margin-left: calc(var(--side) + max(32px, (100vw - var(--side) - 860px) / 2));
+  }
+}

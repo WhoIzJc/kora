@@ -17,9 +17,28 @@ export const TABS = [
   { id: 'profil', href: '#/profil', icon: '👤', label: 'Profil' },
 ];
 
+// PC: Chrome/Edge bieten "Als App installieren" an – das Ereignis merken wir uns
+let installEvent = null;
+export const canInstall = () => !!installEvent;
+export function setInstallEvent(e) {
+  installEvent = e;
+}
+export async function runInstall() {
+  if (!installEvent) return false;
+  const ev = installEvent;
+  installEvent = null;
+  ev.prompt();
+  const { outcome } = await ev.userChoice.catch(() => ({ outcome: 'dismissed' }));
+  return outcome === 'accepted';
+}
+
 export function tabBar(active, state) {
   return `
     <nav class="tabbar" aria-label="Navigation">
+      <a class="side-brand" href="#/" aria-hidden="true" tabindex="-1">
+        <img src="${import.meta.env.BASE_URL}icon-192.png" alt="" />
+        <span>Kora<small>Level &amp; Quests</small></span>
+      </a>
       ${TABS.map(
         (t) => `
         <a class="tab ${t.id === active ? 'is-active' : ''}" href="${t.href}" ${t.id === active ? 'aria-current="page"' : ''}>
@@ -27,6 +46,12 @@ export function tabBar(active, state) {
           <span class="tab-label">${t.label}</span>
         </a>`
       ).join('')}
+      ${
+        canInstall()
+          ? '<button class="side-install" type="button" data-action="pc-install">💻 Kora installieren<small>als App auf diesem PC</small></button>'
+          : ''
+      }
+      <span class="side-hint">Tasten 1–6 wechseln die Seiten</span>
     </nav>`;
 }
 

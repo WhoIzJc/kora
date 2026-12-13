@@ -173,7 +173,7 @@ export function settingsView(state) {
 
       <section class="set-card">
         <h3>Datensicherung</h3>
-        <p>Alles ist nur auf diesem Handy gespeichert. Mach ab und zu eine Sicherung – z. B. in „Dateien“ oder per AirDrop. (Fotos sind nicht enthalten.)</p>
+        <p>Alles ist nur auf diesem Gerät gespeichert. Mach ab und zu eine Sicherung – z. B. in „Dateien“ oder per AirDrop. So nimmst du Kora auch auf den PC mit: Sicherung erstellen, rüberschicken, dort laden. (Fotos sind nicht enthalten.)</p>
         <div class="data-actions">
           <button class="opt" data-action="backup-export"><span class="opt-label">💾 Sicherung erstellen</span></button>
           <label class="opt data-import">

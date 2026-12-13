@@ -1,5 +1,5 @@
 import { categories, activeCategories } from './categories.js';
-import { tabBar, questsView, profileView } from './views.js';
+import { tabBar, questsView, profileView, TABS, setInstallEvent, runInstall } from './views.js';
 import { journalTab, cal, shiftMonth } from './journal.js';
 import { savePhoto, loadPhoto, deletePhoto, shrinkImage, hydratePhotos, forgetPhotoUrl } from './photos.js';
 import { taskById, timerPoints, taskFull, variantState } from './tasks.js';
@@ -442,6 +442,29 @@ dialogEl.addEventListener('click', (e) => {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && dialogEl.classList.contains('is-open')) closeDialog();
+  // PC: Zifferntasten 1–6 springen zwischen den Seiten
+  if (e.ctrlKey || e.metaKey || e.altKey || dialogEl.classList.contains('is-open')) return;
+  if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+  if (document.body.classList.contains('is-onboarding') || document.body.classList.contains('game-open')) return;
+  const tab = TABS[Number(e.key) - 1];
+  if (tab) location.hash = tab.href;
+});
+
+// PC: "Als App installieren" (Chrome / Edge)
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  setInstallEvent(e);
+  if (nav.innerHTML) render();
+});
+window.addEventListener('appinstalled', () => {
+  setInstallEvent(null);
+  if (nav.innerHTML) render();
+  showToast('Kora ist jetzt auf deinem PC installiert 💻🎉', { mood: 'love' });
+});
+nav.addEventListener('click', async (e) => {
+  if (!e.target.closest('[data-action="pc-install"]')) return;
+  await runInstall();
+  render();
 });
 
 toast.addEventListener('click', (e) => {
