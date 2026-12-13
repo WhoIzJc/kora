@@ -4511,3 +4511,31 @@ body.game-open { overflow: hidden; }
 .xmas-gift small { opacity: 0.6; }
 .xmas-gift-claim { padding: 14px 26px; font-size: 17px; }
 .xmas-gift-done { font-size: 30px !important; font-weight: 800; color: #f2c14e; opacity: 1 !important; }
+
+/* ---------- Admin (Jesse) & Kora-Nachrichten ---------- */
+.admin-link { display: block; margin: 0 0 16px; text-align: center; text-decoration: none; }
+.admin-form { display: flex; flex-direction: column; gap: 10px; }
+.admin-form h3 { margin: 8px 0 0; }
+.admin-all { display: flex; align-items: center; gap: 8px; }
+.admin-people { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-person { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: var(--raise); border: 1px solid var(--line); cursor: pointer; }
+.admin-person:has(input:checked) { border-color: var(--accent); background: var(--accent-bg); }
+.admin-person small { color: var(--muted); }
+.admin-form textarea, .admin-form input[type='number'], .admin-form select {
+  width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; font: inherit;
+  background: var(--deep); color: var(--text); border: 1px solid var(--line);
+}
+.admin-gift { display: grid; grid-template-columns: 90px 1fr; gap: 8px; }
+.admin-hint { color: var(--muted); }
+.admin-log { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.admin-log small { color: var(--muted); }
+.kora-note {
+  display: flex; gap: 12px; align-items: flex-start; margin: 0 0 18px; padding: 14px 16px; border-radius: 20px;
+  background: linear-gradient(135deg, var(--accent-bg), var(--card)); border: 1px solid var(--accent-line);
+  animation: gift-pop 0.4s ease-out;
+}
+.kora-note-body { display: grid; gap: 6px; flex: 1; }
+.kora-note-text { margin: 0; font-size: 16px; line-height: 1.45; }
+.kora-note-gift { margin: 0; font-weight: 800; color: #f2c14e; }
+.kora-note .set-btn { justify-self: start; padding: 8px 14px; font-size: 14px; }
+.kora-note small { color: var(--muted); }

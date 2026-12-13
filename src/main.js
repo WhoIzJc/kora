@@ -36,6 +36,7 @@ import { PROFILES, profileFor, mainQuests, oneTimeQuests } from './profiles.js';
 import { schedulePush, sharePhoto, unsharePhoto, removeMe } from './cloud.js';
 import { friendsView, hydrateFriends, friendsAction } from './friends.js';
 import { tradeAction, homeInbox, syncInbox } from './trade.js';
+import { adminView, hydrateAdmin, adminChange, adminSubmit, koraNotesCard, koraNoteDone } from './admin.js';
 import { rescueCard, streakAction } from './streak.js';
 import { enablePush, disablePush, syncPush } from './push.js';
 import { gameCard, openGame, GAME_POINTS } from './game.js';
@@ -58,6 +59,7 @@ function homeView(state) {
   return `
     ${timerBanner(state)}
     ${koraBubble(koraHome(state))}
+    ${koraNotesCard(state)}
     ${xmasGiftCard(state)}
     ${rescueCard(state)}
     ${homeInbox(state)}
@@ -133,14 +135,17 @@ function render() {
   const id = location.hash.replace('#/', '');
   const category = activeCategories(state).find((c) => c.id === id);
   const pages = { quests: questsView, journal: journalTab, kapseln: capsulesView, freunde: friendsView, profil: profileView, einstellungen: settingsView };
-  if (debugAllowed(state)) pages.debug = debugView;
+  if (debugAllowed(state)) {
+    pages.debug = debugView;
+    if (!isImitating()) pages.admin = adminView;
+  }
   let tab = 'home';
   if (category) {
     app.innerHTML = categoryView(state, category);
     tab = 'quests';
   } else if (pages[id]) {
     app.innerHTML = pages[id](state);
-    tab = id === 'einstellungen' || id === 'debug' ? 'profil' : id;
+    tab = id === 'einstellungen' || id === 'debug' || id === 'admin' ? 'profil' : id;
   } else {
     app.innerHTML = homeView(state);
   }
@@ -150,6 +155,7 @@ function render() {
   hydratePhotos(app);
   hydrateCapsules(app, render);
   hydrateFriends(app, render);
+  hydrateAdmin(app, render);
   // Eigenen Stand fürs Scoreboard hochladen (nur wenn sich was geändert hat; beim Imitieren nie)
   if (!isImitating()) {
     schedulePush(state);
@@ -609,6 +615,13 @@ app.addEventListener('click', (e) => {
     debugAction(btn);
     return;
   }
+  if (btn.dataset.action === 'kora-note-ok') {
+    const s = loadState();
+    koraNoteDone(s);
+    saveState(s);
+    render();
+    return;
+  }
   if (btn.dataset.action === 'xmas-gift') {
     if (isImitating()) return;
     openXmasGift(() => {
@@ -899,6 +912,12 @@ app.addEventListener('submit', async (e) => {
     if (ok) showToast('<strong>Willkommen im Club!</strong> Du gehörst eindeutig dazu 🎉', { mood: 'jump' });
     return;
   }
+  if (e.target.matches('[data-admin-form]')) {
+    e.preventDefault();
+    if (!debugAllowed(loadState()) || isImitating()) return;
+    adminSubmit(e.target, { render, showToast });
+    return;
+  }
   if (e.target.matches('[data-cd-form]')) {
     e.preventDefault();
     const s = loadState();
@@ -959,6 +978,7 @@ app.addEventListener('keydown', (e) => {
 });
 
 app.addEventListener('change', (e) => {
+  if (adminChange(e)) return;
   if (e.target.matches('[data-backup-import]')) importBackup(e.target);
   if (e.target.matches('[data-photo-input]')) addPhoto(e.target);
   if (e.target.matches('[data-avatar-input]')) setAvatar(e.target);

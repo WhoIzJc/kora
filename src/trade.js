@@ -10,6 +10,7 @@ import { cache, refresh, inbox, pollInbox, sendGift, takeGift, hasPass } from '.
 import { capsuleItems, capCell } from './capsules.js';
 import { presetAvatar } from './profiles.js';
 import { esc } from './util.js';
+import { receiveKora } from './admin.js';
 
 const ID = /^[a-f0-9]{10}$/;
 let flow = null; // { mode: 'gift' | 'trade', give, to?: { id, name }, want? }
@@ -171,6 +172,11 @@ export async function syncInbox(render, showToast, force = false) {
       saveState(s);
       msgs.push('<strong>🌿 Psst …</strong> ich bin grad ein bisschen … entspannt 😮‍💨');
     }
+  }
+  // Nachrichten & Geschenke „von Kora“ (Admin-Seite)
+  for (const g of inbox.gifts.filter((x) => x.incoming && x.kind === 'kora')) {
+    if (!(await takeGift(g.id).catch(() => false))) continue;
+    if (receiveKora(g)) msgs.push('<strong>💌 Kora hat dir was auszurichten!</strong> Schau mal auf die Startseite.');
   }
   const arrivals = inbox.gifts.filter((g) => g.incoming && (g.kind === 'gift' || g.kind === 'return'));
   for (const g of arrivals) {
