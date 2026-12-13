@@ -111,7 +111,11 @@ export function debugView(state) {
     <div class="tab-page settings">
       <a class="back" href="#/einstellungen">‹ Einstellungen</a>
       <h1 class="page-title">🛠️ Debug</h1>
-      ${isImitating() ? '' : '<a class="set-btn admin-link" href="#/admin">👑 Admin – Kora Nachrichten &amp; Punkte verschicken lassen</a>'}
+      ${
+        isImitating()
+          ? '<p class="debug-warn admin-link">👑 Die Admin-Seite gibt’s nur als du selbst – erst unten auf „↩ Zurück zu Jesse“ tippen.</p>'
+          : '<a class="set-btn admin-link" href="#/admin">👑 Admin – Kora Nachrichten &amp; Punkte verschicken lassen</a>'
+      }
       <section class="set-card">
         <h3>Profil imitieren</h3>
         <p>Test-Profil mit ${FAKE_DAYS} Tagen Verlauf und ${FAKE_TOKENS} Tokens. Deine echten Daten bleiben sicher beiseitegelegt.</p>
