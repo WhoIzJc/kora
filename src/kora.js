@@ -72,6 +72,10 @@ export function koraHome(state) {
   if (pendingSpecial(state)) {
     return { mood: 'love', text: 'Psst … ich hab eine Nachricht für dich 💌', button: '💌 Nachricht lesen', dialog: 'special' };
   }
+  // Neue Funktion: Kora richtet Nachrichten aus – stellt sie einmal vor
+  if (!state.relayIntro) {
+    return { mood: 'starry', text: 'Psst, ich kann was Neues: Ich überbringe jetzt Nachrichten an deine Freunde! 💌', button: '✨ Erzähl!', dialog: 'relayIntro' };
+  }
   // Persönliche Sprüche – an etwa jedem zweiten Tag/Punktestand
   const lines = profileFor(state)?.lines;
   const personal = lines?.length && pick([true, false], seed + 'p') ? pick(lines, seed) : null;

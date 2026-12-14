@@ -4556,3 +4556,77 @@ body.game-open { overflow: hidden; }
 .is-deal { border-color: #f2c14e !important; box-shadow: 0 0 0 1px #f2c14e inset, 0 0 18px rgba(242, 193, 78, 0.25); position: relative; }
 .is-deal::before { content: '🤫 Rabatt'; position: absolute; top: -9px; right: 10px; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #f2c14e; color: #2b1d00; }
 .is-special { background: linear-gradient(160deg, rgba(232, 185, 35, 0.14), var(--card) 55%); border-color: rgba(232, 185, 35, 0.45); }
+
+/* ---------- Kora als Postbote (relay.js) ---------- */
+.dlg-input {
+  display: block;
+  width: 100%;
+  margin: 12px 0 4px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line-strong);
+  background: var(--deep);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  resize: vertical;
+}
+.dlg-input:focus { outline: none; border-color: var(--accent); }
+.dlg-input.is-shake { animation: dlg-shake 0.35s; border-color: #e0736a; }
+@keyframes dlg-shake {
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+}
+.dlg-hint { display: block; color: var(--muted); font-size: 13px; text-align: center; }
+.kora-note-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.kora-note .kora-name strong { color: var(--text); }
+
+/* ---------- Tutorial ---------- */
+body.tour-open { overflow: hidden; }
+.tour { position: fixed; inset: 0; z-index: 300; }
+.tour-spot {
+  position: fixed;
+  border-radius: 18px;
+  box-shadow: 0 0 0 200vmax rgba(8, 9, 12, 0.72), 0 0 0 3px var(--accent), 0 0 24px 4px rgba(255, 220, 180, 0.25);
+  transition: left 0.3s ease, top 0.3s ease, width 0.3s ease, height 0.3s ease;
+  pointer-events: none;
+}
+.tour-spot.is-none { left: 50% !important; top: 50% !important; width: 0 !important; height: 0 !important; box-shadow: 0 0 0 200vmax rgba(8, 9, 12, 0.72); }
+.tour-card {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: calc(env(safe-area-inset-bottom) + 92px);
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 16px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--accent-bg) 0%, var(--card) 70%);
+  border: 1px solid var(--accent-line);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  animation: tour-in 0.25s ease;
+}
+.tour-card.is-top { bottom: auto; top: calc(env(safe-area-inset-top) + 16px); }
+.tour-card.is-center { bottom: auto; top: 50%; transform: translateY(-50%); flex-direction: column; align-items: center; text-align: center; }
+@keyframes tour-in { from { opacity: 0; translate: 0 10px; } }
+.tour-kora { flex: none; }
+.tour-body { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.tour-body h3 { margin: 0; font-size: 18px; }
+.tour-body p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--text); }
+.tour-dots { display: flex; gap: 5px; margin-top: 4px; }
+.tour-card.is-center .tour-dots, .tour-card.is-center .tour-btns { justify-content: center; }
+.tour-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
+.tour-dots i.is-on { background: var(--accent); width: 16px; border-radius: 3px; }
+.tour-btns { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.tour-btns .set-btn { padding: 9px 16px; font-size: 15px; }
+.tour-btns .set-btn:last-child { margin-left: auto; }
+.tour-card.is-center .tour-btns .set-btn:last-child { margin-left: 0; }
+.tour-skip { background: none; border: 0; color: var(--muted); font: inherit; font-size: 14px; padding: 6px 2px; cursor: pointer; }
+@media (min-width: 900px) {
+  .tour-card { bottom: 32px; }
+}

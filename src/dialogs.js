@@ -13,6 +13,7 @@ import { todayPoints, entriesToday, dayKey } from './store.js';
 import { esc } from './util.js';
 import { profileFor, PROFILE_DIALOGS } from './profiles.js';
 import { pendingSpecial } from './kora.js';
+import { RELAY_DIALOGS } from './relay.js';
 import { FACTS, MOTIVATION, JOKES, RIDDLES, questionFor, qotdToday, answerQuestion, nextChat, freshChats, QUESTIONS } from './content.js';
 
 // Zufällig wählen, aber nie zweimal hintereinander dasselbe
@@ -61,6 +62,9 @@ const HYPE_MOODS = ['jump', 'cheer', 'starry'];
 export const DIALOGS = {
   // Persönliche Dialoge (Begrüßungen, Insider …) aus profiles.js
   ...PROFILE_DIALOGS,
+
+  // Nachrichten ausrichten (relay.js)
+  ...RELAY_DIALOGS,
 
   // Einmalige Nachricht (z. B. ein Gruß) – siehe specials in profiles.js
   special: {
@@ -212,6 +216,7 @@ export const DIALOGS = {
     options: (state) => [
       { label: 'Wie geht’s dir, Kora?', next: 'koraFeel' },
       ...(profileFor(state)?.menu || []),
+      { label: '💌 Jemandem was ausrichten', set: (s) => { s.relayIntro = true; }, next: 'relay' },
       ...(qotdToday(state) ? [] : [{ label: '❓ Frage des Tages', next: 'qotd' }]),
       { label: `💬 Erzähl mir was${freshChats(state) ? ' ✨' : ''}`, set: () => { chatRun = null; }, next: 'chat' },
       { label: '💡 Gib mir eine Quest-Idee', next: 'idea' },
@@ -221,6 +226,7 @@ export const DIALOGS = {
       { label: '🧩 Gib mir ein Rätsel', next: 'riddle' },
       { label: '🐾 Erzähl was über Quokkas', next: 'fact' },
       { label: 'Wie funktionieren Punkte & Rang?', next: 'explain1' },
+      { label: '🧭 Zeig mir nochmal die App', action: 'tutorial' },
       { label: 'Tschüss!', next: 'bye' },
     ],
   },

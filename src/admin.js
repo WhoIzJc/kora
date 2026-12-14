@@ -132,10 +132,10 @@ export function koraNotesCard(state) {
     <section class="kora-note">
       <div class="kora-note-kora">${koraImg(n.text ? 'love' : 'cheer', 70)}</div>
       <div class="kora-note-body">
-        <span class="kora-name">Kora richtet dir aus</span>
+        <span class="kora-name">Kora richtet dir aus${n.from ? ` – von <strong>${esc(cap(n.from))}</strong>` : ''}</span>
         ${n.text ? `<p class="kora-note-text">${esc(n.text).replace(/\n/g, '<br />')}</p>` : '<p class="kora-note-text">Einfach so, weil du toll bist 💛</p>'}
         ${gift}
-        <button class="set-btn is-quiet" data-action="kora-note-ok">💛 Danke, Kora!</button> ${more}
+        <div class="kora-note-btns">${n.from ? '<button class="set-btn" data-action="kora-note-reply">↩ Antworten</button>' : ''}<button class="set-btn is-quiet" data-action="kora-note-ok">💛 Danke, Kora!</button></div> ${more}
       </div>
     </section>`;
 }

@@ -23,6 +23,8 @@ import { renderRing } from './ring.js';
 import { categoryView, timerBanner } from './quests.js';
 import { koraHome, koraBubble, koraImg, koraReaction, FULL_BODY, isFullBody } from './kora.js';
 import { DIALOGS } from './dialogs.js';
+import { startTutorial, tutorialOpen } from './tutorial.js';
+import { setRelayTarget } from './relay.js';
 import { levelInfo } from './level.js';
 import { esc, newId } from './util.js';
 import { ob, onboardingView, resetOnboarding, ONBOARDING_LAST, EDIT_LAST } from './onboarding.js';
@@ -162,6 +164,14 @@ function render() {
     syncPush(state); // Erinnerungs-Einstellungen + Tagesziel geschafft?
     // Geschenke abholen, Tauschangebote + Reaktionen prüfen (höchstens 1× pro Minute)
     syncInbox(render, showToast);
+  }
+  // Allererster Start → erst das Tutorial (Geschenk + Begrüßung kommen danach)
+  if (tutorialOpen()) return;
+  if (tab === 'home' && state.tutorial === 'pending' && !isImitating() && !dialogEl.classList.contains('is-open')) {
+    setTimeout(() => {
+      if (!tutorialOpen() && !dialogEl.classList.contains('is-open') && !location.hash.replace('#/', '') && loadState().tutorial === 'pending') runTutorial();
+    }, 700);
+    return;
   }
   // Start-Geschenk: Kora schenkt jedem einmal 100 Tokens für den Kapselautomaten
   // (startGift = schon geschenkte Menge; altes "true" = 100 → bekommt den Rest nachgeliefert)
@@ -347,6 +357,7 @@ function offerAction(action, id) {
 
 // Aus einem Kora-Dialog heraus etwas in der App auslösen
 const DIALOG_ACTIONS = {
+  tutorial: () => runTutorial(),
   'edit-interests': () => {
     resetOnboarding(loadState(), 2);
     editingProfile = true;
@@ -354,6 +365,20 @@ const DIALOG_ACTIONS = {
     window.scrollTo(0, 0);
   },
 };
+
+// Tutorial (immer auf der Startseite)
+function runTutorial() {
+  if (tutorialOpen()) return;
+  if (location.hash.replace('#/', '')) location.hash = '#/';
+  render();
+  window.scrollTo(0, 0);
+  startTutorial(() => {
+    const s = loadState();
+    s.tutorial = 'done';
+    saveState(s);
+    render();
+  });
+}
 
 // ---------- Rückmeldung unten (mit Kora) ----------
 
@@ -396,12 +421,17 @@ function award(state, data) {
 // ---------- Dialoge mit Kora ----------
 
 let dialogOptions = null;
+let dialogId = null;
 
 function openDialog(id) {
   const node = DIALOGS[id];
   if (!node) return closeDialog();
   const state = loadState();
   const ctx = {};
+  dialogId = id;
+  // Schritt muss erst was laden (z. B. wer in der Gruppe ist) → danach nochmal zeigen
+  const waiting = node.wait?.(state);
+  if (waiting) waiting.finally(() => dialogId === id && dialogEl.classList.contains('is-open') && openDialog(id));
   node.prepare?.(state, ctx);
   const val = (v) => (typeof v === 'function' ? v(state, ctx) : v);
   const mood = val(node.mood) || 'neutral';
@@ -422,6 +452,7 @@ function openDialog(id) {
 }
 
 function closeDialog() {
+  dialogId = null;
   dialogEl.classList.remove('is-open');
   document.body.classList.remove('dlg-open');
   dialogOptions = null;
@@ -433,6 +464,24 @@ dialogEl.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-opt]');
   if (!btn || !dialogOptions) return;
   const o = dialogOptions[Number(btn.dataset.opt)];
+  // Mit Eingabefeld + Warten (z. B. Nachricht an Kora übergeben)
+  if (o.run) {
+    const input = dialogEl.querySelector('[data-dlg-input]');
+    const opts = dialogEl.querySelectorAll('.dlg-opt');
+    opts.forEach((b) => (b.disabled = true));
+    const label = btn.innerHTML;
+    btn.innerHTML = '🦘 …';
+    Promise.resolve(o.run(input ? input.value : '')).then((next) => {
+      if (next) return openDialog(next);
+      opts.forEach((b) => (b.disabled = false));
+      btn.innerHTML = label;
+      input?.classList.remove('is-shake');
+      void input?.offsetWidth;
+      input?.classList.add('is-shake');
+      input?.focus();
+    });
+    return;
+  }
   if (o.set) {
     const s = loadState();
     o.set(s);
@@ -459,7 +508,7 @@ document.addEventListener('keydown', (e) => {
   // PC: Zifferntasten 1–6 springen zwischen den Seiten
   if (e.ctrlKey || e.metaKey || e.altKey || dialogEl.classList.contains('is-open')) return;
   if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
-  if (document.body.classList.contains('is-onboarding') || document.body.classList.contains('game-open')) return;
+  if (document.body.classList.contains('is-onboarding') || document.body.classList.contains('game-open') || tutorialOpen()) return;
   const tab = TABS[Number(e.key) - 1];
   if (tab) location.hash = tab.href;
 });
@@ -578,6 +627,10 @@ function onboardingClick(btn) {
       state.koraMet = true; // Kora hat sich im Start-Menü vorgestellt
       const prof = profileFor(state);
       if (wasNew && prof && prof.socialMedia != null && state.socialMedia == null) state.socialMedia = prof.socialMedia;
+      if (wasNew) {
+        state.tutorial = 'pending'; // Kora zeigt gleich die App
+        state.relayIntro = true; // kommt im Tutorial vor
+      }
       saveState(state);
       editingProfile = false;
       if (wasNew) location.hash = '#/';
@@ -614,6 +667,22 @@ app.addEventListener('click', (e) => {
   if (!btn) return;
   if (btn.dataset.action.startsWith('debug-')) {
     debugAction(btn);
+    return;
+  }
+  if (btn.dataset.action === 'kora-note-reply') {
+    const s = loadState();
+    const n = (s.koraNotes || [])[0];
+    if (n?.from) {
+      setRelayTarget(n.from, n.fromId);
+      koraNoteDone(s);
+      saveState(s);
+      render();
+      openDialog('relayWrite');
+    }
+    return;
+  }
+  if (btn.dataset.action === 'tutorial') {
+    runTutorial();
     return;
   }
   if (btn.dataset.action === 'kora-note-ok') {

@@ -172,6 +172,12 @@ export function settingsView(state) {
       </section>
 
       <section class="set-card">
+        <h3>Tutorial</h3>
+        <p>Kora zeigt dir nochmal, was wo ist.</p>
+        <button class="set-btn" data-action="tutorial">🧭 Tutorial ansehen</button>
+      </section>
+
+      <section class="set-card">
         <h3>Datensicherung</h3>
         <p>Alles ist nur auf diesem Gerät gespeichert. Mach ab und zu eine Sicherung – z. B. in „Dateien“ oder per AirDrop. So nimmst du Kora auch auf den PC mit: Sicherung erstellen, rüberschicken, dort laden. (Fotos sind nicht enthalten.)</p>
         <div class="data-actions">
