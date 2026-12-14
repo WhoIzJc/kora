@@ -1,13 +1,14 @@
 // „Spiele mit Kora“ – kleine Minispiele als eigene Ebene über der App (eigenes Element am <body>),
 // damit Neuzeichnen der App das Spiel nicht stört.
 //
-// Balancing: Pro Spiel bringt die erste Runde am Tag +3 P (alle vier = 12 P, wie eine kleine Quest).
+// Balancing: Pro Spiel bringt die erste Runde am Tag +3 P (alle fünf = 15 P, wie eine kleine Quest).
 // Danach geht es nur noch um Spaß + Rekorde.
 import { dayKey, loadState, saveState } from './store.js';
 import { mountGarf } from './garf-pet.js';
 import { STORY, STORY_REWARD } from './space-story.js';
 import { esc } from './util.js';
 import { mjGameHelp, mjGameBuddy } from './minijesse.js';
+import { STACK, runStack } from './stack-game.js';
 import { freeShip, spaceDev, LEVELS, SPACE, spaceAllowed, shipDone, shipStart, shipBuild, shipCard, shipSvg, SHIP_STEPS, runSpace, shipSetStep, shipDevPanel } from './space.js';
 
 export const GAME_POINTS = 3;
@@ -51,11 +52,12 @@ export const GAMES = [
     name: 'Möwen-Alarm',
     icon: '🐦',
     hero: 'surprised',
-    text: 'Hilfe, Möwen! Die wollen meine Snacks 😱 Tipp sie weg – aber nicht meinen Freund Pip!',
+    text: 'Hilfe, Möwen! Die wollen meine Snacks 😱 Tipp sie weg – aber nicht Pip! Das ist mein bester Freund von Rottnest, ein alter Quokka mit krummem Ohr 🐾',
     legend: ['🐦 +1', '🦅 +3', 'Pip antippen = −3'],
     unit: 'Möwen',
     run: runGulls,
   },
+  { ...STACK, run: runStack }, // 🥞 neu in 1.0
 ];
 const gameById = (id) => (id === SPACE.id ? { ...SPACE, run: runSpace } : GAMES.find((g) => g.id === id));
 
@@ -125,6 +127,7 @@ function menu(state) {
         ${GAMES.map(
           (g) => `
           <button class="game-pick-item" data-g="intro" data-id="${g.id}">
+            ${g.id === STACK.id && bestOf(state, g.id) == null ? '<span class="game-new">NEU</span>' : ''}
             <span class="game-pick-icon">${g.icon}</span>
             <strong>${g.name}</strong>
             <small>${playedToday(state, g.id) ? '✅ heute gespielt' : `+${GAME_POINTS} P`} · ${bestLabel(state, g)}</small>

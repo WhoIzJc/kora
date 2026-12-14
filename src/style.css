@@ -4326,7 +4326,7 @@ body.game-open { overflow: hidden; }
 }
 
 /* ---------- Spiele mit Kora: Auswahl ---------- */
-.game-card-icons { margin-left: auto; font-size: 18px; line-height: 1.2; opacity: 0.9; display: grid !important; grid-template-columns: repeat(2, auto); gap: 2px 4px; flex: none; }
+.game-card-icons { margin-left: auto; font-size: 18px; line-height: 1.2; opacity: 0.9; display: grid !important; grid-template-columns: repeat(3, auto); gap: 2px 4px; flex: none; }
 .game-card-icons i { font-style: normal; }
 .game { color: #f2f3f5; }
 .game-hero.is-small { width: 100px; height: 100px; }
@@ -5202,3 +5202,26 @@ body.recap-open { overflow: hidden; }
 .recap-card strong { display: block; font-size: 15px; }
 .recap-card small { display: block; font-size: 12px; opacity: 0.8; margin-top: 2px; }
 .recap-card-go { margin-left: auto; font-size: 22px; opacity: 0.7; }
+
+/* ---------- 🥞 Pfannkuchen-Turm (stack-game.js) ---------- */
+.game-field.is-stack { background: linear-gradient(#ffe9cf, #ffd7ad 60%, #f4bb8c); }
+.game-field.is-stack .game-hud { color: #5a3413; }
+.stk-world { position: absolute; inset: 0; transition: transform 0.3s ease-out; will-change: transform; }
+.stk-plate {
+  position: absolute; left: 50%; bottom: 62px; width: 260px; height: 22px; transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 35%, #ffffff, #dfe6ee 70%, #b8c3cf); box-shadow: 0 6px 14px rgba(90, 50, 20, 0.25);
+}
+.stk-cake {
+  position: absolute; height: 18px; border-radius: 9px;
+  background: linear-gradient(#f7cf8a, #e0a458 55%, #c98a3e);
+  box-shadow: inset 0 -3px 0 rgba(120, 70, 20, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.stk-cake.is-moving { will-change: transform; box-shadow: inset 0 -3px 0 rgba(120, 70, 20, 0.35), 0 8px 10px rgba(90, 50, 20, 0.18); }
+.stk-cake.is-drop { transition: bottom 0.1s ease-in; }
+.stk-cake.is-cut { animation: stk-fall 0.9s ease-in forwards; }
+@keyframes stk-fall { to { transform: translate(calc(var(--dir, 1) * 70px), 360px) rotate(calc(var(--dir, 1) * 50deg)); opacity: 0; } }
+.stk-berry { position: absolute; top: -12px; font-size: 14px; font-style: normal; transform: translateX(-50%); pointer-events: none; }
+.stk-kora { position: absolute; right: 4px; bottom: calc(6px + env(safe-area-inset-bottom)); width: 74px; height: 74px; object-fit: contain; pointer-events: none; z-index: 1; }
+.game-field.is-stack .game-pop { color: #c2255c; text-shadow: 0 1px 0 #fff; }
+.game-pick-item { position: relative; }
+.game-new { position: absolute; top: 8px; right: 8px; padding: 2px 6px; border-radius: 8px; background: #ff6b6b; color: #fff; font-size: 10px; font-weight: 800; letter-spacing: 0.5px; }
