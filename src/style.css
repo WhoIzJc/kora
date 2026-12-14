@@ -4683,8 +4683,6 @@ body.dlg-open .toast { z-index: 70; top: calc(env(safe-area-inset-top) + 10px); 
 .sheet-people { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .sheet-people .set-btn { padding: 10px 16px; }
 .sheet-capsule { font-size: 64px; }
-.icon-steps { text-align: left; margin: 10px 0 0; padding-left: 22px; display: grid; gap: 12px; font-size: 15px; line-height: 1.45; }
-.icon-steps .set-btn { margin-top: 6px; padding: 8px 12px; font-size: 14px; }
 
 /* Große Vorschauen */
 .theme-preview.is-big { width: min(78vw, 300px); height: 190px; border-radius: 18px; }
@@ -4703,12 +4701,10 @@ body.dlg-open .toast { z-index: 70; top: calc(env(safe-area-inset-top) + 10px); 
 /* Karten im Shop */
 .cos-look { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: inherit; }
 .cos-gift { border: 0; background: none; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; padding: 0; }
-.badge-grid, .icon-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+.badge-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
 .badge-preview { display: grid; place-items: center; height: 64px; font-size: 40px; }
 .badge-preview.is-big { height: auto; gap: 10px; font-size: 84px; }
 .badge-preview.is-big small { font-size: 16px; font-weight: 700; padding: 6px 14px; border-radius: 99px; background: var(--raise); border: 1px solid var(--line); }
-.icon-preview img { width: 64px; height: 64px; border-radius: 15px; display: block; margin: 0 auto; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35); }
-.icon-preview.is-big img { width: 132px; height: 132px; border-radius: 30px; }
 .name-badge { font-size: 0.95em; }
 
 /* ---------- Kreis-Designs ---------- */

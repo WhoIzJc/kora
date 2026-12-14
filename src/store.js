@@ -83,6 +83,15 @@ export function loadState() {
   for (const k of ['introsSeen', 'seenSpecials', 'chatsSeen']) if (!Array.isArray(state[k])) state[k] = [];
   // Frage des Tages + was Kora sich über dich gemerkt hat
   for (const k of ['qotd', 'facts']) if (!state[k] || typeof state[k] !== 'object' || Array.isArray(state[k])) state[k] = {};
+  // App-Icons gibt es im Shop nicht mehr: gekaufte Icons werden einmalig in Tokens zurückerstattet
+  if (Array.isArray(state.owned?.icon)) {
+    const price = { creme: 205, mint: 215, rosa: 220, lavendel: 225, ozean: 230, sonne: 235, nacht: 340, regenbogen: 420, gold: 950 };
+    state.tokens = (state.tokens || 0) + state.owned.icon.reduce((sum, id) => sum + (price[id] || 0), 0);
+    const { icon, ...rest } = state.owned;
+    state.owned = rest;
+    delete state.appIcon;
+    if (saved) saveState(state);
+  }
   setCustomTasks(state.customTasks);
   setProfileTasks(profileFor(state)?.tasks);
   // Altes Format (nur ein Tag) übernehmen

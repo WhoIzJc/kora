@@ -1,8 +1,8 @@
-// 🛍️ Shop-Erweiterungen: Kreis-Designs, Abzeichen, App-Icons – plus Kaufbestätigung mit großer Vorschau
+// 🛍️ Shop-Erweiterungen: Kreis-Designs, Kategorie-Farben, Abzeichen – plus Kaufbestätigung mit großer Vorschau
 // und Verschenken an Freunde (läuft über das verschlüsselte Postfach, kind: 'shopgift').
 //
 // Balancing (Tokens ≈ Punkte, ein guter Tag ≈ 100, Tageslimit 300):
-//   Abzeichen 140–260 (Specials 640–890) · App-Icons 205–420 (Gold 950)
+//   Abzeichen 140–260 (Specials 640–890)
 //   Kreis-Designs 240–430 (Specials 980–1.320) · Farbschemata/Hintergründe wie gehabt.
 //   Alles hat leicht unterschiedliche Preise. Verschenken kostet den normalen Preis (ohne Koras Rabatt).
 import { THEMES, ownsTheme, themeAction } from './themes.js';
@@ -13,8 +13,6 @@ import { cache, refresh, sendGift, hasPass } from './cloud.js';
 import { loadState, saveState } from './store.js';
 import { esc } from './util.js';
 import { categories } from './categories.js';
-
-const BASE = import.meta.env.BASE_URL;
 
 // ---------------------------------------------------------------- Kataloge
 export const RINGS = [
@@ -60,21 +58,8 @@ export const BADGES = [
   { id: 'diamond', name: 'Diamant', icon: '💎', price: 890, special: true },
 ];
 
-export const ICONS = [
-  { id: 'classic', name: 'Klassisch', price: 0 },
-  { id: 'creme', name: 'Vanille', price: 205 },
-  { id: 'mint', name: 'Minze', price: 215 },
-  { id: 'rosa', name: 'Rosa', price: 220 },
-  { id: 'lavendel', name: 'Lavendel', price: 225 },
-  { id: 'ozean', name: 'Ozean', price: 230 },
-  { id: 'sonne', name: 'Sonnenaufgang', price: 235 },
-  { id: 'nacht', name: 'Sternennacht', price: 340 },
-  { id: 'regenbogen', name: 'Regenbogen', price: 420 },
-  { id: 'gold', name: 'Gold', price: 950, special: true },
-].map((i) => ({ ...i, icon: '📱' }));
-
-const CATALOG = { ring: RINGS, palette: PALETTES, badge: BADGES, icon: ICONS };
-const STATE_KEY = { ring: 'ring', palette: 'palette', badge: 'badge', icon: 'appIcon' };
+const CATALOG = { ring: RINGS, palette: PALETTES, badge: BADGES };
+const STATE_KEY = { ring: 'ring', palette: 'palette', badge: 'badge' };
 
 const owned = (state, kind) => (state.owned && Array.isArray(state.owned[kind]) ? state.owned[kind] : []);
 const ownsCos = (state, kind, id) => (CATALOG[kind].find((x) => x.id === id)?.price === 0) || owned(state, kind).includes(id);
@@ -97,7 +82,6 @@ export function badgeOf(state) {
 }
 // Abzeichen anderer nur zeigen, wenn es wirklich eins aus dem Katalog ist
 export const validBadge = (emoji) => (BADGES.some((b) => b.id !== 'none' && b.icon === emoji) ? emoji : '');
-export const iconSrc = (id) => `${BASE}icons/${id}.png`;
 
 // ---------------------------------------------------------------- Vorschauen
 const SAMPLE = [
@@ -162,15 +146,13 @@ export function itemOf(state, kind, id) {
   const list = CATALOG[kind];
   const x = list?.find((i) => i.id === id);
   if (!x) return null;
-  const what = { ring: 'Kreis-Design', palette: 'Kategorie-Farben', badge: 'Abzeichen', icon: 'App-Icon' }[kind];
+  const what = { ring: 'Kreis-Design', palette: 'Kategorie-Farben', badge: 'Abzeichen' }[kind];
   const preview =
     kind === 'ring'
       ? (big) => ringPreview(id, big)
       : kind === 'palette'
         ? (big) => palettePreview(state, x, big)
-      : kind === 'badge'
-        ? (big) => `<div class="badge-preview ${big ? 'is-big' : ''}"><span>${x.icon}</span>${big ? `<small>${esc(state.name)} ${x.icon}</small>` : ''}</div>`
-        : (big) => `<div class="icon-preview ${big ? 'is-big' : ''}"><img src="${iconSrc(id)}" alt="" /></div>`;
+        : (big) => `<div class="badge-preview ${big ? 'is-big' : ''}"><span>${x.icon}</span>${big ? `<small>${esc(state.name)} ${x.icon}</small>` : ''}</div>`;
   return { kind, id, name: x.name, icon: x.icon, what, base: x.price, price: x.price, owned: ownsCos(state, kind, id), open: true, gift: x.price > 0, special: x.special, preview };
 }
 
@@ -179,13 +161,13 @@ function cosCard(state, kind, x) {
   const it = itemOf(state, kind, x.id);
   const active = activeCos(state, kind) === x.id;
   let btn;
-  if (active) btn = `<span class="theme-state">✓ ${kind === 'icon' ? 'Gewählt' : 'Aktiv'}</span>`;
+  if (active) btn = '<span class="theme-state">✓ Aktiv</span>';
   else if (it.owned) btn = `<button class="set-btn" data-action="cos-use" data-kind="${kind}" data-id="${x.id}">Benutzen</button>`;
   else btn = `<button class="set-btn" data-action="shop-ask" data-kind="${kind}" data-id="${x.id}">${x.price} 🪙</button>`;
   return `
     <article class="theme-card cos-card${active ? ' is-active' : ''}${x.special ? ' is-special' : ''}">
       <button class="cos-look" data-action="shop-ask" data-kind="${kind}" data-id="${x.id}" aria-label="Vorschau">${it.preview(false)}</button>
-      <strong>${kind === 'icon' ? '' : `${x.icon} `}${esc(x.name)}</strong>
+      <strong>${x.icon} ${esc(x.name)}</strong>
       ${btn}
       ${it.owned && it.gift ? `<button class="cos-gift" data-action="shop-ask" data-kind="${kind}" data-id="${x.id}" data-gift="1">🎁 verschenken</button>` : ''}
     </article>`;
@@ -203,15 +185,11 @@ export function cosShop(state) {
 
     <h2 class="section-title section-gap">🏅 Abzeichen</h2>
     <p class="tab-sub shop-sub">Steht im Freunde-Tab neben deinem Namen – alle sehen es.</p>
-    <div class="theme-grid badge-grid">${BADGES.map((x) => cosCard(state, 'badge', x)).join('')}</div>
-
-    <h2 class="section-title section-gap">📱 App-Icons</h2>
-    <p class="tab-sub shop-sub">Ein neues Gesicht für Kora auf deinem iPhone-Homescreen. Nach dem Kauf zeig ich dir, wie’s geht.</p>
-    <div class="theme-grid icon-grid">${ICONS.map((x) => cosCard(state, 'icon', x)).join('')}</div>`;
+    <div class="theme-grid badge-grid">${BADGES.map((x) => cosCard(state, 'badge', x)).join('')}</div>`;
 }
 
 // ---------------------------------------------------------------- Kaufen-Bestätigung
-let sheet = null; // { kind, id, mode: 'buy' | 'gift' | 'giftTo' | 'icon', to }
+let sheet = null; // { kind, id, mode: 'buy' | 'gift' | 'giftTo', to }
 let sending = false;
 let sheetEl = null;
 
@@ -252,8 +230,7 @@ function drawSheet() {
   }
   const giftPrice = it.base;
   let body;
-  if (sheet.mode === 'icon') body = iconHowTo(state, it);
-  else if (sheet.mode === 'gift') {
+  if (sheet.mode === 'gift') {
     body = `
       <p class="sheet-price">Verschenken für <strong>${giftPrice} 🪙</strong> · du hast ${state.tokens.toLocaleString('de-DE')} 🪙</p>
       ${state.tokens < giftPrice ? '<p class="sheet-note">Dafür reichen deine Tokens noch nicht 🥲</p>' : `<h4>An wen? 🎁</h4>${membersBlock()}`}
@@ -284,25 +261,11 @@ function drawSheet() {
       <button class="dlg-x" data-sheet="close" aria-label="Schließen">×</button>
       ${sheet.kind === 'capsule' ? '' : `<div class="sheet-look">${it.preview(true)}</div>`}
       <small class="sheet-what">${it.what}${it.special ? ' · 💎 Special' : ''}</small>
-      <h3>${sheet.kind === 'icon' ? '📱' : it.icon} ${esc(it.name)}</h3>
+      <h3>${it.icon} ${esc(it.name)}</h3>
       ${body}
     </div>`;
   sheetEl.classList.add('is-open');
   document.body.classList.add('dlg-open');
-}
-
-function iconHowTo(state, it) {
-  const link = `${location.origin}${BASE}?icon=${it.id}`;
-  return `
-    <p class="sheet-sub">iPhones lassen Apps ihr Icon nicht selbst ändern – Kora muss einmal neu auf den Homescreen. So geht’s:</p>
-    <ol class="icon-steps">
-      <li><strong>Sicherung machen</strong> – sonst ist dein Fortschritt weg!<br /><button class="set-btn is-quiet" data-action="backup-export">💾 Sicherung erstellen</button></li>
-      <li>Diesen Link in <strong>Safari</strong> öffnen:<br /><button class="set-btn is-quiet" data-sheet="copy" data-link="${esc(link)}">📋 Link kopieren</button></li>
-      <li>In Safari: <strong>Teilen</strong> ⬆️ → <strong>„Zum Home-Bildschirm“</strong></li>
-      <li>Neue Kora öffnen → Profil → Einstellungen → <strong>Sicherung laden</strong>. Gruppen- und Kapsel-Passwort einmal neu eingeben.</li>
-      <li>Erst wenn alles da ist: die alte Kora löschen.</li>
-    </ol>
-    <div class="sheet-btns"><button class="set-btn" data-sheet="close">Alles klar 👍</button></div>`;
 }
 
 // Klick im Bestätigungsfenster. ctx: { render, showToast, capsuleDraw, imitating }
@@ -323,15 +286,6 @@ export async function sheetClick(e, ctx) {
     sheet.mode = 'giftTo';
     sheet.to = { id: b.dataset.to, name: b.dataset.name.charAt(0).toUpperCase() + b.dataset.name.slice(1) };
     return drawSheet();
-  }
-  if (a === 'copy') {
-    try {
-      await navigator.clipboard.writeText(b.dataset.link);
-      b.textContent = '✓ Kopiert!';
-    } catch {
-      prompt('Link kopieren:', b.dataset.link);
-    }
-    return;
   }
   if (ctx.imitating) return ctx.showToast('Beim Imitieren wird nichts gekauft 😉', { mood: 'wink' });
   if (a === 'buy') return buy(ctx);
@@ -354,16 +308,13 @@ function buy(ctx) {
     s.tokens -= it.price;
     s.owned = { ...(s.owned || {}), [kind]: [...owned(s, kind), id] };
     s[STATE_KEY[kind]] = id;
-    msg = kind === 'icon' ? `Gekauft! 📱 ${it.name}` : `Gekauft! ${it.icon} ${it.name} ist jetzt aktiv ✨`;
+    msg = `Gekauft! ${it.icon} ${it.name} ist jetzt aktiv ✨`;
   }
   if (!msg) return;
   saveState(s);
   ctx.render();
   ctx.showToast(msg, { mood: 'starry' });
-  if (kind === 'icon') {
-    sheet.mode = 'icon';
-    drawSheet();
-  } else closeSheet();
+  closeSheet();
 }
 
 async function sendShopGift(ctx) {
@@ -402,7 +353,6 @@ export function cosUse(state, kind, id) {
   if (!CATALOG[kind] || !ownsCos(state, kind, id)) return null;
   state[STATE_KEY[kind]] = id;
   const x = CATALOG[kind].find((i) => i.id === id);
-  if (kind === 'icon') return { msg: null, howTo: id !== 'classic' };
   return { msg: kind === 'badge' && id === 'none' ? 'Abzeichen abgelegt' : `${x.icon} ${x.name} ist jetzt aktiv!` };
 }
 
@@ -427,12 +377,4 @@ export function receiveShopGift(g) {
   s.koraNotes = [...(s.koraNotes || []), { id: String(g.id), text, points: 0, cat: null, from, fromId: g.sender, at: Date.now() }];
   saveState(s);
   return from;
-}
-
-// ---------------------------------------------------------------- App-Icon setzen (für „Zum Home-Bildschirm“)
-export function applyAppIcon(state) {
-  const param = new URLSearchParams(location.search).get('icon');
-  const id = ICONS.some((i) => i.id === param) ? param : activeCos(state || {}, 'icon');
-  const link = document.querySelector('link[rel="apple-touch-icon"]');
-  if (link) link.href = id === 'classic' ? `${BASE}apple-touch-icon.png` : iconSrc(id);
 }
