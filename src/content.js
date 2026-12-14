@@ -51,6 +51,16 @@ export const FACTS = [
   { mood: 'starry', text: 'Der Quokka-Selfie wurde so berühmt, dass sogar Promis extra nach Rottnest reisen. Wir sind Influencer 📸✨' },
   { mood: 'grumpy', text: 'Wir sind nicht mit Ratten verwandt! Wir sind mit Kängurus verwandt. Bitte notieren 📝😤' },
   { mood: 'sleepy', text: 'An heißen Tagen dösen Quokkas stundenlang im Schatten. Ich nenn das nicht faul – ich nenn das effizient 😴' },
+
+  // ---------- neu in 1.0 ----------
+  { mood: 'question', text: 'Das Wort „Quokka“ kommt vermutlich aus der Sprache der Noongar – der Aborigines im Südwesten Australiens 🗣️' },
+  { mood: 'wink', text: 'Wir können Fett im Schwanz speichern – für Zeiten, in denen es wenig zu fressen gibt. Ein eingebauter Vorratsschrank 🍱' },
+  { mood: 'starry', text: 'Außer auf Rottnest leben Quokkas auch auf Bald Island, einer kleinen Insel an der Südküste von Westaustralien 🏝️' },
+  { mood: 'cheer', text: 'Wir sind die einzige Art in unserer Gattung Setonix. Wirklich einzigartig – im wahrsten Sinne 💫' },
+  { mood: 'calm', text: 'Die Noongar nennen Rottnest „Wadjemup“ – den Ort jenseits des Wassers 🌊' },
+  { mood: 'surprised', text: 'Rund um Rottnest ziehen im australischen Frühling Buckelwale vorbei 🐋 Ich wink dann immer. Sie winken nie zurück.' },
+  { mood: 'jump', text: 'Rottnest liegt knapp 20 Kilometer vor der Küste. Mit der Fähre ist man in etwa einer halben Stunde da ⛴️ Quasi um die Ecke!' },
+  { mood: 'love', text: 'Wir halten unser Essen mit den Vorderpfoten fest, wie ein kleines Sandwich 🌿🥪' },
 ];
 
 // ---------- Motivation ----------
@@ -148,6 +158,21 @@ export const JOKES = [
   { q: 'Welches Tier kann am besten springen?', a: 'Ein Quokka. Häuser können nämlich nicht springen 🏠😎' },
   { q: 'Wie nennt man eine Gruppe Quokkas, die zusammen Musik macht?', a: 'Eine Beutel-Band 🎸🦘' },
   { q: 'Was macht eine Wolke mit Juckreiz?', a: 'Sie fliegt zum Kratzer – äh, Wolkenkratzer 🏙️' },
+
+  // ---------- neu in 1.0 ----------
+  { q: 'Wie heißt der Bruder von Elvis?', a: 'Zwölvis 🎸' },
+  { q: 'Was sagt die Null zur Acht?', a: '„Schicker Gürtel!“ 8️⃣' },
+  { q: 'Treffen sich zwei Kerzen. Fragt die eine: „Ist Wasser eigentlich gefährlich?“', a: 'Sagt die andere: „Davon kannst du ausgehen!“ 🕯️' },
+  { q: 'Was ist schwarz-weiß und hüpft auf und ab?', a: 'Ein Pinguin auf dem Trampolin 🐧' },
+  { q: 'Was sagt ein Schneemann zum anderen?', a: '„Riechst du auch Karotten?“ 🥕⛄' },
+  { q: 'Wie nennt man einen Schneemann im Juli?', a: 'Pfütze ☀️💧' },
+  { q: 'Wie nennt man einen Quokka, der zaubern kann?', a: 'Hokus-Pokus-Quokkus 🪄🦘' },
+  { q: 'Welchen Keks isst man nicht, sondern akzeptiert ihn?', a: 'Den Cookie auf Webseiten 🍪💻' },
+  { q: 'Warum können Quokkas so gut Geheimnisse bewahren?', a: 'Sie stecken einfach alles in den Beutel 🦘🤫' },
+  { q: 'Wo surfen Fische am liebsten?', a: 'Im Netz 🐟📶' },
+  { q: 'Wie kriegt man einen Elefanten in einen Kühlschrank?', a: 'Tür auf, Elefant rein, Tür zu. Fertig 🐘🧊' },
+  { q: 'Was hat vier Beine und kann fliegen?', a: 'Zwei Vögel 🐦🐦' },
+  { q: 'Was ist Koras Lieblingsgemüse?', a: 'Keins. Erdbeeren sind kein Gemüse. Nächste Frage 🍓😤' },
 ];
 
 // ---------- Rätsel ----------
@@ -182,6 +207,20 @@ export const RIDDLES = [
   { q: 'Welches Wort wird immer falsch geschrieben?', a: '„Falsch“ ✏️' },
   { q: 'Ein Hahn legt ein Ei auf die Dachspitze. Auf welche Seite rollt es?', a: 'Gar nicht – Hähne legen keine Eier 🐓' },
   { q: 'Was hat 88 Tasten und ist kein Computer?', a: 'Auch ein Klavier – erwischt! 🎹😄' },
+
+  // ---------- neu in 1.0 ----------
+  { q: 'Was geht durch die ganze Stadt, bewegt sich aber nicht?', a: 'Die Straße 🛣️' },
+  { q: 'Was wird kleiner, je mehr du es benutzt?', a: 'Ein Radiergummi – oder ein Stück Seife 🧼' },
+  { q: 'Was hat einen Daumen und vier Finger, lebt aber nicht?', a: 'Ein Handschuh 🧤' },
+  { q: 'Was antwortet dir, obwohl es keinen Mund hat?', a: 'Ein Echo … Echo … Echo 🏔️' },
+  { q: 'Was hat Ringe, aber keine Finger?', a: 'Ein Baum 🌳' },
+  { q: 'Je mehr du davon machst, desto mehr lässt du hinter dir. Was ist es?', a: 'Schritte 👣' },
+  { q: 'Was hat ein Bett, schläft aber nie, und läuft, ohne zu gehen?', a: 'Ein Fluss 🏞️' },
+  { q: 'Man kann ihn nicht sehen, aber er bewegt die Bäume. Was ist es?', a: 'Der Wind 🌬️' },
+  { q: 'Zwei Väter und zwei Söhne gehen angeln. Jeder fängt einen Fisch – es sind aber nur drei. Wie geht das?', a: 'Es sind nur drei Leute: Opa, Vater und Sohn 🎣' },
+  { q: 'Was hat Blätter, ist aber kein Baum?', a: 'Ein Buch 📖' },
+  { q: 'Was ist leicht zu heben, aber kaum weit zu werfen?', a: 'Eine Feder 🪶' },
+  { q: 'Wer hat immer eine Erdbeere im Kopf?', a: 'Ich. Ganz eindeutig 🍓🦘' },
 ];
 
 // ---------- Sprüche nach Wochentag (0 = Sonntag) ----------
@@ -249,6 +288,19 @@ const SPECIAL_DAYS = {
   '12-25': { mood: 'love', text: 'Erster Weihnachtstag! 🎁 Heute zählt Plätzchen essen als Quest. Hab ich entschieden.' },
   '12-26': { mood: 'calm', text: 'Zweiter Weihnachtstag – Reste essen und ausruhen 😌' },
   '12-31': { mood: 'jump', text: 'Silvester! 🎆 Was war dein schönster Moment dieses Jahr?' },
+
+  // ---------- neu in 1.0 ----------
+  '01-06': { mood: 'starry', text: 'Heilige Drei Könige 👑👑👑 Ich hätte als Geschenk Erdbeeren mitgebracht. Gold ist so unpraktisch.' },
+  '03-01': { mood: 'love', text: 'Heute ist Tag des Kompliments! 💐 Also: Du bist großartig. Jetzt du – mach jemandem ein Kompliment!' },
+  '04-07': { mood: 'cheer', text: 'Weltgesundheitstag! 🩺 Wasser, Bewegung, Schlaf – heute fühlt sich jede Leben-Quest doppelt gut an 😄' },
+  '04-22': { mood: 'calm', text: 'Tag der Erde 🌍 Vielleicht heute beim Spazierengehen ein bisschen Müll aufsammeln? Die Quokkas danken dir.' },
+  '05-01': { mood: 'jump', text: 'Feiertag! 🌳 Tag der Arbeit – also heute bitte möglichst wenig arbeiten. Befehl von Kora 😎' },
+  '06-05': { mood: 'starry', text: 'Weltumwelttag 🌱 Kleine Idee: heute mal Rad statt Auto? Auf Rottnest machen das alle so 🚲' },
+  '07-30': { mood: 'love', text: 'Internationaler Tag der Freundschaft 🫂 Schreib heute jemandem, was du an eurer Freundschaft magst. Ich fang an: Ich mag dich 💛' },
+  '08-19': { mood: 'cheer', text: 'Welttag der Fotografie! 📸 Heute ein besonders schönes Tagesfoto? Ich bin bereit für mein Close-up 😁' },
+  '09-21': { mood: 'calm', text: 'Weltfriedenstag 🕊️ Frieden fängt im Kleinen an – vielleicht heute mit jemandem Frieden schließen. Oder mit dir selbst.' },
+  '10-04': { mood: 'love', text: 'Welttierschutztag 🐾 Heute bitte alle Tiere besonders lieb haben. Vor allem Quokkas. Vor allem mich.' },
+  '10-10': { mood: 'love', text: 'Heute ist Welttag der psychischen Gesundheit 💛 Wie geht’s dir wirklich? Es ist okay, nicht okay zu sein – und mutig, darüber zu reden.' },
 };
 
 export function specialToday(d = new Date()) {
@@ -291,6 +343,10 @@ const MEMORY = {
   learn: (v) => `Du wolltest doch ${v} lernen! 10 Minuten heute? 🎯`,
   dream: (v) => `Dein Traum war: ${v}. Jeder kleine Schritt bringt dich näher ✨`,
   strength: (v) => `Vergiss nie deine Stärke: ${v}. Ich seh das jeden Tag 💛`,
+
+  comfort: (v) => `Heute Abend mal wieder ${v}? Geht bei dir ja immer. Ich bring die Decke 🍿`,
+  talent: (v) => `Du wolltest doch gern ${v} können. Wie wär’s heute mit zehn Minuten Üben? 🎯`,
+  safe: (v) => `Falls es heute viel wird: Am sichersten fühlst du dich ${v}. Gönn dir einen Moment davon 💛`,
 };
 
 export function memoryLine(state, seed = '') {

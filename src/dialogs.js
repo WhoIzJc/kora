@@ -10,7 +10,8 @@
 //              set:   etwas speichern, Funktion(state)
 import { allTasks, taskFull, variantState, taskActive } from './tasks.js';
 import { todayPoints, entriesToday, dayKey } from './store.js';
-import { esc } from './util.js';
+import { esc, hash } from './util.js';
+import { WYR, FORTUNES, COMPLIMENTS, STORIES } from './content-fun.js';
 import { profileFor, PROFILE_DIALOGS } from './profiles.js';
 import { pendingSpecial } from './kora.js';
 import { RELAY_DIALOGS } from './relay.js';
@@ -55,6 +56,32 @@ let riddle = null;
 const askedToday = (state) => Object.keys(state.qotd || {}).filter((k) => k.startsWith(dayKey())).length;
 const markChat = (s) => {
   if (chatRun && !s.chatsSeen.includes(chatRun.chat.id)) s.chatsSeen.push(chatRun.chat.id);
+};
+// 🎲 Zeitvertreib: Würdest du eher …? / Gute-Nacht-Geschichte (Zustand während des Dialogs)
+let wyrNow = null;
+let wyrChoice = 0;
+let storyRun = null; // { story, page }
+let compliment = null;
+// 🥠 Ein Glückskeks pro Tag – immer derselbe für dich an diesem Tag
+const fortuneToday = (state) => state.fortune?.day === dayKey();
+const fortuneHtml = (state) => {
+  const i = state.fortune?.i ?? 0;
+  const h = hash(`${dayKey()}-${state.name || ''}-luck`);
+  const nums = [];
+  for (let k = 0; nums.length < 3; k++) {
+    const n = 1 + (hash(`${h}-${k}`) % 49);
+    if (!nums.includes(n)) nums.push(n);
+  }
+  nums.sort((a, b) => a - b);
+  return `🥠 <em>„${esc(FORTUNES[i % FORTUNES.length])}“</em><br /><small>Glückszahlen: ${nums.join(' · ')}</small>`;
+};
+const dayTime = () => {
+  const h = new Date().getHours();
+  return h >= 7 && h < 16;
+};
+const nightTime = () => {
+  const h = new Date().getHours();
+  return h >= 20 || h < 5;
 };
 const CHAT_ENDS = ['Schön, mit dir zu quatschen 💛', 'Danke fürs Zuhören! 🥹', 'Das war nett. Bis gleich 😊', 'Ich mag unsere Gespräche 💛'];
 
@@ -214,6 +241,7 @@ export const DIALOGS = {
     options: [
       { label: '📓 Ja, ins Journal', go: '#/journal' },
       { label: 'Lieber was Kleines tun', next: 'idea' },
+      { label: '🧘 Zusammen durchatmen', action: 'breathe' },
       { label: 'Einfach kuscheln', next: 'hug' },
     ],
   },
@@ -249,9 +277,8 @@ export const DIALOGS = {
       { label: '💡 Gib mir eine Quest-Idee', next: 'idea' },
       { label: '🔥 Motivier mich!', next: 'motivate' },
       ...(state.moodLog[dayKey()] ? [] : [{ label: 'Ich erzähl dir, wie’s mir geht', next: 'checkin' }]),
-      { label: '😂 Erzähl einen Witz', next: 'joke' },
-      { label: '🧩 Gib mir ein Rätsel', next: 'riddle' },
-      { label: '🐾 Erzähl was über Quokkas', next: 'fact' },
+      { label: '🎲 Lass uns was machen', next: 'fun' },
+      { label: '🧘 Kurz durchatmen', action: 'breathe' },
       ...(ctx.potato ? [{ label: '🥔 Kora … bist du eigentlich eine Kartoffel?', next: 'potato' }] : []),
       { label: 'Wie funktionieren Punkte & Rang?', next: 'explain1' },
       { label: '🧭 Zeig mir nochmal die App', action: 'tutorial' },
@@ -320,7 +347,7 @@ export const DIALOGS = {
     text: (state, ctx) => ctx.fact.text,
     options: [
       { label: 'Noch ein Fakt!', next: 'fact' },
-      { label: 'Zurück', next: 'menu' },
+      { label: 'Zurück', next: 'fun' },
     ],
   },
 
@@ -412,7 +439,7 @@ export const DIALOGS = {
     options: [
       { label: '😂 Noch einer!', next: 'joke' },
       { label: '🙄 Oh Kora …', next: 'jokeGroan' },
-      { label: 'Zurück', next: 'menu' },
+      { label: 'Zurück', next: 'fun' },
     ],
   },
   jokeGroan: {
@@ -428,7 +455,7 @@ export const DIALOGS = {
     options: (state, ctx) =>
       ctx.done
         ? [{ label: 'Oh nein … ja', next: 'worstJoke' }]
-        : [{ label: 'Na gut, noch einer', next: 'joke' }, { label: 'Zurück', next: 'menu' }],
+        : [{ label: 'Na gut, noch einer', next: 'joke' }, { label: 'Zurück', next: 'fun' }],
   },
   worstJoke: {
     prepare: () => {
@@ -444,7 +471,7 @@ export const DIALOGS = {
   worstJoke2: {
     mood: 'jump',
     text: 'HA! Hab ich dich! Das war der Plan, von Anfang an 😎 Hier, ein paar Tokens fürs Durchhalten.',
-    options: [{ label: 'Zurück', next: 'menu' }, { label: '👋', close: true }],
+    options: [{ label: 'Zurück', next: 'fun' }, { label: '👋', close: true }],
   },
 
   // ---------- Kleine Geheimnisse (secrets.js) ----------
@@ -479,7 +506,7 @@ export const DIALOGS = {
   nightFeel3: {
     mood: 'calm',
     text: 'Kenn ich. Versuch mal: Handy weg, viermal tief durch die Nase einatmen, langsam durch den Mund aus. Ich zähl Schäfchen für dich … 🐑 eins … 🐑 zwei …',
-    options: [{ label: '🐑🐑🐑 💤', close: true }],
+    options: [{ label: '🐑🐑🐑 💤', close: true }, { label: '🌙 Lieber eine Geschichte', next: 'story' }, { label: '🧘 Atemübung zum Einschlafen', action: 'breathe' }],
   },
   wish: {
     mood: 'starry',
@@ -519,8 +546,139 @@ export const DIALOGS = {
     text: () => `Lösung: <strong>${esc(riddle.a)}</strong>`,
     options: [
       { label: '🧩 Noch ein Rätsel', next: 'riddle' },
+      { label: 'Zurück', next: 'fun' },
+    ],
+  },
+
+  // ---------- 🎲 Zeitvertreib ----------
+  fun: {
+    mood: () => rnd(['wink', 'cheer', 'jump']),
+    text: () => rnd(['Worauf hast du Lust? 🎲', 'Zeitvertreib! Was machen wir?', 'Ich hab ganz viele Ideen 😄', 'Langeweile? Nicht mit mir! 🦘']),
+    options: (state) => [
+      { label: '🤔 Würdest du eher …?', next: 'wyr' },
+      { label: `🥠 Glückskeks${fortuneToday(state) ? '' : ' ✨'}`, next: 'fortune' },
+      { label: '😂 Erzähl einen Witz', next: 'joke' },
+      { label: '🧩 Gib mir ein Rätsel', next: 'riddle' },
+      { label: '🐾 Erzähl was über Quokkas', next: 'fact' },
+      { label: '💐 Sag mir was Nettes', next: 'compliment' },
+      { label: '🌙 Gute-Nacht-Geschichte', next: 'story' },
       { label: 'Zurück', next: 'menu' },
     ],
+  },
+  wyr: {
+    prepare: () => {
+      wyrNow = rnd(WYR);
+    },
+    mood: 'question',
+    text: () => `🤔 Würdest du eher <strong>${esc(wyrNow.q)}</strong>`,
+    options: () =>
+      wyrNow.a.map((label, i) => ({
+        label,
+        set: (s) => {
+          s.wyrCount = (s.wyrCount || 0) + 1;
+        },
+        next: () => {
+          wyrChoice = i;
+          return 'wyrA';
+        },
+      })),
+  },
+  wyrA: {
+    mood: () => rnd(['cheer', 'wink', 'starry', 'jump']),
+    text: () => esc(wyrNow.r[wyrChoice]),
+    options: [
+      { label: '🤔 Noch eine!', next: 'wyr' },
+      { label: 'Zurück', next: 'fun' },
+    ],
+  },
+  fortune: {
+    mood: (state) => (fortuneToday(state) ? 'wink' : 'starry'),
+    text: (state) =>
+      fortuneToday(state)
+        ? `Deinen Keks für heute hast du schon geknackt:<br /><br />${fortuneHtml(state)}<br /><br /><small>Morgen gibt’s einen neuen 🥠</small>`
+        : 'Ich hab hier einen Glückskeks für dich 🥠 Ganz frisch. Bereit?',
+    options: (state) =>
+      fortuneToday(state)
+        ? [{ label: 'Zurück', next: 'fun' }, { label: '👋', close: true }]
+        : [
+            {
+              label: '🥠 Knack!',
+              set: (s) => {
+                s.fortune = { day: dayKey(), i: hash(`${dayKey()}-${s.name || ''}`) % FORTUNES.length };
+                s.fortunes = (s.fortunes || 0) + 1;
+              },
+              next: 'fortune2',
+            },
+          ],
+  },
+  fortune2: {
+    mood: 'jump',
+    text: (state) => fortuneHtml(state),
+    options: [
+      { label: '🍀 Danke, Keks!', next: 'fun' },
+      { label: '👋', close: true },
+    ],
+  },
+  compliment: {
+    prepare: () => {
+      compliment = rnd(COMPLIMENTS);
+    },
+    mood: () => rnd(['love', 'cheer', 'starry']),
+    text: () => esc(compliment),
+    options: [
+      { label: '🥹 Noch eins', next: 'compliment' },
+      { label: 'Danke, Kora 💛', close: true },
+    ],
+  },
+  story: {
+    prepare: (state) => {
+      // Ungehörte zuerst – und nie zweimal dieselbe hintereinander
+      const heard = new Set(state.storiesHeard || []);
+      const last = storyRun?.story.id;
+      const fresh = STORIES.filter((x) => !heard.has(x.id) && x.id !== last);
+      const pool = fresh.length ? fresh : STORIES.filter((x) => x.id !== last);
+      storyRun = { story: pool[Math.floor(Math.random() * pool.length)], page: 0 };
+    },
+    mood: () => (nightTime() ? 'sleepy' : 'wink'),
+    text: () =>
+      `${nightTime() ? 'Mach’s dir gemütlich … Decke bis zur Nase? 🌙' : dayTime() ? 'Eine Gute-Nacht-Geschichte am helllichten Tag? Na gut – Geschichten gehen immer 😄' : 'Zeit für eine Geschichte! Mach’s dir gemütlich 🛋️'}<br /><br />Heute erzähl ich dir: <strong>„${esc(storyRun.story.title)}“</strong>`,
+    options: [
+      { label: '📖 Ich hör zu', next: 'storyPage' },
+      { label: 'Lieber eine andere', next: 'story' },
+    ],
+  },
+  storyPage: {
+    mood: () => storyRun.story.pages[storyRun.page].m,
+    text: () => `<small>${esc(storyRun.story.title)} · ${storyRun.page + 1}/${storyRun.story.pages.length}</small><br />${esc(storyRun.story.pages[storyRun.page].t)}`,
+    options: () =>
+      storyRun.page < storyRun.story.pages.length - 1
+        ? [
+            {
+              label: 'Weiter ›',
+              next: () => {
+                storyRun.page++;
+                return 'storyPage';
+              },
+            },
+          ]
+        : [
+            {
+              label: nightTime() ? '💤 Gute Nacht, Kora' : '🥹 Schön, danke',
+              set: (s) => {
+                const list = Array.isArray(s.storiesHeard) ? s.storiesHeard : [];
+                if (!list.includes(storyRun.story.id)) s.storiesHeard = [...list, storyRun.story.id];
+              },
+              close: true,
+            },
+            {
+              label: '📖 Noch eine',
+              set: (s) => {
+                const list = Array.isArray(s.storiesHeard) ? s.storiesHeard : [];
+                if (!list.includes(storyRun.story.id)) s.storiesHeard = [...list, storyRun.story.id];
+              },
+              next: 'story',
+            },
+          ],
   },
 
   bye: {

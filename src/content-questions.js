@@ -311,4 +311,67 @@ export const QUESTIONS = [
     { l: '🔥 Mut', r: 'Mut! Ich feuere dich an 🔥' },
     { l: '💛 Freude', r: 'Freude! Die bring ich mit 💛' },
   ] },
+  // ---------- neu in Version 1.0 ----------
+  { id: 'q-snow', tier: 0, text: 'Schnee: Liebe oder Hass?', options: [
+    { l: '❄️ Liebe!', r: 'Schneeengel-Profi! Ich hab noch nie Schnee gesehen … ist der wirklich so weich? ❄️', m: 'starry' },
+    { l: '😒 Hass', r: 'Kalt, nass, rutschig – versteh ich. Ich bleib beim Sand 🏖️', m: 'wink' },
+    { l: '🤷 Kommt drauf an', r: 'Schnee mit Kakao danach: ja. Schneematsch auf dem Weg: nein danke 😄' },
+  ] },
+  { id: 'q-socks', tier: 0, text: 'Socken im Bett: ja oder nein?', options: [
+    { l: '🧦 Ja, immer', r: 'Warme Füße, glückliches Herz 🧦💛' },
+    { l: '🙅 Niemals', r: 'Ein Freigeist! Deine Füße müssen atmen 🦶' },
+    { l: '🌀 Erst an, dann weggestrampelt', r: 'Der Klassiker! Morgens liegen sie irgendwo am Fußende 😄', m: 'jump' },
+  ] },
+  { id: 'q-hug', tier: 0, text: 'Welche Umarmung ist die beste?', options: [
+    { l: '🐻 Bärenumarmung', r: 'Fest und lang – ich bin dabei! 🫂', m: 'love' },
+    { l: '🤗 Kurz und herzlich', r: 'Schnell, aber mit ganz viel Gefühl. Schön 💛' },
+    { l: '🦘 Hüpf-Umarmung', r: 'Gibt’s nicht – aber jetzt schon! Ich erfinde sie hiermit offiziell 🦘🫂', m: 'jump' },
+  ] },
+  { id: 'q-newyear', tier: 0, text: 'Silvester: Wie feierst du am liebsten?', options: [
+    { l: '🎆 Feuerwerk gucken', r: 'Ooooh … aaaah … Ich mach immer beides gleichzeitig 🎆', m: 'starry' },
+    { l: '🛋️ Gemütlich drinnen', r: 'Raclette, Decke und Countdown im Fernsehen? Perfekt 😌' },
+    { l: '🎉 Party bis morgens', r: 'Partyquokka! Vergiss nicht, zwischendurch Wasser zu trinken 💧', m: 'jump' },
+    { l: '😴 Um zwölf schlafen', r: 'Ehrlich gesagt: auch eine starke Entscheidung 💤' },
+  ] },
+  { id: 'q-first-thing', tier: 0, text: 'Was machst du morgens als Allererstes?', options: [
+    { l: '📱 Handy checken', r: 'Ertappt! Probier mal: erst ein Glas Wasser, dann das Handy 💧', m: 'wink' },
+    { l: '☕ Kaffee oder Tee', r: 'Ein Heißgetränk-Mensch! Ich riech in Gedanken mit ☕' },
+    { l: '🚿 Duschen', r: 'Direkt wach werden – Respekt! 🚿' },
+    { l: '😴 Snooze drücken', r: 'Snooze-Profi! Fünf Minuten sind nie nur fünf Minuten, oder? 😄', m: 'jump' },
+  ] },
+  { id: 'q-comfort', tier: 1, key: 'comfort', text: 'Welche Art Film geht bei dir immer – egal, wie oft?', options: [
+    { l: '😂 Komödie', v: 'eine Komödie', r: 'Lachen ist die beste Medizin. Gute Wahl 😂' },
+    { l: '🧙 Fantasy', v: 'ein Fantasy-Film', r: 'Andere Welten, Drachen, Abenteuer – ich bin dabei 🐉' },
+    { l: '💕 Liebesfilm', v: 'ein Liebesfilm', r: 'Romantisch! Ich hab schon die Taschentücher bereit 🥹', m: 'love' },
+    { l: '🦁 Animationsfilm', v: 'ein Animationsfilm', r: 'Die besten Filme sind eh die animierten. Das sag ich nicht nur, weil ich niedlich bin 😁' },
+  ] },
+  { id: 'q-talent', tier: 1, key: 'talent', text: 'Welches Talent hättest du gern über Nacht?', options: [
+    { l: '🎤 Singen', v: 'singen', r: 'Dann gibst du mir ein Privatkonzert? 🎤' },
+    { l: '🎨 Malen', v: 'malen', r: 'Malst du mich dann? Von meiner guten Seite! 🎨', m: 'wink' },
+    { l: '💃 Tanzen', v: 'tanzen', r: 'Dann bringst du mir was bei. Ich kann bisher nur den Quokka-Hops 💃' },
+    { l: '🍳 Kochen', v: 'kochen', r: 'Ein Erdbeer-Menü in fünf Gängen, bitte 🍓👨‍🍳', m: 'starry' },
+  ] },
+  { id: 'q-resolutions', tier: 1, text: 'Wie stehst du zu Neujahrsvorsätzen?', options: [
+    { l: '📝 Ich mach immer welche', r: 'Und dieses Mal helf ich dir, dranzubleiben! 💪', m: 'cheer' },
+    { l: '😅 Halten nie lange', r: 'Dann machen wir sie diesmal klein. Mini-Vorsätze halten länger 🌱' },
+    { l: '🙅 Brauch ich nicht', r: 'Auch okay! Jeder Tag kann ein Neuanfang sein, nicht nur der 1. Januar 💛', m: 'love' },
+  ] },
+  { id: 'q-younger-me', tier: 2, text: 'Was würdest du deinem jüngeren Ich gern sagen?', options: [
+    { l: '💛 „Alles wird gut“', r: 'Und schau: Du bist hier. Es ist gut geworden – und wird noch besser 💛', m: 'love' },
+    { l: '💪 „Sei mutiger“', r: 'Weißt du was? Das kannst du deinem heutigen Ich auch sagen. Es hört zu 😉' },
+    { l: '😌 „Nimm dich nicht so ernst“', r: 'Leichtigkeit ist eine unterschätzte Superkraft 🎈' },
+    { l: '🫂 „Du bist nicht allein“', r: 'Und das gilt immer noch. Ich bin da. Deine Leute auch 🫂', m: 'love' },
+  ] },
+  { id: 'q-safe-place', tier: 2, key: 'safe', text: 'Wo fühlst du dich am sichersten?', options: [
+    { l: '🏠 Zuhause', v: 'zuhause', r: 'Ein Zuhause, das sich sicher anfühlt, ist ein großes Geschenk 🏠💛' },
+    { l: '🫂 Bei meinen Leuten', v: 'bei deinen Leuten', r: 'Dann hast du die richtigen Leute gefunden 🫂' },
+    { l: '🌳 Draußen in der Natur', v: 'draußen in der Natur', r: 'Bäume urteilen nicht. Das mag ich an ihnen auch 🌳', m: 'calm' },
+    { l: '🎧 In meiner Musik', v: 'in deiner Musik', r: 'Kopfhörer auf, Welt aus. Versteh ich total 🎧' },
+  ] },
+  { id: 'q-proud-year', tier: 2, text: 'Worauf bist du dieses Jahr am meisten stolz?', options: [
+    { l: '🏆 Was ich geschafft hab', r: 'Zu Recht! Schreib’s dir auf, damit du’s an grauen Tagen nachlesen kannst 🏆', m: 'starry' },
+    { l: '🌱 Wie ich gewachsen bin', r: 'Das ist das Wertvollste überhaupt. Man sieht es nicht, aber man spürt es 🌱', m: 'love' },
+    { l: '🫂 Auf meine Leute', r: 'Die richtigen Menschen um sich zu haben, ist auch eine Leistung 🫂' },
+    { l: '🤔 Muss ich noch überlegen', r: 'Lass dir Zeit. Ich wette, es ist mehr, als dir gerade einfällt 😊' },
+  ] },
 ];

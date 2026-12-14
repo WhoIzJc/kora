@@ -53,6 +53,7 @@ import { gameCard, openGame, GAME_POINTS } from './game.js';
 import { countdownSection, countdownAction, countdownSubmit } from './countdowns.js';
 import { applyTheme, themeAction } from './themes.js';
 import { applyBackground, bgAction, xmasGiftCard, xmasGiftReady, openXmasGift, XMAS_GIFT } from './events.js';
+import { openBreathe, breathedToday, BREATHE_POINTS, BREATHE_TASK } from './breathe.js';
 
 const START_GIFT = 200; // Tokens zum Start – zwei Kapseln
 let revealing = false; // Aufdeck-Animation nur einmal abspielen
@@ -409,6 +410,7 @@ const DIALOG_ACTIONS = {
   tutorial: () => runTutorial(),
   rain: () => strawberryRain(),
   mjArrive: () => mjArrive(), // 🧑 Mini-Jesse kommt in den Bildschirm
+  breathe: () => breatheNow(),
   'edit-interests': () => {
     resetOnboarding(loadState(), 2);
     editingProfile = true;
@@ -416,6 +418,22 @@ const DIALOG_ACTIONS = {
     window.scrollTo(0, 0);
   },
 };
+
+// 🧘 Kurz durchatmen: erste Übung am Tag → +5 P (Leben); gezählt wird jede fertige Übung
+function breatheNow() {
+  openBreathe({
+    onDone: () => {
+      if (isImitating()) return;
+      const s = loadState();
+      s.breaths = (s.breaths || 0) + 1;
+      if (!breathedToday(s)) award(s, { task: BREATHE_TASK, cat: 'leben', label: 'Kurz durchgeatmet mit Kora', points: BREATHE_POINTS });
+      else {
+        saveState(s);
+        render();
+      }
+    },
+  });
+}
 
 // Geheimnis gefunden → Tokens + Toast (nur beim ersten Mal)
 function secretFound(id) {

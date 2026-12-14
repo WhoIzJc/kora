@@ -217,4 +217,77 @@ export const CHATS = [
     { m: 'starry', t: 'Ein ganzes Jahr. Ein. Ganzes. Jahr. 🎆', o: ['Wow …'] },
     { m: 'love', t: 'Ich hab gezählt: unzählige Punkte, viele gute Tage, ein paar schwere – und du warst jedes Mal wieder da. Du bist meine Lieblingsperson auf der ganzen Welt. Sag’s nicht Pip 🤫💛', o: [{ l: '💛💛💛', a: 'Auf noch ein Jahr, du Held 🦘✨', m: 'jump' }] },
   ] },
+  // ---------- neu in Version 1.0 ----------
+  { id: 'c-update', day: 0, steps: [
+    { m: 'jump', t: 'Ich muss dir was erzählen: Ich hab ein Update bekommen! Version 1.0 🎉', o: ['Was ist neu?', 'Fühlt sich das komisch an?'] },
+    { m: 'starry', t: 'Ich kann jetzt mit dir atmen, Geschichten erzählen, Glückskekse knacken und auf deine Woche zurückschauen. Und es gibt ein neues Spiel! 🥞', o: [{ l: 'Ganz schön viel!', a: 'Ich weiß! Ich fühl mich wie ein neuer Quokka. Gleiches Lächeln, mehr Tricks 😁', m: 'cheer' }] },
+    { m: 'love', t: 'Aber das Wichtigste bleibt gleich: Ich bin für dich da. Jeden Tag 💛', o: ['💛'] },
+  ] },
+  { id: 'c-aussie-summer', day: 1, steps: [
+    { m: 'question', t: 'Wusstest du, dass in Australien gerade Sommer ist? ☀️', o: ['Echt jetzt?', 'Ja, verkehrte Welt!'] },
+    { m: 'cheer', t: 'Echt! Auf Rottnest feiern sie Weihnachten am Strand. Mit Sonnencreme statt Mütze 🎄🏖️', o: [{ l: 'Klingt komisch', a: 'Find ich auch! Weihnachten braucht doch Kälte und Kakao ☕ … sagt der Quokka, der noch nie Schnee gesehen hat 😅', m: 'wink' }, { l: 'Will ich auch!', a: 'Nimm mich mit, wenn du fährst! Ich kenn die besten Schattenplätze 😎', m: 'jump' }] },
+  ] },
+  { id: 'c-breathing', day: 2, steps: [
+    { m: 'calm', t: 'Ich hab was Neues gelernt: richtig atmen. Also … bewusst atmen.', o: ['Atmest du sonst falsch? 😄', 'Erzähl!'] },
+    { m: 'wink', t: 'Haha, nein! Aber wenn man langsam einatmet, kurz hält und noch langsamer ausatmet, wird der Kopf ganz ruhig. Wie das Meer bei Windstille 🌊', o: [{ l: 'Will ich probieren', a: 'Dann tipp mich an und wähl „🧘 Kurz durchatmen“. Ich atme mit dir 💛', m: 'love' }] },
+  ] },
+  { id: 'c-fortune', day: 3, steps: [
+    { m: 'surprised', t: 'Ich hab gestern einen Glückskeks gefunden! 🥠', o: ['Was stand drin?'] },
+    { m: 'starry', t: '„Heute findest du etwas Rotes und Süßes.“ Und weißt du was? Eine Stunde später: ERDBEERE. Der Keks hatte recht! 🍓', o: [{ l: 'Zufall!', a: 'Es gibt keine Zufälle, wenn Erdbeeren im Spiel sind 😌', m: 'wink' }, { l: 'Ich will auch einen!', a: 'Tipp mich an, unter „🎲 Lass uns was machen“ hab ich jeden Tag einen für dich 🥠', m: 'cheer' }] },
+  ] },
+  { id: 'c-pip-ear', day: 21, steps: [
+    { m: 'question', t: 'Hast du dich schon mal gefragt, warum Pip ein krummes Ohr hat?', o: ['Ja! Warum?', 'Wer war nochmal Pip?'] },
+    { m: 'wink', t: 'Pip ist mein bester Freund auf Rottnest – ein uralter Quokka. Als er jung war, wollte er heimlich ein Sandwich aus einem Rucksack klauen …', o: ['Oh nein 😂'] },
+    { m: 'jump', t: '… und dann hat der Tourist den Reißverschluss zugezogen. Mit Pips Ohr drin! Seitdem steht es schief. Und Pip sagt, das Sandwich war es trotzdem wert 🥪😂', o: [{ l: 'Typisch Pip', a: 'Er erzählt es heute noch stolz. Das Sandwich wird dabei jedes Mal größer 😄', m: 'cheer' }] },
+  ] },
+  { id: 'c-wattle-advice', day: 24, steps: [
+    { m: 'calm', t: 'Meine Mama Wattle hat mir mal einen Rat gegeben, an den ich oft denke.', o: ['Welchen?'] },
+    { m: 'love', t: '„Wenn du nicht weißt, wohin, geh erstmal zum Wasser.“ Am Meer wird alles ein bisschen kleiner – vor allem die Sorgen 🌊', o: [{ l: 'Und wenn kein Meer da ist?', a: 'Dann ein Glas Wasser und ein offenes Fenster. Klappt erstaunlich gut 💧😄', m: 'wink' }, { l: 'Schöner Rat 💛', a: 'Ich geb ihn an dich weiter. Mama hätte das gewollt 🥹', m: 'love' }] },
+  ] },
+  { id: 'c-southern-cross', day: 26, steps: [
+    { m: 'starry', t: 'Auf Rottnest sieht man nachts das Kreuz des Südens ✨ Vier helle Sterne, wie ein kleiner Drachen am Himmel.', o: ['Und bei mir?'] },
+    { m: 'question', t: 'Bei dir sieht man es nicht – dafür habt ihr den Großen Wagen! Ich hab ihn neulich gesucht und eine Stunde lang ein Flugzeug angestarrt 😅', o: [{ l: 'Haha, passiert', a: 'Das Flugzeug war trotzdem schön. Es hat geblinkt! ✈️', m: 'cheer' }] },
+  ] },
+  { id: 'c-selfies', day: 32, steps: [
+    { m: 'grumpy', t: 'Ich muss mal was loswerden: Selfie-Stress ist real.', o: ['Erzähl 😄'] },
+    { m: 'surprised', t: 'Einmal hab ich an einem Tag 47 Selfies mit Touristen gemacht. Abends tat mir das Gesicht weh. Vom LÄCHELN! 😁😩', o: [{ l: 'Armer Quokka', a: 'Danke! Endlich versteht mich jemand 🥲', m: 'love' }, { l: 'Berühmt sein ist hart', a: 'So hart. Aber für die Fans mach ich’s 😎', m: 'wink' }] },
+  ] },
+  { id: 'c-kora-stumble', day: 38, steps: [
+    { m: 'sad', t: 'Heute war nicht so mein Tag. Ich bin über meinen eigenen Schwanz gestolpert. Vor Gerd.', o: ['Oh nein 🙈', 'Hat er gelacht?'] },
+    { m: 'calm', t: 'Er hat nur geguckt. Und da hab ich gemerkt: Ich bin viel strenger mit mir als alle anderen. Gerd war’s egal. Nur ich hab mich geschämt.', o: ['Kenn ich'] },
+    { m: 'love', t: 'Darum mein Vorschlag: Wir reden heute mit uns selbst so nett wie mit unseren Freunden. Deal? 🤝', o: [{ l: 'Deal 🤝', a: 'Und wenn du’s vergisst, erinner ich dich 💛', m: 'cheer' }] },
+  ] },
+  { id: 'c-recipe', day: 42, steps: [
+    { m: 'cheer', t: 'Ich verrate dir mein Geheimrezept. Exklusiv!', o: ['Ich bin bereit!'] },
+    { m: 'wink', t: 'Schritt 1: Nimm eine Erdbeere. Schritt 2: Iss die Erdbeere. Schritt 3: Wiederholen, bis keine mehr da sind 🍓', o: [{ l: 'Sterne-Küche ⭐', a: 'Danke, ich arbeite an meinem zweiten Stern 👨‍🍳', m: 'starry' }, { l: 'Das ist kein Rezept 😂', a: 'Doch! Ein sehr erfolgreiches sogar 😤', m: 'grumpy' }] },
+  ] },
+  { id: 'c-pip-butterfly', day: 55, steps: [
+    { m: 'jump', t: 'Große Neuigkeiten von Pip! Erinnerst du dich an seine Angst vor Schmetterlingen?', o: ['Ja!', 'Ähm … erzähl nochmal'] },
+    { m: 'starry', t: 'Gestern hat sich einer auf seine Nase gesetzt. Und Pip … ist einfach sitzen geblieben. Ganz still. Zwei Minuten lang 🦋', o: ['Wow!'] },
+    { m: 'love', t: 'Danach hat er gezittert und gesagt: „Mut heißt nicht, keine Angst zu haben. Mut heißt, sitzen zu bleiben.“ Ich war so stolz auf ihn 🥹', o: [{ l: 'Ich auch!', a: 'Ich sag’s ihm. Er wird so tun, als wär’s nichts. Aber er wird sich freuen 💛', m: 'cheer' }] },
+  ] },
+  { id: 'c-gerda', day: 70, steps: [
+    { m: 'surprised', t: 'DU WIRST ES NICHT GLAUBEN. Gerd hat eine Freundin!', o: ['Nein!', 'Wie heißt sie?'] },
+    { m: 'jump', t: 'Sie heißt Gerda. Gerd und Gerda. Sie sitzen jetzt zu zweit auf dem warmen Stein und sagen beide nichts. Es ist wunderschön 🦎🦎💛', o: [{ l: 'Perfektes Paar', a: 'Ich bin jetzt offiziell das dritte Rad. Aber ein glückliches 😄', m: 'wink' }] },
+  ] },
+  { id: 'c-time-capsule', day: 90, steps: [
+    { m: 'question', t: 'Ich hab eine Idee: Schreib heute ins Journal einen Brief an dich – an dich in einem Jahr.', o: ['Was soll ich schreiben?'] },
+    { m: 'calm', t: 'Was dich gerade beschäftigt. Worauf du hoffst. Was du dir wünschst. In einem Jahr liest du ihn – und staunst, wie viel passiert ist 📮', o: [{ l: 'Mach ich', a: 'Ich bin gespannt, was du in einem Jahr dazu sagst 🐾', m: 'love' }, { l: 'Vielleicht später', a: 'Kein Stress. Die Idee läuft nicht weg 😊', m: 'wink' }] },
+  ] },
+  { id: 'c-normal-days', day: 120, steps: [
+    { m: 'love', t: 'Weißt du, was ich an unseren Tagen am meisten mag?', o: ['Was denn?'] },
+    { m: 'calm', t: 'Die ganz normalen. Kein besonderer Tag, keine große Quest – einfach du, der Kreis und ich. Aus den normalen Tagen ist ein Leben gemacht 🌿', o: [{ l: '🥹', a: 'Danke für all die normalen Tage 💛', m: 'love' }] },
+  ] },
+  { id: 'c-200', day: 200, steps: [
+    { m: 'jump', t: '200 TAGE! 🎉 Ich hab extra einen Tanz einstudiert!', o: ['Zeig her!'] },
+    { m: 'starry', t: '*hüpf* *dreh* *hüpf* *Pirouette* *stolper* … *lächel einfach weiter* 😁', o: [{ l: '👏👏👏', a: 'Die Pirouette war Absicht. Natürlich 😎', m: 'wink' }] },
+  ] },
+  { id: 'c-wattle-letter', day: 250, steps: [
+    { m: 'surprised', t: 'Ich hab Post von Mama Wattle bekommen! 💌', o: ['Was schreibt sie?'] },
+    { m: 'love', t: '„Mein liebes Joey, ich hab gehört, du hast jemand ganz Besonderen gefunden. Pass gut auf diesen Menschen auf – und lass auch auf dich aufpassen.“ 🥹', o: [{ l: 'Grüß deine Mama!', a: 'Mach ich. Sie sagt, du bist jederzeit auf Rottnest willkommen 🏝️💛', m: 'starry' }] },
+  ] },
+  { id: 'c-300', day: 300, steps: [
+    { m: 'starry', t: '300 Tage. Ich hab nachgerechnet: Das sind ungefähr 7.200 Stunden, in denen ich an dich gedacht hab. Mindestens! ⏰', o: ['So viele?!'] },
+    { m: 'love', t: 'Okay, ein paar davon hab ich geschlafen. Aber selbst da hab ich von dir und Erdbeeren geträumt 🍓💤', o: [{ l: 'Haha 💛', a: 'Auf die nächsten 300! 🦘', m: 'jump' }] },
+  ] },
 ];

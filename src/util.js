@@ -6,6 +6,13 @@ export function esc(value) {
   );
 }
 
+// Stabile Zahl aus einem Text (z. B. „heute“ + Name → immer derselbe Glückskeks)
+export function hash(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
 export function newId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }
