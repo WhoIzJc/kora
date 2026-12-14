@@ -21,6 +21,9 @@ const isSim = (s) => mjSimAllowed(s) && !!s.simHanna;
 // Hanna: erst nach der Vorstellung (Kora beichtet, er kommt in den Bildschirm) wohnt er wirklich hier.
 // Simulation: immer da – außer während „🎬 Vorstellung nochmal“ läuft.
 export const mjActive = (s) => !!s && ((isHanna(s) && !!s.mjMet) || (isSim(s) && !s.mjSimReveal));
+// 🎮 In den Spielen hilft er heimlich mit (erstmal nur in Jesses Simulation – für Hanna: true)
+export const MJ_GAME_LIVE = false;
+export const mjGameHelp = (s) => mjActive(s) && (isSim(s) || (MJ_GAME_LIVE && isHanna(s)));
 let revealAt = 0; // weggeklickt? → frühestens nach 2 Minuten wieder von selbst
 export const mjRevealDue = (s) => !!s && ((isHanna(s) && !s.mjMet) || (isSim(s) && !!s.mjSimReveal)) && Date.now() - revealAt > 120000;
 export function mjRevealClaim() {
@@ -567,6 +570,33 @@ let lastRoute = null;
 let mounted = false;
 let initT = null;
 let arriving = false;
+
+// ---------------------------------------------------------------- 🎮 Kleiner Jesse im Spiel (oben links, unter der Anzeige)
+export function mjGameBuddy(field) {
+  const b = document.createElement('div');
+  b.className = 'game-mj';
+  b.innerHTML = `<img src="${faceSrc('wink')}" alt="" draggable="false" /><span class="game-mj-say" hidden></span>`;
+  field.appendChild(b);
+  const im = b.querySelector('img');
+  const sp = b.querySelector('span');
+  let t = 0, said = false;
+  const say = (text, face = 'wink', ms = 2400) => {
+    said = true;
+    im.src = faceSrc(face);
+    sp.textContent = text;
+    sp.hidden = false;
+    b.classList.remove('is-pop');
+    void b.offsetWidth;
+    b.classList.add('is-pop');
+    clearTimeout(t);
+    t = setTimeout(() => {
+      sp.hidden = true;
+      im.src = faceSrc('wink');
+    }, ms);
+  };
+  setTimeout(() => !said && b.isConnected && say(rnd(['Ich helf dir ein bisschen 😏', 'Psst … ich schummel für dich 🤫', `Team ${HN}! 💛`]), 'smug', 2600), 600);
+  return { say };
+}
 
 // ---------------------------------------------------------------- 🎬 Sein großer Auftritt
 // Kora hat gebeichtet → Schrumpfstrahler-Blitz → er fällt in den Bildschirm → „Hallo Hanna!“

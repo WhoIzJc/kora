@@ -7,6 +7,7 @@ import { dayKey, loadState, saveState } from './store.js';
 import { mountGarf } from './garf-pet.js';
 import { STORY, STORY_REWARD } from './space-story.js';
 import { esc } from './util.js';
+import { mjGameHelp, mjGameBuddy, faceSrc } from './minijesse.js';
 import { freeShip, spaceDev, LEVELS, SPACE, spaceAllowed, shipDone, shipStart, shipBuild, shipCard, shipSvg, SHIP_STEPS, runSpace, shipSetStep, shipDevPanel } from './space.js';
 
 export const GAME_POINTS = 3;
@@ -22,6 +23,7 @@ export const GAMES = [
     text: 'Schieb mich mit dem Finger hin und her und fang so viele Beeren wie möglich!',
     legend: ['🍓 1', '🫐 2', '🍄 5', '🐝 = ❤️ weg'],
     unit: 'Punkte',
+    help: 'Es gibt weniger Bienen, ich verscheuch dir zwei davon und werf dir ab und zu ein 💛 (+5) zu.',
     run: runBerries,
   },
   {
@@ -33,6 +35,7 @@ export const GAMES = [
     legend: ['🍓', '🌿', '🐾', '🌸', '🥕', '🏝️', '🍄', '☀️'],
     unit: 'Züge',
     lowBetter: true,
+    help: 'Am Anfang darfst du kurz alle Karten sehen. Und liegst du zweimal daneben, zeig ich dir, wo das Gegenstück liegt.',
     run: runMemory,
   },
   {
@@ -43,6 +46,7 @@ export const GAMES = [
     text: 'Ich renne über Rottnest! Tipp irgendwo hin, damit ich über Steine und Kakteen springe.',
     legend: ['Tippen = springen', '🌵🪨 = aua', 'wird immer schneller'],
     unit: 'Sprünge',
+    help: 'Ich fang dich zweimal auf, wenn du irgendwo dagegen rennst – und ich bremse das Rennen ein bisschen.',
     run: runHopper,
   },
   {
@@ -53,6 +57,7 @@ export const GAMES = [
     text: 'Hilfe, Möwen! Die wollen meine Snacks 😱 Tipp sie weg – aber nicht meinen Freund Pip!',
     legend: ['🐦 +1', '🦅 +3', 'Pip antippen = −3'],
     unit: 'Möwen',
+    help: 'Pip kommt seltener, die Möwen bleiben länger sitzen, und erwischst du Pip doch, halt ich ihn fest (nur −1).',
     run: runGulls,
   },
 ];
@@ -181,6 +186,7 @@ function space(msg) {
       <h2>🚀 Kora im All</h2>
       <p>Hol Koras Erdbeeren zurück! Zieh mit dem Finger irgendwo – das Schiff fliegt mit, ich schieße von selbst. Nur der kleine Punkt in der Mitte ist verwundbar.</p>
       <div class="game-legend"><span>⭐ mehr Kanonen</span><span>🛡️ Schild</span><span>❤️ Leben</span></div>
+      ${mjHelpNote(st, SPACE_HELP)}
       <div class="space-modes">
         ${['l1', 'l2', 'l3'].map((id, i) => {
           const done = !!story[id];
@@ -441,6 +447,13 @@ function devStep(t) {
   el.querySelector('.ship-dev')?.setAttribute('open', '');
 }
 
+// 🧑 „Mini-Jesse schummelt für dich“
+const SPACE_HELP = 'Du hast ein Extra-Leben, startest mit Schild, und alle 20 Sekunden ohne Schild bau ich dir einen neuen.';
+function mjHelpNote(state, text) {
+  if (!text || !mjGameHelp(state)) return '';
+  return `<p class="game-mj-note"><img src="${faceSrc('smug')}" alt="" /><span><strong>Mini-Jesse schummelt für dich 😏</strong>${esc(text)}</span></p>`;
+}
+
 function intro(state, g) {
   const done = playedToday(state, g.id);
   el.innerHTML = `
@@ -450,6 +463,7 @@ function intro(state, g) {
       <h2>${g.icon} ${g.name}</h2>
       <p>${g.text}</p>
       <div class="game-legend">${g.legend.map((l) => `<span>${l}</span>`).join('')}</div>
+      ${mjHelpNote(state, g.help)}
       <p class="game-note">${done ? `Punkte hast du heute schon – jetzt geht's um den Rekord (${bestLabel(state, g)}).` : `Für die erste Runde heute gibt's +${GAME_POINTS} P.`}</p>
       <button class="set-btn game-go" data-g="start">Los geht's!</button>
       <button class="game-back" data-g="menu">← Anderes Spiel</button>
@@ -464,7 +478,9 @@ function start(state, g) {
   const hud = field.querySelector('.game-hud');
   let ended = false;
   addQuit(field, () => (g.id === SPACE.id ? space() : menu(loadState())));
+  const mj = g.id !== SPACE.id && mjGameHelp(loadState()) ? mjGameBuddy(field) : null;
   stop = g.run(field, {
+    mj,
     hud: (html) => (hud.innerHTML = html),
     end: (score, extra = {}) => {
       if (ended) return;
@@ -499,7 +515,7 @@ function finish(state, g, score, { fail, line } = {}) {
 }
 
 // ================= Spiel 1: Beerenjagd =================
-function runBerries(field, { hud, end }) {
+function runBerries(field, { hud, end, mj }) {
   const ROUND_MS = 30000;
   const LIVES = 3;
   const DROPS = [
@@ -508,6 +524,11 @@ function runBerries(field, { hud, end }) {
     { e: '🍄', pts: 5, w: 5 }, // für Uli
     { e: '🐝', pts: 0, w: 13, bad: true },
   ];
+  // 🧑 Jesse: halb so viele Bienen + ab und zu ein Herz von ihm (+5)
+  if (mj) {
+    DROPS[3].w = 6;
+    DROPS.push({ e: '💛', pts: 5, w: 4, gift: true });
+  }
   const WSUM = DROPS.reduce((a, d) => a + d.w, 0);
   const pickDrop = () => {
     let r = Math.random() * WSUM;
@@ -523,6 +544,7 @@ function runBerries(field, { hud, end }) {
   let target = x;
   let score = 0;
   let lives = LIVES;
+  let shields = mj ? 2 : 0; // 🧑 so viele Bienen verscheucht er
   let drops = [];
   let lastSpawn = 0;
   let moodUntil = 0;
@@ -566,16 +588,21 @@ function runBerries(field, { hud, end }) {
     for (const o of drops) {
       o.y += o.v * dt;
       o.node.style.transform = `translate(${o.x - 16}px, ${o.y}px)`;
-      if (!o.done && o.y > catchY - 30 && o.y < catchY + 10 && Math.abs(o.x - x) < KW / 2 + 6) {
+      if (!o.done && o.y > catchY - 30 && o.y < catchY + 10 && Math.abs(o.x - x) < KW / 2 + (mj ? 20 : 6)) {
         o.done = true;
         o.node.remove();
-        if (o.d.bad) {
+        if (o.d.bad && shields > 0) {
+          shields--;
+          pop(field, 'verscheucht! 🧑', x, catchY - 40);
+          mj.say(shields ? 'Weg da, Biene! 😤 Die hab ich erledigt.' : 'Die letzte hab ich noch verscheucht – ab jetzt pass auf! 😅', 'grr');
+        } else if (o.d.bad) {
           lives--;
           mood('surprised', 600);
           pop(field, 'autsch!', x, catchY - 40, true);
           navigator.vibrate?.(80);
         } else {
           score += o.d.pts;
+          if (o.d.gift) mj.say('Von mir für dich! 💛 +5', 'love', 1800);
           mood(o.d.pts >= 5 ? 'starry' : 'cheer');
           pop(field, `+${o.d.pts}`, x, catchY - 40);
         }
@@ -610,7 +637,7 @@ function pop(field, text, px, py, bad) {
 }
 
 // ================= Spiel 2: Memory =================
-function runMemory(field, { hud, end }) {
+function runMemory(field, { hud, end, mj }) {
   const faces = ['🍓', '🌿', '🐾', '🌸', '🥕', '🏝️', '🍄', '☀️'];
   const deck = [...faces, ...faces]
     .map((f) => ({ f, r: Math.random() }))
@@ -629,6 +656,18 @@ function runMemory(field, { hud, end }) {
   grid.className = 'mem-grid';
   grid.innerHTML = deck.map((f, i) => `<button class="mem-card" data-i="${i}"><span class="mem-back">🐾</span><span class="mem-front">${f}</span></button>`).join('');
   field.appendChild(grid);
+  // 🧑 Jesse: am Anfang kurz alle Karten zeigen
+  let misses = 0;
+  if (mj) {
+    lock = true;
+    const cards = grid.querySelectorAll('.mem-card');
+    cards.forEach((c) => c.classList.add('is-open'));
+    mj.say('Psst … kurz gucken! 👀 Sag’s keinem.', 'smug', 2000);
+    setTimeout(() => {
+      cards.forEach((c) => c.classList.remove('is-open'));
+      lock = false;
+    }, 1600);
+  }
   grid.addEventListener('click', (e) => {
     const c = e.target.closest('.mem-card');
     if (!c || lock || c.classList.contains('is-open') || c.classList.contains('is-done')) return;
@@ -642,6 +681,7 @@ function runMemory(field, { hud, end }) {
       a.classList.add('is-done');
       b.classList.add('is-done');
       found++;
+      misses = 0;
       show();
       if (found === faces.length) {
         setTimeout(
@@ -653,6 +693,17 @@ function runMemory(field, { hud, end }) {
         );
       }
     } else {
+      // 🧑 zweimal daneben → Jesse zeigt, wo das Gegenstück zur ersten Karte liegt
+      if (mj && ++misses >= 2) {
+        misses = 0;
+        const j = deck.findIndex((f, i) => f === deck[a.dataset.i] && i !== Number(a.dataset.i));
+        const hint = grid.children[j];
+        mj.say(`Das ${deck[a.dataset.i]} liegt da drüben! 👉`, 'idea', 2000);
+        setTimeout(() => {
+          hint?.classList.add('is-hint');
+          setTimeout(() => hint?.classList.remove('is-hint'), 1300);
+        }, 750);
+      }
       lock = true;
       show();
       setTimeout(() => {
@@ -666,7 +717,7 @@ function runMemory(field, { hud, end }) {
 }
 
 // ================= Spiel 3: Hüpfrennen =================
-function runHopper(field, { hud, end }) {
+function runHopper(field, { hud, end, mj }) {
   field.insertAdjacentHTML(
     'beforeend',
     `<div class="hop-ground"></div><img class="hop-kora" src="${img('jump')}" alt="" draggable="false" />`
@@ -682,9 +733,10 @@ function runHopper(field, { hud, end }) {
   let nextSpawn = 0;
   let raf = 0;
   let over = false;
+  let saves = mj ? 2 : 0; // 🧑 so oft fängt Jesse sie auf
   const t0 = performance.now();
   let last = t0;
-  const show = () => hud(`<span>🦘 ${jumps}</span><span></span><span>🏝️ Rottnest</span>`);
+  const show = () => hud(`<span>🦘 ${jumps}</span><span>${'💛'.repeat(saves)}</span><span>🏝️ Rottnest</span>`);
   show();
   const jump = (e) => {
     e.preventDefault();
@@ -699,7 +751,7 @@ function runHopper(field, { hud, end }) {
     const dt = Math.min(40, now - last) / 1000;
     last = now;
     const sec = (now - t0) / 1000;
-    const speed = 260 + Math.min(340, sec * 14);
+    const speed = mj ? 240 + Math.min(250, sec * 10) : 260 + Math.min(340, sec * 14); // 🧑 Jesse bremst ein bisschen
     vy -= 2000 * dt;
     y = Math.max(0, y + vy * dt);
     if (y === 0) vy = 0;
@@ -719,6 +771,18 @@ function runHopper(field, { hud, end }) {
       // Treffer? (etwas großzügig)
       if (!o.hit && o.x < KX + KS - 22 && o.x + o.w > KX + 22 && y < o.h - 6) {
         o.hit = true;
+        if (saves > 0) {
+          // 🧑 Jesse räumt das Hindernis weg und gibt ihr Schwung
+          saves--;
+          o.passed = true;
+          o.x = -999;
+          o.node.remove();
+          vy = 620;
+          pop(field, 'Jesse fängt dich! 💛', KX + 40, field.clientHeight - 190);
+          mj.say(saves ? 'Hab dich! 🫶 Einmal geht noch.' : 'Puh! Das war mein letzter Rettungs-Hechtsprung 😅', 'proud');
+          show();
+          continue;
+        }
         over = true;
         kora.src = img('surprised');
         navigator.vibrate?.(120);
@@ -748,7 +812,7 @@ function runHopper(field, { hud, end }) {
 }
 
 // ================= Spiel 4: Möwen-Alarm =================
-function runGulls(field, { hud, end }) {
+function runGulls(field, { hud, end, mj }) {
   const ROUND_MS = 30000;
   const grid = document.createElement('div');
   grid.className = 'gull-grid';
@@ -770,11 +834,11 @@ function runGulls(field, { hud, end }) {
     if (free.length) {
       const h = free[Math.floor(Math.random() * free.length)];
       const r = Math.random();
-      const what = r < 0.16 ? 'pip' : r < 0.28 ? 'big' : 'gull';
+      const what = r < (mj ? 0.07 : 0.16) ? 'pip' : r < (mj ? 0.22 : 0.28) ? 'big' : 'gull'; // 🧑 weniger Pips
       h.dataset.what = what;
       h.innerHTML = what === 'pip' ? `<img src="${img('love')}" alt="Pip" />` : `<span>${what === 'big' ? '🦅' : '🐦'}</span>`;
       h.classList.add('is-up');
-      const stay = 1100 - 550 * t;
+      const stay = (1100 - 550 * t) * (mj ? 1.35 : 1); // 🧑 Jesse hält sie ein bisschen fest
       setTimeout(() => {
         if (h.dataset.what === what) clear(h);
       }, stay);
@@ -796,12 +860,15 @@ function runGulls(field, { hud, end }) {
     const px = r.left - f.left + r.width / 2;
     const py = r.top - f.top;
     if (what === 'pip') {
-      score = Math.max(0, score - 3);
-      pop(field, 'Hey! Das ist Pip! −3', px, py, true);
+      const pen = mj ? 1 : 3;
+      score = Math.max(0, score - pen);
+      pop(field, `Hey! Das ist Pip! −${pen}`, px, py, true);
+      mj?.say('Ich halt Pip fest – nur −1! 😅', 'nervous', 1800);
       navigator.vibrate?.(80);
     } else {
       const pts = what === 'big' ? 3 : 1;
       score += pts;
+      if (mj && what === 'big' && Math.random() < 0.4) mj.say(['Den großen hast du! 🦅💪', 'Stark, Hanna! 📣', 'Ja! Weg mit dem! 😤'][Math.floor(Math.random() * 3)], 'shout', 1500);
       pop(field, `+${pts}`, px, py);
     }
     h.classList.add('is-hit');

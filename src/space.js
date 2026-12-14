@@ -8,6 +8,7 @@
 import { allTimePoints, loadState } from './store.js';
 import { categories } from './categories.js';
 import { esc } from './util.js';
+import { mjGameHelp, mjGameBuddy } from './minijesse.js';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -211,6 +212,8 @@ export function runSpace(field, { hud, end }, mode = 'endless', opts = {}) {
   cv.className = 'space-cv';
   field.appendChild(cv);
   const ctx = cv.getContext('2d');
+  const mj = mjGameHelp(loadState()) ? mjGameBuddy(field) : null; // 🧑 Jesse hilft mit
+  let mjShieldT = 0;
   const shipIm = shipImage();
   const koraIm = new Image();
   koraIm.src = `${BASE}kora/stand.webp`;
@@ -232,8 +235,8 @@ export function runSpace(field, { hud, end }, mode = 'endless', opts = {}) {
   window.addEventListener('resize', resize);
 
   const rnd = (a, b) => a + Math.random() * (b - a);
-  const LIVES = story ? 4 : 3;
-  const P = { x: W / 2, y: H - 120, r: 4, lives: LIVES, stars: 0, inv: 2, gun: opts.atBoss ? 3 : story ? 2 : 1, shield: 0, cool: 0 };
+  const LIVES = (story ? 4 : 3) + (mj ? 1 : 0); // 🧑 Extra-Leben von Jesse
+  const P = { x: W / 2, y: H - 120, r: 4, lives: LIVES, stars: 0, inv: 2, gun: opts.atBoss ? 3 : story ? 2 : 1, shield: mj ? 1 : 0, cool: 0 };
   const SW = 56, SH = 65; // Schiffsgröße
   let shots = [], bullets = [], foes = [], items = [], parts = [], pops = [];
   const stars = Array.from({ length: 80 }, () => ({ x: Math.random() * W, y: Math.random() * H, z: rnd(0.2, 1) }));
@@ -441,6 +444,7 @@ export function runSpace(field, { hud, end }, mode = 'endless', opts = {}) {
       return;
     }
     P.lives--;
+    if (mj && P.lives > 0) mj.say(['Aua! Weiter, du schaffst das! 💪', 'Nicht aufgeben! Ich bin da. 💛'][Math.floor(Math.random() * 2)], 'teary', 1800);
     P.inv = 2;
     P.gun = Math.max(1, P.gun - 1);
     P.stars = 0;
@@ -475,6 +479,13 @@ export function runSpace(field, { hud, end }, mode = 'endless', opts = {}) {
   function update(dt) {
     t += dt;
     score += dt * 10; // überleben zählt auch
+    // 🧑 Jesse baut alle 20 s ohne Schild einen neuen
+    if (mj && !P.shield && (mjShieldT += dt) > 20) {
+      mjShieldT = 0;
+      P.shield = 1;
+      pop('🛡️ von Jesse!', P.x, P.y - 40, '#4cc9f0');
+      mj.say('Neuer Schild – von mir! 🛡️💛', 'proud');
+    }
     P.inv = Math.max(0, P.inv - dt);
     const d = diff();
     // Schießen (automatisch)
