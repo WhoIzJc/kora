@@ -58,6 +58,20 @@ export const STORY = {
       { img: 'garf:fly', who: 'Garfungle', shake: true, text: 'Neeeeiiin! Ich komme wieder … nach meinem Schläfchen! 😾💫' },
       { img: 'kora:love', who: 'Kora', text: 'Meine Erdbeeren sind wieder da! Danke, {name} – ohne dich hätte ich das nie geschafft! 💛🍓', btn: 'Ende 🍓' },
     ],
+    // 🐱 Nur für Uli: Garfungle ist eigentlich sein Kuscheltier
+    winUli: [
+      { img: 'garf:dizzy', who: 'Garfungle', text: 'Uff … Sterne … so viele Sterne …' },
+      { img: 'garf:stand', who: 'Garfungle', text: 'Moment mal. Wie kann ein Quokka wie du überhaupt so stark sein? Jemand muss dir doch geholfen haben …' },
+      { img: 'kora:love', who: 'Kora', text: 'Hat auch jemand! Mein Pilot. Schau ruhig ins Cockpit. 😤' },
+      { img: 'pet:sit-look', who: 'Garfungle', text: 'Diese Haare … dieser Blick … das kann nicht sein … ULI?!' },
+      { img: 'pet:sit-bored', who: 'Garfungle', text: 'Uli … ich hätte nicht gedacht, dass ich dich jemals wiedersehe. Seit du weg bist, war es so leer hier oben …' },
+      { img: 'garf:lazy', who: 'Garfungle', text: 'Es tut mir leid. Wirklich. Mir war langweilig, ich war allein, und die Erdbeeren haben so gut gerochen … das war nicht okay, Kora.' },
+      { img: 'kora:surprised', who: 'Kora', text: 'Moment … ihr KENNT euch?!' },
+      { img: 'pet:sit-happy', who: 'Garfungle', text: 'Ich mach’s wieder gut, Kora. Ich pflanze dir ganz, ganz viele Erdbeeren. Versprochen! Aber nur … wenn ich bei Uli bleiben darf.' },
+      { img: 'kora:question', who: 'Kora', text: 'Hmm … ganz viele? Und du gießt sie auch jeden Tag?' },
+      { img: 'pet:sleep-happy', who: 'Garfungle', text: 'Jeden Tag. Zwischen meinen Nickerchen. Ehrenwort. Prrr …' },
+      { img: 'kora:love', who: 'Kora', text: 'Na gut, Frieden! Uli, du hast jetzt einen neuen alten Mitbewohner. Streichel ihn mal! 💛🍓', btn: 'Willkommen, Garfungle 🐱' },
+    ],
     fail: 'Garfungle ist zu stark … aber wir geben nicht auf! Nochmal? 😤',
   },
 };

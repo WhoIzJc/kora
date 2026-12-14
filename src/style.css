@@ -4896,3 +4896,28 @@ body.dlg-open .toast { z-index: 70; top: calc(env(safe-area-inset-top) + 10px); 
 .story-overlay { position: absolute; inset: 0; z-index: 5; background: rgba(5, 6, 15, 0.82); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
 .story-overlay .game-screen { background: none; }
 .game-hud small { font-size: 12px; }
+
+/* ---------- 🐱 Garfungle als Haustier ---------- */
+.garf-pet { position: relative; width: 104px; height: 76px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.garf-pet img { position: absolute; left: 50%; bottom: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom center; transform: translateX(-50%); opacity: 0; pointer-events: none; transition: opacity 0.25s; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)); }
+.garf-pet img.is-on { opacity: 1; }
+.garf-pet.is-sit img { height: 118%; }
+.garf-pet.is-sleep img.is-on { animation: garf-breathe 3.2s ease-in-out infinite; transform-origin: bottom center; }
+.garf-pet.is-happy img.is-on { animation: garf-purr 0.12s linear infinite; }
+@keyframes garf-breathe { 0%, 100% { transform: translateX(-50%) scale(1, 1); } 50% { transform: translateX(-50%) scale(1.015, 1.035); } }
+@keyframes garf-purr { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(calc(-50% + 0.6px)) translateY(-0.6px); } }
+.garf-zzz { position: absolute; right: 4px; top: -6px; display: none; font-weight: 800; color: #b9c3ff; pointer-events: none; }
+.garf-pet.is-sleep:not(.is-happy) .garf-zzz { display: block; }
+.garf-zzz i { position: absolute; font-style: normal; opacity: 0; animation: garf-z 3.6s ease-in infinite; }
+.garf-zzz i:nth-child(1) { font-size: 10px; }
+.garf-zzz i:nth-child(2) { font-size: 13px; animation-delay: 1.2s; }
+.garf-zzz i:nth-child(3) { font-size: 16px; animation-delay: 2.4s; }
+@keyframes garf-z { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: 0.9; } 100% { opacity: 0; transform: translate(14px, -26px); } }
+.garf-heart { position: absolute; bottom: 60%; font-size: 13px; font-weight: 800; color: #ffb347; pointer-events: none; animation: garf-heart 1.4s ease-out forwards; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
+@keyframes garf-heart { from { opacity: 1; transform: translateY(0) scale(0.8); } to { opacity: 0; transform: translateY(-38px) scale(1.15); } }
+.garf-bubble { position: absolute; right: 0; bottom: calc(100% + 12px); width: max-content; max-width: 220px; padding: 8px 11px; border-radius: 14px 14px 4px 14px; background: #fff8ec; color: #3a2a1a; font-size: 13px; line-height: 1.35; font-weight: 600; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3); pointer-events: none; animation: garf-pop 0.2s ease-out; }
+@keyframes garf-pop { from { transform: scale(0.7); opacity: 0; } }
+.garf-home { position: fixed; z-index: 41; }
+body.dlg-open .garf-home { visibility: hidden; }
+.garf-profile-slot { position: relative; height: 30px; margin-top: -8px; }
+.garf-in-profile { position: absolute; right: 4px; bottom: -11px; z-index: 2; width: 108px; height: 72px; }

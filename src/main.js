@@ -1,5 +1,6 @@
 import { categories, activeCategories } from './categories.js';
 import { checkAchievements, achievementToast, setTitle } from './achievements.js';
+import { mountGarf, hydrateProfileGarf } from './garf-pet.js';
 import { tabBar, questsView, profileView, TABS, setInstallEvent, runInstall } from './views.js';
 import { journalTab, cal, shiftMonth } from './journal.js';
 import { savePhoto, loadPhoto, deletePhoto, shrinkImage, hydratePhotos, forgetPhotoUrl } from './photos.js';
@@ -127,12 +128,14 @@ function render() {
   if (!gatePassed()) {
     app.innerHTML = gateView();
     nav.innerHTML = '';
+    mountGarf(null);
     document.body.classList.add('is-onboarding');
     return;
   }
   if (!state.name || editingProfile) {
     app.innerHTML = onboardingView();
     nav.innerHTML = '';
+    mountGarf(null);
     document.body.classList.add('is-onboarding');
     return;
   }
@@ -165,10 +168,12 @@ function render() {
   }
   if (isImitating()) app.insertAdjacentHTML('afterbegin', debugBanner(state));
   nav.innerHTML = tabBar(tab, state);
+  mountGarf(state, { off: isImitating() }); // 🐱 Ulis Garfungle liegt auf der Leiste
   revealing = false;
   hydratePhotos(app);
   hydrateCapsules(app, render);
   hydrateFriends(app, render);
+  hydrateProfileGarf(document);
   hydrateAdmin(app, render);
   // Eigenen Stand fürs Scoreboard hochladen (nur wenn sich was geändert hat; beim Imitieren nie)
   if (!isImitating()) {

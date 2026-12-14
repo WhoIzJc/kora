@@ -194,6 +194,7 @@ export function summary(state) {
     capsules: Object.keys(state.capsules || {}).length,
     badge: badgeOf(state),
     title: titleOf(state),
+    garf: state.garfPet ? true : undefined, // 🐱 (wird nur in Ulis Profil gezeigt)
     favs: favsOf(state),
     stats: Object.fromEntries(categories.map((c) => [c.id, statValue(allTimePoints(state)[c.id] || 0, c.statMax)])),
     rank: rankInfo(Object.values(recentPoints(state, RANK_DAYS)).reduce((a, b) => a + b, 0)).rank.id,

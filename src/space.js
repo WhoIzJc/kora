@@ -86,6 +86,8 @@ export function shipDevPanel(state) {
       <small>Erfüllen setzt auch alle Teile davor auf fertig, Zurücksetzen auch alle danach.</small>
       <strong class="ship-dev-h">🚀 Spiel</strong>
       <div class="ship-dev-all"><button data-g="dev-god">${state.spaceGod ? "🛡️ Unverwundbar: AN" : "Unverwundbar: aus"}</button><button data-g="dev-skip">${state.spaceSkip ? "⏩ Etappen ab Boss: AN" : "Etappen ab Boss: aus"}</button></div>
+      <strong class="ship-dev-h">🐱 Garfungle</strong>
+      <div class="ship-dev-all"><button data-g="dev-uli">${state.spaceAsUli ? "🐱 Ulis Ende: AN" : "Ulis Ende: aus"}</button><button data-g="dev-pet">${state.garfPet ? "🛋️ Wohnt bei mir: AN" : "Wohnt bei mir: aus"}</button></div>
       <strong class="ship-dev-h">🍓 Geschichte</strong>
       <div class="ship-dev-all">
         <button data-g="dev-story" data-n="0">Zurück auf Anfang</button>

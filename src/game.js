@@ -4,6 +4,7 @@
 // Balancing: Pro Spiel bringt die erste Runde am Tag +3 P (alle vier = 12 P, wie eine kleine Quest).
 // Danach geht es nur noch um Spaß + Rekorde.
 import { dayKey, loadState, saveState } from './store.js';
+import { mountGarf } from './garf-pet.js';
 import { STORY, STORY_REWARD } from './space-story.js';
 import { esc } from './util.js';
 import { LEVELS, SPACE, spaceAllowed, shipDone, shipStart, shipBuild, shipCard, shipSvg, SHIP_STEPS, runSpace, shipSetStep, shipDevPanel } from './space.js';
@@ -160,7 +161,7 @@ function space(msg) {
       saveState(s2);
       space(m);
     };
-    return bind({ 'ship-build': build, 'dev-step': devStep, 'dev-story': devStory, 'dev-god': devGod, 'dev-skip': devSkip, menu: () => menu(st) });
+    return bind({ 'ship-build': build, 'dev-step': devStep, 'dev-story': devStory, 'dev-god': devGod, 'dev-skip': devSkip, 'dev-uli': devUli, 'dev-pet': devPet, menu: () => menu(st) });
   }
   const story = storyOf(st);
   if (!story.intro) {
@@ -201,6 +202,8 @@ function space(msg) {
     'dev-step': devStep,
     'dev-story': devStory,
     'dev-god': devGod,
+    'dev-uli': devUli,
+    'dev-pet': devPet,
     'dev-skip': devSkip,
     menu: () => menu(st),
   });
@@ -225,13 +228,14 @@ function playerName() {
 function storyHtml(pages, i, closable) {
   const pg = pages[i];
   const [who, pic] = pg.img.split(':');
-  const src = who === 'kora' ? img(pic) : `${import.meta.env.BASE_URL}space/garfungle-${pic}.webp`;
+  const src = who === 'kora' ? img(pic) : who === 'pet' ? `${import.meta.env.BASE_URL}space/garf-pet-${pic}.webp` : `${import.meta.env.BASE_URL}space/garfungle-${pic}.webp`;
+  const garf = who !== 'kora';
   return `
     <div class="game-screen is-space-bg story">
       ${closable ? '<button class="game-x" data-g="close" aria-label="Schließen">×</button>' : ''}
-      <img class="story-img${who === 'garf' ? ' is-garf' : ''}${pg.dark ? ' is-dark' : ''}${pg.shake ? ' is-shake' : ''}" src="${src}" alt="" />
+      <img class="story-img${garf ? ' is-garf' : ''}${pg.dark ? ' is-dark' : ''}${pg.shake ? ' is-shake' : ''}" src="${src}" alt="" />
       <div class="story-box">
-        <strong class="story-who${who === 'garf' ? ' is-garf' : ''}">${esc(pg.who)}</strong>
+        <strong class="story-who${garf ? ' is-garf' : ''}">${esc(pg.who)}</strong>
         <p>${esc(pg.text.replace(/\{name\}/g, playerName()))}</p>
       </div>
       <button class="set-btn game-go" data-g="next">${pg.btn || 'Weiter ›'}</button>
@@ -310,6 +314,18 @@ function levelEnd(id, score, { win, reachedBoss }) {
     s.tokens = (s.tokens || 0) + STORY_REWARD[id];
     saveState(s);
   }
+  // 🐱 Uli bekommt sein eigenes Ende – und Garfungle zieht bei ihm ein
+  const uliEnd = id === 'l3' && (String(s.name || '').trim().toLowerCase() === 'uli' || s.spaceAsUli);
+  if (uliEnd) {
+    return storyScreen(STORY.l3.winUli, () => {
+      const s2 = loadState();
+      const fresh = !s2.garfPet;
+      s2.garfPet = true;
+      saveState(s2);
+      mountGarf(s2);
+      space(`${first ? `<strong>🍓 ${esc(STORY.l3.nameDone)} geschafft!</strong> +${STORY_REWARD.l3} 🪙 · Titel „Erdbeer-Retter“ 🎖️<br />` : ''}${fresh ? '🐱 <strong>Garfungle wohnt jetzt bei dir!</strong> Er liegt unten auf der Leiste – streichel ihn mal.' : '🐱 Garfungle schnurrt zufrieden.'}`);
+    });
+  }
   storyScreen(STORY[id].win, () =>
     space(first ? `<strong>🍓 ${esc(id === 'l3' ? STORY.l3.nameDone : STORY[id].name)} geschafft!</strong> +${STORY_REWARD[id]} 🪙${id === 'l3' ? ' · Titel „Erdbeer-Retter“ 🎖️' : ''}` : '<strong>Nochmal geschafft!</strong> 💪')
   );
@@ -321,6 +337,23 @@ function devSkip() {
   s2.spaceSkip = !s2.spaceSkip;
   saveState(s2);
   space(s2.spaceSkip ? '🛠️ Etappen starten jetzt direkt beim Boss' : '🛠️ Etappen wieder normal');
+  el.querySelector('.ship-dev')?.setAttribute('open', '');
+}
+
+// 🛠️ Test: Ulis Ende spielen / Garfungle bei mir wohnen lassen
+function devUli() {
+  const s2 = loadState();
+  s2.spaceAsUli = !s2.spaceAsUli;
+  saveState(s2);
+  space(s2.spaceAsUli ? '🛠️ Etappe 3 endet jetzt mit Ulis Ende' : '🛠️ Wieder das normale Ende');
+  el.querySelector('.ship-dev')?.setAttribute('open', '');
+}
+function devPet() {
+  const s2 = loadState();
+  s2.garfPet = !s2.garfPet;
+  saveState(s2);
+  mountGarf(s2);
+  space(s2.garfPet ? '🛠️ Garfungle wohnt jetzt bei dir (unten auf der Leiste)' : '🛠️ Garfungle ist ausgezogen');
   el.querySelector('.ship-dev')?.setAttribute('open', '');
 }
 
