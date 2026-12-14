@@ -4319,6 +4319,7 @@ body.game-open { overflow: hidden; }
 
 /* ---------- Spiele mit Kora: Auswahl ---------- */
 .game-card-icons { margin-left: auto; font-size: 18px; line-height: 1.2; opacity: 0.9; display: grid !important; grid-template-columns: repeat(2, auto); gap: 2px 4px; flex: none; }
+.game-card-icons i { font-style: normal; }
 .game { color: #f2f3f5; }
 .game-hero.is-small { width: 100px; height: 100px; }
 .game-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 420px; margin-top: 8px; }

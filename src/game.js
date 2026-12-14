@@ -70,7 +70,7 @@ export function gameCard(state) {
         <strong>🎮 Spiele mit Kora</strong>
         <small>${open ? `${GAMES.length} Spiele · heute noch ${open}× +${GAME_POINTS} P` : 'Heute alles gespielt – jetzt geht’s um Rekorde 🏆'}</small>
       </span>
-      <span class="game-card-icons" aria-hidden="true">${GAMES.map((g) => g.icon).join('')}</span>
+      <span class="game-card-icons" aria-hidden="true">${GAMES.map((g) => `<i>${g.icon}</i>`).join('')}</span>
     </button>`;
 }
 

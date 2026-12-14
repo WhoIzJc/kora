@@ -1,6 +1,7 @@
 import { categories, activeCategories } from './categories.js';
 import { checkAchievements, achievementToast, setTitle } from './achievements.js';
 import { mountGarf, hydrateProfileGarf } from './garf-pet.js';
+import { applyUi2, afterUi2Render } from './ui2.js';
 import { mountMiniJesse, setMjHooks, mjInterject, mjInterjectHtml, mjDialogHead, mjAction, mjEvent, faceSrc } from './minijesse.js';
 import { openSpace, thanksTime } from './game.js';
 import { tabBar, questsView, profileView, TABS, setInstallEvent, runInstall } from './views.js';
@@ -126,6 +127,7 @@ function render() {
   applyTheme(isImitating() ? null : state);
   applyBackground(isImitating() ? null : state);
   applyPalette(isImitating() ? null : state);
+  applyUi2(state, { imitating: isImitating() }); // 🎨 neues Design (Entwurf, nur Jesse)
   activeTimer = state.timer;
   // Türsteher-Fragen vor allem anderen (nur beim allerersten Mal)
   if (!gatePassed()) {
@@ -173,6 +175,7 @@ function render() {
   }
   if (isImitating()) app.insertAdjacentHTML('afterbegin', debugBanner(state));
   nav.innerHTML = tabBar(tab, state);
+  afterUi2Render(id || 'home');
   mountGarf(state, { off: isImitating() }); // 🐱 Ulis Garfungle liegt auf der Leiste
   revealing = false;
   hydratePhotos(app);
@@ -838,6 +841,15 @@ app.addEventListener('click', (e) => {
   }
   if (btn.dataset.action.startsWith('mj-')) {
     if (!isImitating()) mjAction(btn, { render, openDialog });
+    return;
+  }
+  if (btn.dataset.action === 'ui2-toggle') {
+    if (isImitating()) return;
+    const s = loadState();
+    s.ui2Off = !s.ui2Off;
+    saveState(s);
+    render();
+    showToast(s.ui2Off ? '🎨 Altes Design – zum Vergleichen' : '🎨 Neues Design (Entwurf) – nur du siehst das', { mood: 'wink' });
     return;
   }
   if (btn.dataset.action === 'sim-uli') {

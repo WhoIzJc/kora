@@ -210,7 +210,7 @@ function place() {
   // direkt in der Tab-Leiste verankert (Fensterhöhe ist auf dem iPhone unzuverlässig)
   if (homePet.parentElement !== bar) bar.appendChild(homePet);
   homePet.classList.add('is-onbar');
-  homePet.style.bottom = `calc(100% - 7px + ${toastLift(r.height)}px)`;
+  homePet.style.bottom = `calc(100% - 7px + ${toastLift(bar)}px)`;
   homePet.style.right = '6px';
 }
 window.addEventListener('resize', place);

@@ -310,7 +310,7 @@ function place() {
     el.classList.toggle('is-fixed', !onBar);
     el.style.top = 'auto';
     // Meldung über der Leiste? Dann hüpft er obendrauf statt dahinter
-    const lift = onBar ? toastLift(r.height) : 0;
+    const lift = onBar ? toastLift(bar) : 0;
     el.style.bottom = onBar ? `calc(100% - ${seatPx(curPose())}px + ${lift}px)` : '12px';
     el.style.left = base.slot === 'l' ? '6px' : 'auto';
     el.style.right = base.slot === 'r' ? '6px' : 'auto';

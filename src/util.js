@@ -12,10 +12,11 @@ export function newId() {
 
 // ---------- Begleiter auf der Tab-Leiste (Garfungle, Mini-Jesse) ----------
 // Ist gerade eine Meldung über der Leiste zu sehen? → so viele px höher setzen, dass sie obendrauf sitzen
-export function toastLift(barHeight) {
+export function toastLift(bar) {
   const t = document.querySelector('.toast.is-visible');
-  if (!t || document.body.classList.contains('dlg-open')) return 0;
-  return Math.max(0, Math.round(parseFloat(getComputedStyle(t).bottom) + t.offsetHeight - barHeight));
+  if (!t || !bar || document.body.classList.contains('dlg-open')) return 0;
+  const barTop = (parseFloat(getComputedStyle(bar).bottom) || 0) + bar.offsetHeight;
+  return Math.max(0, Math.round(parseFloat(getComputedStyle(t).bottom) + t.offsetHeight - barTop));
 }
 const toastFns = new Set();
 let toastObs = null;
