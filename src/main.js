@@ -25,7 +25,7 @@ import { koraHome, koraBubble, koraImg, koraReaction, FULL_BODY, isFullBody } fr
 import { DIALOGS } from './dialogs.js';
 import { startTutorial, tutorialOpen } from './tutorial.js';
 import { setRelayTarget } from './relay.js';
-import { findSecret, secretToast, poke, pokeHtml, ringTap, strawberryRain, typedWord } from './secrets.js';
+import { findSecret, secretToast, poke, pokeHtml, ringTap, strawberryRain, typedWord, berries } from './secrets.js';
 import { levelInfo } from './level.js';
 import { esc, newId } from './util.js';
 import { ob, onboardingView, resetOnboarding, ONBOARDING_LAST, EDIT_LAST } from './onboarding.js';
@@ -377,6 +377,12 @@ function secretFound(id) {
   setTimeout(() => showToast(secretToast(s), { mood: 'wink' }), 400);
 }
 
+// Geheimnis 8 am Handy: jede 🍓 in Koras Text ist antippbar (sieht man nicht)
+function berryTap() {
+  strawberryRain();
+  secretFound('strawberry');
+}
+
 // Tutorial (immer auf der Startseite)
 function runTutorial() {
   if (tutorialOpen()) return;
@@ -453,7 +459,7 @@ function openDialog(id) {
       <button class="dlg-x" data-dlg-close aria-label="Schließen">×</button>
       <div class="dlg-kora ${isFullBody(mood) ? 'is-full' : ''}">${koraImg(mood, isFullBody(mood) ? 170 : 130)}</div>
       <span class="kora-name">Kora</span>
-      <p class="dlg-text">${val(node.text)}</p>
+      <p class="dlg-text">${berries(val(node.text))}</p>
       <div class="dlg-options">
         ${dialogOptions.map((o, i) => `<button class="dlg-opt" data-opt="${i}">${o.label}</button>`).join('')}
       </div>
@@ -472,6 +478,7 @@ function closeDialog() {
 
 dialogEl.addEventListener('click', (e) => {
   if (e.target.closest('[data-dlg-close]')) return closeDialog();
+  if (e.target.closest('.berry')) return berryTap();
   // Kora pieksen 👉🦘
   const face = e.target.closest('.dlg-kora');
   if (face) {
@@ -690,6 +697,7 @@ app.addEventListener('click', (e) => {
     onboardingClick(obBtn);
     return;
   }
+  if (e.target.closest('.berry')) return berryTap();
   const ring = e.target.closest('.ring');
   if (ring) {
     ring.classList.remove('is-boop');

@@ -7,7 +7,7 @@
 //   bday       – an Koras Geburtstag (17. Mai) gratulieren
 //   potato     – die seltene Kartoffel-Frage im Menü (ca. jedes 12. Mal)
 //   night      – zwischen 2 und 5 Uhr fragen, wie’s Kora geht
-//   strawberry – am PC einfach „erdbeere“ tippen (oder Kora im Menü fragen, ob sie Erdbeeren regnen lassen kann – an Erdbeer-Tagen)
+//   strawberry – am PC „erdbeere“ tippen · am Handy eine 🍓 antippen, wenn Kora eine sagt · am 27.2. über Koras Knopf
 import { koraImg } from './kora.js';
 
 export const SECRETS = ['poke', 'spin', 'groan', 'wish', 'bday', 'potato', 'night', 'strawberry'];
@@ -94,3 +94,6 @@ export function typedWord(key) {
   }
   return null;
 }
+
+// Jede 🍓 in Koras Text heimlich antippbar machen
+export const berries = (html) => String(html).replace(/🍓/g, '<span class="berry">🍓</span>');

@@ -191,7 +191,7 @@ export function koraBubble({ mood, text, button, dialog }, mini = false) {
       <button class="kora-avatar" data-dialog="${open}" aria-label="Mit Kora reden">${koraImg(mood, mini ? 52 : 84)}</button>
       <div class="kora-bubble">
         ${mini ? '' : '<span class="kora-name">Kora</span>'}
-        <p>${text}</p>
+        <p>${String(text).replace(/🍓/g, '<span class="berry">🍓</span>')}</p>
         ${
           mini
             ? ''
