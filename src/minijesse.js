@@ -16,12 +16,22 @@ const HN = 'Hanna'; // er redet immer mit Hanna – auch in Jesses Simulation
 export const MJ_LIVE = true;
 const lower = (s) => String(s?.name || '').trim().toLowerCase();
 export const mjSimAllowed = (s) => lower(s) === 'jesse';
-const mjEligible = (s) => !!s && ((MJ_LIVE && lower(s) === 'hanna') || (mjSimAllowed(s) && !!s.simHanna));
-// erst nach der Vorstellung (Kora beichtet, er kommt in den Bildschirm) wohnt er wirklich hier
-export const mjActive = (s) => mjEligible(s) && !!s.mjMet;
-let revealTried = false; // pro App-Start nur einmal von selbst (falls sie zwischendurch wegklickt)
-export const mjRevealDue = (s) => mjEligible(s) && !s.mjMet && !revealTried;
-export const mjRevealClaim = () => (revealTried = true);
+const isHanna = (s) => MJ_LIVE && lower(s) === 'hanna';
+const isSim = (s) => mjSimAllowed(s) && !!s.simHanna;
+// Hanna: erst nach der Vorstellung (Kora beichtet, er kommt in den Bildschirm) wohnt er wirklich hier.
+// Simulation: immer da – außer während „🎬 Vorstellung nochmal“ läuft.
+export const mjActive = (s) => !!s && ((isHanna(s) && !!s.mjMet) || (isSim(s) && !s.mjSimReveal));
+let revealAt = 0; // weggeklickt? → frühestens nach 2 Minuten wieder von selbst
+export const mjRevealDue = (s) => !!s && ((isHanna(s) && !s.mjMet) || (isSim(s) && !!s.mjSimReveal)) && Date.now() - revealAt > 120000;
+export function mjRevealClaim() {
+  revealAt = Date.now();
+  // Simulation: Merker gleich löschen – klickt man die Vorstellung weg, ist er danach einfach wieder da
+  const st = loadState();
+  if (isSim(st) && st.mjSimReveal) {
+    st.mjSimReveal = undefined;
+    saveState(st);
+  }
+}
 
 const rnd = (a) => a[Math.floor(Math.random() * a.length)];
 const clock = () => new Date().toTimeString().slice(0, 5);
@@ -862,7 +872,7 @@ export const MJ_DIALOGS = {
   mjReveal4: {
     mood: 'sad',
     text: 'Meinen Schrumpfstrahler. Damit macht man Sachen gaaanz klein. Und ich glaube … ich glaube, er hat ihn an sich selbst ausprobiert. … Moment. Hörst du das auch? 👂',
-    options: [{ label: '… was ist das?! 👀', set: (s) => { s.mjMet = true; }, action: 'mjArrive' }],
+    options: [{ label: '… was ist das?! 👀', set: (s) => { s.mjMet = true; s.mjSimReveal = undefined; }, action: 'mjArrive' }],
   },
   // … und dann ist er da
   mjHi1: {
@@ -1077,6 +1087,7 @@ export function mjAction(btn, { render, openDialog }) {
   const s = loadState();
   if (a === 'mj-sim') {
     s.simHanna = !s.simHanna;
+    s.mjSimReveal = undefined; // an/aus → er ist sofort da
     s.mjSimOpen = s.simHanna;
     saveState(s);
     base = null;
@@ -1134,9 +1145,10 @@ export function mjAction(btn, { render, openDialog }) {
     return true;
   }
   if (a === 'mj-replay') {
-    s.mjMet = undefined;
+    if (isSim(s)) s.mjSimReveal = true;
+    else s.mjMet = undefined;
     saveState(s);
-    revealTried = false;
+    revealAt = 0;
     base = null;
     temp = null;
     if (location.hash.replace('#/', '')) location.hash = '#/';
