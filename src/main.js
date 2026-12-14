@@ -54,6 +54,9 @@ import { countdownSection, countdownAction, countdownSubmit } from './countdowns
 import { applyTheme, themeAction } from './themes.js';
 import { applyBackground, bgAction, xmasGiftCard, xmasGiftReady, openXmasGift, XMAS_GIFT } from './events.js';
 import { openBreathe, breathedToday, BREATHE_POINTS, BREATHE_TASK } from './breathe.js';
+import { statsView } from './stats.js';
+import { recapCard, openRecap, weekRange, yearRange, ensureYearBase, YEAR_BADGES } from './recap.js';
+import { grantKoraBadge } from './shop.js';
 
 const START_GIFT = 200; // Tokens zum Start – zwei Kapseln
 let revealing = false; // Aufdeck-Animation nur einmal abspielen
@@ -72,6 +75,7 @@ function homeView(state) {
     ${koraBubble(koraHome(state))}
     ${koraNotesCard(state)}
     ${xmasGiftCard(state)}
+    ${recapCard(state)}
     ${rescueCard(state)}
     ${homeInbox(state)}
     ${offerCard(state, { revealing })}
@@ -149,6 +153,7 @@ function render() {
   }
   document.body.classList.remove('is-onboarding');
   if (ensureOffers(state)) saveState(state); // neuer Tag → neue Angebote
+  if (!isImitating() && ensureYearBase(state)) saveState(state); // 📽️ Quests pro Jahr zählen (Jahresrückblick)
   // 🏆 Neue Erfolge freischalten (beim Imitieren nie)
   if (!isImitating()) {
     const fresh = checkAchievements(state);
@@ -159,7 +164,7 @@ function render() {
   }
   const id = location.hash.replace('#/', '');
   const category = activeCategories(state).find((c) => c.id === id);
-  const pages = { quests: questsView, journal: journalTab, kapseln: capsulesView, freunde: friendsView, profil: profileView, einstellungen: settingsView };
+  const pages = { quests: questsView, journal: journalTab, kapseln: capsulesView, freunde: friendsView, profil: profileView, einstellungen: settingsView, statistik: statsView };
   if (debugAllowed(state)) {
     pages.debug = debugView;
     if (!isImitating()) pages.admin = adminView;
@@ -170,7 +175,7 @@ function render() {
     tab = 'quests';
   } else if (pages[id]) {
     app.innerHTML = pages[id](state);
-    tab = id === 'einstellungen' || id === 'debug' || id === 'admin' ? 'profil' : id;
+    tab = id === 'einstellungen' || id === 'debug' || id === 'admin' || id === 'statistik' ? 'profil' : id;
   } else {
     app.innerHTML = homeView(state);
   }
@@ -969,6 +974,20 @@ app.addEventListener('click', (e) => {
     if (countdownAction(btn.dataset.action, btn, s) === 'save') saveState(s);
     render();
     if (btn.dataset.action === 'cd-new') app.querySelector('.cd-form input')?.focus();
+    return;
+  }
+  if (btn.dataset.action === 'recap-open') {
+    const range = btn.dataset.kind === 'year' ? yearRange(Number(btn.dataset.year)) : weekRange(Number(btn.dataset.offset || -1));
+    openRecap(loadState(), range, {
+      onSeen: () => {
+        if (isImitating()) return;
+        const s = loadState();
+        s.recapSeen = [...new Set([...(s.recapSeen || []), range.key])].slice(-40);
+        if (range.kind === 'year' && YEAR_BADGES[range.year]) grantKoraBadge(s, YEAR_BADGES[range.year]);
+        saveState(s);
+        render();
+      },
+    });
     return;
   }
   if (btn.dataset.action === 'game-open') {
