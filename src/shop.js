@@ -56,6 +56,7 @@ export const BADGES = [
   { id: 'rocket', name: 'Rakete', icon: '🚀', price: 260 },
   { id: 'koraship', name: 'Koras Raumschiff', icon: '🛸', price: 0, koraGift: true }, // 🍓 nur als Dankeschön von Kora
   { id: 'jahrgang2026', name: 'Jahrgang 2026', icon: '🎇', price: 0, koraGift: true }, // 🎆 Andenken vom Jahresrückblick 2026
+  { id: 'kora1', name: 'Kora 1.0', icon: '🎉', price: 0, koraGift: true }, // 🎉 Geschenk zum großen 1.0-Update
   { id: 'crown', name: 'Krone', icon: '👑', price: 640, special: true },
   { id: 'diamond', name: 'Diamant', icon: '💎', price: 890, special: true },
 ];

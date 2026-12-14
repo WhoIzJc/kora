@@ -4,6 +4,7 @@ import { mainQuests, availableQuests, lockedQuestCount, avatarHtml, profileFor }
 import { GOALS } from './onboarding.js';
 import { esc } from './util.js';
 import { pushStatus, REMIND_HOURS } from './push.js';
+import { VERSION } from './version.js';
 
 const fmt = (n) => n.toLocaleString('de-DE');
 const catOf = (id) => categories.find((c) => c.id === id) || categories[0];
@@ -187,6 +188,12 @@ export function settingsView(state) {
             <input type="file" accept="application/json,.json" data-backup-import hidden />
           </label>
         </div>
+      </section>
+
+      <section class="set-card about-card">
+        <h3>Über Kora</h3>
+        <p>Version ${VERSION} · mit 💛 für euch gebaut</p>
+        <button class="set-btn" data-action="whats-new">🎉 Was ist neu?</button>
       </section>
     </div>`;
 }

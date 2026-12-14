@@ -56,6 +56,7 @@ import { applyBackground, bgAction, xmasGiftCard, xmasGiftReady, openXmasGift, X
 import { openBreathe, breathedToday, BREATHE_POINTS, BREATHE_TASK } from './breathe.js';
 import { statsView } from './stats.js';
 import { recapCard, openRecap, weekRange, yearRange, ensureYearBase, YEAR_BADGES } from './recap.js';
+import { whatsNewDue, openWhatsNew, whatsNewOpen, MAJOR } from './version.js';
 import { newYearCard, openNewYearShow, nyGiftReady, NEWYEAR_GIFT, resAskDue, resYear, resItems, resCheckDue, resCheckClaim } from './newyear.js';
 import { grantKoraBadge } from './shop.js';
 
@@ -257,6 +258,28 @@ function render() {
     }, 900);
     return;
   }
+  // 🎉 Kora 1.0: einmal „Was ist neu?“ mit Geschenk (wer neu dazukommt, bekommt’s still)
+  if (!isImitating() && state.seenVersion !== MAJOR && state.tutorial !== 'pending') {
+    if (!whatsNewDue(state, dayKey())) {
+      grantV1(state);
+      saveState(state);
+    } else if (tab === 'home' && !dialogEl.classList.contains('is-open')) {
+      setTimeout(() => {
+        const s = loadState();
+        if (s.seenVersion === MAJOR || whatsNewOpen() || dialogEl.classList.contains('is-open') || document.querySelector('.game, .fw-show, .recap, .breathe, .tour') || location.hash.replace('#/', '')) return;
+        openWhatsNew({
+          gift: true,
+          onClose: () => {
+            const s2 = loadState();
+            grantV1(s2);
+            saveState(s2);
+            render();
+          },
+        });
+      }, 900);
+      return;
+    }
+  }
   // 🎯 Monats-Check der Vorsätze (Feb–Dez, in den ersten 10 Tagen, einmal pro Monat)
   if (tab === 'home' && !isImitating() && resCheckDue(state) && !dialogEl.classList.contains('is-open')) {
     setTimeout(() => {
@@ -424,6 +447,13 @@ function offerAction(action, id) {
 }
 
 // Aus einem Kora-Dialog heraus etwas in der App auslösen
+// 🎉 1.0-Geschenk: Abzeichen + Merker (der Erfolg „Von Anfang an“ schaltet sich danach frei)
+function grantV1(s) {
+  s.seenVersion = MAJOR;
+  s.v1 = true;
+  grantKoraBadge(s, 'kora1');
+}
+
 // 🎆 Silvester-/Neujahrs-Feuerwerk (Glückstaler am 1.–3.1. einmal; danach fragt Kora nach Vorsätzen)
 function nyShowNow() {
   openNewYearShow({
@@ -891,6 +921,10 @@ app.addEventListener('click', (e) => {
     koraNoteDone(s);
     saveState(s);
     render();
+    return;
+  }
+  if (btn.dataset.action === 'whats-new') {
+    openWhatsNew();
     return;
   }
   if (btn.dataset.action === 'ny-show') {

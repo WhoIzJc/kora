@@ -247,7 +247,11 @@ export function runSpace(field, { hud, end }, mode = 'endless', opts = {}) {
   let drag = null;
   const down = (e) => {
     drag = { x: e.clientX, y: e.clientY, px: P.x, py: P.y };
-    field.setPointerCapture?.(e.pointerId);
+    try {
+      field.setPointerCapture?.(e.pointerId);
+    } catch {
+      /* kein echter Zeiger (z. B. synthetisches Event) */
+    }
   };
   const move = (e) => {
     if (!drag) return;

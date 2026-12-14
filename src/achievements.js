@@ -20,6 +20,8 @@ import { BACKGROUNDS } from './events.js';
 import { RINGS, BADGES } from './shop.js';
 import { esc } from './util.js';
 import { profileFor, oneTimeQuests, activeDays } from './profiles.js';
+import { STORIES } from './content-fun.js';
+import { resolutionsDone } from './newyear.js';
 
 const TIERS = {
   leicht: { label: 'Leicht', reward: 30 },
@@ -96,6 +98,15 @@ export const ACHIEVEMENTS = [
     text: '7 Tage in Folge Punkte sammeln', value: bestStreak },
   { id: 'poet', icon: '📓', name: 'Liebes Tagebuch', title: 'Poet', tier: 'leicht', goal: 10,
     text: '10 Journal-Einträge schreiben', value: (s) => (s.journal || []).length },
+  // 1.0
+  { id: 'zen', icon: '🧘', name: 'Zen-Quokka', title: 'Zen-Quokka', tier: 'leicht', goal: 10,
+    text: '10× mit Kora durchatmen', value: (s) => s.breaths || 0 },
+  { id: 'glueckskeks', icon: '🥠', name: 'Glückskeks-Knacker', title: 'Glückspilz', tier: 'leicht', goal: 7,
+    text: '7 Glückskekse knacken (einer pro Tag)', value: (s) => s.fortunes || 0 },
+  { id: 'entscheider', icon: '🤔', name: 'Entscheidungsfreudig', title: 'Entscheider', tier: 'leicht', goal: 25,
+    text: '25× „Würdest du eher …?“ beantworten', value: (s) => s.wyrCount || 0 },
+  { id: 'pfannkuchen', icon: '🥞', name: 'Pfannkuchen-Bäcker', title: 'Pfannkuchen-Bäcker', tier: 'leicht', goal: 15,
+    text: 'Einen Turm aus 15 Pfannkuchen stapeln', value: (s) => s.gameBests?.stack || 0 },
   // mittel
   { id: 'serie30', icon: '💪', name: 'Eiserner Wille', title: 'Eiserner Wille', tier: 'mittel', goal: 30,
     text: '30 Tage in Folge Punkte sammeln', value: bestStreak },
@@ -111,6 +122,13 @@ export const ACHIEVEMENTS = [
     text: 'Ein 💎 Special aus dem Shop besitzen', value: specialsOwned },
   { id: 'meister', icon: '🛡️', name: 'Meister', title: 'Meister', tier: 'mittel', goal: 1,
     text: 'Rang S erreichen (jeden Tag dein Ziel, 30 Tage lang)', value: (s) => (rankIdx(s) >= 5 ? 1 : 0) },
+  // 1.0
+  { id: 'geschichten', icon: '🌙', name: 'Gute-Nacht-Fan', title: 'Träumer', tier: 'mittel', get goal() { return STORIES.length; },
+    text: 'Alle Gute-Nacht-Geschichten von Kora hören', value: (s) => (s.storiesHeard || []).length },
+  { id: 'vorsatz', icon: '🎯', name: 'Vorsatz-Profi', title: 'Vorsatz-Profi', tier: 'mittel', goal: 1,
+    text: 'Einen Vorsatz schaffen und bei Kora abhaken', value: resolutionsDone },
+  { id: 'teamplayer', icon: '🤝', name: 'Teamplayer', title: 'Teamplayer', tier: 'mittel', goal: 4,
+    text: '4× das Team-Wochenziel schaffen und den Bonus abholen', value: (s) => s.teamClaims || 0 },
   // schwer
   { id: 'ueberflieger', icon: '🚀', name: 'Überflieger', title: 'Überflieger', tier: 'schwer', goal: 700,
     text: '700 Punkte an einem Tag – ohne Main Quests', value: bestDayNoMain },
@@ -120,6 +138,11 @@ export const ACHIEVEMENTS = [
     text: 'Alle 💎 Specials aus dem Shop besitzen', value: specialsOwned },
   { id: 'toes', icon: '🦶', name: 'Toe Sucker', title: 'Toe Sucker', tier: 'schwer', goal: 100,
     text: 'Insgesamt 100 🦶-Reaktionen auf deine Tagesfotos bekommen', value: (s) => (s.feet || []).length },
+  { id: 'plaudertasche', icon: '💬', name: 'Plaudertasche', title: 'Plaudertasche', tier: 'schwer', goal: 50,
+    text: '50 Gespräche mit Kora hören („Erzähl mir was“)', value: (s) => (s.chatsSeen || []).length },
+  // 🎉 Geschenk zu 1.0 (bekommt jeder – auch wer später dazukommt)
+  { id: 'eins', icon: '🎉', name: 'Von Anfang an', title: 'Kora-Pionier', tier: 'geschenk', goal: 1,
+    text: 'Beim großen Kora-1.0-Update dabei gewesen', value: (s) => (s.v1 ? 1 : 0) },
 
   // ⭐ Nur für euch
   { id: 'erzmagier', icon: '🪄', name: 'Erzmagier', title: 'Erzmagier der Zauberküche', tier: 'schwer', goal: 60, for: ['uli'],
