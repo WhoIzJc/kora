@@ -4843,3 +4843,4 @@ body.dlg-open .toast { z-index: 70; top: calc(env(safe-area-inset-top) + 10px); 
 .achv-num { font-size: 12px; color: var(--muted); }
 .achv-worn { font-size: 13px; font-weight: 700; color: var(--accent); margin-top: 4px; }
 .achv-wear { justify-self: start; margin-top: 6px; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--accent); background: none; color: var(--accent); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.achv-sub { margin: 22px 0 0; font-size: 18px; }

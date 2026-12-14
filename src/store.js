@@ -92,6 +92,11 @@ export function loadState() {
     delete state.appIcon;
     if (saved) saveState(state);
   }
+  // Wie oft jede Quest insgesamt erledigt wurde (für die Erfolge). Beim ersten Mal aus den letzten 14 Tagen.
+  if (!state.taskCount || typeof state.taskCount !== 'object') {
+    state.taskCount = {};
+    for (const e of state.entries || []) if (e.task) state.taskCount[e.task] = (state.taskCount[e.task] || 0) + 1;
+  }
   setCustomTasks(state.customTasks);
   setProfileTasks(profileFor(state)?.tasks);
   // Altes Format (nur ein Tag) übernehmen
@@ -171,6 +176,7 @@ export function addEntry(state, entry) {
   };
   e.tok = uncapped(e.task) ? e.points : Math.max(0, Math.min(e.points, TOKEN_DAY_CAP - tokensToday(state)));
   state.entries.push(e);
+  if (e.task) state.taskCount = { ...(state.taskCount || {}), [e.task]: ((state.taskCount || {})[e.task] || 0) + 1 };
   changePoints(state, e.day, e.cat, e.points);
   state.tokens = (state.tokens || 0) + e.tok;
   saveState(state);
@@ -182,6 +188,7 @@ export function removeEntry(state, id) {
   const i = state.entries.findIndex((e) => e.id === id);
   if (i < 0) return;
   const [e] = state.entries.splice(i, 1);
+  if (e.task && state.taskCount?.[e.task]) state.taskCount[e.task]--;
   changePoints(state, e.day, e.cat, -e.points);
   state.tokens = Math.max(0, (state.tokens || 0) - (e.tok ?? e.points));
   // Daily Offer zurückgenommen → wieder "angenommen"

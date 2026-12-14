@@ -130,6 +130,7 @@ async function sendRelay(text) {
   }
   if (!ok) return 'relayFail';
   const s2 = loadState();
+  s2.relaySent = (s2.relaySent || 0) + ok;
   s2.relayLog = [{ day: dayKey(), n: ok }, ...(s2.relayLog || []).filter((l) => l.day === dayKey())].slice(0, 30);
   saveState(s2);
   return 'relaySent';

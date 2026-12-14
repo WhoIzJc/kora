@@ -2,6 +2,11 @@
 // state.achv = { erfolgId: 'JJJJ-MM-TT' } – einmal freigeschaltet bleibt es für immer (auch nach Rückgängig).
 // state.title = erfolgId des getragenen Titels (oder leer)
 // state.feet  = ['fotoId:uid', …] – alle 🦶-Reaktionen, die je auf eigene Fotos kamen (Fotos verschwinden später)
+// state.hearts = ['fotoId:uid', …] – dasselbe für ❤️
+// state.taskCount = { questId: Anzahl } – wie oft jede Quest insgesamt erledigt wurde (store.js)
+//
+// „Nur für euch“-Erfolge (for: [...]) sieht nur, zu wem sie passen. Die Titel sehen trotzdem alle.
+// Bewusst nicht zu leicht: meist 2–4 Monate dranbleiben.
 //
 // Balancing (Tokens ≈ Punkte, ein guter Tag ≈ 100):
 //   leicht 30 🪙 (ein paar Tage) · mittel 80 🪙 (Wochen) · schwer 200 🪙 (Monate / sehr teuer)
@@ -14,6 +19,7 @@ import { THEMES } from './themes.js';
 import { BACKGROUNDS } from './events.js';
 import { RINGS, BADGES } from './shop.js';
 import { esc } from './util.js';
+import { profileFor, oneTimeQuests } from './profiles.js';
 
 const TIERS = {
   leicht: { label: 'Leicht', reward: 30 },
@@ -68,6 +74,9 @@ function allroundDays(s) {
   return Object.values(s.history || {}).some((p) => cats.every((c) => (p?.[c] || 0) > 0)) ? 1 : 0;
 }
 
+const count = (s, ...ids) => ids.reduce((n, id) => n + (s.taskCount?.[id] || 0), 0);
+const countPrefix = (s, pre) => Object.entries(s.taskCount || {}).reduce((n, [k, v]) => n + (k.startsWith(pre) ? v : 0), 0);
+const ABI = ['abi-lernen', 'hausaufgaben', 'karteikarten', 'altabi', 'zusammenfassung'];
 const questAt = (s, test) => ((s.entries || []).some((e) => test(new Date(e.t).getHours())) ? 1 : 0);
 const points30 = (s) => Object.values(recentPoints(s, RANK_DAYS)).reduce((a, b) => a + b, 0);
 const rankIdx = (s) => ['E', 'D', 'C', 'B', 'A', 'S', 'S+'].indexOf(rankInfo(points30(s)).rank.id);
@@ -110,7 +119,48 @@ export const ACHIEVEMENTS = [
     text: 'Alle 💎 Specials aus dem Shop besitzen', value: specialsOwned },
   { id: 'toes', icon: '🦶', name: 'Toe Sucker', title: 'Toe Sucker', tier: 'schwer', goal: 100,
     text: 'Insgesamt 100 🦶-Reaktionen auf deine Tagesfotos bekommen', value: (s) => (s.feet || []).length },
+
+  // ⭐ Nur für euch
+  { id: 'erzmagier', icon: '🪄', name: 'Erzmagier', title: 'Erzmagier der Zauberküche', tier: 'schwer', goal: 60, for: ['uli'],
+    text: '60 Schichten in der Zauberküche überleben', value: (s) => count(s, 'zauberkueche') },
+  { id: 'geisterjaeger', icon: '👻', name: 'Geisterjäger', title: 'Geisterjäger', tier: 'schwer', goal: 40, for: ['uli'],
+    text: '40× an der Bachelorarbeit sitzen – bis der Geist von „Kapitel 1“ Ruhe gibt', value: (s) => count(s, 'bachelorarbeit') },
+  { id: 'gritt', icon: '☕', name: 'Käffchen-Profi', title: 'Gritts Liebling', tier: 'mittel', goal: 30, for: ['uli'],
+    text: '30 Käffchen mit Gritt', value: (s) => count(s, 'gritt-kaffee') },
+  { id: 'rockstar', icon: '🎸', name: 'Rockstar', title: 'Rockstar', tier: 'schwer', goal: 75, for: ['jesse'],
+    text: '75× Gitarre, E-Gitarre oder Klavier üben', value: (s) => count(s, 'gitarre', 'egitarre', 'klavier') },
+  { id: 'architekt', icon: '🦘', name: 'Koras Erschaffer', title: 'Kora-Architekt', tier: 'schwer', goal: 50, for: ['jesse'],
+    text: '50× an Kora arbeiten (danke! 💛)', value: (s) => count(s, 'an-kora') },
+  { id: 'philosoph', icon: '🗿', name: 'Der Große Philosoph', title: 'Großer Philosoph', tier: 'schwer', goal: 60, for: ['laurin'],
+    text: '60× philosophieren. Du weißt schon.', value: (s) => count(s, 'philosoph') },
+  { id: 'skizzen', icon: '✏️', name: 'Skizzenmeister', title: 'Skizzenmeister', tier: 'schwer', goal: 60, for: ['laurin'],
+    text: '60× skizzieren', value: (s) => count(s, 'skizze') },
+  { id: 'netz', icon: '🏐', name: 'Ass am Netz', title: 'Ass am Netz', tier: 'schwer', goal: 80, for: ['alina'],
+    text: '80× Volleyball, Aufschläge, Wand-Training oder Sprungkraft', value: (s) => count(s, 'volleyball', 'aufschlag', 'wandpass', 'sprungkraft') },
+  { id: 'bastel', icon: '✂️', name: 'Bastel-Genie', title: 'Bastel-Genie', tier: 'schwer', goal: 50, for: ['charly'],
+    text: '50× basteln', value: (s) => count(s, 'basteln') },
+  { id: 'abi', icon: '🎓', name: 'Abi-Endgegner', title: 'Abi-Endgegner', tier: 'schwer', goal: 150, for: ['alina', 'charly'],
+    text: '150× fürs Abi lernen, Hausaufgaben, Karteikarten, Altabis oder Zusammenfassungen', value: (s) => count(s, ...ABI) },
+  { id: 'gluecksquokka', icon: '🍀', name: 'Glücks-Quokka', title: 'Glücks-Quokka', tier: 'schwer', goal: 75, for: ['hanna'],
+    text: '75 Daily Offers von Kora erledigen', value: (s) => countPrefix(s, 'offer:') },
+  { id: 'quokkaherz', icon: '💕', name: 'Quokka-Herz', title: 'Quokka-Herz', tier: 'schwer', goal: 50, for: 'group',
+    text: 'Insgesamt 50 ❤️-Reaktionen auf deine Tagesfotos bekommen', value: (s) => (s.hearts || []).length },
+  { id: 'brieftaube', icon: '🕊️', name: 'Brieftaube', title: 'Brieftaube', tier: 'mittel', goal: 40, for: 'group',
+    text: '40 Nachrichten über Kora an Freunde schicken', value: (s) => s.relaySent || 0 },
+  { id: 'hauptcharakter', icon: '📖', name: 'Hauptcharakter', title: 'Hauptcharakter', tier: 'mittel', goal: 1, for: 'group',
+    text: 'Alle deine persönlichen Einmal-Quests erledigen', value: (s) => {
+      const qs = oneTimeQuests(s);
+      return qs.length && qs.every((q) => s.questDone?.[q.id]) ? 1 : 0;
+    } },
 ];
+
+// Passt der Erfolg zu dieser Person? (for: Liste von Namen · 'group' = alle mit eigenem Profil)
+const PERSONAL = (a) => !!a.for;
+export function visibleFor(state, a) {
+  if (!a.for) return true;
+  const name = (state?.name || '').trim().toLowerCase();
+  return a.for === 'group' ? !!profileFor(state) : a.for.includes(name);
+}
 
 const byId = (id) => ACHIEVEMENTS.find((a) => a.id === id);
 const unlocked = (s) => (s.achv && typeof s.achv === 'object' ? s.achv : {});
@@ -119,13 +169,20 @@ const unlocked = (s) => (s.achv && typeof s.achv === 'object' ? s.achv : {});
 export const titleOf = (state) => (unlocked(state)[state.title] ? byId(state.title)?.title || '' : '');
 export const validTitle = (t) => (ACHIEVEMENTS.some((a) => a.title === t) ? t : '');
 
-// 🦶-Reaktionen merken (aus dem Postfach). Gibt true zurück, wenn neue dazukamen.
+// 🦶- und ❤️-Reaktionen merken (aus dem Postfach). Gibt true zurück, wenn neue dazukamen.
 export function recordFeet(state, reactions) {
   const keys = new Set(state.feet || []);
   const before = keys.size;
-  for (const r of reactions) if (r.emoji === '🦶' && r.photo && r.owner) keys.add(`${r.photo}:${r.owner}`);
-  if (keys.size === before) return false;
+  const hearts = new Set(state.hearts || []);
+  const hBefore = hearts.size;
+  for (const r of reactions) {
+    if (!r.photo || !r.owner) continue;
+    if (r.emoji === '🦶') keys.add(`${r.photo}:${r.owner}`);
+    if (r.emoji === '❤️') hearts.add(`${r.photo}:${r.owner}`);
+  }
+  if (keys.size === before && hearts.size === hBefore) return false;
   state.feet = [...keys].slice(0, 500);
+  state.hearts = [...hearts].slice(0, 500);
   return true;
 }
 
@@ -134,7 +191,7 @@ export function checkAchievements(state) {
   const got = { ...unlocked(state) };
   const fresh = [];
   for (const a of ACHIEVEMENTS) {
-    if (got[a.id]) continue;
+    if (got[a.id] || !visibleFor(state, a)) continue;
     let v = 0;
     try {
       v = a.value(state);
@@ -175,8 +232,9 @@ const fmt = (n) => n.toLocaleString('de-DE');
 
 export function achievementsSection(state) {
   const got = unlocked(state);
-  const count = ACHIEVEMENTS.filter((a) => got[a.id]).length;
-  const cards = ACHIEVEMENTS.map((a) => {
+  const list = ACHIEVEMENTS.filter((a) => visibleFor(state, a) || got[a.id]);
+  const count = list.filter((a) => got[a.id]).length;
+  const card = (a) => {
     const done = !!got[a.id];
     let v = 0;
     try {
@@ -202,15 +260,19 @@ export function achievementsSection(state) {
           ${foot}
         </span>
       </li>`;
-  }).join('');
+  };
+  const general = list.filter((a) => !PERSONAL(a)).map(card).join('');
+  const personal = list.filter(PERSONAL).map(card).join('');
   return `
     <section class="achv" id="erfolge">
       <div class="achv-head">
         <h2 class="section-title">🏆 Erfolge</h2>
-        <span class="achv-count">${count} / ${ACHIEVEMENTS.length}</span>
+        <span class="achv-count">${count} / ${list.length}</span>
       </div>
       <p class="tab-sub">Jeder Erfolg schaltet einen Titel frei. Deinen Titel sehen auch deine Freunde.</p>
       ${titleOf(state) ? '<button class="achv-off" data-action="title-set" data-id="">Titel ablegen</button>' : ''}
-      <ul class="achv-list">${cards}</ul>
+      <ul class="achv-list">${general}</ul>
+      ${personal ? `<h3 class="achv-sub">⭐ Nur für euch</h3>
+      <ul class="achv-list">${personal}</ul>` : ''}
     </section>`;
 }
