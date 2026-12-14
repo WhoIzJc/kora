@@ -8,7 +8,7 @@ export const STORY_REWARD = { l1: 60, l2: 100, l3: 200 };
 
 export const STORY = {
   intro: [
-    { img: 'kora:sad', who: 'Kora', text: 'Jesse … bist du da? 😢 Ich muss dir was erzählen.' },
+    { img: 'kora:sad', who: 'Kora', text: '{name} … bist du da? 😢 Ich muss dir was erzählen.' },
     { img: 'kora:sad', who: 'Kora', text: 'Heute Morgen wollte ich an meinen Erdbeer-Vorrat … und er war WEG. Alle. Jede einzelne. 🍓💔' },
     { img: 'kora:grumpy', who: 'Kora', text: 'Jemand hat sie geklaut! Ich weiß nicht viel. Nur dass da so komische … orange Haare lagen. 🧡' },
     { img: 'kora:question', who: 'Kora', text: 'Aber mit deiner Hilfe hab ich die Koordinaten des Diebes geknackt! Irgendwo hinter dem Asteroidengürtel. 📡' },
@@ -40,7 +40,7 @@ export const STORY = {
     name: 'Etappe 3 · ???',
     nameDone: 'Etappe 3 · Garfungle der Zerstörer',
     pre: [
-      { img: 'kora:question', who: 'Kora', text: 'Sektor 9. Hier irgendwo muss sein Versteck sein … Flieg vorsichtig, Jesse. Ich hab Angst. 🫣', btn: 'Los! 🚀' },
+      { img: 'kora:question', who: 'Kora', text: 'Sektor 9. Hier irgendwo muss sein Versteck sein … Flieg vorsichtig, {name}. Ich hab Angst. 🫣', btn: 'Los! 🚀' },
     ],
     // kommt mitten in der Etappe, direkt bevor der Boss auftaucht
     boss: [
@@ -48,15 +48,15 @@ export const STORY = {
       { img: 'garf:stand', who: '???', dark: true, text: 'Hmpf. Wer stört mein Verdauungs-Schläfchen?' },
       { img: 'garf:stand', who: 'Garfungle', shake: true, text: 'Ich bin GARFUNGLE … DER ZERSTÖRER! 😾' },
       { img: 'garf:power', who: 'Garfungle', text: 'Deine Erdbeeren? Die waren köstlich. Und du kriegst keine einzige zurück! Miau-ha-ha!' },
-      { img: 'kora:grumpy', who: 'Kora', text: 'DAS. WAR. MEIN. VORRAT. Jesse – gib alles! 🔥', btn: 'Kämpfen! 🔥' },
+      { img: 'kora:grumpy', who: 'Kora', text: 'DAS. WAR. MEIN. VORRAT. {name} – gib alles! 🔥', btn: 'Kämpfen! 🔥' },
     ],
     win: [
       { img: 'garf:dizzy', who: 'Garfungle', text: 'Uff … Sterne … so viele Sterne …' },
-      { img: 'kora:surprised', who: 'Kora', text: 'Jesse, schau! Da hinten in seinem Versteck … Kisten! Voller Erdbeeren! Er hat noch gar nicht alle gefuttert! 🍓🍓🍓' },
+      { img: 'kora:surprised', who: 'Kora', text: '{name}, schau! Da hinten in seinem Versteck … Kisten! Voller Erdbeeren! Er hat noch gar nicht alle gefuttert! 🍓🍓🍓' },
       { img: 'garf:eat', who: 'Garfungle', text: 'Hey! Finger weg! Das ist mein Mittagessen … und mein Abendessen … und mein Mitternachtssnack …' },
-      { img: 'kora:grumpy', who: 'Kora', text: 'Nix da. Jesse – Kanone auf ihn und ab mit ihm ins All! 🚀' },
+      { img: 'kora:grumpy', who: 'Kora', text: 'Nix da. {name} – Kanone auf ihn und ab mit ihm ins All! 🚀' },
       { img: 'garf:fly', who: 'Garfungle', shake: true, text: 'Neeeeiiin! Ich komme wieder … nach meinem Schläfchen! 😾💫' },
-      { img: 'kora:love', who: 'Kora', text: 'Meine Erdbeeren sind wieder da! Danke, Jesse – du bist der beste Weltraum-Pilot, den es gibt! 💛🍓', btn: 'Ende 🍓' },
+      { img: 'kora:love', who: 'Kora', text: 'Meine Erdbeeren sind wieder da! Danke, {name} – ohne dich hätte ich das nie geschafft! 💛🍓', btn: 'Ende 🍓' },
     ],
     fail: 'Garfungle ist zu stark … aber wir geben nicht auf! Nochmal? 😤',
   },

@@ -216,6 +216,12 @@ function storyScreen(pages, done, i = 0) {
   bind({ next: () => storyScreen(pages, done, i + 1), skip: () => done() });
 }
 
+// Kora spricht jede Person mit ihrem eigenen Namen an
+function playerName() {
+  const n = (loadState().name || '').trim();
+  return n ? n[0].toUpperCase() + n.slice(1) : 'du';
+}
+
 function storyHtml(pages, i, closable) {
   const pg = pages[i];
   const [who, pic] = pg.img.split(':');
@@ -226,7 +232,7 @@ function storyHtml(pages, i, closable) {
       <img class="story-img${who === 'garf' ? ' is-garf' : ''}${pg.dark ? ' is-dark' : ''}${pg.shake ? ' is-shake' : ''}" src="${src}" alt="" />
       <div class="story-box">
         <strong class="story-who${who === 'garf' ? ' is-garf' : ''}">${esc(pg.who)}</strong>
-        <p>${esc(pg.text)}</p>
+        <p>${esc(pg.text.replace(/\{name\}/g, playerName()))}</p>
       </div>
       <button class="set-btn game-go" data-g="next">${pg.btn || 'Weiter ›'}</button>
       ${i < pages.length - 1 ? '<button class="game-back" data-g="skip">Überspringen</button>' : ''}
