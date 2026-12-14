@@ -55,6 +55,18 @@ export const POSES = {
   burrito: { h: 66, at: ['bar', 'card'], kind: 'lie', fx: 'zzz', sleep: true, label: 'Decken-Burrito' },
 };
 
+// Wie weit er unter die Kante rutscht (Anteil der Höhe): Bei den Sitz-Posen sitzt der Po
+// auf der Kante und die Beine baumeln vorne runter; die anderen sitzen/liegen obendrauf.
+const DANGLE = ['sit', 'sit-content', 'sit-laugh', 'sit-cheer', 'sit-wow', 'sit-oh', 'sit-doze'];
+const seatOf = (pose) => {
+  const p = POSES[pose];
+  if (!p) return 0.05;
+  if (DANGLE.includes(pose)) return 0.2;
+  if (pose === 'blanket' || pose === 'burrito') return 0.04;
+  return p.kind === 'lie' ? 0.03 : 0.05;
+};
+export const seatPx = (pose) => Math.round(seatOf(pose) * (POSES[pose]?.h || 84));
+
 // Welche Posen zu welcher Tageszeit
 const POOLS = {
   sleep: ['burrito', 'lie-sleep', 'hug-sleep', 'sit-doze', 'burrito', 'lie-sleep'],
@@ -151,7 +163,7 @@ function petPose() {
   const k = POSES[base?.pose]?.kind;
   if (POSES[base?.pose]?.sleep) return base.pose; // schläft weiter – lächelt nur
   if (k === 'lie') return 'lie-smile';
-  return 'sit-content';
+  return DANGLE.includes(base?.pose) ? 'sit-content' : 'star'; // gleiche Sitzhöhe – kein Sprung
 }
 
 function build() {
@@ -159,6 +171,7 @@ function build() {
   el.className = 'mj';
   el.innerHTML = `
     <img class="mj-img" alt="" draggable="false" />
+    <span class="mj-hit"></span>
     <span class="mj-fx" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="mj-bubble" hidden></span>`;
   el.setAttribute('role', 'button');
@@ -176,6 +189,7 @@ function show() {
   const src = bodySrc(pose);
   if (img.getAttribute('src') !== src) img.setAttribute('src', src);
   el.style.setProperty('--h', `${p.h}px`);
+  el.style.setProperty('--seat', `${seatPx(pose)}px`);
   el.dataset.fx = petting && !POSES[base?.pose]?.sleep ? '' : p.fx || '';
   el.classList.toggle('is-sleep', !!p.sleep);
   el.classList.toggle('is-pet', petting);
@@ -287,7 +301,7 @@ function place() {
     const r = document.querySelector('.tabbar')?.getBoundingClientRect();
     const horizontal = r && r.width > r.height;
     el.style.top = 'auto';
-    el.style.bottom = `${horizontal ? Math.max(0, window.innerHeight - r.top - 5) : 12}px`;
+    el.style.bottom = `${horizontal ? window.innerHeight - r.top - seatPx(curPose()) : 12}px`;
     const L = horizontal ? r.left : 0;
     const R = horizontal ? window.innerWidth - r.right : 0;
     if (base.slot === 'l') {
@@ -303,7 +317,7 @@ function place() {
     el.classList.remove('is-fixed');
     const r = base.host.getBoundingClientRect();
     const op = (el.offsetParent || document.documentElement).getBoundingClientRect();
-    const sink = POSES[curPose()]?.kind === 'lie' ? 9 : 7;
+    const sink = seatPx(curPose());
     el.style.bottom = 'auto';
     el.style.top = `${r.top - op.top - (POSES[curPose()]?.h || 84) + sink}px`;
     const w = el.offsetWidth || (POSES[curPose()]?.h || 84) * 0.8;
@@ -421,7 +435,7 @@ function wire() {
     downX = e.clientX;
     downY = e.clientY;
     try {
-      el.setPointerCapture(e.pointerId);
+      e.target.setPointerCapture(e.pointerId);
     } catch {
       /* egal */
     }

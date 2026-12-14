@@ -4933,8 +4933,10 @@ body.dlg-open .garf-home { visibility: hidden; }
 .game-confirm-box p { margin: 0; opacity: 0.8; font-size: 14px; }
 
 /* ---------- 🧑 Mini-Jesse ---------- */
-.mj { position: absolute; z-index: 6; height: var(--h, 84px); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mj { position: absolute; z-index: 6; height: var(--h, 84px); pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mj.is-fixed { position: fixed; z-index: 41; }
+/* nur oberhalb der Kante antippbar – baumelnde Füße blockieren keine Tabs */
+.mj-hit { position: absolute; left: 0; right: 0; top: 0; bottom: var(--seat, 0px); pointer-events: auto; }
 body.dlg-open .mj, body.game-open .mj { visibility: hidden; }
 .mj-img { display: block; height: 100%; width: auto; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35)); transform-origin: bottom center; animation: mj-breathe 3.4s ease-in-out infinite; }
 .mj.is-sleep .mj-img { animation-duration: 5s; }
