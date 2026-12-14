@@ -1,6 +1,7 @@
 import { categories, activeCategories } from './categories.js';
 import { checkAchievements, achievementToast, setTitle } from './achievements.js';
 import { mountGarf, hydrateProfileGarf } from './garf-pet.js';
+import { openSpace } from './game.js';
 import { tabBar, questsView, profileView, TABS, setInstallEvent, runInstall } from './views.js';
 import { journalTab, cal, shiftMonth } from './journal.js';
 import { savePhoto, loadPhoto, deletePhoto, shrinkImage, hydratePhotos, forgetPhotoUrl } from './photos.js';
@@ -184,6 +185,15 @@ function render() {
   }
   // Allererster Start → erst das Tutorial (Geschenk + Begrüßung kommen danach)
   if (tutorialOpen()) return;
+  // 🍓 Kora meldet sich: „Jemand hat meine Erdbeeren geklaut!“ (öffnet Kora im All mit der Geschichte)
+  if (tab === 'home' && state.tutorial !== 'pending' && state.koraMet && !state.spaceStory?.intro && state.spaceAsked !== dayKey() && !isImitating() && !dialogEl.classList.contains('is-open')) {
+    state.spaceAsked = dayKey();
+    saveState(state);
+    setTimeout(() => {
+      if (!dialogEl.classList.contains('is-open') && !document.querySelector('.game') && !location.hash.replace('#/', '')) openSpace(loadState(), { onReward: gameReward });
+    }, 900);
+    return;
+  }
   if (tab === 'home' && state.tutorial === 'pending' && !isImitating() && !dialogEl.classList.contains('is-open')) {
     setTimeout(() => {
       if (!tutorialOpen() && !dialogEl.classList.contains('is-open') && !location.hash.replace('#/', '') && loadState().tutorial === 'pending') runTutorial();

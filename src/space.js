@@ -12,7 +12,11 @@ import { esc } from './util.js';
 const BASE = import.meta.env.BASE_URL;
 
 // Nur für mich (Jesse) – später für alle
-export const spaceAllowed = (state) => (state?.name || '').trim().toLowerCase() === 'jesse';
+export const spaceAllowed = () => true; // 🚀 für alle freigeschaltet
+// 🛠️ Test-Werkzeug nur für Jesse
+export const spaceDev = (state) => (state?.name || '').trim().toLowerCase() === 'jesse';
+// 🎁 Zum Start: Wer bis einschließlich 17.12.2026 reinschaut, bekommt das Raumschiff geschenkt
+export const SHIP_FREE_UNTIL = new Date('2026-12-18T00:00:00').getTime();
 
 // ---------------------------------------------------------------- Werft (Quest-Reihe)
 export const SHIP_STEPS = [
@@ -26,6 +30,11 @@ export const SHIP_STEPS = [
 
 const ship = (state) => (state.ship && typeof state.ship === 'object' ? state.ship : null);
 export const shipDone = (state) => (ship(state)?.step || 0) >= SHIP_STEPS.length;
+export function freeShip(state) {
+  if (shipDone(state) || Date.now() >= SHIP_FREE_UNTIL) return false;
+  state.ship = { step: SHIP_STEPS.length, base: {}, free: true };
+  return true;
+}
 const pointsIn = (state, cat) => {
   const all = allTimePoints(state);
   return cat ? all[cat] || 0 : Object.values(all).reduce((a, b) => a + b, 0);
@@ -765,6 +774,10 @@ export function runSpace(field, { hud, end }, mode = 'endless', opts = {}) {
     ctx.restore();
   }
 
+  field.__pause = (on) => {
+    paused = on;
+    if (!on) last = performance.now();
+  };
   raf = requestAnimationFrame(tick);
   return () => {
     cancelAnimationFrame(raf);

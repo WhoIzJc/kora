@@ -7,7 +7,7 @@ import { dayKey, loadState, saveState } from './store.js';
 import { mountGarf } from './garf-pet.js';
 import { STORY, STORY_REWARD } from './space-story.js';
 import { esc } from './util.js';
-import { LEVELS, SPACE, spaceAllowed, shipDone, shipStart, shipBuild, shipCard, shipSvg, SHIP_STEPS, runSpace, shipSetStep, shipDevPanel } from './space.js';
+import { freeShip, spaceDev, LEVELS, SPACE, spaceAllowed, shipDone, shipStart, shipBuild, shipCard, shipSvg, SHIP_STEPS, runSpace, shipSetStep, shipDevPanel } from './space.js';
 
 export const GAME_POINTS = 3;
 const BASE = import.meta.env.BASE_URL;
@@ -113,6 +113,7 @@ function bestLabel(state, g) {
 
 // ---------- Auswahl ----------
 function menu(state) {
+  if (freeShip(state)) saveState(state);
   el.innerHTML = `
     <div class="game-screen">
       <button class="game-x" data-g="close" aria-label="Schließen">×</button>
@@ -133,7 +134,7 @@ function menu(state) {
             ? `<button class="game-pick-item is-space" data-g="space">
                 ${shipSvg(shipDone(state) ? SHIP_STEPS.length : state.ship?.step || 0, 54)}
                 <strong>🚀 Kora im All</strong>
-                <small>${shipDone(state) ? bestLabel(state, SPACE) : `🛠️ Raumschiff im Bau · ${state.ship?.step || 0} / ${SHIP_STEPS.length}`} · nur für dich 🧪</small>
+                <small>${shipDone(state) ? bestLabel(state, SPACE) : `🛠️ Raumschiff im Bau · ${state.ship?.step || 0} / ${SHIP_STEPS.length}`}</small>
               </button>`
             : ''
         }
@@ -145,13 +146,13 @@ function menu(state) {
 // ---------- 🚀 Kora im All: Werft bzw. Modus-Auswahl ----------
 function space(msg) {
   const st = loadState();
-  if (shipStart(st)) saveState(st);
+  if (freeShip(st) || shipStart(st)) saveState(st);
   if (!shipDone(st)) {
     el.innerHTML = `
       <div class="game-screen is-space-bg">
         <button class="game-x" data-g="close" aria-label="Schließen">×</button>
         ${msg ? `<p class="ship-msg">${msg}</p>` : ''}
-        ${shipCard(st, { cheat: true })}
+        ${shipCard(st, { cheat: spaceDev(st) })}
         <button class="game-back" data-g="menu">← Andere Spiele</button>
       </div>`;
     const build = () => {
@@ -193,7 +194,7 @@ function space(msg) {
         <button class="space-mode is-quiet" data-g="replay">📜 Geschichte nochmal ansehen</button>
       </div>
       <button class="game-back" data-g="menu">← Andere Spiele</button>
-      ${shipDevPanel(st)}
+      ${spaceDev(st) ? shipDevPanel(st) : ''}
     </div>`;
   bind({
     start: () => start(loadState(), gameById(SPACE.id)),
@@ -244,6 +245,55 @@ function storyHtml(pages, i, closable) {
     </div>`;
 }
 
+// ---------- Spiel verlassen (mit Rückfrage, Spiel pausiert solange) ----------
+function addQuit(field, leave) {
+  const btn = document.createElement('button');
+  btn.className = 'game-quit';
+  btn.setAttribute('aria-label', 'Spiel verlassen');
+  btn.textContent = '✕';
+  field.appendChild(btn);
+  const block = (e) => e.stopPropagation();
+  btn.addEventListener('pointerdown', block);
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (field.querySelector('.game-confirm')) return;
+    field.__pause?.(true);
+    const ov = document.createElement('div');
+    ov.className = 'game-confirm';
+    ov.innerHTML = `
+      <div class="game-confirm-box">
+        <img src="${img('question')}" alt="" />
+        <strong>Spiel wirklich verlassen?</strong>
+        <p>Diese Runde zählt dann nicht.</p>
+        <div class="game-btns">
+          <button class="set-btn" data-q="stay">Weiterspielen</button>
+          <button class="set-btn is-quiet" data-q="leave">Verlassen</button>
+        </div>
+      </div>`;
+    ov.addEventListener('pointerdown', block);
+    ov.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const q = ev.target.closest('[data-q]')?.dataset.q;
+      if (q === 'stay') {
+        ov.remove();
+        field.__pause?.(false);
+      }
+      if (q === 'leave') {
+        stop?.();
+        stop = null;
+        leave();
+      }
+    });
+    field.appendChild(ov);
+  });
+}
+
+// Direkt Kora im All öffnen (z. B. für Koras Nachricht beim Start)
+export function openSpace(state, opts) {
+  openGame(state, opts);
+  space();
+}
+
 // ---------- Etappe spielen ----------
 function startLevel(id, atBoss = false) {
   el.onclick = null;
@@ -251,6 +301,7 @@ function startLevel(id, atBoss = false) {
   const field = el.querySelector('.game-field');
   const hud = field.querySelector('.game-hud');
   let ended = false;
+  addQuit(field, () => space());
   stop = runSpace(field, {
     hud: (html) => (hud.innerHTML = html),
     end: (score, extra = {}) => {
@@ -408,6 +459,7 @@ function start(state, g) {
   const field = el.querySelector('.game-field');
   const hud = field.querySelector('.game-hud');
   let ended = false;
+  addQuit(field, () => (g.id === SPACE.id ? space() : menu(loadState())));
   stop = g.run(field, {
     hud: (html) => (hud.innerHTML = html),
     end: (score, extra = {}) => {
