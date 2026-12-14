@@ -1,4 +1,5 @@
 import { categories, activeCategories } from './categories.js';
+import { checkAchievements, achievementToast, setTitle } from './achievements.js';
 import { tabBar, questsView, profileView, TABS, setInstallEvent, runInstall } from './views.js';
 import { journalTab, cal, shiftMonth } from './journal.js';
 import { savePhoto, loadPhoto, deletePhoto, shrinkImage, hydratePhotos, forgetPhotoUrl } from './photos.js';
@@ -137,6 +138,14 @@ function render() {
   }
   document.body.classList.remove('is-onboarding');
   if (ensureOffers(state)) saveState(state); // neuer Tag → neue Angebote
+  // 🏆 Neue Erfolge freischalten (beim Imitieren nie)
+  if (!isImitating()) {
+    const fresh = checkAchievements(state);
+    if (fresh.length) {
+      saveState(state);
+      setTimeout(() => showToast(achievementToast(fresh), { mood: 'starry' }), 600);
+    }
+  }
   const id = location.hash.replace('#/', '');
   const category = activeCategories(state).find((c) => c.id === id);
   const pages = { quests: questsView, journal: journalTab, kapseln: capsulesView, freunde: friendsView, profil: profileView, einstellungen: settingsView };
@@ -773,6 +782,16 @@ app.addEventListener('click', (e) => {
   }
   if (btn.dataset.action === 'shop-ask') {
     openSheet(btn.dataset.kind, btn.dataset.id, btn.dataset.gift ? 'gift' : 'buy');
+    return;
+  }
+  if (btn.dataset.action === 'title-set') {
+    if (isImitating()) return;
+    const s = loadState();
+    const msg = setTitle(s, btn.dataset.id);
+    if (!msg) return;
+    saveState(s);
+    render();
+    showToast(msg, { mood: 'wink' });
     return;
   }
   if (btn.dataset.action === 'cos-use') {

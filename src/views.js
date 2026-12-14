@@ -3,6 +3,7 @@ import { activeCategories } from './categories.js';
 import { allTasks, taskActive } from './tasks.js';
 import { dayPoints, entriesToday } from './store.js';
 import { renderProfile } from './profile.js';
+import { achievementsSection, titleOf } from './achievements.js';
 import { koraBubble, koraImg } from './kora.js';
 import { esc } from './util.js';
 import { personalSection } from './personal.js';
@@ -101,11 +102,13 @@ export function profileView(state) {
       <header class="tab-head tab-head-row">
         <div>
           <h1 class="page-title">${esc(state.name)}</h1>
+          ${titleOf(state) ? `<span class="profile-title">🎖️ ${esc(titleOf(state))}</span>` : ''}
           <span class="tab-sub">Gesamt ${fmt(state.totalPoints)} Punkte · 🪙 ${fmt(state.tokens)} Tokens</span>
         </div>
         <a class="tab-avatar-big" href="#/einstellungen" aria-label="Profilbild ändern">${avatarHtml(state, 64)}</a>
       </header>
       ${renderProfile(state)}
+      ${achievementsSection(state)}
       <a class="data-me settings-link" href="#/einstellungen">
         ${avatarHtml(state, 44)}
         <span class="data-me-txt"><strong>Profil & Einstellungen</strong>Bild, Name, Tagesziel, Sicherung</span>

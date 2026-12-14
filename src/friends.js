@@ -1,4 +1,5 @@
 import { validBadge } from './shop.js';
+import { validTitle } from './achievements.js';
 // Freunde-Seite: Scoreboard + Tagesfotos der anderen
 import { cache, refresh, stale, hasPass, PHOTO_DAYS, REACTIONS, react, photoImage, loadPhotoImage } from './cloud.js';
 import { loadState } from './store.js';
@@ -47,7 +48,7 @@ function board(state) {
           ${avatar(m, 40)}
           <span class="sb-main">
             <strong>${esc(m.name)}${validBadge(m.badge) ? ` <span class="name-badge">${validBadge(m.badge)}</span>` : ''}${m.me ? ' <em>(du)</em>' : ''}</strong>
-            <span class="sb-sub">Level ${m.level} · 🔥 ${m.streak} · heute ${fmt(m.today)} P</span>
+            <span class="sb-sub">${validTitle(m.title) ? `<span class="name-title">🎖️ ${esc(validTitle(m.title))}</span> · ` : ''}Level ${m.level} · 🔥 ${m.streak} · heute ${fmt(m.today)} P</span>
           </span>
           <span class="sb-val"><strong>${fmt(v)}</strong> ${M.unit}<span class="sb-more">›</span></span>
         </li>`;
@@ -89,6 +90,7 @@ function profileOverlay(state) {
           ${avatar(m, 76)}
           <div>
             <h2>${esc(m.name)}${validBadge(m.badge) ? ` <span class="name-badge">${validBadge(m.badge)}</span>` : ''}${m.me ? ' <em>(du)</em>' : ''}</h2>
+            ${validTitle(m.title) ? `<span class="name-title">🎖️ ${esc(validTitle(m.title))}</span>` : ''}
             ${m.rank ? `<span class="prof-rank">${shield(rank)} Rang ${rank.id} · ${esc(rank.name)}</span>` : `<span class="prof-rank">Level ${num(m.level, 999)}</span>`}
           </div>
         </div>

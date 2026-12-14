@@ -164,6 +164,11 @@ export async function syncInbox(render, showToast, force = false) {
   const changed = await pollInbox(force);
   if (!changed) return;
   const msgs = [];
+  // 🦶-Reaktionen für den Erfolg „Toe Sucker“ merken
+  {
+    const s = loadState();
+    if (recordFeet(s, inbox.reactions)) saveState(s);
+  }
   // Stimmungs-Überraschung (z. B. stoned Kora für eine Weile) – höchstens 3 Stunden
   for (const g of inbox.gifts.filter((x) => x.incoming && x.kind === 'mood')) {
     if (!(await takeGift(g.id).catch(() => false))) continue;

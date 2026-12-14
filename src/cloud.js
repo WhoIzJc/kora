@@ -1,4 +1,5 @@
 import { badgeOf } from './shop.js';
+import { titleOf } from './achievements.js';
 import { favsOf } from './capsules.js';
 import { categories } from './categories.js';
 import { statValue } from './profile.js';
@@ -192,6 +193,7 @@ export function summary(state) {
     streak: streakOf(state),
     capsules: Object.keys(state.capsules || {}).length,
     badge: badgeOf(state),
+    title: titleOf(state),
     favs: favsOf(state),
     stats: Object.fromEntries(categories.map((c) => [c.id, statValue(allTimePoints(state)[c.id] || 0, c.statMax)])),
     rank: rankInfo(Object.values(recentPoints(state, RANK_DAYS)).reduce((a, b) => a + b, 0)).rank.id,
@@ -395,7 +397,7 @@ export async function pollInbox(force = false) {
     const list = [];
     for (const r of reacts) {
       const d = await open(r.data);
-      if (REACTIONS.includes(d?.emoji)) list.push({ emoji: d.emoji, name: d.name, at: r.created_at, day: mine.find((p) => p.id === r.photo_id)?.day });
+      if (REACTIONS.includes(d?.emoji)) list.push({ emoji: d.emoji, name: d.name, at: r.created_at, photo: r.photo_id, owner: r.owner, day: mine.find((p) => p.id === r.photo_id)?.day });
     }
     inbox.reactions = list;
     const g = [];

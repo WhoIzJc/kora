@@ -4816,3 +4816,30 @@ body.dlg-open .toast { z-index: 70; top: calc(env(safe-area-inset-top) + 10px); 
 .prof-card .radar { width: 100%; max-width: 300px; display: block; margin: 0 auto; }
 .cap-star { position: absolute; top: 4px; left: 5px; color: #ffd166; font-size: 15px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); }
 .cap-fav-btn.is-on { background: #ffd166; color: #2a2420; }
+
+/* ---------- 🏆 Erfolge & Titel ---------- */
+.profile-title { display: inline-block; margin: 2px 0 4px; padding: 3px 10px; border-radius: 99px; font-size: 13px; font-weight: 700; text-decoration: none; color: var(--text); background: var(--raise); border: 1px solid var(--line); }
+.name-title { font-size: 12px; font-weight: 700; color: var(--accent); }
+.prof-head .name-title { display: block; margin: 2px 0 4px; }
+.achv { margin-top: 22px; }
+.achv-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.achv-count { font-weight: 800; color: var(--muted); }
+.achv-off { margin: 6px 0 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; padding: 0; }
+.achv-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.achv-card { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); opacity: 0.78; }
+.achv-card.is-done { opacity: 1; }
+.achv-card.is-done.is-leicht { border-color: #4fb08f; }
+.achv-card.is-done.is-mittel { border-color: #6488e6; }
+.achv-card.is-done.is-schwer { border-color: #ecbf4b; box-shadow: 0 0 0 1px #ecbf4b55, 0 6px 18px #ecbf4b22; }
+.achv-card.is-worn { background: var(--raise); }
+.achv-icon { font-size: 30px; line-height: 1; width: 40px; text-align: center; flex: none; padding-top: 2px; }
+.achv-card:not(.is-done) .achv-icon { filter: grayscale(1); opacity: 0.6; }
+.achv-main { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.achv-main strong { font-size: 16px; }
+.achv-text { font-size: 14px; line-height: 1.35; }
+.achv-title { font-size: 12px; color: var(--muted); }
+.achv-bar { display: block; height: 6px; margin-top: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.achv-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.achv-num { font-size: 12px; color: var(--muted); }
+.achv-worn { font-size: 13px; font-weight: 700; color: var(--accent); margin-top: 4px; }
+.achv-wear { justify-self: start; margin-top: 6px; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--accent); background: none; color: var(--accent); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
