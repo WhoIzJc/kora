@@ -4,7 +4,9 @@
 // Balancing: Pro Spiel bringt die erste Runde am Tag +3 P (alle vier = 12 P, wie eine kleine Quest).
 // Danach geht es nur noch um Spaß + Rekorde.
 import { dayKey, loadState, saveState } from './store.js';
-import { SPACE, spaceAllowed, shipDone, shipStart, shipBuild, shipCard, shipSvg, SHIP_STEPS, runSpace, shipSetStep, shipDevPanel } from './space.js';
+import { STORY, STORY_REWARD } from './space-story.js';
+import { esc } from './util.js';
+import { LEVELS, SPACE, spaceAllowed, shipDone, shipStart, shipBuild, shipCard, shipSvg, SHIP_STEPS, runSpace, shipSetStep, shipDevPanel } from './space.js';
 
 export const GAME_POINTS = 3;
 const BASE = import.meta.env.BASE_URL;
@@ -158,7 +160,16 @@ function space(msg) {
       saveState(s2);
       space(m);
     };
-    return bind({ 'ship-build': build, 'dev-step': devStep, menu: () => menu(st) });
+    return bind({ 'ship-build': build, 'dev-step': devStep, 'dev-story': devStory, 'dev-god': devGod, menu: () => menu(st) });
+  }
+  const story = storyOf(st);
+  if (!story.intro) {
+    return storyScreen(STORY.intro, () => {
+      const s2 = loadState();
+      s2.spaceStory = { ...storyOf(s2), intro: true };
+      saveState(s2);
+      space();
+    });
   }
   el.innerHTML = `
     <div class="game-screen is-space-bg">
@@ -166,15 +177,121 @@ function space(msg) {
       ${msg ? `<p class="ship-msg">${msg}</p>` : ''}
       ${shipSvg(SHIP_STEPS.length, 130)}
       <h2>🚀 Kora im All</h2>
-      <p>Zieh mit dem Finger irgendwo auf dem Bildschirm – das Schiff fliegt mit, ich schieße von selbst. Nur der kleine Punkt in der Mitte ist verwundbar!</p>
+      <p>Hol Koras Erdbeeren zurück! Zieh mit dem Finger irgendwo – das Schiff fliegt mit, ich schieße von selbst. Nur der kleine Punkt in der Mitte ist verwundbar.</p>
       <div class="game-legend"><span>⭐ mehr Kanonen</span><span>🛡️ Schild</span><span>❤️ Leben</span></div>
       <div class="space-modes">
-        ${SPACE.modes.map((m) => (m.soon ? `<button class="space-mode" disabled>🔒 ${m.name}<small>kommt bald</small></button>` : `<button class="space-mode is-open" data-g="start">${m.name}<small>${bestLabel(st, SPACE)}</small></button>`)).join('')}
+        ${['l1', 'l2', 'l3'].map((id, i) => {
+          const done = !!story[id];
+          const open = i === 0 || story[['l1', 'l2', 'l3'][i - 1]];
+          const name = id === 'l3' && done ? STORY.l3.nameDone : STORY[id].name;
+          return open
+            ? `<button class="space-mode is-open${done ? ' is-done' : ''}" data-g="level" data-id="${id}">${done ? '✅' : '🍓'} ${name}<small>${done ? 'geschafft · nochmal spielen' : `+${STORY_REWARD[id]} 🪙 beim ersten Mal`}</small></button>`
+            : `<button class="space-mode" disabled>🔒 ${name}<small>erst die Etappe davor schaffen</small></button>`;
+        }).join('')}
+        <button class="space-mode is-open is-endless" data-g="start">♾️ Endlos<small>${bestLabel(st, SPACE)}</small></button>
+        <button class="space-mode is-quiet" data-g="replay">📜 Geschichte nochmal ansehen</button>
       </div>
       <button class="game-back" data-g="menu">← Andere Spiele</button>
       ${shipDevPanel(st)}
     </div>`;
-  bind({ start: () => start(loadState(), gameById(SPACE.id)), 'dev-step': devStep, menu: () => menu(st) });
+  bind({
+    start: () => start(loadState(), gameById(SPACE.id)),
+    level: (t) => storyScreen(STORY[t.dataset.id].pre, () => startLevel(t.dataset.id)),
+    replay: () => storyScreen(STORY.intro, () => space()),
+    'dev-step': devStep,
+    'dev-story': devStory,
+    'dev-god': devGod,
+    menu: () => menu(st),
+  });
+}
+
+const storyOf = (st) => (st.spaceStory && typeof st.spaceStory === 'object' ? st.spaceStory : {});
+
+// ---------- 🍓 Story-Szenen (Seite für Seite) ----------
+function storyScreen(pages, done, i = 0) {
+  const pg = pages[i];
+  if (!pg) return done();
+  const [who, pic] = pg.img.split(':');
+  const src = who === 'kora' ? img(pic) : `${import.meta.env.BASE_URL}space/garfungle-${pic}.webp`;
+  el.innerHTML = `
+    <div class="game-screen is-space-bg story">
+      <button class="game-x" data-g="close" aria-label="Schließen">×</button>
+      <img class="story-img${who === 'garf' ? ' is-garf' : ''}${pg.dark ? ' is-dark' : ''}${pg.shake ? ' is-shake' : ''}" src="${src}" alt="" />
+      <div class="story-box">
+        <strong class="story-who${who === 'garf' ? ' is-garf' : ''}">${esc(pg.who)}</strong>
+        <p>${esc(pg.text)}</p>
+      </div>
+      <button class="set-btn game-go" data-g="next">${pg.btn || 'Weiter ›'}</button>
+      ${i < pages.length - 1 ? '<button class="game-back" data-g="skip">Überspringen</button>' : ''}
+      <small class="story-dots">${pages.map((_, k) => (k === i ? '●' : '○')).join(' ')}</small>
+    </div>`;
+  bind({ next: () => storyScreen(pages, done, i + 1), skip: () => done() });
+}
+
+// ---------- Etappe spielen ----------
+function startLevel(id) {
+  el.onclick = null;
+  el.innerHTML = '<div class="game-field is-space"><div class="game-hud"></div></div>';
+  const field = el.querySelector('.game-field');
+  const hud = field.querySelector('.game-hud');
+  let ended = false;
+  stop = runSpace(field, {
+    hud: (html) => (hud.innerHTML = html),
+    end: (score, extra = {}) => {
+      if (ended) return;
+      ended = true;
+      stop?.();
+      stop = null;
+      levelEnd(id, score, extra);
+    },
+  }, id);
+}
+
+function levelEnd(id, score, { win }) {
+  if (!win) {
+    el.innerHTML = `
+      <div class="game-screen is-space-bg">
+        <button class="game-x" data-g="close" aria-label="Schließen">×</button>
+        <img class="game-hero" src="${img('sad')}" alt="" />
+        <h2>Abgeschossen 💥</h2>
+        <p>${esc(STORY[id].fail)}</p>
+        <div class="game-btns">
+          <button class="set-btn" data-g="again">Nochmal</button>
+          <button class="set-btn is-quiet" data-g="back">Zurück</button>
+        </div>
+      </div>`;
+    return bind({ again: () => startLevel(id), back: () => space() });
+  }
+  const s = loadState();
+  const first = !storyOf(s)[id];
+  if (first) {
+    s.spaceStory = { ...storyOf(s), [id]: true };
+    s.tokens = (s.tokens || 0) + STORY_REWARD[id];
+    saveState(s);
+  }
+  storyScreen(STORY[id].win, () =>
+    space(first ? `<strong>🍓 ${esc(id === 'l3' ? STORY.l3.nameDone : STORY[id].name)} geschafft!</strong> +${STORY_REWARD[id]} 🪙${id === 'l3' ? ' · Titel „Erdbeer-Retter“ 🎖️' : ''}` : '<strong>Nochmal geschafft!</strong> 💪')
+  );
+}
+
+// 🛠️ Test: unverwundbar an/aus
+function devGod() {
+  const s2 = loadState();
+  s2.spaceGod = !s2.spaceGod;
+  saveState(s2);
+  space(s2.spaceGod ? '🛠️ Unverwundbar an – nur zum Testen!' : '🛠️ Unverwundbar aus');
+  el.querySelector('.ship-dev')?.setAttribute('open', '');
+}
+
+// 🛠️ Test: Story-Fortschritt setzen (0 = alles zurück, 1–3 = so viele Etappen geschafft)
+function devStory(t) {
+  const n = Number(t.dataset.n);
+  const s2 = loadState();
+  s2.spaceStory = { intro: n > 0 || undefined, l1: n >= 1 || undefined, l2: n >= 2 || undefined, l3: n >= 3 || undefined };
+  if (n === 0) s2.spaceStory = {};
+  saveState(s2);
+  space(n === 0 ? '🛠️ Geschichte zurückgesetzt' : `🛠️ Etappen 1–${n} als geschafft markiert`);
+  el.querySelector('.ship-dev')?.setAttribute('open', '');
 }
 
 // 🛠️ Werft-Schritt erfüllen / zurücksetzen (Panel bleibt offen)

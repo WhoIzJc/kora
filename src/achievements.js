@@ -145,6 +145,8 @@ export const ACHIEVEMENTS = [
     text: '75 Daily Offers von Kora erledigen', value: (s) => countPrefix(s, 'offer:') },
   { id: 'bff', icon: '💛', name: 'Beste Freundinnen', title: 'Koras beste Freundin', tier: 'mittel', goal: 30, for: ['hanna'],
     text: 'Koras Freundin werden und 30 Tage zusammen mit Kora verbringen', value: (s) => (s.koraFriend ? activeDays(s) : 0) },
+  { id: 'erdbeer', icon: '🍓', name: 'Erdbeer-Retter', title: 'Erdbeer-Retter', tier: 'schwer', goal: 1, for: ['jesse'],
+    text: 'Den Erdbeer-Dieb im All besiegen (🚀 Kora im All, Etappe 3)', value: (s) => (s.spaceStory?.l3 ? 1 : 0) },
   { id: 'quokkaherz', icon: '💕', name: 'Quokka-Herz', title: 'Quokka-Herz', tier: 'schwer', goal: 50, for: 'group',
     text: 'Insgesamt 50 ❤️-Reaktionen auf deine Tagesfotos bekommen', value: (s) => (s.hearts || []).length },
   { id: 'brieftaube', icon: '🕊️', name: 'Brieftaube', title: 'Brieftaube', tier: 'mittel', goal: 40, for: 'group',

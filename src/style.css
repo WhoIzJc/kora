@@ -4876,3 +4876,20 @@ body.dlg-open .toast { z-index: 70; top: calc(env(safe-area-inset-top) + 10px); 
 .ship-dev button { flex: none; padding: 6px 10px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.08); color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
 .ship-dev-all { display: flex; gap: 8px; margin: 10px 0 6px; }
 .ship-dev small { opacity: 0.6; font-size: 12px; }
+
+/* ---------- 🍓 Story „Kora im All“ ---------- */
+.story { justify-content: center; }
+.story-img { width: min(62vw, 250px); height: min(62vw, 250px); object-fit: contain; animation: pulse 1.6s ease-in-out infinite alternate; }
+.story-img.is-garf { width: min(72vw, 290px); height: min(72vw, 290px); }
+.story-img.is-dark { filter: brightness(0) drop-shadow(0 0 14px rgba(255, 93, 143, 0.6)); animation: none; }
+.story-img.is-shake { animation: story-shake 0.5s ease-in-out 2, pulse 1.6s ease-in-out 1s infinite alternate; }
+@keyframes story-shake { 0%, 100% { transform: translate(0); } 20% { transform: translate(-8px, 2px) rotate(-2deg); } 40% { transform: translate(8px, -2px) rotate(2deg); } 60% { transform: translate(-6px, 0); } 80% { transform: translate(6px, 1px); } }
+.story-box { width: 100%; max-width: 360px; padding: 14px 16px; border-radius: 18px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); text-align: left; }
+.story-box p { margin: 4px 0 0; max-width: none; font-size: 17px; line-height: 1.45; }
+.story-who { font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: #9ff0c8; }
+.story-who.is-garf { color: #ff9a2e; }
+.story-dots { opacity: 0.5; letter-spacing: 2px; }
+.space-mode.is-done { background: linear-gradient(135deg, #2ec27e, #4cc9f0); }
+.space-mode.is-endless { background: linear-gradient(135deg, #9270f2, #e64980); }
+.space-mode.is-quiet { background: none; border: 1px solid rgba(255, 255, 255, 0.15); font-weight: 400; font-size: 14px; color: inherit; cursor: pointer; }
+.ship-dev-h { display: block; margin-top: 12px; }

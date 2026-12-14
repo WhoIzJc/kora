@@ -5,7 +5,7 @@
 // 2) Spiel: Endlos-Modus (3 Story-Level kommen später). Finger ziehen = fliegen, Kora schießt von selbst.
 //
 // Balancing Werft: 6 Teile, zusammen ~620 P ≈ eine gute Woche normales Spielen.
-import { allTimePoints } from './store.js';
+import { allTimePoints, loadState } from './store.js';
 import { categories } from './categories.js';
 import { esc } from './util.js';
 
@@ -84,6 +84,15 @@ export function shipDevPanel(state) {
         <button data-g="dev-step" data-n="0">Alles zurücksetzen</button>
       </div>
       <small>Erfüllen setzt auch alle Teile davor auf fertig, Zurücksetzen auch alle danach.</small>
+      <strong class="ship-dev-h">🚀 Spiel</strong>
+      <div class="ship-dev-all"><button data-g="dev-god">${state.spaceGod ? "🛡️ Unverwundbar: AN" : "Unverwundbar: aus"}</button></div>
+      <strong class="ship-dev-h">🍓 Geschichte</strong>
+      <div class="ship-dev-all">
+        <button data-g="dev-story" data-n="0">Zurück auf Anfang</button>
+        <button data-g="dev-story" data-n="1">E1 ✓</button>
+        <button data-g="dev-story" data-n="2">E1–2 ✓</button>
+        <button data-g="dev-story" data-n="3">alle ✓</button>
+      </div>
     </details>`;
 }
 
@@ -153,12 +162,26 @@ export const SPACE = {
   label: 'Kora im All 🚀',
   icon: '🚀',
   unit: 'Punkte',
-  modes: [
-    { id: 'l1', name: 'Level 1 · Asteroidengürtel', soon: true },
-    { id: 'l2', name: 'Level 2 · Die Drohnen-Flotte', soon: true },
-    { id: 'l3', name: 'Level 3 · Das Mutterschiff', soon: true },
-    { id: 'endless', name: '♾️ Endlos', soon: false },
-  ],
+};
+
+// Die drei Etappen der Geschichte + Endlos. Der Boss der Etappe kommt nach `time` Sekunden.
+// Balancing: Etappe 1 ≈ 1–2 min, Etappe 3 ≈ 3 min mit einem harten Boss (Kugeln 1 Schaden, Boss-HP fest).
+export const LEVELS = {
+  l1: { n: 1, time: 45, diff: (t) => 1 + t / 70, boss: 'thief', mix: [['rock', 0.55], ['drone', 0.33], ['fan', 0.12]] },
+  l2: { n: 2, time: 55, diff: (t) => 1.3 + t / 60, boss: 'gang', cats: true, mix: [['rock', 0.2], ['drone', 0.35], ['fan', 0.3], ['spinner', 0.15]] },
+  l3: { n: 3, time: 35, diff: (t) => 1.5 + t / 60, boss: 'garf', cats: true, mix: [['rock', 0.25], ['drone', 0.3], ['fan', 0.3], ['spinner', 0.15]] },
+  endless: { n: 0, diff: (t) => 1 + t / 40, boss: 'mother' },
+};
+const BOSSES = {
+  mother: { name: '⚠️ MUTTERSCHIFF!', hp: 260, r: 46, col: '#e64980', pts: 1500 },
+  thief: { name: '⚠️ DAS DIEBES-SCHIFF!', hp: 200, r: 46, col: '#4c5563', pts: 2000 },
+  gang: { name: '⚠️ DIE SCHNURR-BANDE!', hp: 340, r: 50, col: '#ff8fb1', pts: 3000, cat: true },
+  garf: { name: '😾 GARFUNGLE DER ZERSTÖRER!', hp: 560, r: 54, pts: 6000 },
+};
+const garfIm = (n) => {
+  const im = new Image();
+  im.src = `${BASE}space/garfungle-${n}.webp`;
+  return im;
 };
 
 // Schiff einmal als Bild rendern (fürs Canvas)
@@ -169,7 +192,10 @@ function shipImage() {
   return im;
 }
 
-export function runSpace(field, { hud, end }) {
+export function runSpace(field, { hud, end }, mode = 'endless') {
+  const L = LEVELS[mode] || LEVELS.endless;
+  const story = mode !== 'endless';
+  const god = !!loadState().spaceGod; // 🛠️ Test: unverwundbar
   const cv = document.createElement('canvas');
   cv.className = 'space-cv';
   field.appendChild(cv);
@@ -177,6 +203,10 @@ export function runSpace(field, { hud, end }) {
   const shipIm = shipImage();
   const koraIm = new Image();
   koraIm.src = `${BASE}kora/stand.webp`;
+  const gFly = L.boss === 'garf' ? garfIm('fly') : null;
+  const gDizzy = L.boss === 'garf' ? garfIm('dizzy') : null;
+  let faller = null; // besiegter Garfungle, der wegtrudelt
+  let bossDone = false;
   let W = 0, H = 0, dpr = 1;
   const resize = () => {
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -196,7 +226,7 @@ export function runSpace(field, { hud, end }) {
   const SW = 56, SH = 65; // Schiffsgröße
   let shots = [], bullets = [], foes = [], items = [], parts = [], pops = [];
   const stars = Array.from({ length: 80 }, () => ({ x: Math.random() * W, y: Math.random() * H, z: rnd(0.2, 1) }));
-  let score = 0, t = 0, spawnT = 0, bossAt = 55, boss = null, shake = 0;
+  let score = 0, t = 0, spawnT = 0, bossAt = story ? L.time : 55, boss = null, shake = 0;
   let raf = 0, last = performance.now(), over = false;
 
   // Steuerung: relativ ziehen, damit der Finger das Schiff nicht verdeckt
@@ -216,7 +246,7 @@ export function runSpace(field, { hud, end }) {
   field.addEventListener('pointerup', up);
   field.addEventListener('pointercancel', up);
 
-  const diff = () => 1 + t / 40; // wird mit der Zeit schwerer
+  const diff = () => L.diff(t); // wird mit der Zeit schwerer
 
   // ---------- Gegner
   const fire = (x, y, ang, sp, col = '#ff5d8f', r = 5) => bullets.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r, col });
@@ -235,14 +265,86 @@ export function runSpace(field, { hud, end }) {
     if (type === 'drone') Object.assign(f, { vx: 0, vy: 150, stopY: rnd(80, H * 0.35) });
     if (type === 'fan') Object.assign(f, { vx: rnd(-30, 30), vy: 90, stopY: rnd(70, H * 0.3) });
     if (type === 'spinner') Object.assign(f, { vx: 0, vy: 80, stopY: rnd(100, H * 0.3), spin: rnd(0, 6) });
+    if (L.cats && type !== 'rock') f.cat = true; // die Schnurr-Bande hat Ohren 🐱
     f.max = f.hp;
     foes.push(f);
   }
   function spawnBoss() {
-    boss = { type: 'boss', x: W / 2, y: -80, vx: 60, vy: 60, r: 46, hp: 260 * diff(), t: 0, cd: 1, phase: 0, spin: 0, pts: 1500 };
+    const B = BOSSES[L.boss];
+    boss = { type: 'boss', kind: L.boss, col: B.col, cat: B.cat, x: W / 2, y: -90, vx: 60, vy: 60, r: B.r, hp: B.hp * (story ? 1 : diff()), t: 0, cd: 1.2, spin: 0, pts: B.pts, said: 0 };
     boss.max = boss.hp;
     foes.push(boss);
-    pop('⚠️ MUTTERSCHIFF!', W / 2, H * 0.3, '#ff6b6b', 2);
+    pop(B.name, W / 2, H * 0.3, '#ff6b6b', 2.4);
+    shake = 0.3;
+  }
+  const say = (f, text) => pop(text, f.x, f.y + f.r + 26, '#ffe48f', 2);
+  // Boss-Muster
+  function bossAI(f, dt) {
+    f.vy = f.y < 120 ? 60 : 0;
+    f.spin += dt;
+    const k = f.kind;
+    const hpr = f.hp / f.max;
+    if (k === 'mother') {
+      const phase = Math.floor(f.t / 6) % 3;
+      if (phase === 0) {
+        f.cd = 0.1;
+        for (let i = 0; i < 4; i++) fire(f.x, f.y + 10, f.spin * 2.2 + (i * Math.PI) / 2, 140, '#c77dff', 5);
+      } else if (phase === 1) {
+        f.cd = 0.9;
+        const a = aim(f.x, f.y);
+        for (let i = 0; i < 9; i++) fire(f.x, f.y + 20, a + (i - 4) * 0.14, 210, '#ffbe0b');
+      } else {
+        f.cd = 1.1;
+        for (let i = 0; i < 22; i++) fire(f.x, f.y, (i / 22) * Math.PI * 2 + f.spin, 120, '#ff5d8f', 6);
+      }
+    } else if (k === 'thief') {
+      if (Math.floor(f.t / 5) % 2 === 0) {
+        f.cd = 0.55;
+        const a = aim(f.x, f.y);
+        for (let i = -1; i <= 1; i++) fire(f.x, f.y + 24, a + i * 0.12, 200, '#ff6b6b');
+      } else {
+        f.cd = 1.2;
+        const a = aim(f.x, f.y);
+        for (let i = 0; i < 7; i++) fire(f.x, f.y + 24, a + (i - 3) * 0.2, 160, '#ffbe0b');
+      }
+    } else if (k === 'gang') {
+      const phase = Math.floor(f.t / 6) % 3;
+      if (phase === 0) {
+        f.cd = 0.09;
+        for (let i = 0; i < 2; i++) fire(f.x, f.y + 10, f.spin * 2.6 + i * Math.PI, 135, '#ff8fb1', 5);
+      } else if (phase === 1) {
+        f.cd = 1;
+        for (let i = 0; i < 18; i++) fire(f.x, f.y, (i / 18) * Math.PI * 2 + f.spin, 125, '#c77dff', 6);
+      } else {
+        f.cd = 2.2;
+        spawn('drone', { x: f.x - 50 });
+        spawn('drone', { x: f.x + 50 });
+        const a = aim(f.x, f.y);
+        for (let i = -1; i <= 1; i++) fire(f.x, f.y + 24, a + i * 0.15, 190, '#ffbe0b');
+      }
+    } else if (k === 'garf') {
+      // Phase 1: Orb-Wirbel · Phase 2: Pfoten-Sturm (jagt dich) · Phase 3: Wut
+      if (hpr > 0.66) {
+        if (f.said < 1) { f.said = 1; say(f, 'Miau-ha-ha! Die Erdbeeren gehören MIR!'); }
+        f.cd = 0.85;
+        f.ring = (f.ring || 0) + 1;
+        for (let i = 0; i < 12; i++) fire(f.x, f.y + 10, (i / 12) * Math.PI * 2 + f.ring * 0.26, 115, '#ff8fb1', 8);
+        if (f.ring % 2) { const a = aim(f.x, f.y); for (let i = -2; i <= 2; i++) fire(f.x, f.y + 20, a + i * 0.16, 190, '#ffbe0b'); }
+      } else if (hpr > 0.33) {
+        if (f.said < 2) { f.said = 2; say(f, 'Die waren SO lecker! 😋'); }
+        f.vx = Math.max(-170, Math.min(170, (P.x - f.x) * 1.6));
+        f.cd = 0.075;
+        for (let i = 0; i < 2; i++) fire(f.x, f.y + 10, f.spin * 3.2 + i * Math.PI, 150, '#ff8fb1', 5.5);
+      } else {
+        if (f.said < 3) { f.said = 3; say(f, 'GRRR! Jetzt werd ich SAUER! 😾'); shake = 0.5; }
+        f.vx = Math.max(-90, Math.min(90, (P.x - f.x)));
+        f.cd = 0.7;
+        f.ring = (f.ring || 0) + 1;
+        const n = 20;
+        for (let i = 0; i < n; i++) fire(f.x, f.y, (i / n) * Math.PI * 2 + (f.ring % 2 ? Math.PI / n : 0), 135, f.ring % 2 ? '#ff5d8f' : '#c77dff', 6);
+        if (f.ring % 3 === 0) { const a = aim(f.x, f.y); for (let i = 0; i < 7; i++) fire(f.x, f.y + 20, a + (i - 3) * 0.12, 220, '#ffbe0b'); }
+      }
+    }
   }
   function foeAI(f, dt) {
     f.t += dt;
@@ -272,21 +374,7 @@ export function runSpace(field, { hud, end }) {
       f.spin += 0.45;
       for (let k = 0; k < 3; k++) fire(f.x, f.y, f.spin + (k * Math.PI * 2) / 3, 120 + 10 * d, '#c77dff', 4.5);
     } else if (f.type === 'boss') {
-      f.vy = f.y < 110 ? 60 : 0;
-      f.spin += dt;
-      const phase = Math.floor(f.t / 6) % 3;
-      if (phase === 0) {
-        f.cd = 0.1;
-        for (let k = 0; k < 4; k++) fire(f.x, f.y + 10, f.spin * 2.2 + (k * Math.PI) / 2, 140, '#c77dff', 5);
-      } else if (phase === 1) {
-        f.cd = 0.9;
-        const a = aim(f.x, f.y);
-        for (let i = 0; i < 9; i++) fire(f.x, f.y + 20, a + (i - 4) * 0.14, 210, '#ffbe0b');
-      } else {
-        f.cd = 1.1;
-        const n = 22;
-        for (let i = 0; i < n; i++) fire(f.x, f.y, (i / n) * Math.PI * 2 + f.spin, 120, '#ff5d8f', 6);
-      }
+      bossAI(f, dt);
     }
   }
 
@@ -302,7 +390,7 @@ export function runSpace(field, { hud, end }) {
   }
   function drop(x, y, big) {
     const r = Math.random();
-    const kind = big ? 'gun' : r < 0.07 ? 'gun' : r < 0.1 ? 'shield' : r < 0.115 ? 'heart' : null;
+    const kind = big ? 'gun' : r < 0.07 ? 'gun' : r < 0.1 ? 'shield' : r < 0.115 ? 'heart' : L.boss === 'thief' && r < 0.15 ? 'berry' : null;
     if (kind) items.push({ kind, x, y, vy: 70 });
   }
   function kill(f) {
@@ -318,13 +406,23 @@ export function runSpace(field, { hud, end }) {
       bossAt = t + 60;
       bullets = [];
       shake = 0.8;
+      if (story) {
+        // Etappe geschafft!
+        bossDone = true;
+        foes.forEach((o) => o !== f && !o.dead && (o.dead = true, boom(o.x, o.y, '#ff9a2e', 8)));
+        if (f.kind === 'garf') faller = { x: f.x, y: f.y, vy: -160, rot: 0 };
+        pop(f.kind === 'garf' ? 'GARFUNGLE BESIEGT! 🍓' : 'GESCHAFFT! 🎉', W / 2, H * 0.35, '#2ec27e', 2.6);
+        over = true;
+        setTimeout(() => end(Math.floor(score), { win: true }), 2400);
+        return;
+      }
       drop(f.x, f.y, true);
       items.push({ kind: 'heart', x: f.x + 30, y: f.y, vy: 70 });
       pop('MUTTERSCHIFF ZERSTÖRT! 🎉', W / 2, H * 0.35, '#2ec27e', 2.2);
     } else drop(f.x, f.y);
   }
   function hit() {
-    if (P.inv > 0) return;
+    if (P.inv > 0 || god) return;
     if (P.shield) {
       P.shield = 0;
       P.inv = 1;
@@ -345,7 +443,7 @@ export function runSpace(field, { hud, end }) {
     if (over) return;
     over = true;
     const line = score >= 20000 ? 'Du bist ein Ass im All! 🌌🤩' : score >= 6000 ? 'Pew pew! Das war richtig stark 🚀' : score >= 1500 ? 'Gar nicht schlecht für den Anfang 🦘' : 'Das All ist gemein … nochmal? 🥲';
-    setTimeout(() => end(Math.floor(score), { line }), 700);
+    setTimeout(() => end(Math.floor(score), { line, fail: true }), 700);
   }
 
   // ---------- Hauptschleife
@@ -353,9 +451,15 @@ export function runSpace(field, { hud, end }) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (!over) update(dt);
+    else if (bossDone) afterWin(dt);
     draw(dt);
     raf = requestAnimationFrame(tick);
   };
+  // Nach dem Sieg: Sterne fliegen weiter, Garfungle trudelt weg
+  function afterWin(dt) {
+    for (const s of stars) { s.y += (40 + 160 * s.z) * dt; if (s.y > H) { s.y = -2; s.x = Math.random() * W; } }
+    if (faller) { faller.vy += 260 * dt; faller.y += faller.vy * dt; faller.rot += 2.5 * dt; }
+  }
   function update(dt) {
     t += dt;
     score += dt * 10; // überleben zählt auch
@@ -373,16 +477,22 @@ export function runSpace(field, { hud, end }) {
       if (g >= 4) { add(-20, -0.32); add(20, 0.32); }
     }
     // Spawnen
-    if (!boss && t >= bossAt) spawnBoss();
+    if (!boss && !bossDone && t >= bossAt && !(story && foes.some((f) => f.type === 'boss'))) spawnBoss();
     spawnT -= dt;
     if (spawnT <= 0) {
-      spawnT = (boss ? 2.4 : 1.15) / Math.sqrt(d);
-      const r = Math.random();
-      if (r < 0.42) spawn('rock', { size: rnd(0.7, 1.25) });
-      else if (r < 0.72) spawn('drone');
-      else if (r < 0.9 || d < 1.6) spawn('fan');
-      else spawn('spinner');
-      if (d > 2.2 && Math.random() < 0.3) spawn('drone');
+      spawnT = (boss ? (story ? 3.4 : 2.4) : 1.15) / Math.sqrt(d);
+      if (L.mix) {
+        let r = Math.random();
+        const [type] = L.mix.find(([, w]) => (r -= w) <= 0) || L.mix[0];
+        spawn(type, type === 'rock' ? { size: rnd(0.7, 1.25) } : {});
+      } else {
+        const r = Math.random();
+        if (r < 0.42) spawn('rock', { size: rnd(0.7, 1.25) });
+        else if (r < 0.72) spawn('drone');
+        else if (r < 0.9 || d < 1.6) spawn('fan');
+        else spawn('spinner');
+        if (d > 2.2 && Math.random() < 0.3) spawn('drone');
+      }
     }
     for (const s of stars) {
       s.y += (40 + 160 * s.z) * dt;
@@ -420,11 +530,13 @@ export function runSpace(field, { hud, end }) {
         it.got = true;
         if (it.kind === 'gun') { P.gun = Math.min(4, P.gun + 1); pop(P.gun === 4 ? 'MAX POWER!' : 'Power up!', P.x, P.y - 40, '#ffe48f'); }
         if (it.kind === 'shield') { P.shield = 1; pop('Schild!', P.x, P.y - 40, '#4cc9f0'); }
+        if (it.kind === 'berry') { score += 100; pop('🍓 +100', P.x, P.y - 40, '#ff8fb1'); }
         if (it.kind === 'heart') { if (P.lives < LIVES) P.lives++; else score += 500; pop('❤️', P.x, P.y - 40); }
       }
     }
     items = items.filter((i) => !i.got && i.y < H + 30);
-    hud(`<span>🚀 ${Math.floor(score).toLocaleString('de-DE')}</span><span>${'⚡'.repeat(P.gun)}</span><span>${'❤️'.repeat(Math.max(0, P.lives))}${'🤍'.repeat(LIVES - Math.max(0, P.lives))}</span>`);
+    const prog = story ? (boss ? ' · 😾' : ` · ${Math.min(99, Math.floor((t / L.time) * 100))} %`) : '';
+    hud(`<span>${story ? `🍓 E${L.n}${prog}` : `🚀 ${Math.floor(score).toLocaleString('de-DE')}`}</span><span>${'⚡'.repeat(P.gun)}</span><span>${'❤️'.repeat(Math.max(0, P.lives))}${'🤍'.repeat(LIVES - Math.max(0, P.lives))}</span>`);
   }
 
   function draw(dt) {
@@ -448,7 +560,7 @@ export function runSpace(field, { hud, end }) {
     ctx.font = '22px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    for (const it of items) ctx.fillText(it.kind === 'gun' ? '⭐' : it.kind === 'shield' ? '🛡️' : '❤️', it.x, it.y);
+    for (const it of items) ctx.fillText(it.kind === 'gun' ? '⭐' : it.kind === 'shield' ? '🛡️' : it.kind === 'berry' ? '🍓' : '❤️', it.x, it.y);
     // Gegner
     for (const f of foes) drawFoe(f);
     // eigene Schüsse
@@ -509,12 +621,21 @@ export function runSpace(field, { hud, end }) {
     }
     pops = pops.filter((p) => p.life > 0);
     ctx.globalAlpha = 1;
+    if (faller && gDizzy?.complete) {
+      ctx.save();
+      ctx.translate(faller.x, faller.y);
+      ctx.rotate(faller.rot);
+      ctx.drawImage(gDizzy, -60, -80, 120, 160);
+      ctx.restore();
+    }
     // Boss-Leiste
     if (boss) {
       ctx.fillStyle = 'rgba(255,255,255,.15)';
-      ctx.fillRect(20, 54, W - 40, 6);
+      const hudEl = field.querySelector('.game-hud');
+      const by = hudEl ? hudEl.offsetTop + hudEl.offsetHeight + 8 : 54;
+      ctx.fillRect(20, by, W - 40, 6);
       ctx.fillStyle = '#ff5d8f';
-      ctx.fillRect(20, 54, (W - 40) * Math.max(0, boss.hp / boss.max), 6);
+      ctx.fillRect(20, by, (W - 40) * Math.max(0, boss.hp / boss.max), 6);
     }
   }
 
@@ -523,6 +644,20 @@ export function runSpace(field, { hud, end }) {
     ctx.translate(f.x, f.y);
     const flash = f.flash > 0;
     if (flash) f.flash -= 1 / 60;
+    if (f.kind === 'garf') {
+      // Garfungle selbst: fliegt mit geballten Fäusten, wackelt bei Treffern
+      const w = 150, h = 113;
+      const jit = flash ? rnd(-3, 3) : 0;
+      ctx.globalAlpha = 0.35;
+      ctx.fillStyle = '#ff8fb1';
+      ctx.beginPath();
+      ctx.arc(0, 0, f.r + 8 + Math.sin(f.t * 6) * 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      if (gFly?.complete) ctx.drawImage(gFly, -w / 2 + jit, -h / 2, w, h);
+      ctx.restore();
+      return;
+    }
     if (f.type === 'rock') {
       ctx.rotate(f.rot);
       ctx.fillStyle = flash ? '#fff' : '#8a735f';
@@ -542,8 +677,23 @@ export function runSpace(field, { hud, end }) {
       ctx.arc(f.r * 0.25, -f.r * 0.2, f.r * 0.22, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      const col = { drone: '#ff6b6b', fan: '#ffbe0b', spinner: '#c77dff', boss: '#e64980' }[f.type];
+      const col = f.col || { drone: '#ff6b6b', fan: '#ffbe0b', spinner: '#c77dff', boss: '#e64980' }[f.type];
       const r = f.r;
+      if (f.cat && f.type !== 'spinner') {
+        // Katzenohren 🐱 (Schiff zeigt nach unten, Ohren also oben)
+        ctx.fillStyle = flash ? '#fff' : col;
+        ctx.strokeStyle = '#1a0f1f';
+        ctx.lineWidth = 3;
+        for (const sx of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(sx * r * 0.2, -r * 0.7);
+          ctx.lineTo(sx * r * 0.45, -r * 1.35);
+          ctx.lineTo(sx * r * 0.7, -r * 0.55);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
       ctx.fillStyle = flash ? '#fff' : col;
       ctx.strokeStyle = '#1a0f1f';
       ctx.lineWidth = 3;
@@ -567,6 +717,13 @@ export function runSpace(field, { hud, end }) {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+      if (f.kind === 'thief') {
+        ctx.font = `${r * 0.55}px system-ui`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🍓', -r * 0.5, -r * 0.35);
+        ctx.fillText('🍓', r * 0.5, -r * 0.35);
+      }
       // böses Auge
       ctx.fillStyle = '#1a0f1f';
       ctx.beginPath();
