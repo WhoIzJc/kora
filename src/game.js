@@ -229,7 +229,7 @@ function storyScreen(pages, done, i = 0) {
 }
 
 // ---------- Etappe spielen ----------
-function startLevel(id) {
+function startLevel(id, atBoss = false) {
   el.onclick = null;
   el.innerHTML = '<div class="game-field is-space"><div class="game-hud"></div></div>';
   const field = el.querySelector('.game-field');
@@ -244,10 +244,10 @@ function startLevel(id) {
       stop = null;
       levelEnd(id, score, extra);
     },
-  }, id);
+  }, id, { atBoss });
 }
 
-function levelEnd(id, score, { win }) {
+function levelEnd(id, score, { win, reachedBoss }) {
   if (!win) {
     el.innerHTML = `
       <div class="game-screen is-space-bg">
@@ -256,11 +256,13 @@ function levelEnd(id, score, { win }) {
         <h2>Abgeschossen 💥</h2>
         <p>${esc(STORY[id].fail)}</p>
         <div class="game-btns">
-          <button class="set-btn" data-g="again">Nochmal</button>
+          ${reachedBoss ? '<button class="set-btn" data-g="boss">⚔️ Ab Boss nochmal</button>' : ''}
+          <button class="set-btn${reachedBoss ? ' is-quiet' : ''}" data-g="again">Von vorn</button>
           <button class="set-btn is-quiet" data-g="back">Zurück</button>
         </div>
+        ${reachedBoss ? '<p class="game-note">Checkpoint! Du startest direkt beim Boss – mit Dreifach-Kanone.</p>' : ''}
       </div>`;
-    return bind({ again: () => startLevel(id), back: () => space() });
+    return bind({ again: () => startLevel(id), boss: () => startLevel(id, true), back: () => space() });
   }
   const s = loadState();
   const first = !storyOf(s)[id];

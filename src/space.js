@@ -168,15 +168,15 @@ export const SPACE = {
 // Balancing: Etappe 1 ≈ 1–2 min, Etappe 3 ≈ 3 min mit einem harten Boss (Kugeln 1 Schaden, Boss-HP fest).
 export const LEVELS = {
   l1: { n: 1, time: 45, diff: (t) => 1 + t / 70, boss: 'thief', mix: [['rock', 0.55], ['drone', 0.33], ['fan', 0.12]] },
-  l2: { n: 2, time: 55, diff: (t) => 1.3 + t / 60, boss: 'gang', cats: true, mix: [['rock', 0.2], ['drone', 0.35], ['fan', 0.3], ['spinner', 0.15]] },
-  l3: { n: 3, time: 35, diff: (t) => 1.5 + t / 60, boss: 'garf', cats: true, mix: [['rock', 0.25], ['drone', 0.3], ['fan', 0.3], ['spinner', 0.15]] },
+  l2: { n: 2, time: 45, diff: (t) => 1 + t / 100, boss: 'gang', cats: true, mix: [['rock', 0.3], ['drone', 0.42], ['fan', 0.24], ['spinner', 0.04]] },
+  l3: { n: 3, time: 30, diff: (t) => 1.1 + t / 100, boss: 'garf', cats: true, mix: [['rock', 0.3], ['drone', 0.4], ['fan', 0.26], ['spinner', 0.04]] },
   endless: { n: 0, diff: (t) => 1 + t / 40, boss: 'mother' },
 };
 const BOSSES = {
   mother: { name: '⚠️ MUTTERSCHIFF!', hp: 260, r: 46, col: '#e64980', pts: 1500 },
   thief: { name: '⚠️ DAS DIEBES-SCHIFF!', hp: 200, r: 46, col: '#4c5563', pts: 2000 },
-  gang: { name: '⚠️ DIE SCHNURR-BANDE!', hp: 340, r: 50, col: '#ff8fb1', pts: 3000, cat: true },
-  garf: { name: '😾 GARFUNGLE DER ZERSTÖRER!', hp: 560, r: 54, pts: 6000 },
+  gang: { name: '⚠️ DIE SCHNURR-BANDE!', hp: 230, r: 50, col: '#ff8fb1', pts: 3000, cat: true },
+  garf: { name: '😾 GARFUNGLE DER ZERSTÖRER!', hp: 400, r: 54, pts: 6000 },
 };
 const garfIm = (n) => {
   const im = new Image();
@@ -192,7 +192,7 @@ function shipImage() {
   return im;
 }
 
-export function runSpace(field, { hud, end }, mode = 'endless') {
+export function runSpace(field, { hud, end }, mode = 'endless', opts = {}) {
   const L = LEVELS[mode] || LEVELS.endless;
   const story = mode !== 'endless';
   const god = !!loadState().spaceGod; // 🛠️ Test: unverwundbar
@@ -221,12 +221,12 @@ export function runSpace(field, { hud, end }, mode = 'endless') {
   window.addEventListener('resize', resize);
 
   const rnd = (a, b) => a + Math.random() * (b - a);
-  const LIVES = 3;
-  const P = { x: W / 2, y: H - 120, r: 4, lives: LIVES, inv: 2, gun: 1, shield: 0, cool: 0 };
+  const LIVES = story ? 4 : 3;
+  const P = { x: W / 2, y: H - 120, r: 4, lives: LIVES, inv: 2, gun: opts.atBoss ? 3 : story ? 2 : 1, shield: 0, cool: 0 };
   const SW = 56, SH = 65; // Schiffsgröße
   let shots = [], bullets = [], foes = [], items = [], parts = [], pops = [];
   const stars = Array.from({ length: 80 }, () => ({ x: Math.random() * W, y: Math.random() * H, z: rnd(0.2, 1) }));
-  let score = 0, t = 0, spawnT = 0, bossAt = story ? L.time : 55, boss = null, shake = 0;
+  let score = 0, t = opts.atBoss ? L.time - 2 : 0, spawnT = 0, bossAt = story ? L.time : 55, boss = null, shake = 0;
   let raf = 0, last = performance.now(), over = false;
 
   // Steuerung: relativ ziehen, damit der Finger das Schiff nicht verdeckt
@@ -310,39 +310,38 @@ export function runSpace(field, { hud, end }, mode = 'endless') {
     } else if (k === 'gang') {
       const phase = Math.floor(f.t / 6) % 3;
       if (phase === 0) {
-        f.cd = 0.09;
-        for (let i = 0; i < 2; i++) fire(f.x, f.y + 10, f.spin * 2.6 + i * Math.PI, 135, '#ff8fb1', 5);
+        f.cd = 0.17;
+        for (let i = 0; i < 2; i++) fire(f.x, f.y + 10, f.spin * 2.2 + i * Math.PI, 110, '#ff8fb1', 5);
       } else if (phase === 1) {
-        f.cd = 1;
-        for (let i = 0; i < 18; i++) fire(f.x, f.y, (i / 18) * Math.PI * 2 + f.spin, 125, '#c77dff', 6);
+        f.cd = 1.5;
+        for (let i = 0; i < 12; i++) fire(f.x, f.y, (i / 12) * Math.PI * 2 + f.spin, 105, '#c77dff', 6);
       } else {
-        f.cd = 2.2;
-        spawn('drone', { x: f.x - 50 });
-        spawn('drone', { x: f.x + 50 });
+        f.cd = 3.5;
+        if (foes.length < 6) spawn('drone', { x: f.x + (Math.random() < 0.5 ? -50 : 50) });
         const a = aim(f.x, f.y);
-        for (let i = -1; i <= 1; i++) fire(f.x, f.y + 24, a + i * 0.15, 190, '#ffbe0b');
+        for (let i = -1; i <= 1; i++) fire(f.x, f.y + 24, a + i * 0.18, 165, '#ffbe0b');
       }
     } else if (k === 'garf') {
       // Phase 1: Orb-Wirbel · Phase 2: Pfoten-Sturm (jagt dich) · Phase 3: Wut
       if (hpr > 0.66) {
         if (f.said < 1) { f.said = 1; say(f, 'Miau-ha-ha! Die Erdbeeren gehören MIR!'); }
-        f.cd = 0.85;
+        f.cd = 1.15;
         f.ring = (f.ring || 0) + 1;
-        for (let i = 0; i < 12; i++) fire(f.x, f.y + 10, (i / 12) * Math.PI * 2 + f.ring * 0.26, 115, '#ff8fb1', 8);
-        if (f.ring % 2) { const a = aim(f.x, f.y); for (let i = -2; i <= 2; i++) fire(f.x, f.y + 20, a + i * 0.16, 190, '#ffbe0b'); }
+        for (let i = 0; i < 10; i++) fire(f.x, f.y + 10, (i / 10) * Math.PI * 2 + f.ring * 0.3, 95, '#ff8fb1', 8);
+        if (f.ring % 2) { const a = aim(f.x, f.y); for (let i = -1; i <= 1; i++) fire(f.x, f.y + 20, a + i * 0.2, 160, '#ffbe0b'); }
       } else if (hpr > 0.33) {
         if (f.said < 2) { f.said = 2; say(f, 'Die waren SO lecker! 😋'); }
-        f.vx = Math.max(-170, Math.min(170, (P.x - f.x) * 1.6));
-        f.cd = 0.075;
-        for (let i = 0; i < 2; i++) fire(f.x, f.y + 10, f.spin * 3.2 + i * Math.PI, 150, '#ff8fb1', 5.5);
+        f.vx = Math.max(-100, Math.min(100, (P.x - f.x) * 1.1));
+        f.cd = 0.15;
+        for (let i = 0; i < 2; i++) fire(f.x, f.y + 10, f.spin * 2.4 + i * Math.PI, 115, '#ff8fb1', 5.5);
       } else {
         if (f.said < 3) { f.said = 3; say(f, 'GRRR! Jetzt werd ich SAUER! 😾'); shake = 0.5; }
-        f.vx = Math.max(-90, Math.min(90, (P.x - f.x)));
-        f.cd = 0.7;
+        f.vx = Math.max(-70, Math.min(70, (P.x - f.x)));
+        f.cd = 1.05;
         f.ring = (f.ring || 0) + 1;
-        const n = 20;
-        for (let i = 0; i < n; i++) fire(f.x, f.y, (i / n) * Math.PI * 2 + (f.ring % 2 ? Math.PI / n : 0), 135, f.ring % 2 ? '#ff5d8f' : '#c77dff', 6);
-        if (f.ring % 3 === 0) { const a = aim(f.x, f.y); for (let i = 0; i < 7; i++) fire(f.x, f.y + 20, a + (i - 3) * 0.12, 220, '#ffbe0b'); }
+        const n = 14;
+        for (let i = 0; i < n; i++) fire(f.x, f.y, (i / n) * Math.PI * 2 + (f.ring % 2 ? Math.PI / n : 0), 110, f.ring % 2 ? '#ff5d8f' : '#c77dff', 6);
+        if (f.ring % 3 === 0) { const a = aim(f.x, f.y); for (let i = 0; i < 5; i++) fire(f.x, f.y + 20, a + (i - 2) * 0.16, 175, '#ffbe0b'); }
       }
     }
   }
@@ -390,7 +389,7 @@ export function runSpace(field, { hud, end }, mode = 'endless') {
   }
   function drop(x, y, big) {
     const r = Math.random();
-    const kind = big ? 'gun' : r < 0.07 ? 'gun' : r < 0.1 ? 'shield' : r < 0.115 ? 'heart' : L.boss === 'thief' && r < 0.15 ? 'berry' : null;
+    const kind = big ? 'gun' : r < 0.07 ? 'gun' : r < (story ? 0.12 : 0.1) ? 'shield' : r < (story ? 0.15 : 0.115) ? 'heart' : L.boss === 'thief' && r < 0.15 ? 'berry' : null;
     if (kind) items.push({ kind, x, y, vy: 70 });
   }
   function kill(f) {
@@ -435,7 +434,7 @@ export function runSpace(field, { hud, end }, mode = 'endless') {
     P.gun = Math.max(1, P.gun - 1);
     shake = 0.4;
     boom(P.x, P.y, '#ff6b6b', 24);
-    bullets = bullets.filter((b) => Math.hypot(b.x - P.x, b.y - P.y) > 140); // Gnade
+    bullets = bullets.filter((b) => Math.hypot(b.x - P.x, b.y - P.y) > (story ? 220 : 140)); // Gnade
     navigator.vibrate?.(120);
     if (P.lives <= 0) finish();
   }
@@ -443,7 +442,8 @@ export function runSpace(field, { hud, end }, mode = 'endless') {
     if (over) return;
     over = true;
     const line = score >= 20000 ? 'Du bist ein Ass im All! 🌌🤩' : score >= 6000 ? 'Pew pew! Das war richtig stark 🚀' : score >= 1500 ? 'Gar nicht schlecht für den Anfang 🦘' : 'Das All ist gemein … nochmal? 🥲';
-    setTimeout(() => end(Math.floor(score), { line, fail: true }), 700);
+    const reachedBoss = story && (!!boss || t >= L.time);
+    setTimeout(() => end(Math.floor(score), { line, fail: true, reachedBoss }), 700);
   }
 
   // ---------- Hauptschleife
@@ -480,7 +480,7 @@ export function runSpace(field, { hud, end }, mode = 'endless') {
     if (!boss && !bossDone && t >= bossAt && !(story && foes.some((f) => f.type === 'boss'))) spawnBoss();
     spawnT -= dt;
     if (spawnT <= 0) {
-      spawnT = (boss ? (story ? 3.4 : 2.4) : 1.15) / Math.sqrt(d);
+      spawnT = (boss ? (story ? 6 : 2.4) : story ? 1.35 : 1.15) / Math.sqrt(d);
       if (L.mix) {
         let r = Math.random();
         const [type] = L.mix.find(([, w]) => (r -= w) <= 0) || L.mix[0];
@@ -521,7 +521,7 @@ export function runSpace(field, { hud, end }, mode = 'endless') {
     for (const b of bullets) {
       b.x += b.vx * dt;
       b.y += b.vy * dt;
-      if (Math.hypot(b.x - P.x, b.y - P.y) < b.r + P.r) { b.gone = true; hit(); }
+      if (Math.hypot(b.x - P.x, b.y - P.y) < b.r * 0.6 + P.r) { b.gone = true; hit(); } // nur der helle Kern trifft
     }
     bullets = bullets.filter((b) => !b.gone && b.x > -20 && b.x < W + 20 && b.y > -40 && b.y < H + 20);
     for (const it of items) {
