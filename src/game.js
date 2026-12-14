@@ -645,6 +645,7 @@ function runMemory(field, { hud, end, mj }) {
   field.appendChild(grid);
   // 🧑 Jesse: am Anfang kurz alle Karten zeigen
   let misses = 0;
+  let peeking = false, peekT = 0;
   if (mj) {
     lock = true;
     const cards = grid.querySelectorAll('.mem-card');
@@ -654,10 +655,23 @@ function runMemory(field, { hud, end, mj }) {
       cards.forEach((c) => c.classList.remove('is-open'));
       lock = false;
     }, 1600);
+    // …und gut 10 Sekunden später nochmal gaaanz kurz (nur die, die noch zu sind)
+    peekT = setTimeout(() => {
+      if (found === faces.length || !grid.isConnected) return;
+      const shut = [...cards].filter((c) => !c.classList.contains('is-open') && !c.classList.contains('is-done'));
+      if (!shut.length) return;
+      peeking = true;
+      shut.forEach((c) => c.classList.add('is-open'));
+      mj.say('Nochmal ganz schnell! 👀⚡', 'smug', 1600);
+      setTimeout(() => {
+        shut.forEach((c) => c.classList.remove('is-open'));
+        peeking = false;
+      }, 750);
+    }, 11600);
   }
   grid.addEventListener('click', (e) => {
     const c = e.target.closest('.mem-card');
-    if (!c || lock || c.classList.contains('is-open') || c.classList.contains('is-done')) return;
+    if (!c || lock || peeking || c.classList.contains('is-open') || c.classList.contains('is-done')) return;
     c.classList.add('is-open');
     open.push(c);
     if (open.length < 2) return;
@@ -700,7 +714,10 @@ function runMemory(field, { hud, end, mj }) {
       }, 750);
     }
   });
-  return () => clearInterval(timer);
+  return () => {
+    clearInterval(timer);
+    clearTimeout(peekT);
+  };
 }
 
 // ================= Spiel 3: Hüpfrennen =================
