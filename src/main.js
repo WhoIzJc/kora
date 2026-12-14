@@ -44,7 +44,7 @@ import { debugAllowed, debugTap, debugView, debugBanner, isImitating, startImita
 import { capsulesView, capsuleAction, capsuleSubmit, hydrateCapsules } from './capsules.js';
 import { PROFILES, profileFor, mainQuests, oneTimeQuests } from './profiles.js';
 import { schedulePush, sharePhoto, unsharePhoto, removeMe } from './cloud.js';
-import { friendsView, hydrateFriends, friendsAction } from './friends.js';
+import { friendsView, hydrateFriends, friendsAction, claimTeam } from './friends.js';
 import { tradeAction, homeInbox, syncInbox } from './trade.js';
 import { adminView, hydrateAdmin, adminChange, adminSubmit, koraNotesCard, koraNoteDone } from './admin.js';
 import { rescueCard, streakAction } from './streak.js';
@@ -988,6 +988,13 @@ app.addEventListener('click', (e) => {
   }
   if (btn.dataset.action.startsWith('offer-')) {
     offerAction(btn.dataset.action, btn.dataset.offer);
+    return;
+  }
+  if (btn.dataset.action === 'team-claim') {
+    if (isImitating()) return;
+    const got = claimTeam();
+    if (got) showToast(`<strong>🤝 Team-Bonus!</strong> +${got} 🪙 – ihr seid ein super Team!`, { mood: 'starry' });
+    render();
     return;
   }
   if (friendsAction(btn, { render })) return;

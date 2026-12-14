@@ -5246,3 +5246,20 @@ body.recap-open { overflow: hidden; }
 .res-items li.is-done { color: var(--muted); text-decoration: line-through; }
 .res-card small { color: var(--muted); font-size: 12.5px; }
 .res-empty { color: var(--muted); font-size: 14px; }
+
+/* ---------- 🤝 Team-Wochenziel (friends.js) ---------- */
+.team-card { margin-bottom: 16px; }
+.team-card.is-done { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, var(--card)), var(--card)); }
+.team-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.team-icon { font-size: 28px; }
+.team-head strong { display: block; font-size: 15px; }
+.team-head small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.team-pct { margin-left: auto; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.team-bar { display: flex; height: 14px; border-radius: 7px; background: var(--track); overflow: hidden; gap: 2px; }
+.team-bar i { display: block; height: 100%; min-width: 3px; transition: width 0.6s ease; }
+.team-chips { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+.team-chip { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+.team-chip b { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.team-chip.is-me { color: var(--text); font-weight: 700; }
+.team-note { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+.team-claim { width: 100%; margin-top: 12px; }

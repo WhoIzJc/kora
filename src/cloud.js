@@ -174,7 +174,7 @@ function sumDays(state, days) {
 }
 
 // Montag dieser Woche bis heute
-function weekPoints(state) {
+export function weekPoints(state) {
   const back = (new Date().getDay() + 6) % 7;
   return sumDays(state, back + 1);
 }
@@ -328,7 +328,7 @@ export async function refresh() {
   cache.loading = false;
 }
 
-const summaryWeekStart = () => dayKey(new Date(Date.now() - ((new Date().getDay() + 6) % 7) * 864e5));
+export const summaryWeekStart = () => dayKey(new Date(Date.now() - ((new Date().getDay() + 6) % 7) * 864e5));
 
 export const stale = () => !cache.members || Date.now() - cache.at > 30000;
 

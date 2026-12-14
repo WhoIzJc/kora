@@ -2,8 +2,9 @@ import { validBadge } from './shop.js';
 import { validTitle } from './achievements.js';
 import { showGarfInProfile, profileGarfHtml } from './garf-pet.js';
 // Freunde-Seite: Scoreboard + Tagesfotos der anderen
-import { cache, refresh, stale, hasPass, PHOTO_DAYS, REACTIONS, react, photoImage, loadPhotoImage } from './cloud.js';
-import { loadState } from './store.js';
+import { cache, refresh, stale, hasPass, PHOTO_DAYS, REACTIONS, react, photoImage, loadPhotoImage, weekPoints, summaryWeekStart } from './cloud.js';
+import { loadState, saveState } from './store.js';
+import { confetti } from './fx.js';
 import { notifyReaction } from './push.js';
 import { koraBubble } from './kora.js';
 import { presetAvatar } from './profiles.js';
@@ -62,6 +63,65 @@ function board(state) {
         .join('')}
     </div>
     ${list.length ? `<ol class="sb-list">${rows}</ol>` : '<p class="sb-empty">Noch niemand da – sobald die anderen die App öffnen, tauchen sie hier auf.</p>'}`;
+}
+
+// ---------- 🤝 Team-Wochenziel ----------
+// Alle Punkte dieser Woche zusammen (Mo–So). Balancing: vier gute Tage (à 100 P) pro aktiver Person –
+// bei 6 Leuten also 2.400 P. Aktiv = in den letzten 14 Tagen in der App. Mindestens 2 Personen.
+// Geschafft → jeder holt sich einmal pro Woche TEAM_REWARD Tokens ab (außerhalb vom Tages-Limit, wie Geschenke).
+export const TEAM_DAYS = 4;
+export const TEAM_REWARD = 50;
+const TEAM_COLORS = ['#f08c3a', '#4dabf7', '#51cf66', '#f06595', '#9775fa', '#fcc419', '#20c997', '#ff8787'];
+
+export function teamWeek(state) {
+  const fresh = (m) => !m.updated || Date.now() - Date.parse(m.updated) < 14 * 864e5;
+  const others = (cache.members || []).filter((m) => !m.me && fresh(m));
+  const parts = [{ name: state.name.trim() || 'Du', me: true, week: weekPoints(state) }, ...others.map((m) => ({ name: m.name, week: num(m.week, 1e6) }))];
+  const sum = parts.reduce((a, p) => a + p.week, 0);
+  const goal = Math.max(2, parts.length) * TEAM_DAYS * 100;
+  return { parts: parts.sort((a, b) => b.week - a.week), sum, goal, done: sum >= goal, claimed: state.teamClaim === summaryWeekStart() };
+}
+
+export function teamCard(state) {
+  const t = teamWeek(state);
+  const pct = Math.min(100, Math.round((t.sum / t.goal) * 100));
+  const left = 7 - ((new Date().getDay() + 6) % 7); // Tage inkl. heute
+  const segs = t.parts
+    .filter((p) => p.week > 0)
+    .map((p, i) => `<i style="width:${(p.week / Math.max(t.sum, t.goal)) * 100}%;background:${TEAM_COLORS[i % TEAM_COLORS.length]}" title="${esc(p.name)}"></i>`)
+    .join('');
+  const chips = t.parts
+    .filter((p) => p.week > 0)
+    .map((p, i) => `<span class="team-chip${p.me ? ' is-me' : ''}"><b style="background:${TEAM_COLORS[i % TEAM_COLORS.length]}"></b>${esc(p.name)} ${fmt(p.week)}</span>`)
+    .join('');
+  const foot = t.done
+    ? t.claimed
+      ? '<p class="team-note">✅ Bonus abgeholt – starkes Team! 💪</p>'
+      : `<button class="set-btn team-claim" data-action="team-claim">🎁 ${TEAM_REWARD} Tokens Team-Bonus abholen</button>`
+    : `<p class="team-note">Noch ${fmt(t.goal - t.sum)} P ${left > 1 ? `in ${left} Tagen` : 'bis heute Nacht'} – dann bekommt jeder ${TEAM_REWARD} 🪙</p>`;
+  return `
+    <section class="set-card team-card${t.done ? ' is-done' : ''}">
+      <div class="team-head">
+        <span class="team-icon">${t.done ? '🏆' : '🤝'}</span>
+        <span><strong>Team-Wochenziel</strong><small>Alle zusammen · ${fmt(t.sum)} / ${fmt(t.goal)} P</small></span>
+        <span class="team-pct">${pct} %</span>
+      </div>
+      <div class="team-bar">${segs}</div>
+      ${chips ? `<div class="team-chips">${chips}</div>` : ''}
+      ${foot}
+    </section>`;
+}
+
+export function claimTeam() {
+  const s = loadState();
+  const t = teamWeek(s);
+  if (!t.done || t.claimed) return 0;
+  s.teamClaim = summaryWeekStart();
+  s.teamClaims = (s.teamClaims || 0) + 1;
+  s.tokens = (s.tokens || 0) + TEAM_REWARD;
+  saveState(s);
+  confetti({ count: 160 });
+  return TEAM_REWARD;
 }
 
 // ---------- Profil eines Mitglieds (Daten kommen aus der Gruppe → alles prüfen) ----------
@@ -196,6 +256,7 @@ export function friendsView(state) {
     body = `<p class="sb-empty">Lade …</p><span data-friends-boot></span>`;
   } else {
     body = `
+      ${teamCard(state)}
       ${board(state)}
       <label class="set-toggle">
         <input type="checkbox" data-action="share-score" ${state.shareScore !== false ? 'checked' : ''} />
