@@ -17,7 +17,7 @@ export function statValue(points, max) {
 
 const fmt = (n) => n.toLocaleString('de-DE');
 
-function radar(values) {
+export function radar(values) {
   const cx = 150;
   const cy = 148;
   const r = 104;
@@ -64,7 +64,7 @@ function radar(values) {
     </svg>`;
 }
 
-function shield(rank) {
+export function shield(rank) {
   return `
     <svg class="shield" viewBox="0 0 48 52" aria-hidden="true" style="--rank:${rank.color}">
       <path d="M24 2 L44 9 V24 C44 37 35 46 24 50 C13 46 4 37 4 24 V9 Z" />

@@ -144,6 +144,18 @@ function lockedView(state) {
     </form>`;
 }
 
+// Lieblingsbilder (max. 3) – erscheinen im Profil, das die Freunde sehen
+export const FAV_MAX = 3;
+export const favsOf = (state) => (Array.isArray(state.favs) ? state.favs : []).filter((id) => state.capsules?.[id] > 0).slice(0, FAV_MAX);
+
+// Kleines Kapselbild für fremde Profile (nur Kapseln, die es wirklich gibt)
+export function capsuleThumb(id) {
+  if (!session.items) return '<span class="cap-cell is-empty">⏳</span>';
+  const item = session.items.find((i) => i.id === id);
+  if (!item) return '';
+  return `<span class="cap-cell is-${rarityOf(item)} prof-fav"><img data-capsule-img="${item.id}" alt=""${focusStyle(item)} /><small>${R(item).icon} ${esc(item.title)}</small></span>`;
+}
+
 function revealCard() {
   if (!reveal) return '';
   const item = session.items?.find((i) => i.id === reveal.id);
@@ -155,6 +167,7 @@ function revealCard() {
       <span class="capsule-tag">${r.icon} ${r.label}${status ? ` · ${status}` : ''}</span>
       <img data-capsule-img="${item.id}" alt="" />
       <h3>${esc(item.title)}</h3>
+      ${loadState().capsules?.[item.id] > 0 ? favButton(item.id) : ''}
       ${tradeButtons(item.id, loadState().capsules?.[item.id] > 0)}
       <button class="set-btn" data-action="capsule-close">Weiter</button>
     </section>`;
@@ -162,11 +175,17 @@ function revealCard() {
 
 const focusStyle = (i) => (Array.isArray(i.focus) ? ` style="object-position:${Number(i.focus[0])}% ${Number(i.focus[1])}%"` : '');
 
+function favButton(id) {
+  const on = favsOf(loadState()).includes(id);
+  return `<button class="set-btn cap-fav-btn ${on ? 'is-on' : ''}" data-action="capsule-fav" data-capsule="${id}">${on ? '★ Favorit – antippen zum Entfernen' : '☆ Als Favorit fürs Profil'}</button>`;
+}
+
 export function capCell(i, owned, action = 'capsule-show') {
   return owned[i.id]
     ? `<button class="cap-cell is-${rarityOf(i)}" data-action="${action}" data-capsule="${i.id}">
         <img data-capsule-img="${i.id}" alt=""${focusStyle(i)} />
         ${owned[i.id] > 1 ? `<span class="cap-count">×${owned[i.id]}</span>` : ''}
+        ${favsOf(loadState()).includes(i.id) ? '<span class="cap-star">★</span>' : ''}
       </button>`
     : `<span class="cap-cell is-empty is-${rarityOf(i)}">${rarityOf(i) === 'haeufig' ? '?' : R(i).icon}</span>`;
 }
@@ -260,6 +279,15 @@ export function hydrateCapsules(root, render) {
       });
     return;
   }
+  if (!session.items && !session.loading && getPass() && root.querySelector('[data-capsule-need]')) {
+    session.loading = true;
+    unlock(getPass())
+      .catch(() => {})
+      .finally(() => {
+        session.loading = false;
+        if (session.items) render();
+      });
+  }
   for (const img of root.querySelectorAll('img[data-capsule-img]')) {
     const item = session.items?.find((i) => i.id === img.dataset.capsuleImg);
     if (item) imageUrl(item).then((url) => (img.src = url)).catch(() => {});
@@ -299,8 +327,23 @@ function drawItem(items) {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-export function capsuleAction(btn, { render }) {
+export function capsuleAction(btn, { render, showToast }) {
   switch (btn.dataset.action) {
+    case 'capsule-fav': {
+      const st = loadState();
+      const id = btn.dataset.capsule;
+      if (!st.capsules?.[id]) return;
+      const favs = favsOf(st);
+      if (favs.includes(id)) st.favs = favs.filter((x) => x !== id);
+      else if (favs.length >= FAV_MAX) {
+        showToast?.(`Du hast schon ${FAV_MAX} Favoriten – entferne erst einen ★`, { mood: 'question' });
+        return;
+      } else st.favs = [...favs, id];
+      saveState(st);
+      if (!favs.includes(id)) showToast?.(`<strong>Favorit gespeichert!</strong> ${st.favs.length} / ${FAV_MAX} – deine Freunde sehen ihn in deinem Profil`, { mood: 'love' });
+      render();
+      return;
+    }
     case 'capsule-collection':
       showCollection = !showCollection;
       render();

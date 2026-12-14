@@ -12,6 +12,7 @@ import { CAPSULE_COST } from './capsules.js';
 import { cache, refresh, sendGift, hasPass } from './cloud.js';
 import { loadState, saveState } from './store.js';
 import { esc } from './util.js';
+import { categories } from './categories.js';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -25,6 +26,21 @@ export const RINGS = [
   { id: 'rainbow', name: 'Regenbogen', icon: '🌈', price: 430 },
   { id: 'gold', name: 'Goldring', icon: '💍', price: 980, special: true },
   { id: 'galaxy', name: 'Sternenstaub', icon: '🌌', price: 1320, special: true },
+];
+
+// Farbpakete für die Kategorien (Reihenfolge: Sport, Struktur, Leben, Soziales, Wissen)
+// Einfarbige Pakete: von hell nach dunkel. Dazu zwei verrückte und zwei ruhige.
+export const PALETTES = [
+  { id: 'standard', name: 'Kora-Klassik', icon: '🎨', price: 0, colors: ['#ff6b35', '#3d8bfd', '#2ec27e', '#e64980', '#9775fa'] },
+  { id: 'pink', name: 'Pink-Verlauf', icon: '🩷', price: 285, colors: ['#ffb8d1', '#ff8ab3', '#f25c93', '#cc3a74', '#8f2153'] },
+  { id: 'blau', name: 'Blau-Verlauf', icon: '💙', price: 290, colors: ['#a9dcff', '#6fbdff', '#3d8bfd', '#2459cc', '#173b8c'] },
+  { id: 'gruen', name: 'Grün-Verlauf', icon: '💚', price: 280, colors: ['#bdf2c9', '#82dd9d', '#41bf70', '#249251', '#155e35'] },
+  { id: 'lila', name: 'Lila-Verlauf', icon: '💜', price: 295, colors: ['#ddcdff', '#b99dff', '#9270f2', '#6a48cc', '#452a90'] },
+  { id: 'sonne', name: 'Sonnen-Verlauf', icon: '🧡', price: 300, colors: ['#ffe48f', '#ffc24f', '#ff9a2e', '#ef6a1f', '#b4410f'] },
+  { id: 'nebel', name: 'Nebelgrau', icon: '🌫️', price: 260, colors: ['#dde2e8', '#b6bfcb', '#8f9aaa', '#6c7787', '#4c5563'] },
+  { id: 'sand', name: 'Sand & Stein', icon: '🪨', price: 270, colors: ['#ead9bd', '#cdb08c', '#a98c6e', '#8a735f', '#6b5c50'] },
+  { id: 'rave', name: 'Neon-Rave', icon: '🪩', price: 455, colors: ['#39ff14', '#ff00e6', '#00f0ff', '#fff200', '#ff3d00'] },
+  { id: 'arcade', name: 'Retro-Arcade', icon: '👾', price: 480, colors: ['#f72585', '#ffbe0b', '#4cc9f0', '#80ed99', '#9d4edd'] },
 ];
 
 export const BADGES = [
@@ -57,8 +73,8 @@ export const ICONS = [
   { id: 'gold', name: 'Gold', price: 950, special: true },
 ].map((i) => ({ ...i, icon: '📱' }));
 
-const CATALOG = { ring: RINGS, badge: BADGES, icon: ICONS };
-const STATE_KEY = { ring: 'ring', badge: 'badge', icon: 'appIcon' };
+const CATALOG = { ring: RINGS, palette: PALETTES, badge: BADGES, icon: ICONS };
+const STATE_KEY = { ring: 'ring', palette: 'palette', badge: 'badge', icon: 'appIcon' };
 
 const owned = (state, kind) => (state.owned && Array.isArray(state.owned[kind]) ? state.owned[kind] : []);
 const ownsCos = (state, kind, id) => (CATALOG[kind].find((x) => x.id === id)?.price === 0) || owned(state, kind).includes(id);
@@ -66,6 +82,13 @@ const activeCos = (state, kind) => {
   const id = state[STATE_KEY[kind]];
   return id && ownsCos(state, kind, id) ? id : CATALOG[kind][0].id;
 };
+
+// Kategorie-Farben aus dem Farbpaket setzen (wird bei jedem Zeichnen aufgerufen)
+const ORIGINAL = categories.map((c) => c.color);
+export function applyPalette(state) {
+  const p = state ? PALETTES.find((x) => x.id === activeCos(state, 'palette')) : null;
+  categories.forEach((c, i) => (c.color = p ? p.colors[i] : ORIGINAL[i]));
+}
 
 export const ringClass = (state) => `ring-${activeCos(state, 'ring')}`;
 export function badgeOf(state) {
@@ -83,9 +106,10 @@ const SAMPLE = [
   ['#3d8bfd', 0.52, 0.2],
   ['#be4bdb', 0.72, 0.12],
 ];
-export function ringPreview(id, big = false) {
+export function ringPreview(id, big = false, colors = null) {
   const SIZE = 120, R = 50, STROKE = 13, C = 2 * Math.PI * R;
-  const segs = SAMPLE.map(([c, from, len]) => `<circle class="ring-seg" cx="60" cy="60" r="${R}" stroke="${c}" stroke-width="${STROKE}" stroke-dasharray="${len * C} ${C}" stroke-dashoffset="${-from * C}" />`).join('');
+  const sample = colors ? colors.map((c, i) => [c, i * 0.18, 0.18]) : SAMPLE;
+  const segs = sample.map(([c, from, len]) => `<circle class="ring-seg" cx="60" cy="60" r="${R}" stroke="${c}" stroke-width="${STROKE}" stroke-dasharray="${len * C} ${C}" stroke-dashoffset="${-from * C}" />`).join('');
   return `
     <div class="ring-wrap ring-mini ring-${id} ${big ? 'is-big' : ''}">
       <div class="ring">
@@ -96,6 +120,13 @@ export function ringPreview(id, big = false) {
         <div class="ring-center"><span class="ring-value">86</span></div>
       </div>
     </div>`;
+}
+
+function palettePreview(state, p, big) {
+  const chips = categories.map((c, i) => `<span class="pal-chip" style="--c:${p.colors[i]}">${big ? `${c.icon} ${esc(c.short)}` : ''}</span>`).join('');
+  return big
+    ? `<div class="pal-big">${ringPreview(activeCos(state, 'ring'), true, p.colors)}<div class="pal-list">${chips}</div></div>`
+    : `<div class="pal-strip">${chips}</div>`;
 }
 
 function themePreview(t, big) {
@@ -131,10 +162,12 @@ export function itemOf(state, kind, id) {
   const list = CATALOG[kind];
   const x = list?.find((i) => i.id === id);
   if (!x) return null;
-  const what = { ring: 'Kreis-Design', badge: 'Abzeichen', icon: 'App-Icon' }[kind];
+  const what = { ring: 'Kreis-Design', palette: 'Kategorie-Farben', badge: 'Abzeichen', icon: 'App-Icon' }[kind];
   const preview =
     kind === 'ring'
       ? (big) => ringPreview(id, big)
+      : kind === 'palette'
+        ? (big) => palettePreview(state, x, big)
       : kind === 'badge'
         ? (big) => `<div class="badge-preview ${big ? 'is-big' : ''}"><span>${x.icon}</span>${big ? `<small>${esc(state.name)} ${x.icon}</small>` : ''}</div>`
         : (big) => `<div class="icon-preview ${big ? 'is-big' : ''}"><img src="${iconSrc(id)}" alt="" /></div>`;
@@ -163,6 +196,10 @@ export function cosShop(state) {
     <h2 class="section-title section-gap">⭕ Kreis-Designs</h2>
     <p class="tab-sub shop-sub">So sieht dein Punkte-Kreis auf der Startseite aus.</p>
     <div class="theme-grid">${RINGS.map((x) => cosCard(state, 'ring', x)).join('')}</div>
+
+    <h2 class="section-title section-gap">🌈 Kategorie-Farben</h2>
+    <p class="tab-sub shop-sub">Neue Farben für Sport, Struktur, Leben, Soziales & Wissen – im Kreis, bei den Quests und überall sonst.</p>
+    <div class="theme-grid">${PALETTES.map((x) => cosCard(state, 'palette', x)).join('')}</div>
 
     <h2 class="section-title section-gap">🏅 Abzeichen</h2>
     <p class="tab-sub shop-sub">Steht im Freunde-Tab neben deinem Namen – alle sehen es.</p>

@@ -1,4 +1,10 @@
 import { badgeOf } from './shop.js';
+import { favsOf } from './capsules.js';
+import { categories } from './categories.js';
+import { statValue } from './profile.js';
+import { rankInfo, RANK_DAYS } from './rank.js';
+import { allTimePoints, recentPoints } from './store.js';
+import { activeDays } from './profiles.js';
 // Gemeinsamer Teil: Scoreboard + geteilte Tagesfotos über Supabase.
 //
 // Alles wird HIER auf dem Handy mit dem Gruppen-Passwort (dasselbe wie beim Kapselautomaten)
@@ -186,6 +192,10 @@ export function summary(state) {
     streak: streakOf(state),
     capsules: Object.keys(state.capsules || {}).length,
     badge: badgeOf(state),
+    favs: favsOf(state),
+    stats: Object.fromEntries(categories.map((c) => [c.id, statValue(allTimePoints(state)[c.id] || 0, c.statMax)])),
+    rank: rankInfo(Object.values(recentPoints(state, RANK_DAYS)).reduce((a, b) => a + b, 0)).rank.id,
+    days: activeDays(state),
     owned: { ...(state.capsules || {}) }, // { kapselId: Anzahl } – fürs Tauschen
   };
 }
@@ -310,6 +320,7 @@ export async function refresh() {
     cache.at = Date.now();
   } catch (err) {
     cache.error = err.message === 'nopass' ? 'nopass' : 'offline';
+    cache.at = Date.now(); // erst in 30 s wieder versuchen – sonst Endlosschleife ohne Netz
   }
   cache.loading = false;
 }

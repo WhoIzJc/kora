@@ -24,7 +24,7 @@ import { categoryView, timerBanner } from './quests.js';
 import { koraHome, koraBubble, koraImg, koraReaction, FULL_BODY, isFullBody } from './kora.js';
 import { DIALOGS } from './dialogs.js';
 import { startTutorial, tutorialOpen } from './tutorial.js';
-import { openSheet, closeSheet, sheetOpen, sheetClick, cosUse, applyAppIcon } from './shop.js';
+import { openSheet, closeSheet, sheetOpen, sheetClick, cosUse, applyAppIcon, applyPalette } from './shop.js';
 import { setRelayTarget } from './relay.js';
 import { findSecret, secretToast, poke, pokeHtml, ringTap, strawberryRain, typedWord, berries } from './secrets.js';
 import { levelInfo } from './level.js';
@@ -121,6 +121,7 @@ function render() {
   applyTheme(isImitating() ? null : state);
   applyBackground(isImitating() ? null : state);
   applyAppIcon(isImitating() ? null : state);
+  applyPalette(isImitating() ? null : state);
   activeTimer = state.timer;
   // Türsteher-Fragen vor allem anderen (nur beim allerersten Mal)
   if (!gatePassed()) {

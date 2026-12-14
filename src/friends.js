@@ -7,9 +7,14 @@ import { koraBubble } from './kora.js';
 import { presetAvatar } from './profiles.js';
 import { dayKey } from './store.js';
 import { esc } from './util.js';
+import { categories } from './categories.js';
+import { RANKS } from './rank.js';
+import { radar, shield } from './profile.js';
+import { capsuleThumb, favsOf, FAV_MAX } from './capsules.js';
 
 let mode = 'week'; // 'week' | 'total' | 'streak'
 let bigPhoto = null; // Index im Feed, das gerade groß angezeigt wird
+let openProfile = null; // id des Mitglieds, dessen Profil offen ist
 
 const fmt = (n) => Number(n || 0).toLocaleString('de-DE');
 const MEDALS = ['🥇', '🥈', '🥉'];
@@ -37,14 +42,14 @@ function board(state) {
     .map((m, i) => {
       const v = M.value(m);
       return `
-        <li class="sb-row ${m.me ? 'is-me' : ''}">
+        <li class="sb-row ${m.me ? 'is-me' : ''}" data-action="sb-profile" data-id="${esc(String(m.id))}" role="button" tabindex="0">
           <span class="sb-rank">${v > 0 && i < 3 ? MEDALS[i] : i + 1}</span>
           ${avatar(m, 40)}
           <span class="sb-main">
             <strong>${esc(m.name)}${validBadge(m.badge) ? ` <span class="name-badge">${validBadge(m.badge)}</span>` : ''}${m.me ? ' <em>(du)</em>' : ''}</strong>
             <span class="sb-sub">Level ${m.level} · 🔥 ${m.streak} · heute ${fmt(m.today)} P</span>
           </span>
-          <span class="sb-val"><strong>${fmt(v)}</strong> ${M.unit}</span>
+          <span class="sb-val"><strong>${fmt(v)}</strong> ${M.unit}<span class="sb-more">›</span></span>
         </li>`;
     })
     .join('');
@@ -55,6 +60,49 @@ function board(state) {
         .join('')}
     </div>
     ${list.length ? `<ol class="sb-list">${rows}</ol>` : '<p class="sb-empty">Noch niemand da – sobald die anderen die App öffnen, tauchen sie hier auf.</p>'}`;
+}
+
+// ---------- Profil eines Mitglieds (Daten kommen aus der Gruppe → alles prüfen) ----------
+const num = (n, max = 1e9) => Math.max(0, Math.min(max, Math.floor(Number(n) || 0)));
+
+function profileOverlay(state) {
+  const m = openProfile != null && cache.members?.find((x) => String(x.id) === openProfile);
+  if (!m) return '';
+  const rank = RANKS.find((r) => r.id === m.rank) || RANKS[0];
+  const hasStats = m.stats && typeof m.stats === 'object';
+  const values = categories.map((c) => ({ label: c.short, color: c.color, value: num(m.stats?.[c.id], 100) }));
+  const favIds = (m.me ? favsOf(state) : Array.isArray(m.favs) ? m.favs : []).filter((id) => typeof id === 'string').slice(0, FAV_MAX);
+  const favs = favIds.map(capsuleThumb).filter(Boolean);
+  const tiles = [
+    ['⭐', 'Level', num(m.level, 999)],
+    ['🏆', 'Gesamt', `${fmt(num(m.total))} P`],
+    ['📅', 'Diese Woche', `${fmt(num(m.week))} P`],
+    ['🔥', 'Serie', `${num(m.streak, 99999)} Tage`],
+    ['🗂️', 'Kapseln', num(m.capsules, 9999)],
+    m.days != null ? ['🌱', 'Aktive Tage', num(m.days, 99999)] : ['☀️', 'Heute', `${fmt(num(m.today))} P`],
+  ];
+  return `
+    <div class="prof-overlay" data-action="sb-profile-close">
+      <section class="prof-card" style="--rank:${rank.color}">
+        <button class="prof-x" data-action="sb-profile-close" aria-label="Schließen">✕</button>
+        <div class="prof-head">
+          ${avatar(m, 76)}
+          <div>
+            <h2>${esc(m.name)}${validBadge(m.badge) ? ` <span class="name-badge">${validBadge(m.badge)}</span>` : ''}${m.me ? ' <em>(du)</em>' : ''}</h2>
+            ${m.rank ? `<span class="prof-rank">${shield(rank)} Rang ${rank.id} · ${esc(rank.name)}</span>` : `<span class="prof-rank">Level ${num(m.level, 999)}</span>`}
+          </div>
+        </div>
+        <div class="prof-tiles">${tiles.map(([i, l, v]) => `<span><small>${i} ${l}</small><strong>${v}</strong></span>`).join('')}</div>
+        <h3 class="prof-sub">★ Lieblings-Kapseln</h3>
+        ${
+          favs.length
+            ? `<div class="prof-favs" data-capsule-need>${favs.join('')}</div>`
+            : `<p class="prof-empty">${m.me ? 'Noch keine Favoriten – tippe im Shop in deiner Sammlung auf ein Bild und dann auf „☆ Als Favorit“.' : 'Noch keine Favoriten ausgesucht.'}</p>`
+        }
+        ${hasStats ? `<h3 class="prof-sub">Stats</h3>${radar(values)}` : ''}
+        ${!m.me && m.favs === undefined ? '<p class="prof-empty">Mehr Infos erscheinen, sobald die App bei ' + esc(m.name) + ' aktualisiert ist.</p>' : ''}
+      </section>
+    </div>`;
 }
 
 function dayLabel(day) {
@@ -154,6 +202,7 @@ export function friendsView(state) {
   }
   return `
     ${photoOverlay()}
+    ${profileOverlay(state)}
     <div class="tab-page">
       <header class="tab-head">
         <h1 class="page-title">Freunde</h1>
@@ -181,6 +230,14 @@ export function hydrateFriends(root, render) {
 
 export function friendsAction(btn, { render }) {
   switch (btn.dataset.action) {
+    case 'sb-profile':
+      openProfile = btn.dataset.id;
+      render();
+      return true;
+    case 'sb-profile-close':
+      openProfile = null;
+      render();
+      return true;
     case 'sb-mode':
       mode = btn.dataset.mode;
       render();
