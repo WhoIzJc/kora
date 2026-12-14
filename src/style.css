@@ -4893,3 +4893,6 @@ body.dlg-open .toast { z-index: 70; top: calc(env(safe-area-inset-top) + 10px); 
 .space-mode.is-endless { background: linear-gradient(135deg, #9270f2, #e64980); }
 .space-mode.is-quiet { background: none; border: 1px solid rgba(255, 255, 255, 0.15); font-weight: 400; font-size: 14px; color: inherit; cursor: pointer; }
 .ship-dev-h { display: block; margin-top: 12px; }
+.story-overlay { position: absolute; inset: 0; z-index: 5; background: rgba(5, 6, 15, 0.82); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.story-overlay .game-screen { background: none; }
+.game-hud small { font-size: 12px; }

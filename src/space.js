@@ -85,7 +85,7 @@ export function shipDevPanel(state) {
       </div>
       <small>Erfüllen setzt auch alle Teile davor auf fertig, Zurücksetzen auch alle danach.</small>
       <strong class="ship-dev-h">🚀 Spiel</strong>
-      <div class="ship-dev-all"><button data-g="dev-god">${state.spaceGod ? "🛡️ Unverwundbar: AN" : "Unverwundbar: aus"}</button></div>
+      <div class="ship-dev-all"><button data-g="dev-god">${state.spaceGod ? "🛡️ Unverwundbar: AN" : "Unverwundbar: aus"}</button><button data-g="dev-skip">${state.spaceSkip ? "⏩ Etappen ab Boss: AN" : "Etappen ab Boss: aus"}</button></div>
       <strong class="ship-dev-h">🍓 Geschichte</strong>
       <div class="ship-dev-all">
         <button data-g="dev-story" data-n="0">Zurück auf Anfang</button>
@@ -168,15 +168,15 @@ export const SPACE = {
 // Balancing: Etappe 1 ≈ 1–2 min, Etappe 3 ≈ 3 min mit einem harten Boss (Kugeln 1 Schaden, Boss-HP fest).
 export const LEVELS = {
   l1: { n: 1, time: 45, diff: (t) => 1 + t / 70, boss: 'thief', mix: [['rock', 0.55], ['drone', 0.33], ['fan', 0.12]] },
-  l2: { n: 2, time: 45, diff: (t) => 1 + t / 100, boss: 'gang', cats: true, mix: [['rock', 0.3], ['drone', 0.42], ['fan', 0.24], ['spinner', 0.04]] },
-  l3: { n: 3, time: 30, diff: (t) => 1.1 + t / 100, boss: 'garf', cats: true, mix: [['rock', 0.3], ['drone', 0.4], ['fan', 0.26], ['spinner', 0.04]] },
+  l2: { n: 2, time: 50, diff: (t) => 1.1 + t / 80, boss: 'gang', cats: true, mix: [['rock', 0.22], ['drone', 0.36], ['fan', 0.27], ['spinner', 0.15]] },
+  l3: { n: 3, time: 35, diff: (t) => 1.25 + t / 80, boss: 'garf', cats: true, reveal: true, mix: [['rock', 0.22], ['drone', 0.33], ['fan', 0.28], ['spinner', 0.17]] },
   endless: { n: 0, diff: (t) => 1 + t / 40, boss: 'mother' },
 };
 const BOSSES = {
   mother: { name: '⚠️ MUTTERSCHIFF!', hp: 260, r: 46, col: '#e64980', pts: 1500 },
   thief: { name: '⚠️ DAS DIEBES-SCHIFF!', hp: 200, r: 46, col: '#4c5563', pts: 2000 },
-  gang: { name: '⚠️ DIE SCHNURR-BANDE!', hp: 230, r: 50, col: '#ff8fb1', pts: 3000, cat: true },
-  garf: { name: '😾 GARFUNGLE DER ZERSTÖRER!', hp: 400, r: 54, pts: 6000 },
+  gang: { name: '⚠️ DIE SCHNURR-BANDE!', hp: 290, r: 50, col: '#ff8fb1', pts: 3000, cat: true },
+  garf: { name: '😾 GARFUNGLE DER ZERSTÖRER!', hp: 800, r: 54, pts: 6000 },
 };
 const garfIm = (n) => {
   const im = new Image();
@@ -222,12 +222,12 @@ export function runSpace(field, { hud, end }, mode = 'endless', opts = {}) {
 
   const rnd = (a, b) => a + Math.random() * (b - a);
   const LIVES = story ? 4 : 3;
-  const P = { x: W / 2, y: H - 120, r: 4, lives: LIVES, inv: 2, gun: opts.atBoss ? 3 : story ? 2 : 1, shield: 0, cool: 0 };
+  const P = { x: W / 2, y: H - 120, r: 4, lives: LIVES, stars: 0, inv: 2, gun: opts.atBoss ? 3 : story ? 2 : 1, shield: 0, cool: 0 };
   const SW = 56, SH = 65; // Schiffsgröße
   let shots = [], bullets = [], foes = [], items = [], parts = [], pops = [];
   const stars = Array.from({ length: 80 }, () => ({ x: Math.random() * W, y: Math.random() * H, z: rnd(0.2, 1) }));
   let score = 0, t = opts.atBoss ? L.time - 2 : 0, spawnT = 0, bossAt = story ? L.time : 55, boss = null, shake = 0;
-  let raf = 0, last = performance.now(), over = false;
+  let raf = 0, last = performance.now(), over = false, paused = false, revealed = !L.reveal;
 
   // Steuerung: relativ ziehen, damit der Finger das Schiff nicht verdeckt
   let drag = null;
@@ -310,38 +310,38 @@ export function runSpace(field, { hud, end }, mode = 'endless', opts = {}) {
     } else if (k === 'gang') {
       const phase = Math.floor(f.t / 6) % 3;
       if (phase === 0) {
-        f.cd = 0.17;
-        for (let i = 0; i < 2; i++) fire(f.x, f.y + 10, f.spin * 2.2 + i * Math.PI, 110, '#ff8fb1', 5);
+        f.cd = 0.13;
+        for (let i = 0; i < 2; i++) fire(f.x, f.y + 10, f.spin * 2.4 + i * Math.PI, 120, '#ff8fb1', 5);
       } else if (phase === 1) {
-        f.cd = 1.5;
-        for (let i = 0; i < 12; i++) fire(f.x, f.y, (i / 12) * Math.PI * 2 + f.spin, 105, '#c77dff', 6);
+        f.cd = 1.25;
+        for (let i = 0; i < 15; i++) fire(f.x, f.y, (i / 15) * Math.PI * 2 + f.spin, 115, '#c77dff', 6);
       } else {
-        f.cd = 3.5;
-        if (foes.length < 6) spawn('drone', { x: f.x + (Math.random() < 0.5 ? -50 : 50) });
+        f.cd = 3;
+        if (foes.length < 7) { spawn('drone', { x: f.x - 50 }); spawn('drone', { x: f.x + 50 }); }
         const a = aim(f.x, f.y);
-        for (let i = -1; i <= 1; i++) fire(f.x, f.y + 24, a + i * 0.18, 165, '#ffbe0b');
+        for (let i = -1; i <= 1; i++) fire(f.x, f.y + 24, a + i * 0.16, 175, '#ffbe0b');
       }
     } else if (k === 'garf') {
       // Phase 1: Orb-Wirbel · Phase 2: Pfoten-Sturm (jagt dich) · Phase 3: Wut
       if (hpr > 0.66) {
         if (f.said < 1) { f.said = 1; say(f, 'Miau-ha-ha! Die Erdbeeren gehören MIR!'); }
-        f.cd = 1.15;
+        f.cd = 1;
         f.ring = (f.ring || 0) + 1;
-        for (let i = 0; i < 10; i++) fire(f.x, f.y + 10, (i / 10) * Math.PI * 2 + f.ring * 0.3, 95, '#ff8fb1', 8);
-        if (f.ring % 2) { const a = aim(f.x, f.y); for (let i = -1; i <= 1; i++) fire(f.x, f.y + 20, a + i * 0.2, 160, '#ffbe0b'); }
+        for (let i = 0; i < 11; i++) fire(f.x, f.y + 10, (i / 11) * Math.PI * 2 + f.ring * 0.28, 105, '#ff8fb1', 8);
+        if (f.ring % 2) { const a = aim(f.x, f.y); for (let i = -2; i <= 2; i++) fire(f.x, f.y + 20, a + i * 0.16, 170, '#ffbe0b'); }
       } else if (hpr > 0.33) {
         if (f.said < 2) { f.said = 2; say(f, 'Die waren SO lecker! 😋'); }
-        f.vx = Math.max(-100, Math.min(100, (P.x - f.x) * 1.1));
-        f.cd = 0.15;
-        for (let i = 0; i < 2; i++) fire(f.x, f.y + 10, f.spin * 2.4 + i * Math.PI, 115, '#ff8fb1', 5.5);
+        f.vx = Math.max(-130, Math.min(130, (P.x - f.x) * 1.3));
+        f.cd = 0.12;
+        for (let i = 0; i < 2; i++) fire(f.x, f.y + 10, f.spin * 2.8 + i * Math.PI, 125, '#ff8fb1', 5.5);
       } else {
         if (f.said < 3) { f.said = 3; say(f, 'GRRR! Jetzt werd ich SAUER! 😾'); shake = 0.5; }
-        f.vx = Math.max(-70, Math.min(70, (P.x - f.x)));
-        f.cd = 1.05;
+        f.vx = Math.max(-80, Math.min(80, (P.x - f.x)));
+        f.cd = 0.9;
         f.ring = (f.ring || 0) + 1;
-        const n = 14;
-        for (let i = 0; i < n; i++) fire(f.x, f.y, (i / n) * Math.PI * 2 + (f.ring % 2 ? Math.PI / n : 0), 110, f.ring % 2 ? '#ff5d8f' : '#c77dff', 6);
-        if (f.ring % 3 === 0) { const a = aim(f.x, f.y); for (let i = 0; i < 5; i++) fire(f.x, f.y + 20, a + (i - 2) * 0.16, 175, '#ffbe0b'); }
+        const n = 16;
+        for (let i = 0; i < n; i++) fire(f.x, f.y, (i / n) * Math.PI * 2 + (f.ring % 2 ? Math.PI / n : 0), 120, f.ring % 2 ? '#ff5d8f' : '#c77dff', 6);
+        if (f.ring % 3 === 0) { const a = aim(f.x, f.y); for (let i = 0; i < 5; i++) fire(f.x, f.y + 20, a + (i - 2) * 0.15, 190, '#ffbe0b'); }
       }
     }
   }
@@ -389,8 +389,8 @@ export function runSpace(field, { hud, end }, mode = 'endless', opts = {}) {
   }
   function drop(x, y, big) {
     const r = Math.random();
-    const kind = big ? 'gun' : r < 0.07 ? 'gun' : r < (story ? 0.12 : 0.1) ? 'shield' : r < (story ? 0.15 : 0.115) ? 'heart' : L.boss === 'thief' && r < 0.15 ? 'berry' : null;
-    if (kind) items.push({ kind, x, y, vy: 70 });
+    const kind = big ? 'gun' : r < 0.055 ? 'gun' : r < (story ? 0.095 : 0.08) ? 'shield' : r < (story ? 0.12 : 0.095) ? 'heart' : L.boss === 'thief' && r < 0.15 ? 'berry' : null;
+    if (kind) items.push({ kind, x, y, vy: 70, full: big });
   }
   function kill(f) {
     f.dead = true;
@@ -432,6 +432,7 @@ export function runSpace(field, { hud, end }, mode = 'endless', opts = {}) {
     P.lives--;
     P.inv = 2;
     P.gun = Math.max(1, P.gun - 1);
+    P.stars = 0;
     shake = 0.4;
     boom(P.x, P.y, '#ff6b6b', 24);
     bullets = bullets.filter((b) => Math.hypot(b.x - P.x, b.y - P.y) > (story ? 220 : 140)); // Gnade
@@ -450,7 +451,7 @@ export function runSpace(field, { hud, end }, mode = 'endless', opts = {}) {
   const tick = (now) => {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    if (!over) update(dt);
+    if (!over && !paused) update(dt);
     else if (bossDone) afterWin(dt);
     draw(dt);
     raf = requestAnimationFrame(tick);
@@ -477,10 +478,27 @@ export function runSpace(field, { hud, end }, mode = 'endless', opts = {}) {
       if (g >= 4) { add(-20, -0.32); add(20, 0.32); }
     }
     // Spawnen
-    if (!boss && !bossDone && t >= bossAt && !(story && foes.some((f) => f.type === 'boss'))) spawnBoss();
+    if (!boss && !bossDone && t >= bossAt && !(story && foes.some((f) => f.type === 'boss'))) {
+      if (!revealed && opts.beforeBoss) {
+        // erst die Szene, dann der Kampf (Gegner und Kugeln verschwinden solange)
+        revealed = true;
+        paused = true;
+        foes = [];
+        bullets = [];
+        drag = null;
+        opts.beforeBoss(() => {
+          paused = false;
+          last = performance.now();
+          P.inv = 2;
+          spawnBoss();
+        });
+        return;
+      }
+      spawnBoss();
+    }
     spawnT -= dt;
     if (spawnT <= 0) {
-      spawnT = (boss ? (story ? 6 : 2.4) : story ? 1.35 : 1.15) / Math.sqrt(d);
+      spawnT = (boss ? (story ? 4.5 : 2.4) : story ? 1.2 : 1.15) / Math.sqrt(d);
       if (L.mix) {
         let r = Math.random();
         const [type] = L.mix.find(([, w]) => (r -= w) <= 0) || L.mix[0];
@@ -528,7 +546,15 @@ export function runSpace(field, { hud, end }, mode = 'endless', opts = {}) {
       it.y += it.vy * dt;
       if (Math.hypot(it.x - P.x, it.y - P.y) < 30) {
         it.got = true;
-        if (it.kind === 'gun') { P.gun = Math.min(4, P.gun + 1); pop(P.gun === 4 ? 'MAX POWER!' : 'Power up!', P.x, P.y - 40, '#ffe48f'); }
+        if (it.kind === 'gun') {
+          // 2 ⭐ für eine Kanonen-Stufe (Boss-Sterne zählen doppelt)
+          if (P.gun >= 4) { score += 300; pop('+300', P.x, P.y - 40, '#ffe48f'); }
+          else {
+            P.stars += it.full ? 2 : 1;
+            if (P.stars >= 2) { P.stars = 0; P.gun++; pop(P.gun === 4 ? 'MAX POWER!' : 'Power up!', P.x, P.y - 40, '#ffe48f'); }
+            else pop('⭐ 1/2', P.x, P.y - 40, '#ffe48f');
+          }
+        }
         if (it.kind === 'shield') { P.shield = 1; pop('Schild!', P.x, P.y - 40, '#4cc9f0'); }
         if (it.kind === 'berry') { score += 100; pop('🍓 +100', P.x, P.y - 40, '#ff8fb1'); }
         if (it.kind === 'heart') { if (P.lives < LIVES) P.lives++; else score += 500; pop('❤️', P.x, P.y - 40); }
@@ -536,7 +562,7 @@ export function runSpace(field, { hud, end }, mode = 'endless', opts = {}) {
     }
     items = items.filter((i) => !i.got && i.y < H + 30);
     const prog = story ? (boss ? ' · 😾' : ` · ${Math.min(99, Math.floor((t / L.time) * 100))} %`) : '';
-    hud(`<span>${story ? `🍓 E${L.n}${prog}` : `🚀 ${Math.floor(score).toLocaleString('de-DE')}`}</span><span>${'⚡'.repeat(P.gun)}</span><span>${'❤️'.repeat(Math.max(0, P.lives))}${'🤍'.repeat(LIVES - Math.max(0, P.lives))}</span>`);
+    hud(`<span>${story ? `🍓 E${L.n}${prog}` : `🚀 ${Math.floor(score).toLocaleString('de-DE')}`}</span><span>${'⚡'.repeat(P.gun)}${P.stars && P.gun < 4 ? '<small>+⭐</small>' : ''}</span><span>${'❤️'.repeat(Math.max(0, P.lives))}${'🤍'.repeat(LIVES - Math.max(0, P.lives))}</span>`);
   }
 
   function draw(dt) {

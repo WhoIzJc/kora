@@ -40,7 +40,11 @@ export const STORY = {
     name: 'Etappe 3 · ???',
     nameDone: 'Etappe 3 · Garfungle der Zerstörer',
     pre: [
-      { img: 'kora:question', who: 'Kora', text: 'Hier muss es sein … Hallo? Wer ist da?!' },
+      { img: 'kora:question', who: 'Kora', text: 'Sektor 9. Hier irgendwo muss sein Versteck sein … Flieg vorsichtig, Jesse. Ich hab Angst. 🫣', btn: 'Los! 🚀' },
+    ],
+    // kommt mitten in der Etappe, direkt bevor der Boss auftaucht
+    boss: [
+      { img: 'kora:surprised', who: 'Kora', text: 'Da vorne! Da bewegt sich was … Hallo? Wer ist da?!' },
       { img: 'garf:stand', who: '???', dark: true, text: 'Hmpf. Wer stört mein Verdauungs-Schläfchen?' },
       { img: 'garf:stand', who: 'Garfungle', shake: true, text: 'Ich bin GARFUNGLE … DER ZERSTÖRER! 😾' },
       { img: 'garf:power', who: 'Garfungle', text: 'Deine Erdbeeren? Die waren köstlich. Und du kriegst keine einzige zurück! Miau-ha-ha!' },
@@ -48,7 +52,8 @@ export const STORY = {
     ],
     win: [
       { img: 'garf:dizzy', who: 'Garfungle', text: 'Uff … Sterne … so viele Sterne …' },
-      { img: 'garf:eat', who: 'Garfungle', text: 'Okay, okay! Ich geb’s zu … ich hab sie nicht versteckt. Ich hab sie … gegessen. Alle. 🍓' },
+      { img: 'kora:grumpy', who: 'Kora', text: 'So. Und jetzt gib mir meine Erdbeeren zurück! Wo sind sie?!' },
+      { img: 'garf:eat', who: 'Garfungle', text: 'Zurück? Äh … die sind … hier drin. 🍓 Bis auf die eine hier. Mampf. Okay, jetzt alle.' },
       { img: 'kora:surprised', who: 'Kora', text: 'ALLE?!?! 😱' },
       { img: 'garf:lazy', who: 'Garfungle', text: 'Waren halt lecker. Aber … ich hab noch Samen übrig. Pflanz sie ein, dann wachsen neue. Frieden?' },
       { img: 'kora:love', who: 'Kora', text: '… na gut. Frieden. Danke, Jesse – du bist der beste Weltraum-Pilot, den es gibt! 💛🚀', btn: 'Ende 🍓' },

@@ -160,7 +160,7 @@ function space(msg) {
       saveState(s2);
       space(m);
     };
-    return bind({ 'ship-build': build, 'dev-step': devStep, 'dev-story': devStory, 'dev-god': devGod, menu: () => menu(st) });
+    return bind({ 'ship-build': build, 'dev-step': devStep, 'dev-story': devStory, 'dev-god': devGod, 'dev-skip': devSkip, menu: () => menu(st) });
   }
   const story = storyOf(st);
   if (!story.intro) {
@@ -201,6 +201,7 @@ function space(msg) {
     'dev-step': devStep,
     'dev-story': devStory,
     'dev-god': devGod,
+    'dev-skip': devSkip,
     menu: () => menu(st),
   });
 }
@@ -211,11 +212,17 @@ const storyOf = (st) => (st.spaceStory && typeof st.spaceStory === 'object' ? st
 function storyScreen(pages, done, i = 0) {
   const pg = pages[i];
   if (!pg) return done();
+  el.innerHTML = storyHtml(pages, i, true);
+  bind({ next: () => storyScreen(pages, done, i + 1), skip: () => done() });
+}
+
+function storyHtml(pages, i, closable) {
+  const pg = pages[i];
   const [who, pic] = pg.img.split(':');
   const src = who === 'kora' ? img(pic) : `${import.meta.env.BASE_URL}space/garfungle-${pic}.webp`;
-  el.innerHTML = `
+  return `
     <div class="game-screen is-space-bg story">
-      <button class="game-x" data-g="close" aria-label="Schließen">×</button>
+      ${closable ? '<button class="game-x" data-g="close" aria-label="Schließen">×</button>' : ''}
       <img class="story-img${who === 'garf' ? ' is-garf' : ''}${pg.dark ? ' is-dark' : ''}${pg.shake ? ' is-shake' : ''}" src="${src}" alt="" />
       <div class="story-box">
         <strong class="story-who${who === 'garf' ? ' is-garf' : ''}">${esc(pg.who)}</strong>
@@ -225,7 +232,6 @@ function storyScreen(pages, done, i = 0) {
       ${i < pages.length - 1 ? '<button class="game-back" data-g="skip">Überspringen</button>' : ''}
       <small class="story-dots">${pages.map((_, k) => (k === i ? '●' : '○')).join(' ')}</small>
     </div>`;
-  bind({ next: () => storyScreen(pages, done, i + 1), skip: () => done() });
 }
 
 // ---------- Etappe spielen ----------
@@ -244,7 +250,34 @@ function startLevel(id, atBoss = false) {
       stop = null;
       levelEnd(id, score, extra);
     },
-  }, id, { atBoss });
+  }, id, {
+    atBoss: atBoss || !!loadState().spaceSkip,
+    beforeBoss: STORY[id].boss ? (resume) => storyOverlay(field, STORY[id].boss, resume) : null,
+  });
+}
+
+// Story-Szene über dem pausierten Spiel (das Spielfeld bleibt darunter erhalten)
+function storyOverlay(field, pages, done) {
+  const ov = document.createElement('div');
+  ov.className = 'story-overlay';
+  field.appendChild(ov);
+  let i = 0;
+  const finish = () => {
+    ov.remove();
+    done();
+  };
+  const draw = () => {
+    if (!pages[i]) return finish();
+    ov.innerHTML = storyHtml(pages, i, false);
+  };
+  ov.addEventListener('pointerdown', (e) => e.stopPropagation());
+  ov.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const a = e.target.closest('[data-g]')?.dataset.g;
+    if (a === 'next') { i++; draw(); }
+    if (a === 'skip') finish();
+  });
+  draw();
 }
 
 function levelEnd(id, score, { win, reachedBoss }) {
@@ -274,6 +307,15 @@ function levelEnd(id, score, { win, reachedBoss }) {
   storyScreen(STORY[id].win, () =>
     space(first ? `<strong>🍓 ${esc(id === 'l3' ? STORY.l3.nameDone : STORY[id].name)} geschafft!</strong> +${STORY_REWARD[id]} 🪙${id === 'l3' ? ' · Titel „Erdbeer-Retter“ 🎖️' : ''}` : '<strong>Nochmal geschafft!</strong> 💪')
   );
+}
+
+// 🛠️ Test: Etappen direkt beim Boss starten
+function devSkip() {
+  const s2 = loadState();
+  s2.spaceSkip = !s2.spaceSkip;
+  saveState(s2);
+  space(s2.spaceSkip ? '🛠️ Etappen starten jetzt direkt beim Boss' : '🛠️ Etappen wieder normal');
+  el.querySelector('.ship-dev')?.setAttribute('open', '');
 }
 
 // 🛠️ Test: unverwundbar an/aus
