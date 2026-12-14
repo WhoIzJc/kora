@@ -95,7 +95,7 @@ function profileOverlay(state) {
             ${m.rank ? `<span class="prof-rank">${shield(rank)} Rang ${rank.id} · ${esc(rank.name)}</span>` : `<span class="prof-rank">Level ${num(m.level, 999)}</span>`}
           </div>
         </div>
-        ${showGarfInProfile(m) ? profileGarfHtml() : ''}
+        ${showGarfInProfile(m, state) ? profileGarfHtml() : ''}
         <div class="prof-tiles">${tiles.map(([i, l, v]) => `<span><small>${i} ${l}</small><strong>${v}</strong></span>`).join('')}</div>
         <h3 class="prof-sub">★ Lieblings-Kapseln</h3>
         ${

@@ -4921,3 +4921,6 @@ body.dlg-open .toast { z-index: 70; top: calc(env(safe-area-inset-top) + 10px); 
 body.dlg-open .garf-home { visibility: hidden; }
 .garf-profile-slot { position: relative; height: 30px; margin-top: -8px; }
 .garf-in-profile { position: absolute; right: 4px; bottom: -11px; z-index: 2; width: 108px; height: 72px; }
+.garf-sim-btn { display: block; margin: 0 0 6px auto; padding: 6px 12px; font-size: 13px; }
+.tab-page > .garf-profile-slot { height: 40px; margin-top: -10px; }
+.tab-page > .garf-profile-slot .garf-in-profile { right: 14px; bottom: -14px; }

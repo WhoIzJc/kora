@@ -789,6 +789,15 @@ app.addEventListener('click', (e) => {
     openSheet(btn.dataset.kind, btn.dataset.id, btn.dataset.gift ? 'gift' : 'buy');
     return;
   }
+  if (btn.dataset.action === 'sim-uli') {
+    if (isImitating()) return;
+    const s = loadState();
+    s.simUli = !s.simUli;
+    saveState(s);
+    render();
+    showToast(s.simUli ? '🐱 So sehen die anderen später Ulis Profil – nur du siehst das gerade.' : '🐱 Uli-Simulation aus', { mood: 'wink' });
+    return;
+  }
   if (btn.dataset.action === 'title-set') {
     if (isImitating()) return;
     const s = loadState();

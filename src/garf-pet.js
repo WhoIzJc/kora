@@ -11,7 +11,15 @@ const POSES = ['sleep', 'sleep-happy', 'lie-awake', 'sit-bored', 'sit-look', 'si
 // Hat diese Person Garfungle bei sich wohnen?
 export const hasGarf = (state) => !!state?.garfPet;
 // In einem fremden Profil zeigen? Nur bei Uli.
-export const showGarfInProfile = (m) => !!m?.garf && String(m?.name || '').trim().toLowerCase() === 'uli';
+export const showGarfInProfile = (m, state) =>
+  (!!m?.garf && String(m?.name || '').trim().toLowerCase() === 'uli') || (!!m?.me && simUli(state));
+// 🛠️ Test (nur Jesse): das eigene Profil so zeigen, wie die anderen später Ulis Profil sehen – nur lokal
+export const simAllowed = (state) => String(state?.name || '').trim().toLowerCase() === 'jesse';
+export const simUli = (state) => simAllowed(state) && !!state?.simUli;
+export function simUliButton(state) {
+  if (!simAllowed(state)) return '';
+  return `<button class="set-btn is-quiet garf-sim-btn" data-action="sim-uli">${state.simUli ? '🐱 Uli simulieren: AN' : '🐱 Uli simulieren'}</button>`;
+}
 
 const LINES = [
   'Prrr … hab heute schon die Erdbeeren gegossen. Glaub ich.',

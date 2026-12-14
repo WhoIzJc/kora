@@ -8,6 +8,7 @@ import { koraBubble, koraImg } from './kora.js';
 import { esc } from './util.js';
 import { personalSection } from './personal.js';
 import { avatarHtml, avatarSrc } from './profiles.js';
+import { simUli, simUliButton, profileGarfHtml } from './garf-pet.js';
 
 export const TABS = [
   { id: 'home', href: '#/', icon: '🏠', label: 'Start' },
@@ -107,6 +108,8 @@ export function profileView(state) {
         </div>
         <a class="tab-avatar-big" href="#/einstellungen" aria-label="Profilbild ändern">${avatarHtml(state, 64)}</a>
       </header>
+      ${simUliButton(state)}
+      ${simUli(state) ? profileGarfHtml() : ''}
       ${renderProfile(state)}
       ${achievementsSection(state)}
       <a class="data-me settings-link" href="#/einstellungen">
