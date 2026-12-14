@@ -42,6 +42,16 @@ export const FACTS = [
   { mood: 'question', text: 'Quokka-Mamas können eine Schwangerschaft „pausieren“, wenn die Zeiten schwer sind. Natur ist verrückt.' },
   { mood: 'wink', text: 'Wir haben runde Ohren und ein Plüschfell. Wissenschaftlich korrekt: zum Knuddeln (aber bitte nicht machen) 😄' },
   { mood: 'jump', text: 'Im Sommer, wenn’s heiß ist, suchen wir uns kühle Plätze und bewegen uns kaum. Energiesparmodus aktiviert!' },
+  { mood: 'starry', text: 'Quokkas wurden schon vor über 300 Jahren von europäischen Seefahrern beschrieben. Wir sind also quasi historisch 📜' },
+  { mood: 'wink', text: 'Wir haben keine Angst vor Menschen – deshalb kommen wir so nah ran. Mutig oder neugierig? Beides! 😄' },
+  { mood: 'surprised', text: 'Quokkas können bei Hitze ihre Pfoten ablecken, um sich abzukühlen. Eingebaute Klimaanlage! 🌡️' },
+  { mood: 'love', text: 'Ein Quokka-Joey schaut mit etwa vier Monaten zum ersten Mal aus dem Beutel raus. Erster Blick auf die Welt 🥹' },
+  { mood: 'calm', text: 'Auf Rottnest gibt’s kaum Süßwasser. Wir sind Meister darin, mit wenig auszukommen 💧' },
+  { mood: 'cheer', text: 'Wir haben richtig starke Hinterbeine – damit hüpfen wir durchs Gebüsch wie kleine Flummis 🦘' },
+  { mood: 'question', text: 'Quokkas legen Trampelpfade durchs Gestrüpp an – kleine Quokka-Autobahnen, die alle benutzen 🛣️' },
+  { mood: 'starry', text: 'Der Quokka-Selfie wurde so berühmt, dass sogar Promis extra nach Rottnest reisen. Wir sind Influencer 📸✨' },
+  { mood: 'grumpy', text: 'Wir sind nicht mit Ratten verwandt! Wir sind mit Kängurus verwandt. Bitte notieren 📝😤' },
+  { mood: 'sleepy', text: 'An heißen Tagen dösen Quokkas stundenlang im Schatten. Ich nenn das nicht faul – ich nenn das effizient 😴' },
 ];
 
 // ---------- Motivation ----------
@@ -80,6 +90,16 @@ export const MOTIVATION = [
   'Du musst nicht alles fühlen, um es zu tun.',
   'Stell dir vor, wie gut sich der volle Kreis heute Abend anfühlt ⭕✨',
   'Heute zählt. Du zählst.',
+  'Du bist nicht hinten dran. Du bist genau da, wo dein Weg gerade ist 🧭',
+  'Ein schlechter Tag ist kein schlechtes Leben 💛',
+  'Wenn du heute nur eine Sache schaffst: Sei nett zu dir.',
+  'Mut heißt nicht keine Angst haben. Mut heißt trotzdem einen kleinen Schritt machen 🐾',
+  'Du darfst stolz sein, auch auf kleine Sachen. Gerade auf die!',
+  'Fünf Minuten jetzt sind besser als eine Stunde „irgendwann“ ⏱️',
+  'Morgen-Du hat angerufen. Es sagt: Danke im Voraus 📞',
+  'Wachstum sieht von innen oft nach Chaos aus. Das ist normal 🌱',
+  'Du bist die Konstante. Die Laune kommt und geht 🌦️',
+  'Lieber ein kleiner Schritt in die richtige Richtung als ein großer in keine.',
 ];
 
 // ---------- Witze ----------
@@ -109,6 +129,26 @@ export const JOKES = [
   { q: 'Warum sind Fische so schlecht in Mathe?', a: 'Weil sie nur bis Fisch-zehn zählen können 🐟' },
   { q: 'Was sagt ein Quokka, wenn er ein Foto will?', a: '„Cheese! Äh … Erdbeere!“ 🍓📸' },
   { q: 'Wie nennt man einen Quokka, der Sport macht?', a: 'Einen Hüpf-Athleten 🏅' },
+  { q: 'Was ist rot und schlecht für die Zähne?', a: 'Ein Ziegelstein 🧱' },
+  { q: 'Was sagt ein Gen, wenn es ein anderes trifft?', a: '„Hallo, Gen-osse!“ 🧬' },
+  { q: 'Warum können Bienen so gut rechnen?', a: 'Weil sie den ganzen Tag mit Summen zu tun haben 🐝' },
+  { q: 'Was ist ein Cowboy ohne Pferd?', a: 'Ein Sattelschlepper 🤠' },
+  { q: 'Wie nennt man einen dicken Vegetarier?', a: 'Biotonne 🥦' },
+  { q: 'Was macht ein Quokka in der Disco?', a: 'Den Beutel schwingen 🕺🦘' },
+  { q: 'Was liegt am Strand und spricht undeutlich?', a: 'Eine Nuschel 🐚' },
+  { q: 'Wie nennt man einen Bären ohne Ohren?', a: 'B 🐻' },
+  { q: 'Was ist gelb und kann nicht schwimmen?', a: 'Ein Bagger. Bitte nicht nachmachen 🚧' },
+  { q: 'Warum hat der Quokka immer ein Handy dabei?', a: 'Für Notfall-Selfies 🤳' },
+  { q: 'Wo wohnen Katzen?', a: 'Im Miezhaus 🐈🏠' },
+  { q: 'Was ist das Lieblingsfach von Quokkas?', a: 'Hüpf-Geschichte 📚🦘' },
+  { q: 'Was macht ein Mathematiker im Garten?', a: 'Wurzeln ziehen 🌱' },
+  { q: 'Wie heißt der traurigste Fisch?', a: 'Der Heulbutt 🐟😢' },
+  { q: 'Was ist grün und rennt durch den Wald?', a: 'Ein Rudel Gurken 🥒🥒' },
+  { q: 'Was ist braun und schwimmt unter Wasser?', a: 'Ein U-Brot 🍞🌊' },
+  { q: 'Was sagt ein Ei zum anderen?', a: '„Lass uns zusammen in die Pfanne hauen!“ 🍳' },
+  { q: 'Welches Tier kann am besten springen?', a: 'Ein Quokka. Häuser können nämlich nicht springen 🏠😎' },
+  { q: 'Wie nennt man eine Gruppe Quokkas, die zusammen Musik macht?', a: 'Eine Beutel-Band 🎸🦘' },
+  { q: 'Was macht eine Wolke mit Juckreiz?', a: 'Sie fliegt zum Kratzer – äh, Wolkenkratzer 🏙️' },
 ];
 
 // ---------- Rätsel ----------
@@ -131,6 +171,18 @@ export const RIDDLES = [
   { q: 'Was hat ein Auge, kann aber nicht sehen?', a: 'Eine Nadel 🪡' },
   { q: 'Was läuft, hat aber keine Beine?', a: 'Wasser – oder die Nase bei Schnupfen 🤧' },
   { q: 'Was ist schwarz, wenn du es kaufst, rot, wenn du es benutzt, und grau, wenn du es wegwirfst?', a: 'Grillkohle 🔥' },
+  { q: 'Was hat vier Beine am Morgen, zwei am Mittag und drei am Abend?', a: 'Der Mensch – Krabbeln, Gehen, mit Stock 🧓' },
+  { q: 'Je mehr davon da ist, desto weniger siehst du. Was ist es?', a: 'Dunkelheit 🌑' },
+  { q: 'Was kann man fangen, aber nicht werfen?', a: 'Eine Erkältung 🤧' },
+  { q: 'Was hat viele Schlüssel, kann aber kein Schloss öffnen?', a: 'Ein Klavier 🎹' },
+  { q: 'Was wird kürzer, je länger es lebt?', a: 'Eine Kerze 🕯️' },
+  { q: 'Was hat einen Kopf und einen Fuß, aber keinen Körper?', a: 'Ein Bett 🛏️' },
+  { q: 'Was steht in der Mitte von Paris?', a: 'Das R 🔤' },
+  { q: 'Was kommt nach unten, aber nie wieder nach oben?', a: 'Regen 🌧️' },
+  { q: 'Was ist voller Löcher und hält trotzdem Wasser?', a: 'Ein Schwamm 🧽' },
+  { q: 'Welches Wort wird immer falsch geschrieben?', a: '„Falsch“ ✏️' },
+  { q: 'Ein Hahn legt ein Ei auf die Dachspitze. Auf welche Seite rollt es?', a: 'Gar nicht – Hähne legen keine Eier 🐓' },
+  { q: 'Was hat 88 Tasten und ist kein Computer?', a: 'Auch ein Klavier – erwischt! 🎹😄' },
 ];
 
 // ---------- Sprüche nach Wochentag (0 = Sonntag) ----------
@@ -171,15 +223,26 @@ const MONTH = [
 // ---------- Besondere Tage (MM-TT) ----------
 const SPECIAL_DAYS = {
   '01-01': { mood: 'starry', text: 'FROHES NEUES JAHR! 🎆 Auf ein Jahr voller kleiner Siege – zusammen!' },
+  '01-21': { mood: 'wink', text: 'Heute ist Tag der Jogginghose! 👖 Ich trag meine schon seit Jahren. Also … Fell.' },
+  '02-09': { mood: 'cheer', text: 'Tag der Pizza! 🍕 Ich nehm eine mit Erdbeeren. Was? Ist ein Klassiker!' },
+  '02-27': { mood: 'jump', text: 'Heute ist Tag der Erdbeere!!! 🍓🍓🍓 Bester Tag des Jahres!', button: '🍓 Feiern!', dialog: 'strawberryDay' },
   '02-14': { mood: 'love', text: 'Valentinstag! 💕 Sag heute jemandem, dass du ihn magst. Mich zählst du doch auch, oder? 🥹' },
-  '03-20': { mood: 'cheer', text: 'Frühlingsanfang! 🌷 Die Tage werden länger – mehr Zeit für Quests!' },
+  '03-14': { mood: 'question', text: 'Pi-Tag! 3,14159 … weiter komm ich nicht. Aber Kuchen essen kann ich 🥧' },
+  '03-20': { mood: 'cheer', text: 'Frühlingsanfang UND Weltglückstag! 🌷 Und ich bin ja das glücklichste Tier der Welt – heute ist also quasi mein Feiertag 😄' },
   '04-01': { mood: 'wink', text: 'Ich hab heute 1000 Punkte für dich gesammelt! … April, April 😜' },
+  '04-23': { mood: 'calm', text: 'Welttag des Buches 📚 Zehn Seiten heute? Ich hör zu, wenn du vorliest.' },
   '05-04': { mood: 'starry', text: 'May the 4th be with you! ✨ Möge die Macht mit deinen Quests sein.' },
+  '05-17': { mood: 'jump', text: 'Psst … weißt du, was heute für ein Tag ist? 🎂👀', button: '🎂 Was denn?', dialog: 'koraBday' },
+  '05-25': { mood: 'wink', text: 'Handtuchtag! 🧺 Immer wissen, wo dein Handtuch ist – und die Antwort ist 42.' },
   '06-21': { mood: 'cheer', text: 'Längster Tag des Jahres! ☀️ So viel Tageslicht – nutzen wir’s!' },
+  '07-07': { mood: 'love', text: 'Welttag der Schokolade 🍫 Ein Stück zählt als Selbstfürsorge. Hab ich nachgelesen.' },
+  '08-08': { mood: 'grumpy', text: 'Heute ist Weltkatzentag. Pff. Und wann ist Weltquokkatag?! 😤🐈' },
   '08-13': { mood: 'jump', text: 'Heute ist Linkshänder-Tag! Versuch mal, mit links Zähne zu putzen 😄' },
   '09-22': { mood: 'calm', text: 'Herbstanfang 🍂 Zeit für Tee, Decken und neue Gewohnheiten.' },
+  '10-01': { mood: 'sleepy', text: 'Tag des Kaffees ☕ Ich trink keinen, aber ich riech gern dran.' },
   '10-03': { mood: 'cheer', text: 'Feiertag! Gönn dir heute was Schönes 🎉' },
   '10-31': { mood: 'surprised', text: 'Happy Halloween! 🎃 Ich verkleide mich als … Quokka. Gruselig, oder? 👻' },
+  '11-13': { mood: 'love', text: 'Welttag der Freundlichkeit 💛 Sag heute jemandem was Nettes – oder lass es mich ausrichten 💌' },
   '11-11': { mood: 'jump', text: 'Elf Uhr elf am Elften Elften – Helau und Alaaf! 🎭' },
   '12-06': { mood: 'love', text: 'Nikolaus! 🎅 Hast du deine Stiefel geputzt? Ich hab dir eine imaginäre Erdbeere reingelegt 🍓' },
   '12-21': { mood: 'calm', text: 'Kürzester Tag des Jahres. Ab morgen wird’s wieder heller 🌅' },
@@ -191,6 +254,8 @@ const SPECIAL_DAYS = {
 
 export function specialToday(d = new Date()) {
   const k = `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  if (k === '02-29') return { mood: 'surprised', text: 'Der 29. Februar! Den gibt’s nur alle vier Jahre – heute ist quasi ein Bonus-Tag 🎁' };
+  if (d.getDate() === 13 && d.getDay() === 5) return { mood: 'surprised', text: 'Freitag, der 13. 😱 Ich hab vorsichtshalber ein vierblättriges Kleeblatt dabei 🍀' };
   return SPECIAL_DAYS[k] || null;
 }
 

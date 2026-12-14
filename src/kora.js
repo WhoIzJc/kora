@@ -76,6 +76,19 @@ export function koraHome(state) {
   if (!state.relayIntro) {
     return { mood: 'starry', text: 'Psst, ich kann was Neues: Ich überbringe jetzt Nachrichten an deine Freunde! 💌', button: '✨ Erzähl!', dialog: 'relayIntro' };
   }
+  // Geheime Uhrzeiten (nur eine Minute lang)
+  const clock = new Date().toTimeString().slice(0, 5);
+  if (clock === '11:11' || clock === '22:22') {
+    return { mood: 'starry', text: `${clock}! Weißt du, was das heißt? 🌠`, button: '🌠 Wünsch dir was!', dialog: 'wish' };
+  }
+  const TIMES = {
+    '00:00': { mood: 'surprised', text: 'Mitternacht! Geisterstunde 👻 … ich hab keine Angst. Gar nicht. Überhaupt nicht.' },
+    '12:34': { mood: 'starry', text: '12:34 – die Uhr zählt mit! Hast du’s auch gesehen? 🔢' },
+    '13:37': { mood: 'wink', text: '13:37 – du bist heute voll leet 😎' },
+    '15:15': { mood: 'cheer', text: 'Es ist 15:15. Perfekte Zeit für 15 Kniebeugen. Nur so ein Gedanke 🦵' },
+    '21:21': { mood: 'calm', text: '21:21 – gleich ist Schlafenszeit. Hast du heute was Schönes erlebt? 🌙' },
+  };
+  if (TIMES[clock]) return TIMES[clock];
   // Persönliche Sprüche – an etwa jedem zweiten Tag/Punktestand
   const lines = profileFor(state)?.lines;
   const personal = lines?.length && pick([true, false], seed + 'p') ? pick(lines, seed) : null;

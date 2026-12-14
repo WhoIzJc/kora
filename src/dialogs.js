@@ -58,6 +58,8 @@ const CHAT_ENDS = ['Schön, mit dir zu quatschen 💛', 'Danke fürs Zuhören! �
 
 const MENU_GREETINGS =['Na, worüber wollen wir reden?', 'Hi du! Was gibt’s?', 'Ich bin ganz Ohr! 👂'];
 const HYPE_MOODS = ['jump', 'cheer', 'starry'];
+let groans = 0; // „Oh Kora …“ hintereinander
+const nightOwl = () => { const h = new Date().getHours(); return h >= 2 && h < 5; };
 
 export const DIALOGS = {
   // Persönliche Dialoge (Begrüßungen, Insider …) aus profiles.js
@@ -211,10 +213,14 @@ export const DIALOGS = {
 
   // ---------- Menü (Kora antippen) ----------
   menu: {
+    prepare: (state, ctx) => {
+      groans = 0;
+      ctx.potato = Math.random() < 1 / 12;
+    },
     mood: () => (new Date().getHours() >= 23 ? 'sleepy' : 'neutral'),
     text: (state) => (state.koraFriend && Math.random() < 0.4 ? 'Hiii, meine Quokka-Freundin! 💕 Was gibt’s?' : rnd(MENU_GREETINGS)),
-    options: (state) => [
-      { label: 'Wie geht’s dir, Kora?', next: 'koraFeel' },
+    options: (state, ctx) => [
+      { label: 'Wie geht’s dir, Kora?', next: () => (nightOwl() ? 'nightFeel' : 'koraFeel') },
       ...(profileFor(state)?.menu || []),
       { label: '💌 Jemandem was ausrichten', set: (s) => { s.relayIntro = true; }, next: 'relay' },
       ...(qotdToday(state) ? [] : [{ label: '❓ Frage des Tages', next: 'qotd' }]),
@@ -225,6 +231,7 @@ export const DIALOGS = {
       { label: '😂 Erzähl einen Witz', next: 'joke' },
       { label: '🧩 Gib mir ein Rätsel', next: 'riddle' },
       { label: '🐾 Erzähl was über Quokkas', next: 'fact' },
+      ...(ctx.potato ? [{ label: '🥔 Kora … bist du eigentlich eine Kartoffel?', next: 'potato' }] : []),
       { label: 'Wie funktionieren Punkte & Rang?', next: 'explain1' },
       { label: '🧭 Zeig mir nochmal die App', action: 'tutorial' },
       { label: 'Tschüss!', next: 'bye' },
@@ -388,9 +395,95 @@ export const DIALOGS = {
     ],
   },
   jokeGroan: {
-    mood: 'grumpy',
-    text: () => rnd(['Hey! Der war gut! 😤', 'Ich hab den drei Tage geübt! 😤', 'Pfff. Pip hat gelacht 😤']),
-    options: [{ label: 'Na gut, noch einer', next: 'joke' }, { label: 'Zurück', next: 'menu' }],
+    prepare: (state, ctx) => {
+      groans++;
+      ctx.done = groans >= 3;
+    },
+    mood: (state, ctx) => (ctx.done ? 'stand' : 'grumpy'),
+    text: (state, ctx) =>
+      ctx.done
+        ? 'Na GUT. Du willst es ja nicht anders. Ich erzähl dir jetzt … den schlechtesten Witz der Welt. Bist du bereit? 😈'
+        : rnd(['Hey! Der war gut! 😤', 'Ich hab den drei Tage geübt! 😤', 'Pfff. Pip hat gelacht 😤']),
+    options: (state, ctx) =>
+      ctx.done
+        ? [{ label: 'Oh nein … ja', next: 'worstJoke' }]
+        : [{ label: 'Na gut, noch einer', next: 'joke' }, { label: 'Zurück', next: 'menu' }],
+  },
+  worstJoke: {
+    prepare: () => {
+      groans = 0;
+    },
+    mood: 'wink',
+    text: 'Was ist braun, klebrig und läuft durch die Wüste?<br /><br /><strong>Ein Karamel.</strong> 🐪<br /><br /><small>… ich geh mich jetzt schämen.</small>',
+    options: [
+      { label: '😂 Okay, DER war gut', secret: 'groan', next: 'worstJoke2' },
+      { label: '🙄 Oh Kora …', secret: 'groan', next: 'worstJoke2' },
+    ],
+  },
+  worstJoke2: {
+    mood: 'jump',
+    text: 'HA! Hab ich dich! Das war der Plan, von Anfang an 😎 Hier, ein paar Tokens fürs Durchhalten.',
+    options: [{ label: 'Zurück', next: 'menu' }, { label: '👋', close: true }],
+  },
+
+  // ---------- Kleine Geheimnisse (secrets.js) ----------
+  potato: {
+    mood: 'surprised',
+    text: '… WER hat dir das erzählt?! 😳',
+    options: [{ label: 'Also ja?!', next: 'potato2' }, { label: 'Nur so ein Gefühl', next: 'potato2' }],
+  },
+  potato2: {
+    mood: 'calm',
+    text: 'Okay. Ich gesteh’s. In der Quokka-Schule hab ich im Theaterstück eine Kartoffel gespielt. Ich hatte keinen Text. Ich war trotzdem die BESTE Kartoffel 🥔✨',
+    options: [{ label: '👏 Standing Ovations', secret: 'potato', next: 'potato3' }],
+  },
+  potato3: {
+    mood: 'love',
+    text: 'Danke 🥹 Das bleibt unter uns. Kartoffel-Ehrenwort.',
+    options: [{ label: '🥔🤝', close: true }],
+  },
+  nightFeel: {
+    mood: 'sleepy',
+    text: 'Psst … es ist mitten in der Nacht 🌙 Die ganze Welt schläft, nur wir zwei nicht. Das ist jetzt unser kleines Geheimnis.<br /><br />Aber dann bitte bald schlafen, okay? 😴',
+    options: [
+      { label: '🤫 Unser Geheimnis', secret: 'night', next: 'nightFeel2' },
+      { label: 'Ich kann nicht schlafen', secret: 'night', next: 'nightFeel3' },
+    ],
+  },
+  nightFeel2: {
+    mood: 'love',
+    text: 'Gute Nacht, du Nachteule 🦉💛',
+    options: [{ label: '😴', close: true }],
+  },
+  nightFeel3: {
+    mood: 'calm',
+    text: 'Kenn ich. Versuch mal: Handy weg, viermal tief durch die Nase einatmen, langsam durch den Mund aus. Ich zähl Schäfchen für dich … 🐑 eins … 🐑 zwei …',
+    options: [{ label: '🐑🐑🐑 💤', close: true }],
+  },
+  wish: {
+    mood: 'starry',
+    text: () => `Es ist ${new Date().toTimeString().slice(0, 5)}! 🌠 Schnell, Augen zu und wünsch dir was!`,
+    options: [{ label: '✨ Gewünscht!', secret: 'wish', next: 'wish2' }],
+  },
+  wish2: {
+    mood: 'love',
+    text: 'Ich hab mir auch was gewünscht. Ich verrat nur so viel: Es hat mit dir zu tun 💛',
+    options: [{ label: '🥹', close: true }],
+  },
+  koraBday: {
+    mood: 'jump',
+    text: 'Heute ist MEIN GEBURTSTAG! 🥹🎂 Ich werd … äh … Quokkas zählen nicht so genau. Jung! Ich werd jung!',
+    options: [{ label: '🎵 Happy Birthday singen', secret: 'bday', next: 'koraBday2' }, { label: '🎁 Alles Gute, Kora!', secret: 'bday', next: 'koraBday2' }],
+  },
+  koraBday2: {
+    mood: 'love',
+    text: 'Das ist das schönste Geschenk. Okay, das zweitschönste. Das schönste wäre eine Erdbeere 🍓 Aber fast!',
+    options: [{ label: '🎉', close: true }],
+  },
+  strawberryDay: {
+    mood: 'starry',
+    text: 'Heute ist Tag der Erdbeere! 🍓 Und ich hab eine Superkraft, von der niemand weiß …',
+    options: [{ label: 'Zeig her!', secret: 'strawberry', action: 'rain' }],
   },
   riddle: {
     prepare: () => {

@@ -4630,3 +4630,27 @@ body.tour-open { overflow: hidden; }
 @media (min-width: 900px) {
   .tour-card { bottom: 32px; }
 }
+
+/* ---------- Geheimnisse (secrets.js) ---------- */
+.dlg-kora { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dlg-kora.is-poked .kora-img { animation: kora-poke 0.32s ease; }
+@keyframes kora-poke {
+  30% { transform: scale(0.9, 1.08) rotate(-4deg); }
+  65% { transform: scale(1.06, 0.95) rotate(3deg); }
+}
+.ring { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ring.is-boop { animation: ring-boop 0.25s ease; }
+@keyframes ring-boop { 50% { transform: scale(0.96); } }
+.ring.is-spinning svg { animation: ring-spin 1.2s cubic-bezier(0.3, 0, 0.2, 1); }
+@keyframes ring-spin { to { transform: rotate(720deg); } }
+.rain-layer { position: fixed; inset: 0; z-index: 400; pointer-events: none; overflow: hidden; }
+.rain-layer span {
+  position: absolute;
+  top: -50px;
+  animation: rain-fall linear forwards;
+}
+@keyframes rain-fall {
+  to { transform: translateY(calc(100vh + 80px)) rotate(300deg); }
+}
+/* Toast über einem offenen Kora-Dialog oben zeigen (z. B. Geheimnis gefunden) */
+body.dlg-open .toast { z-index: 70; top: calc(env(safe-area-inset-top) + 10px); bottom: auto; }

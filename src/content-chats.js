@@ -155,4 +155,66 @@ export const CHATS = [
   { id: 'c-sleep-talk', day: 28, steps: [
     { m: 'sleepy', t: '*gähn* Wie hast du eigentlich geschlafen?', o: [{ l: 'Super!', a: 'Yay! Ausgeschlafen ist alles leichter ☀️', m: 'cheer' }, { l: 'Schlecht', a: 'Oh nein. Heute machen wir’s gemütlich – und abends früher ins Bett? 😴', m: 'calm' }, { l: 'Zu kurz', a: 'Dann gönn dir heute vielleicht einen Mini-Mittagsschlaf. Quokka-Style 😴', m: 'sleepy' }] },
   ] },
+
+  // ---------- Neue Gespräche (immer wieder was zu entdecken) ----------
+  { id: 'c-pip-bike-2', day: 5, steps: [
+    { m: 'jump', t: 'Neuigkeiten von Pip! Er erzählt die Fahrrad-Geschichte jetzt mit Soundeffekten.', o: ['Oh nein 😂', 'Wie klingt das?'] },
+    { m: 'wink', t: '„Und dann – KLINGELINGELING – WUSCH – und ich so: HÜPF!“ Er hat dabei einen Busch umgeworfen. Der Busch hat überlebt 🌿', o: [{ l: 'Grüß Pip von mir!', a: 'Mach ich! Er wird dir die Geschichte erzählen wollen. Sei gewarnt 😄', m: 'cheer' }] },
+  ] },
+  { id: 'c-superpower', day: 6, steps: [
+    { m: 'question', t: 'Wenn ich eine Superkraft hätte – was meinst du, welche?', o: [{ l: 'Fliegen', a: 'Ein fliegender Quokka! Die Möwen hätten keine Chance mehr 😤✈️', m: 'starry' }, { l: 'Unsichtbar sein', a: 'Dann könnte ich heimlich Erdbeeren klauen. Moment, das darf ich nicht sagen 🙈', m: 'wink' }, { l: 'Immer gute Laune', a: 'Hab ich schon! Ich bin ein Quokka 😁', m: 'cheer' }] },
+    { m: 'love', t: 'Deine Superkraft weiß ich übrigens schon: Du kommst immer wieder zurück, auch wenn’s schwer ist 💛', o: ['🥹'] },
+  ] },
+  { id: 'c-rain-listen', day: 8, steps: [
+    { m: 'calm', t: 'Magst du Regen?', o: [{ l: 'Ja, total gemütlich', a: 'Ich auch! Regentropfen auf Blättern sind wie leise Musik 🌧️', m: 'love' }, { l: 'Nee, nass und kalt', a: 'Verständlich. Ich schüttle mich danach immer wie ein nasser Hund 🐕💦', m: 'grumpy' }] },
+    { m: 'starry', t: 'Tipp von mir: Wenn’s das nächste Mal regnet, mach das Fenster kurz auf und hör einfach zu. Eine Minute. Wie Meditation, nur nasser 😄', o: ['Probier ich!'] },
+  ] },
+  { id: 'c-sing', day: 9, steps: [
+    { m: 'wink', t: 'Ich muss dir was gestehen: Ich singe unter der Dusche.', o: ['Was singst du?', 'Quokkas duschen?!'] },
+    { m: 'jump', t: 'Hauptsächlich „Erdbeerlied“. Hab ich selbst geschrieben. Es hat nur ein Wort. Rate mal welches 🍓🎤', o: [{ l: 'Erdbeere?', a: 'ERDBEEEEEREEEE 🎶 Du kennst es ja!', m: 'starry' }] },
+  ] },
+  { id: 'c-compliment', day: 10, steps: [
+    { m: 'love', t: 'Darf ich dir ein Kompliment machen?', o: ['Klar 😊', 'Oh, okay…'] },
+    { m: 'cheer', t: 'Du gibst dir Mühe. Jeden Tag ein bisschen. Das sieht nicht jeder – aber ich sehe es 💛', o: [{ l: 'Danke, Kora', a: 'Immer gern. Und jetzt du: Sag dir selbst mal was Nettes. Laut! Ich warte 😄', m: 'wink' }] },
+  ] },
+  { id: 'c-stars', day: 14, steps: [
+    { m: 'starry', t: 'Auf Rottnest sieht man nachts SO viele Sterne. Ohne Stadtlicht ist der Himmel voll davon ✨', o: ['Klingt magisch', 'Siehst du hier welche?'] },
+    { m: 'calm', t: 'Wenn du heute Abend kurz rausgehst: Schau hoch und such dir einen Stern aus. Das ist dann deiner. Ich hab meinen schon 🌟', o: [{ l: 'Welcher ist deiner?', a: 'Der, der am meisten blinkt. Er zwinkert mir zu 😉', m: 'wink' }] },
+  ] },
+  { id: 'c-dance-now', day: 16, steps: [
+    { m: 'jump', t: 'Spontane Frage: Wann hast du zuletzt getanzt?', o: ['Gerade eben', 'Ewig her', 'Ich tanze nie'] },
+    { m: 'starry', t: 'Dann jetzt! Ein Lied, ganz egal wie. Niemand schaut zu. Außer mir, und ich tanze mit 💃🦘', o: [{ l: '*tanzt*', a: 'JAAA! So ein schöner Quokka-Hops! Das zählt als Sport 😄', m: 'jump' }, { l: 'Später vielleicht', a: 'Ich merk mir das! 👀', m: 'wink' }] },
+  ] },
+  { id: 'c-pip-secret', day: 22, steps: [
+    { m: 'question', t: 'Pip hat mir ein Geheimnis erzählt. Willst du’s wissen?', o: ['Jaaa!', 'Darfst du das?'] },
+    { m: 'wink', t: 'Pip hat Angst vor Schmetterlingen. Ein uralter, weiser Quokka … und Schmetterlinge 🦋😂', o: [{ l: 'Haha, süß!', a: 'Pssst! Er darf nicht wissen, dass ich’s dir gesagt hab 🤫', m: 'surprised' }] },
+  ] },
+  { id: 'c-letter-kora', day: 30, steps: [
+    { m: 'love', t: 'Ich hab dir was geschrieben. Darf ich’s vorlesen?', o: ['Bitte!'] },
+    { m: 'calm', t: '„Liebe Person, die mich jeden Tag besucht: Danke, dass du da bist. Auch an Tagen, an denen du dich nicht stark fühlst. Gerade an denen. Deine Kora.“', o: [{ l: '🥹💛', a: 'Ich hab’s ernst gemeint. Jedes Wort 💛', m: 'love' }] },
+  ] },
+  { id: 'c-gecko', day: 35, steps: [
+    { m: 'surprised', t: 'Heute hat mich ein Gecko angestarrt. Zehn Minuten lang. Ohne zu blinzeln.', o: ['Und dann?', 'Geckos können gar nicht blinzeln!'] },
+    { m: 'grumpy', t: 'Dann hab ich zurückgestarrt. Wir sind jetzt Rivalen. Oder Freunde. Ich bin mir noch nicht sicher 🦎👀', o: [{ l: 'Freunde!', a: 'Okay, ich nenn ihn ab jetzt Gerd 🦎', m: 'cheer' }] },
+  ] },
+  { id: 'c-one-year-ahead', day: 45, steps: [
+    { m: 'question', t: 'Wo siehst du dich in einem Jahr?', o: ['Weiter als heute', 'Keine Ahnung', 'Am Strand 🏖️'] },
+    { m: 'starry', t: 'Weißt du, was ich glaube? In einem Jahr guckst du zurück und denkst: Wow, das hab ich alles geschafft. Und ich sag dann: Hab ich’s doch gewusst 😎', o: ['Hoffentlich!'] },
+  ] },
+  { id: 'c-gerd', day: 60, steps: [
+    { m: 'jump', t: 'Update zu Gerd dem Gecko!', o: ['Erzähl!'] },
+    { m: 'love', t: 'Wir sitzen jetzt jeden Abend zusammen auf einem warmen Stein und schauen den Sonnenuntergang an. Er sagt nie was. Ist trotzdem schön 🦎🌅', o: [{ l: 'Beste Freundschaft', a: 'Ja. Manchmal braucht man keine Worte 💛', m: 'calm' }] },
+  ] },
+  { id: 'c-100', day: 100, steps: [
+    { m: 'starry', t: 'Weißt du, was heute ist? Wir kennen uns schon über 100 Tage! 🎉', o: ['Wirklich?!', 'Das ging schnell'] },
+    { m: 'love', t: 'Hundert Tage voller kleiner Quests. Ich bin so froh, dass du mich damals angetippt hast 🥹 Auf die nächsten hundert!', o: [{ l: 'Auf die nächsten hundert! 🥂', a: '*stößt mit einer Erdbeere an* 🍓🥂', m: 'jump' }] },
+  ] },
+  { id: 'c-pip-visit', day: 150, steps: [
+    { m: 'surprised', t: 'Rate mal, wer mir einen Brief geschickt hat … PIP!', o: ['Was schreibt er?'] },
+    { m: 'wink', t: '„Liebe Kora, grüß deinen Menschen. Ich hab gehört, dein Mensch ist super. Fast so super wie ich, als ich dem Fahrrad ausgewichen bin.“ 😂', o: [{ l: 'Grüß zurück!', a: 'Mach ich. Er wird stolz sein 🐾', m: 'love' }] },
+  ] },
+  { id: 'c-year', day: 365, steps: [
+    { m: 'starry', t: 'Ein ganzes Jahr. Ein. Ganzes. Jahr. 🎆', o: ['Wow …'] },
+    { m: 'love', t: 'Ich hab gezählt: unzählige Punkte, viele gute Tage, ein paar schwere – und du warst jedes Mal wieder da. Du bist meine Lieblingsperson auf der ganzen Welt. Sag’s nicht Pip 🤫💛', o: [{ l: '💛💛💛', a: 'Auf noch ein Jahr, du Held 🦘✨', m: 'jump' }] },
+  ] },
 ];

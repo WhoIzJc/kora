@@ -25,6 +25,7 @@ import { koraHome, koraBubble, koraImg, koraReaction, FULL_BODY, isFullBody } fr
 import { DIALOGS } from './dialogs.js';
 import { startTutorial, tutorialOpen } from './tutorial.js';
 import { setRelayTarget } from './relay.js';
+import { findSecret, secretToast, poke, pokeHtml, ringTap, strawberryRain, typedWord } from './secrets.js';
 import { levelInfo } from './level.js';
 import { esc, newId } from './util.js';
 import { ob, onboardingView, resetOnboarding, ONBOARDING_LAST, EDIT_LAST } from './onboarding.js';
@@ -358,6 +359,7 @@ function offerAction(action, id) {
 // Aus einem Kora-Dialog heraus etwas in der App auslösen
 const DIALOG_ACTIONS = {
   tutorial: () => runTutorial(),
+  rain: () => strawberryRain(),
   'edit-interests': () => {
     resetOnboarding(loadState(), 2);
     editingProfile = true;
@@ -365,6 +367,15 @@ const DIALOG_ACTIONS = {
     window.scrollTo(0, 0);
   },
 };
+
+// Geheimnis gefunden → Tokens + Toast (nur beim ersten Mal)
+function secretFound(id) {
+  if (isImitating()) return;
+  const s = loadState();
+  if (!findSecret(s, id)) return;
+  saveState(s);
+  setTimeout(() => showToast(secretToast(s), { mood: 'wink' }), 400);
+}
 
 // Tutorial (immer auf der Startseite)
 function runTutorial() {
@@ -461,6 +472,21 @@ function closeDialog() {
 
 dialogEl.addEventListener('click', (e) => {
   if (e.target.closest('[data-dlg-close]')) return closeDialog();
+  // Kora pieksen 👉🦘
+  const face = e.target.closest('.dlg-kora');
+  if (face) {
+    const p = poke();
+    face.classList.remove('is-poked');
+    void face.offsetWidth;
+    face.classList.add('is-poked');
+    if (p) {
+      face.innerHTML = pokeHtml(p);
+      face.classList.toggle('is-full', p.mood === 'stand');
+      dialogEl.querySelector('.dlg-text').innerHTML = p.text;
+      if (p.secret) secretFound(p.secret);
+    }
+    return;
+  }
   const btn = e.target.closest('[data-opt]');
   if (!btn || !dialogOptions) return;
   const o = dialogOptions[Number(btn.dataset.opt)];
@@ -487,6 +513,7 @@ dialogEl.addEventListener('click', (e) => {
     o.set(s);
     saveState(s);
   }
+  if (o.secret) secretFound(o.secret);
   if (o.go) {
     const sameRoute = location.hash === o.go;
     location.hash = o.go;
@@ -505,6 +532,11 @@ dialogEl.addEventListener('click', (e) => {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && dialogEl.classList.contains('is-open')) closeDialog();
+  // PC: Geheimwörter tippen
+  if (!e.target.closest?.('input, textarea, select, [contenteditable]') && !e.ctrlKey && !e.metaKey && typedWord(e.key) === 'strawberry') {
+    strawberryRain();
+    secretFound('strawberry');
+  }
   // PC: Zifferntasten 1–6 springen zwischen den Seiten
   if (e.ctrlKey || e.metaKey || e.altKey || dialogEl.classList.contains('is-open')) return;
   if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
@@ -656,6 +688,18 @@ app.addEventListener('click', (e) => {
   const obBtn = e.target.closest('[data-ob]');
   if (obBtn) {
     onboardingClick(obBtn);
+    return;
+  }
+  const ring = e.target.closest('.ring');
+  if (ring) {
+    ring.classList.remove('is-boop');
+    void ring.offsetWidth;
+    ring.classList.add('is-boop');
+    if (ringTap()) {
+      ring.classList.add('is-spinning');
+      setTimeout(() => ring.classList.remove('is-spinning'), 1300);
+      secretFound('spin');
+    }
     return;
   }
   const talk = e.target.closest('[data-dialog]');
