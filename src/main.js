@@ -1,6 +1,7 @@
 import { categories, activeCategories } from './categories.js';
 import { checkAchievements, achievementToast, setTitle } from './achievements.js';
 import { mountGarf, hydrateProfileGarf } from './garf-pet.js';
+import { mountMiniJesse, setMjHooks, mjInterject, mjInterjectHtml, mjDialogHead, mjAction, mjEvent, faceSrc } from './minijesse.js';
 import { openSpace, thanksTime } from './game.js';
 import { tabBar, questsView, profileView, TABS, setInstallEvent, runInstall } from './views.js';
 import { journalTab, cal, shiftMonth } from './journal.js';
@@ -130,6 +131,7 @@ function render() {
     app.innerHTML = gateView();
     nav.innerHTML = '';
     mountGarf(null);
+    mountMiniJesse(null);
     document.body.classList.add('is-onboarding');
     return;
   }
@@ -137,6 +139,7 @@ function render() {
     app.innerHTML = onboardingView();
     nav.innerHTML = '';
     mountGarf(null);
+    mountMiniJesse(null);
     document.body.classList.add('is-onboarding');
     return;
   }
@@ -175,6 +178,7 @@ function render() {
   hydrateCapsules(app, render);
   hydrateFriends(app, render);
   hydrateProfileGarf(document);
+  mountMiniJesse(state, { off: isImitating() }); // 🧑 Mini-Jesse (Hanna / Simulation)
   hydrateAdmin(app, render);
   // Eigenen Stand fürs Scoreboard hochladen (nur wenn sich was geändert hat; beim Imitieren nie)
   if (!isImitating()) {
@@ -451,6 +455,7 @@ function award(state, data) {
   const entry = addEntry(state, data);
   const after = levelInfo(state.totalPoints).level;
   render();
+  setTimeout(() => mjEvent('points', entry.points), 400);
   if (after > before) {
     showToast(`<strong>Level ${after} erreicht! 🎉</strong> +${entry.points} P · ${esc(entry.label)}`, {
       entryId: entry.id,
@@ -471,6 +476,8 @@ function award(state, data) {
 let dialogOptions = null;
 let dialogId = null;
 
+setMjHooks({ openDialog: (id) => openDialog(id) });
+
 function openDialog(id) {
   const node = DIALOGS[id];
   if (!node) return closeDialog();
@@ -483,14 +490,22 @@ function openDialog(id) {
   node.prepare?.(state, ctx);
   const val = (v) => (typeof v === 'function' ? v(state, ctx) : v);
   const mood = val(node.mood) || 'neutral';
+  const isMJ = node.who === 'jesse';
+  const text = val(node.text);
+  const inter = isMJ || isImitating() ? null : mjInterject(id, String(text), mood, state);
   dialogOptions = val(node.options);
   dialogEl.innerHTML = `
     <div class="dlg-backdrop" data-dlg-close></div>
-    <div class="dlg-sheet" role="dialog" aria-modal="true" aria-label="Gespräch mit Kora">
+    <div class="dlg-sheet${isMJ ? ' is-mj' : ''}" role="dialog" aria-modal="true" aria-label="Gespräch mit ${isMJ ? 'Jesse' : 'Kora'}">
       <button class="dlg-x" data-dlg-close aria-label="Schließen">×</button>
-      <div class="dlg-kora ${isFullBody(mood) ? 'is-full' : ''}">${koraImg(mood, isFullBody(mood) ? 170 : 130)}</div>
-      <span class="kora-name">Kora</span>
-      <p class="dlg-text">${berries(val(node.text))}</p>
+      ${
+        isMJ
+          ? mjDialogHead(val(node.face))
+          : `<div class="dlg-kora ${isFullBody(mood) ? 'is-full' : ''}">${koraImg(mood, isFullBody(mood) ? 170 : 130)}</div>
+      <span class="kora-name">Kora</span>`
+      }
+      <p class="dlg-text">${berries(text)}</p>
+      ${inter ? mjInterjectHtml(inter) : ''}
       <div class="dlg-options">
         ${dialogOptions.map((o, i) => `<button class="dlg-opt" data-opt="${i}">${o.label}</button>`).join('')}
       </div>
@@ -510,6 +525,19 @@ function closeDialog() {
 dialogEl.addEventListener('click', (e) => {
   if (e.target.closest('[data-dlg-close]')) return closeDialog();
   if (e.target.closest('.berry')) return berryTap();
+  // Mini-Jesse im Dialog pieksen
+  const mjFace = e.target.closest('.dlg-mj');
+  if (mjFace) {
+    const im = mjFace.querySelector('img');
+    const before = im.getAttribute('src');
+    im.setAttribute('src', faceSrc(['pout', 'laugh', 'annoyed', 'wink', 'cat', 'surprised'][Math.floor(Math.random() * 6)]));
+    mjFace.classList.remove('is-poked');
+    void mjFace.offsetWidth;
+    mjFace.classList.add('is-poked');
+    clearTimeout(mjFace._t);
+    mjFace._t = setTimeout(() => im.setAttribute('src', before), 1400);
+    return;
+  }
   // Kora pieksen 👉🦘
   const face = e.target.closest('.dlg-kora');
   if (face) {
@@ -802,6 +830,10 @@ app.addEventListener('click', (e) => {
   }
   if (btn.dataset.action === 'shop-ask') {
     openSheet(btn.dataset.kind, btn.dataset.id, btn.dataset.gift ? 'gift' : 'buy');
+    return;
+  }
+  if (btn.dataset.action.startsWith('mj-')) {
+    if (!isImitating()) mjAction(btn, { render, openDialog });
     return;
   }
   if (btn.dataset.action === 'sim-uli') {

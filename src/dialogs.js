@@ -15,6 +15,7 @@ import { profileFor, PROFILE_DIALOGS } from './profiles.js';
 import { pendingSpecial } from './kora.js';
 import { RELAY_DIALOGS } from './relay.js';
 import { grantKoraBadge } from './shop.js';
+import { MJ_DIALOGS, mjActive } from './minijesse.js';
 import { FACTS, MOTIVATION, JOKES, RIDDLES, questionFor, qotdToday, answerQuestion, nextChat, freshChats, QUESTIONS } from './content.js';
 
 // Zufällig wählen, aber nie zweimal hintereinander dasselbe
@@ -63,6 +64,7 @@ let groans = 0; // „Oh Kora …“ hintereinander
 const nightOwl = () => { const h = new Date().getHours(); return h >= 2 && h < 5; };
 
 export const DIALOGS = {
+  ...MJ_DIALOGS,
   // 🍓 Koras Dankeschön nach der Erdbeer-Mission
   spaceThanks: {
     mood: 'love',
@@ -239,6 +241,7 @@ export const DIALOGS = {
     text: (state) => (state.koraFriend && Math.random() < 0.4 ? 'Hiii, meine Quokka-Freundin! 💕 Was gibt’s?' : rnd(MENU_GREETINGS)),
     options: (state, ctx) => [
       { label: 'Wie geht’s dir, Kora?', next: () => (nightOwl() ? 'nightFeel' : 'koraFeel') },
+      ...(mjActive(state) ? [{ label: '🧑 Mit Jesse reden', next: 'mj' }] : []),
       ...(profileFor(state)?.menu || []),
       { label: '💌 Jemandem was ausrichten', set: (s) => { s.relayIntro = true; }, next: 'relay' },
       ...(qotdToday(state) ? [] : [{ label: '❓ Frage des Tages', next: 'qotd' }]),

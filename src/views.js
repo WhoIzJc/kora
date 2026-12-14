@@ -9,6 +9,7 @@ import { esc } from './util.js';
 import { personalSection } from './personal.js';
 import { avatarHtml, avatarSrc } from './profiles.js';
 import { simUli, simUliButton, profileGarfHtml } from './garf-pet.js';
+import { mjSimPanel } from './minijesse.js';
 
 export const TABS = [
   { id: 'home', href: '#/', icon: '🏠', label: 'Start' },
@@ -109,6 +110,7 @@ export function profileView(state) {
         <a class="tab-avatar-big" href="#/einstellungen" aria-label="Profilbild ändern">${avatarHtml(state, 64)}</a>
       </header>
       ${simUliButton(state)}
+      ${mjSimPanel(state)}
       ${simUli(state) ? profileGarfHtml() : ''}
       ${renderProfile(state)}
       ${achievementsSection(state)}
