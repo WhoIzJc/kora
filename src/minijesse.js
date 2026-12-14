@@ -58,13 +58,15 @@ export const POSES = {
 // Wie weit er unter die Kante rutscht (Anteil der Höhe): Bei den Sitz-Posen sitzt der Po
 // auf der Kante und die Beine baumeln vorne runter; die anderen sitzen/liegen obendrauf.
 const DANGLE = ['sit', 'sit-content', 'sit-laugh', 'sit-cheer', 'sit-wow', 'sit-oh', 'sit-doze'];
-const seatOf = (pose) => {
-  const p = POSES[pose];
-  if (!p) return 0.05;
-  if (DANGLE.includes(pose)) return 0.2;
-  if (pose === 'blanket' || pose === 'burrito') return 0.04;
-  return p.kind === 'lie' ? 0.03 : 0.05;
+// je Pose einzeln auf der Leiste nachgemessen (Po bzw. Arme genau auf der Kante)
+const SEAT = {
+  sit: 0.23, 'sit-content': 0.23, 'sit-laugh': 0.23, 'sit-cheer': 0.23, 'sit-wow': 0.23, 'sit-oh': 0.23, 'sit-doze': 0.23,
+  'side-relax': 0.09, 'hug-knees': 0.08, 'hug-sleepy': 0.11, 'hug-sleep': 0.11, 'lean-back': 0.08, grumpy: 0.11,
+  mug: 0.11, strawberry: 0.11, meditate: 0.11, book: 0.11, laptop: 0.11, phone: 0.11, star: 0.11, music: 0.1,
+  blanket: 0.06, burrito: 0.06,
+  lie: 0.07, 'lie-smile': 0.07, 'lie-laugh': 0.07, 'lie-bored': 0.07, 'lie-sleep': 0.07,
 };
+const seatOf = (pose) => SEAT[pose] ?? 0.08;
 export const seatPx = (pose) => Math.round(seatOf(pose) * (POSES[pose]?.h || 84));
 
 // Welche Posen zu welcher Tageszeit
