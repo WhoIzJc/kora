@@ -260,7 +260,7 @@ function pickAnchor(pose, prefer) {
   const garfRight = !!document.querySelector('.garf-home');
   const barSlot = () => (garfRight ? 'l' : Math.random() < 0.5 ? 'l' : 'r');
   let order;
-  if (prefer && allowed.includes(prefer)) order = [prefer];
+  if (prefer) order = [prefer]; // 🛠️ Test: erzwungener Ort gilt für jede Pose
   else {
     // Zufällig, aber mit Vorliebe: bei Kora 35 %, Karte 30 %, Leiste sonst
     const w = { kora: 0.35, card: 0.3, bar: 0.35 };
@@ -512,6 +512,11 @@ export function mountMiniJesse(state, { off = false } = {}) {
       if (el) el.style.visibility = '';
     }, 700);
   } else if (state.mjPose && base.pose !== state.mjPose) newBase();
+  else if (state.mjAt && base.at !== state.mjAt) {
+    const a = pickAnchor(base.pose, state.mjAt);
+    if (a.at === state.mjAt) Object.assign(base, a);
+    show();
+  }
   else show();
   if (lastSleep === null) lastSleep = mjAsleep(state);
 }
@@ -929,6 +934,8 @@ export function mjAction(btn, { render, openDialog }) {
   }
   if (a === 'mj-time') {
     s.mjTime = btn.dataset.v === 'echt' ? undefined : btn.dataset.v;
+    s.mjPose = undefined; // damit man sieht, wie er sich zu der Uhrzeit verhält
+    temp = null;
     wokeUntil = 0;
     saveState(s);
     lastSleep = mjAsleep(s);
@@ -939,6 +946,13 @@ export function mjAction(btn, { render, openDialog }) {
   if (a === 'mj-at') {
     s.mjAt = btn.dataset.v || undefined;
     saveState(s);
+    // Kora sitzt nur auf der Startseite, Karten gibt’s sicher bei den Quests → direkt hinspringen
+    const go = s.mjAt === 'kora' ? '#/' : s.mjAt === 'card' ? '#/quests' : null;
+    if (go && location.hash !== go && !(go === '#/' && location.hash === '')) {
+      location.hash = go;
+      window.scrollTo(0, 0);
+      return true;
+    }
     newBase();
     render();
     return true;
