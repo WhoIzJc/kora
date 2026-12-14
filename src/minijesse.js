@@ -16,7 +16,12 @@ const HN = 'Hanna'; // er redet immer mit Hanna – auch in Jesses Simulation
 export const MJ_LIVE = false;
 const lower = (s) => String(s?.name || '').trim().toLowerCase();
 export const mjSimAllowed = (s) => lower(s) === 'jesse';
-export const mjActive = (s) => !!s && ((MJ_LIVE && lower(s) === 'hanna') || (mjSimAllowed(s) && !!s.simHanna));
+const mjEligible = (s) => !!s && ((MJ_LIVE && lower(s) === 'hanna') || (mjSimAllowed(s) && !!s.simHanna));
+// erst nach der Vorstellung (Kora beichtet, er kommt in den Bildschirm) wohnt er wirklich hier
+export const mjActive = (s) => mjEligible(s) && !!s.mjMet;
+let revealTried = false; // pro App-Start nur einmal von selbst (falls sie zwischendurch wegklickt)
+export const mjRevealDue = (s) => mjEligible(s) && !s.mjMet && !revealTried;
+export const mjRevealClaim = () => (revealTried = true);
 
 const rnd = (a) => a[Math.floor(Math.random() * a.length)];
 const clock = () => new Date().toTimeString().slice(0, 5);
@@ -522,7 +527,8 @@ export function mountMiniJesse(state, { off = false } = {}) {
     baseUntil = Date.now() + 700;
     show();
     el.style.visibility = 'hidden';
-    setTimeout(() => {
+    clearTimeout(initT);
+    initT = setTimeout(() => {
       newBase();
       if (el) el.style.visibility = '';
     }, 700);
@@ -544,11 +550,54 @@ export function mountMiniJesse(state, { off = false } = {}) {
     const s = loadState();
     s.mjHello = dayKey();
     saveState(s);
-    setTimeout(() => mjSay(helloLine(s), 5200), 2200);
+    setTimeout(() => !arriving && mjSay(helloLine(s), 5200), 2200);
   }
 }
 let lastRoute = null;
 let mounted = false;
+let initT = null;
+let arriving = false;
+
+// ---------------------------------------------------------------- 🎬 Sein großer Auftritt
+// Kora hat gebeichtet → Schrumpfstrahler-Blitz → er fällt in den Bildschirm → „Hallo Hanna!“
+export function mjArrive() {
+  const s = loadState();
+  if (!el || !mjActive(s)) return;
+  arriving = true;
+  clearTimeout(initT);
+  s.mjHello = dayKey(); // heute nicht nochmal extra Hallo sagen
+  saveState(s);
+  wokeUntil = Date.now() + 20 * 60000; // für seinen Auftritt ist er natürlich wach
+  lastSleep = false;
+  temp = null;
+  const zap = document.createElement('div');
+  zap.className = 'mj-zap';
+  zap.innerHTML = '<i></i><i></i>';
+  document.body.appendChild(zap);
+  setTimeout(() => zap.remove(), 1500);
+  base = { pose: 'sit-wow', ...pickAnchor('sit-wow', 'kora') };
+  baseUntil = Date.now() + 90000;
+  show();
+  el.style.visibility = 'hidden';
+  setTimeout(() => {
+    if (!el) return;
+    el.classList.remove('is-enter');
+    el.style.visibility = '';
+    el.classList.add('is-arrive');
+  }, 420);
+  setTimeout(() => {
+    if (!el) return;
+    el.classList.remove('is-arrive');
+    temp = { pose: 'sit-cheer', until: Date.now() + 9000 };
+    show();
+    for (let i = 0; i < 7; i++) setTimeout(heart, i * 160);
+    mjSay(`Hallo ${HN}!! 👋💛`, 2600);
+  }, 1500);
+  setTimeout(() => {
+    arriving = false;
+    if (el?.isConnected && !document.body.classList.contains('dlg-open')) hooks.openDialog?.('mjHi1');
+  }, 3500);
+}
 
 const route = () => location.hash.replace('#/', '') || 'home';
 function helloLine(s) {
@@ -791,6 +840,61 @@ function greeting(state) {
 }
 
 export const MJ_DIALOGS = {
+  // 🎬 Vorstellung: Kora beichtet …
+  mjReveal1: {
+    mood: 'sad',
+    text: `${HN} … ich muss dir was beichten. 😣 Ich hab einen Fehler gemacht. Einen ziemlich großen sogar.`,
+    options: [
+      { label: 'Oh oh … was ist passiert? 😳', next: 'mjReveal2' },
+      { label: 'Kora?! 👀', next: 'mjReveal2' },
+    ],
+  },
+  mjReveal2: {
+    mood: 'question',
+    text: 'Jesse hat mich in letzter Zeit gaaanz viel über mich ausgefragt. Was ich so alles habe, wo ich meine Sachen aufbewahre, wie die funktionieren … Und ich hab ihm einfach alles erzählt. Ich hab überhaupt nicht hinterfragt, warum er das wissen will. 🙈',
+    options: [{ label: 'Kora … 😅', next: 'mjReveal3' }],
+  },
+  mjReveal3: {
+    mood: 'surprised',
+    text: `Und weil du ihn immer sooo doll vermisst … hat er meinen Schrumpfstrahler geklaut! ⚡ Es tut mir so, so leid, ${HN}! Ich hätte es merken müssen!`,
+    options: [{ label: 'Deinen WAS?! 😳', next: 'mjReveal4' }],
+  },
+  mjReveal4: {
+    mood: 'sad',
+    text: 'Meinen Schrumpfstrahler. Damit macht man Sachen gaaanz klein. Und ich glaube … ich glaube, er hat ihn an sich selbst ausprobiert. … Moment. Hörst du das auch? 👂',
+    options: [{ label: '… was ist das?! 👀', set: (s) => { s.mjMet = true; }, action: 'mjArrive' }],
+  },
+  // … und dann ist er da
+  mjHi1: {
+    who: 'jesse',
+    face: 'happy',
+    text: `Hallo ${HN}!! 👋 Ich bin’s! Jesse! … nur ein bisschen kleiner als sonst. 😅`,
+    options: [
+      { label: 'JESSE?!? 😱', next: 'mjHi2' },
+      { label: 'Was hast du gemacht?! 🙈', next: 'mjHi2' },
+    ],
+  },
+  mjHi2: {
+    who: 'jesse',
+    face: 'love',
+    text: 'Ich hab dich ganz, ganz dolle lieb. 💛 Und weil du mich immer so vermisst, dachte ich mir: Dann zieh ich einfach bei dir ein. Ich chill jetzt hier. 😌',
+    options: [{ label: 'Hier? In der App?! 😳', next: 'mjHi3' }],
+  },
+  mjHi3: {
+    who: 'jesse',
+    face: 'shy',
+    text: 'Jap! Hier drin ist es echt gemütlich. Vielleicht war das mit dem Schrumpfstrahler ein Fehler … aber es war’s wert. Weil ich jetzt immer bei meinem Bebi bin. 🥹💛',
+    options: [
+      { label: '🥹💛', next: 'mjHi4' },
+      { label: 'Du kleiner Stinker 😤💛', next: 'mjHi4' },
+    ],
+  },
+  mjHi4: {
+    who: 'jesse',
+    face: 'wink',
+    text: 'Tipp mich an, wenn du reden willst. Und wenn du mich gedrückt hältst … wird gestreichelt. 😌 Ich sitz mal hier, mal da – such mich einfach.',
+    options: [{ label: 'Willkommen, Mini-Jesse! 💛', close: true }],
+  },
   mj: {
     who: 'jesse',
     prepare: (state, ctx) => {
@@ -962,6 +1066,7 @@ export function mjSimPanel(state) {
         <button class="mj-chip" data-action="mj-talk">🗨️ Mit ihm reden</button>
         <button class="mj-chip" data-action="mj-cheer">🎉 Jubeln testen</button>
         <button class="mj-chip" data-action="mj-new">🔀 Neue Pose</button>
+        <button class="mj-chip" data-action="mj-replay">🎬 Vorstellung nochmal</button>
       </div>
     </details>`;
 }
@@ -1026,6 +1131,17 @@ export function mjAction(btn, { render, openDialog }) {
   }
   if (a === 'mj-cheer') {
     mjEvent('points', 25);
+    return true;
+  }
+  if (a === 'mj-replay') {
+    s.mjMet = undefined;
+    saveState(s);
+    revealTried = false;
+    base = null;
+    temp = null;
+    if (location.hash.replace('#/', '')) location.hash = '#/';
+    window.scrollTo(0, 0);
+    render();
     return true;
   }
   if (a === 'mj-new') {

@@ -2,7 +2,7 @@ import { categories, activeCategories } from './categories.js';
 import { checkAchievements, achievementToast, setTitle } from './achievements.js';
 import { mountGarf, hydrateProfileGarf } from './garf-pet.js';
 import { applyUi2, afterUi2Render } from './ui2.js';
-import { mountMiniJesse, setMjHooks, mjInterject, mjInterjectHtml, mjDialogHead, mjAction, mjEvent, faceSrc } from './minijesse.js';
+import { mountMiniJesse, setMjHooks, mjInterject, mjInterjectHtml, mjDialogHead, mjAction, mjEvent, faceSrc, mjArrive, mjRevealDue, mjRevealClaim } from './minijesse.js';
 import { openSpace, thanksTime } from './game.js';
 import { tabBar, questsView, profileView, TABS, setInstallEvent, runInstall } from './views.js';
 import { journalTab, cal, shiftMonth } from './journal.js';
@@ -240,6 +240,15 @@ function render() {
     }, 600);
     return;
   }
+  // 🧑 Mini-Jesse zieht ein: Kora beichtet den geklauten Schrumpfstrahler (einmal, auf der Startseite)
+  if (tab === 'home' && mjRevealDue(state) && !isImitating() && !dialogEl.classList.contains('is-open')) {
+    setTimeout(() => {
+      if (!mjRevealDue(loadState()) || dialogEl.classList.contains('is-open') || document.querySelector('.game') || location.hash.replace('#/', '')) return;
+      mjRevealClaim();
+      openDialog('mjReveal1');
+    }, 900);
+    return;
+  }
   // Soziales zum ersten Mal geöffnet → Kora fragt nach Social Media
   if (category?.id === 'soziales' && state.socialMedia == null && !dialogEl.classList.contains('is-open')) {
     setTimeout(() => openDialog('socialAsk'), 350);
@@ -399,6 +408,7 @@ function offerAction(action, id) {
 const DIALOG_ACTIONS = {
   tutorial: () => runTutorial(),
   rain: () => strawberryRain(),
+  mjArrive: () => mjArrive(), // 🧑 Mini-Jesse kommt in den Bildschirm
   'edit-interests': () => {
     resetOnboarding(loadState(), 2);
     editingProfile = true;
