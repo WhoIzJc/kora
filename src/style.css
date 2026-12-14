@@ -4869,3 +4869,10 @@ body.dlg-open .toast { z-index: 70; top: calc(env(safe-area-inset-top) + 10px); 
 .game-field.is-space { background: #05060f; }
 .space-cv { position: absolute; inset: 0; display: block; }
 .game-field.is-space .game-hud { pointer-events: none; text-shadow: 0 1px 4px #000; }
+.ship-dev { width: 100%; max-width: 360px; margin-top: 14px; padding: 10px 14px; border-radius: 14px; border: 1px dashed rgba(255, 255, 255, 0.3); text-align: left; font-size: 14px; }
+.ship-dev summary { cursor: pointer; font-weight: 700; opacity: 0.85; }
+.ship-dev ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
+.ship-dev li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ship-dev button { flex: none; padding: 6px 10px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.08); color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.ship-dev-all { display: flex; gap: 8px; margin: 10px 0 6px; }
+.ship-dev small { opacity: 0.6; font-size: 12px; }

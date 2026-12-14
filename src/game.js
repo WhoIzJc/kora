@@ -4,7 +4,7 @@
 // Balancing: Pro Spiel bringt die erste Runde am Tag +3 P (alle vier = 12 P, wie eine kleine Quest).
 // Danach geht es nur noch um Spaß + Rekorde.
 import { dayKey, loadState, saveState } from './store.js';
-import { SPACE, spaceAllowed, shipDone, shipStart, shipBuild, shipCard, shipSvg, SHIP_STEPS, runSpace } from './space.js';
+import { SPACE, spaceAllowed, shipDone, shipStart, shipBuild, shipCard, shipSvg, SHIP_STEPS, runSpace, shipSetStep, shipDevPanel } from './space.js';
 
 export const GAME_POINTS = 3;
 const BASE = import.meta.env.BASE_URL;
@@ -151,14 +151,14 @@ function space(msg) {
         ${shipCard(st, { cheat: true })}
         <button class="game-back" data-g="menu">← Andere Spiele</button>
       </div>`;
-    const build = (cheat) => {
+    const build = () => {
       const s2 = loadState();
-      const m = shipBuild(s2, cheat);
+      const m = shipBuild(s2);
       if (!m) return;
       saveState(s2);
       space(m);
     };
-    return bind({ 'ship-build': () => build(false), 'ship-cheat': () => build(true), menu: () => menu(st) });
+    return bind({ 'ship-build': build, 'dev-step': devStep, menu: () => menu(st) });
   }
   el.innerHTML = `
     <div class="game-screen is-space-bg">
@@ -172,8 +172,18 @@ function space(msg) {
         ${SPACE.modes.map((m) => (m.soon ? `<button class="space-mode" disabled>🔒 ${m.name}<small>kommt bald</small></button>` : `<button class="space-mode is-open" data-g="start">${m.name}<small>${bestLabel(st, SPACE)}</small></button>`)).join('')}
       </div>
       <button class="game-back" data-g="menu">← Andere Spiele</button>
+      ${shipDevPanel(st)}
     </div>`;
-  bind({ start: () => start(loadState(), gameById(SPACE.id)), menu: () => menu(st) });
+  bind({ start: () => start(loadState(), gameById(SPACE.id)), 'dev-step': devStep, menu: () => menu(st) });
+}
+
+// 🛠️ Werft-Schritt erfüllen / zurücksetzen (Panel bleibt offen)
+function devStep(t) {
+  const s2 = loadState();
+  const msg = shipSetStep(s2, Number(t.dataset.n));
+  saveState(s2);
+  space(msg);
+  el.querySelector('.ship-dev')?.setAttribute('open', '');
 }
 
 function intro(state, g) {

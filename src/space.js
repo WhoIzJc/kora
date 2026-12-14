@@ -58,6 +58,35 @@ export function shipBuild(state, cheat = false) {
     : `<strong>${p.step.icon} ${esc(p.step.name)} eingebaut!</strong> Weiter geht’s mit ${SHIP_STEPS[state.ship.step].icon} ${esc(SHIP_STEPS[state.ship.step].name)}`;
 }
 
+// 🛠️ Test-Werkzeug: Fortschritt direkt auf Schritt n setzen (n fertige Teile, 0 = alles zurück).
+// Der Punkte-Zähler für das nächste Teil startet dabei neu.
+export function shipSetStep(state, n) {
+  const step = Math.max(0, Math.min(SHIP_STEPS.length, n));
+  state.ship = { step, base: snapshot(state) };
+  return step >= SHIP_STEPS.length ? '🛠️ Alle Teile erfüllt – Schiff fertig' : step === 0 ? '🛠️ Werft komplett zurückgesetzt' : `🛠️ Stand: ${step} / ${SHIP_STEPS.length} Teile`;
+}
+
+export function shipDevPanel(state) {
+  const n = ship(state)?.step || 0;
+  return `
+    <details class="ship-dev">
+      <summary>🛠️ Test-Werkzeug (nur du)</summary>
+      <ul>${SHIP_STEPS.map((s, i) => `
+        <li>
+          <span>${i < n ? '✅' : '⬜'} ${s.icon} ${esc(s.name)}</span>
+          ${i < n
+            ? `<button data-g="dev-step" data-n="${i}">↺ zurücksetzen</button>`
+            : `<button data-g="dev-step" data-n="${i + 1}">✓ erfüllen</button>`}
+        </li>`).join('')}
+      </ul>
+      <div class="ship-dev-all">
+        <button data-g="dev-step" data-n="${SHIP_STEPS.length}">Alles erfüllen</button>
+        <button data-g="dev-step" data-n="0">Alles zurücksetzen</button>
+      </div>
+      <small>Erfüllen setzt auch alle Teile davor auf fertig, Zurücksetzen auch alle danach.</small>
+    </details>`;
+}
+
 // Das Schiff als SVG – Teile erscheinen, sobald sie gebaut sind (n = Anzahl fertiger Teile)
 export function shipSvg(n, size = 160) {
   const on = (i) => n > i;
@@ -113,7 +142,7 @@ export function shipCard(state, { cheat = false } = {}) {
           : ''
       }
       <ol class="ship-steps">${list}</ol>
-      ${cheat && p ? '<button class="game-back" data-g="ship-cheat">🛠️ Test: Teil sofort einbauen</button>' : ''}
+      ${cheat ? shipDevPanel(state) : ''}
     </div>`;
 }
 
