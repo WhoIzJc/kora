@@ -56,6 +56,7 @@ import { applyBackground, bgAction, xmasGiftCard, xmasGiftReady, openXmasGift, X
 import { openBreathe, breathedToday, BREATHE_POINTS, BREATHE_TASK } from './breathe.js';
 import { statsView } from './stats.js';
 import { recapCard, openRecap, weekRange, yearRange, ensureYearBase, YEAR_BADGES } from './recap.js';
+import { newYearCard, openNewYearShow, nyGiftReady, NEWYEAR_GIFT, resAskDue, resYear, resItems, resCheckDue, resCheckClaim } from './newyear.js';
 import { grantKoraBadge } from './shop.js';
 
 const START_GIFT = 200; // Tokens zum Start – zwei Kapseln
@@ -75,6 +76,7 @@ function homeView(state) {
     ${koraBubble(koraHome(state))}
     ${koraNotesCard(state)}
     ${xmasGiftCard(state)}
+    ${newYearCard(state)}
     ${recapCard(state)}
     ${rescueCard(state)}
     ${homeInbox(state)}
@@ -255,6 +257,17 @@ function render() {
     }, 900);
     return;
   }
+  // 🎯 Monats-Check der Vorsätze (Feb–Dez, in den ersten 10 Tagen, einmal pro Monat)
+  if (tab === 'home' && !isImitating() && resCheckDue(state) && !dialogEl.classList.contains('is-open')) {
+    setTimeout(() => {
+      const s = loadState();
+      if (!resCheckDue(s) || dialogEl.classList.contains('is-open') || document.querySelector('.game, .fw-show, .recap, .breathe') || location.hash.replace('#/', '')) return;
+      resCheckClaim(s);
+      saveState(s);
+      openDialog('resCheck');
+    }, 1200);
+    return;
+  }
   // Soziales zum ersten Mal geöffnet → Kora fragt nach Social Media
   if (category?.id === 'soziales' && state.socialMedia == null && !dialogEl.classList.contains('is-open')) {
     setTimeout(() => openDialog('socialAsk'), 350);
@@ -411,11 +424,35 @@ function offerAction(action, id) {
 }
 
 // Aus einem Kora-Dialog heraus etwas in der App auslösen
+// 🎆 Silvester-/Neujahrs-Feuerwerk (Glückstaler am 1.–3.1. einmal; danach fragt Kora nach Vorsätzen)
+function nyShowNow() {
+  openNewYearShow({
+    gift: () => {
+      if (isImitating()) return 0;
+      const s = loadState();
+      if (!nyGiftReady(s)) return 0;
+      s.tokens = (s.tokens || 0) + NEWYEAR_GIFT; // nur Tokens – keine Punkte, kein Level
+      s.nyGift = new Date().getFullYear();
+      saveState(s);
+      return NEWYEAR_GIFT;
+    },
+    onClose: () => {
+      render();
+      const s = loadState();
+      if (isImitating() || !resAskDue(s) || dialogEl.classList.contains('is-open')) return;
+      s.resAsked = resYear();
+      saveState(s);
+      setTimeout(() => openDialog('resAsk'), 300);
+    },
+  });
+}
+
 const DIALOG_ACTIONS = {
   tutorial: () => runTutorial(),
   rain: () => strawberryRain(),
   mjArrive: () => mjArrive(), // 🧑 Mini-Jesse kommt in den Bildschirm
   breathe: () => breatheNow(),
+  nyShow: () => nyShowNow(),
   'edit-interests': () => {
     resetOnboarding(loadState(), 2);
     editingProfile = true;
@@ -854,6 +891,15 @@ app.addEventListener('click', (e) => {
     koraNoteDone(s);
     saveState(s);
     render();
+    return;
+  }
+  if (btn.dataset.action === 'ny-show') {
+    nyShowNow();
+    return;
+  }
+  if (btn.dataset.action === 'res-open') {
+    if (isImitating()) return;
+    openDialog(resItems(loadState()).length ? 'resList' : 'resAsk');
     return;
   }
   if (btn.dataset.action === 'xmas-gift') {

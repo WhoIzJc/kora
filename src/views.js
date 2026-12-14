@@ -11,6 +11,7 @@ import { avatarHtml, avatarSrc } from './profiles.js';
 import { simUli, simUliButton, profileGarfHtml } from './garf-pet.js';
 import { mjSimPanel, mjSimButton } from './minijesse.js';
 import { ui2Button } from './ui2.js';
+import { resolutionsCard } from './newyear.js';
 
 export const TABS = [
   { id: 'home', href: '#/', icon: '🏠', label: 'Start' },
@@ -115,6 +116,7 @@ export function profileView(state) {
       ${simUli(state) ? profileGarfHtml() : ''}
       ${renderProfile(state)}
       ${achievementsSection(state)}
+      ${resolutionsCard(state)}
       <a class="data-me settings-link st-link" href="#/statistik">
         <span class="st-link-icon">📊</span>
         <span class="data-me-txt"><strong>Statistik & Rückblick</strong>Deine Zahlen, Wochen- und Jahresrückblick</span>

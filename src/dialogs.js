@@ -17,6 +17,7 @@ import { pendingSpecial } from './kora.js';
 import { RELAY_DIALOGS } from './relay.js';
 import { grantKoraBadge } from './shop.js';
 import { MJ_DIALOGS, mjActive } from './minijesse.js';
+import { NY_DIALOGS, resMenuShown, resYear, resItems, nyPhase } from './newyear.js';
 import { FACTS, MOTIVATION, JOKES, RIDDLES, questionFor, qotdToday, answerQuestion, nextChat, freshChats, QUESTIONS } from './content.js';
 
 // Zufällig wählen, aber nie zweimal hintereinander dasselbe
@@ -114,6 +115,9 @@ export const DIALOGS = {
 
   // Nachrichten ausrichten (relay.js)
   ...RELAY_DIALOGS,
+
+  // 🎯 Vorsätze + Monats-Check (newyear.js)
+  ...NY_DIALOGS,
 
   // Einmalige Nachricht (z. B. ein Gruß) – siehe specials in profiles.js
   special: {
@@ -277,7 +281,9 @@ export const DIALOGS = {
       { label: '💡 Gib mir eine Quest-Idee', next: 'idea' },
       { label: '🔥 Motivier mich!', next: 'motivate' },
       ...(state.moodLog[dayKey()] ? [] : [{ label: 'Ich erzähl dir, wie’s mir geht', next: 'checkin' }]),
+      ...(nyPhase() ? [{ label: nyPhase() === 'eve' ? '🎆 Silvester-Feuerwerk!' : '🎆 Neujahrs-Feuerwerk!', action: 'nyShow' }] : []),
       { label: '🎲 Lass uns was machen', next: 'fun' },
+      ...(resMenuShown(state) ? [{ label: `🎯 Meine Vorsätze ${resYear()}`, next: resItems(state).length ? 'resList' : 'resAsk' }] : []),
       { label: '🧘 Kurz durchatmen', action: 'breathe' },
       ...(ctx.potato ? [{ label: '🥔 Kora … bist du eigentlich eine Kartoffel?', next: 'potato' }] : []),
       { label: 'Wie funktionieren Punkte & Rang?', next: 'explain1' },

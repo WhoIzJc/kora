@@ -142,6 +142,19 @@ const IDLE = {
   night: [`${HN}?! Es ist mitten in der Nacht! 😳`, 'Wir sollten echt schlafen. Du zuerst. … nein, du.', 'Psst. Kora schläft schon. 🤫'],
   sleep: ['zZz … 😴', '*schnarch* … 😴', 'mmh … Erdbeeren … zZz', `… ${HN} … 💛 … zZz`, '… nein, die Pizza gehört mir … zZz'],
 };
+const NY_LINES = {
+  '12-31': [
+    'Heute Nacht wird geknallt! 🎆 … also, ich knall nicht. Ich guck nur zu.',
+    `Mein Vorsatz fürs neue Jahr: noch mehr Zeit mit dir, ${HN}. 💛 … geht das überhaupt?`,
+    'Ich hab Bleigießen gegoogelt. Bei mir kam ein Herz raus. Zufall? 🫠',
+    'Countdown-Training: 3 … 2 … 1 … *Konfetti fehlt* … okay, nochmal heute Nacht. 🎊',
+  ],
+  '01-01': [
+    `FROHES NEUES, ${HN}! 🥂💛`,
+    'Erster Tag im neuen Jahr und ich hab dich schon wieder lieb. Gutes Jahr bis jetzt. 😌',
+    'Mein Vorsatz: jeden Tag mindestens einmal winken. 👋 Erledigt. Läuft.',
+  ],
+};
 const PAGE_LINES = {
   quests: ['Welche Quest machst du als Nächstes? 👀', 'Ich würd die da nehmen. Die mit den meisten Punkten. 😏'],
   journal: ['Ich les nicht mit. Versprochen. 🙈', 'Schreib was Schönes rein! ✍️'],
@@ -397,6 +410,9 @@ function idleChat() {
   if (PAGE_LINES[page] && Math.random() < 0.45) return mjSay(rnd(PAGE_LINES[page]));
   const pts = todayPoints(s);
   if (pts >= (s.dailyGoal || 100) && Math.random() < 0.3) return mjSay(`Tagesziel geschafft! Ich hab’s gesehen. 🥹🏆`);
+  // 🎆 Silvester / Neujahr
+  const md = dayKey().slice(5);
+  if (NY_LINES[md] && Math.random() < 0.5) return mjSay(rnd(NY_LINES[md]));
   mjSay(rnd(IDLE[phase(s)] || IDLE.day));
 }
 
@@ -699,6 +715,9 @@ const INTERJECT = {
   chat: ['Ooh, erzähl weiter, Kora!', 'Das hat sie mir auch schon erzählt. Zweimal. 😅', 'Kora redet gern. Ich hör gern zu. Passt. 😌'],
   menu: ['Kora, du bist heute aber gesprächig. 😄', 'Ich bin übrigens auch noch da! 👋'],
   bye: [`Tschüss! … ich bleib aber hier, ${HN}. 😌`],
+  resAsk: ['Mein Vorsatz: dich jeden Tag zum Lachen bringen. Hab ich schon aufgeschrieben. 😌', 'Schreib „Jesse öfter knuddeln“. Nur so als Idee. 🤗'],
+  resYay: [`${HN}!! 🎉 Ich wusste es!`, 'Ich hab Gänsehaut. Hab ich überhaupt Haut? Egal! 🥹'],
+  resCheck: ['Ich hab meine übrigens alle geschafft. … okay, ich hatte nur einen. 😏'],
 };
 const BY_MOOD = {
   love: ['Hach. 🥹', 'Das war jetzt süß.'],
