@@ -5,7 +5,7 @@
 // – mischt sich ab und zu in Koras Gespräche ein
 // Erstmal nur als Simulation für Jesse (Profil → „Hanna simulieren“).
 import { loadState, saveState, todayPoints, dayKey } from './store.js';
-import { esc } from './util.js';
+import { esc, toastLift, onToastChange } from './util.js';
 
 const BASE = import.meta.env.BASE_URL;
 export const bodySrc = (p) => `${BASE}minijesse/body-${p}.webp`;
@@ -255,8 +255,8 @@ function cardHosts() {
   }
   return out;
 }
-function pickAnchor(pose, prefer) {
-  const allowed = POSES[pose]?.at || ['bar'];
+function pickAnchor(pose, prefer, { noKora = false } = {}) {
+  const allowed = (POSES[pose]?.at || ['bar']).filter((a) => !(noKora && a === 'kora'));
   const garfRight = !!document.querySelector('.garf-home');
   const barSlot = () => (garfRight ? 'l' : Math.random() < 0.5 ? 'l' : 'r');
   let order;
@@ -286,7 +286,7 @@ function pickAnchor(pose, prefer) {
 }
 
 function place() {
-  if (!el || !base) return;
+  if (!el || !base || !mounted) return; // ausgehängt → nicht wieder reinrutschen (Resize, Meldung, Bild geladen)
   if (base.at !== 'bar' && !(base.host && base.host.isConnected)) {
     // Seite wurde neu gezeichnet → wieder einen passenden Platz suchen
     const again = pickAnchor(base.pose, base.at);
@@ -309,7 +309,9 @@ function place() {
     el.classList.toggle('is-onbar', onBar);
     el.classList.toggle('is-fixed', !onBar);
     el.style.top = 'auto';
-    el.style.bottom = onBar ? `calc(100% - ${seatPx(curPose())}px)` : '12px';
+    // Meldung über der Leiste? Dann hüpft er obendrauf statt dahinter
+    const lift = onBar ? toastLift(r.height) : 0;
+    el.style.bottom = onBar ? `calc(100% - ${seatPx(curPose())}px + ${lift}px)` : '12px';
     el.style.left = base.slot === 'l' ? '6px' : 'auto';
     el.style.right = base.slot === 'r' ? '6px' : 'auto';
   } else {
@@ -338,10 +340,21 @@ function newBase() {
     const options = pool.filter((p) => p !== base?.pose);
     pose = rnd(options.length ? options : pool);
   }
-  const stay = base && !s.mjAt && (base.at === 'bar' || base.host?.isConnected) && (POSES[pose]?.at || []).includes(base.at) && Math.random() < 0.65;
-  base = stay ? { ...base, pose } : { pose, ...pickAnchor(pose, s.mjAt) };
+  const hostOk = base && (base.at === 'bar' || base.host?.isConnected);
+  // Bei Kora bleibt er sitzen (sonst springt die Startseite); neu zu Kora nur beim Seitenwechsel
+  const stay = hostOk && !base.init && !s.mjAt && (base.at === 'kora' || ((POSES[pose]?.at || []).includes(base.at) && Math.random() < 0.65));
+  base = stay ? { ...base, pose } : { pose, ...pickAnchor(pose, s.mjAt, { noKora: !!base && !base.init }) };
+  pop();
   baseUntil = Date.now() + (mjAsleep(s) ? 240000 + Math.random() * 240000 : 50000 + Math.random() * 60000);
   show();
+}
+
+// kleiner „Plopp“, wenn er die Pose oder den Platz wechselt
+function pop() {
+  if (!el) return;
+  el.classList.remove('is-enter');
+  void el.offsetWidth;
+  el.classList.add('is-enter');
 }
 
 // ---------------------------------------------------------------- Sprechblase
@@ -494,6 +507,7 @@ function tick() {
 // Nach jedem render(): einhängen, aushängen oder neu platzieren
 export function mountMiniJesse(state, { off = false } = {}) {
   const want = mjActive(state) && !off;
+  mounted = want;
   if (!want) {
     el?.remove();
     document.querySelectorAll('.mj-seat').forEach((x) => x.classList.remove('mj-seat'));
@@ -501,9 +515,10 @@ export function mountMiniJesse(state, { off = false } = {}) {
   }
   if (!el) build();
   if (!ticker) ticker = setInterval(tick, 4000);
+  onToastChange(place);
   if (!base) {
     // beim ersten Mal kurz warten, bis die Seite (Bilder) steht – dann einen guten Platz suchen
-    base = { pose: 'sit', at: 'bar', slot: 'l', host: null };
+    base = { pose: 'sit', at: 'bar', slot: 'l', host: null, init: true };
     baseUntil = Date.now() + 700;
     show();
     el.style.visibility = 'hidden';
@@ -512,19 +527,55 @@ export function mountMiniJesse(state, { off = false } = {}) {
       if (el) el.style.visibility = '';
     }, 700);
   } else if (state.mjPose && base.pose !== state.mjPose) newBase();
-  else if (state.mjAt && base.at !== state.mjAt) {
+  else if (!state.mjAt && route() !== lastRoute && !petting && Math.random() < 0.45) {
+    Object.assign(base, pickAnchor(base.pose));
+    show();
+    pop();
+  } else if (state.mjAt && base.at !== state.mjAt) {
     const a = pickAnchor(base.pose, state.mjAt);
     if (a.at === state.mjAt) Object.assign(base, a);
     show();
   }
   else show();
   if (lastSleep === null) lastSleep = mjAsleep(state);
+  lastRoute = route();
+  // einmal am Tag: Hallo sagen 👋
+  if (state.mjHello !== dayKey() && !document.body.classList.contains('dlg-open')) {
+    const s = loadState();
+    s.mjHello = dayKey();
+    saveState(s);
+    setTimeout(() => mjSay(helloLine(s), 5200), 2200);
+  }
+}
+let lastRoute = null;
+let mounted = false;
+
+const route = () => location.hash.replace('#/', '') || 'home';
+function helloLine(s) {
+  const h = new Date().getHours();
+  if (mjAsleep(s)) return rnd(['zZz … (Hanna? … 💛 … zZz)', '*schnarcht leise* … zZz', '… mmh … Hanna ist da … zZz 😴']);
+  if (h >= 13 && h < 15) return rnd([`Guten Morgen, ${HN}! ☀️ … also, mein Morgen.`, `Da bist du ja! Ich bin auch grad erst aufgestanden. 😴☀️`]);
+  if (h >= 21 || h < 4) return rnd([`Na, ${HN}? Noch wach? 🌙`, `Hey ${HN}! Gemütlicher Abend? 🛋️`]);
+  return rnd([`Hey ${HN}! 👋 Schön, dass du da bist.`, `${HN}!! 💛 Ich hab dich vermisst.`, `Da bist du ja! Was machen wir heute? 😄`]);
 }
 
 // Ereignisse aus der App (z. B. Punkte bekommen)
 export function mjEvent(type, data) {
   const s = loadState();
   if (!el || !mjActive(s) || !el.isConnected) return;
+  if (type === 'level' || type === 'goal') {
+    if (mjAsleep(s)) return mjSay(type === 'level' ? `zZz … Level ${data} … ich hab’s gehört … 🥹 zZz` : 'zZz … Tagesziel … stolz … zZz 💛', 3600);
+    temp = { pose: POSES[base?.pose]?.kind === 'lie' ? 'lie-laugh' : 'sit-cheer', until: Date.now() + 9000 };
+    show();
+    pop();
+    for (let i = 0; i < 6; i++) setTimeout(heart, i * 180);
+    return mjSay(
+      type === 'level'
+        ? rnd([`LEVEL ${data}!!! 🎉 ${HN}, du bist unglaublich!`, `Level ${data}! Ich bin so stolz auf dich! 🥹🎉`])
+        : rnd(['Tagesziel geschafft!! 🏆 Ich wusste es!', `Tagesziel! Komm her, High Five! ✋ … okay, Mini-High-Five.`]),
+      5600,
+    );
+  }
   if (type === 'points') {
     if (mjAsleep(s)) return mjSay(`zZz … (+${data} … gut gemacht … ) zZz`, 3200);
     const lie = POSES[base?.pose]?.kind === 'lie';
@@ -873,16 +924,16 @@ export const MJ_DIALOGS = {
 };
 
 // ---------------------------------------------------------------- 🛠️ Simulation (nur Jesse)
-export function mjSimPanel(state) {
+export function mjSimButton(state) {
   if (!mjSimAllowed(state)) return '';
-  const on = !!state.simHanna;
-  const btn = `<button class="set-btn is-quiet garf-sim-btn" data-action="mj-sim">${on ? '🧑 Hanna simulieren: AN' : '🧑 Hanna simulieren'}</button>`;
-  if (!on) return btn;
+  return `<button class="set-btn is-quiet garf-sim-btn${state.simHanna ? ' is-on' : ''}" data-action="mj-sim">🧑 Hanna simulieren${state.simHanna ? ': AN' : ''}</button>`;
+}
+export function mjSimPanel(state) {
+  if (!mjSimAllowed(state) || !state.simHanna) return '';
   const t = state.mjTime || 'echt';
   const at = state.mjAt || '';
   const chip = (action, v, cur, label) => `<button class="mj-chip${cur === v ? ' is-on' : ''}" data-action="${action}" data-v="${v}">${label}</button>`;
   return `
-    ${btn}
     <details class="mj-sim" ${state.mjSimOpen ? 'open' : ''}>
       <summary data-action="mj-sim-open">🛠️ Mini-Jesse testen</summary>
       <p class="mj-sim-note">So sieht Hanna ihn. Nur du siehst das – nichts wird hochgeladen.</p>

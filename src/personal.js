@@ -154,7 +154,7 @@ export function settingsView(state) {
 
       <section class="set-card">
         <h3>Tagesziel</h3>
-        <div class="set-chips">${goals}</div>
+        <div class="set-chips is-goals">${goals}</div>
       </section>
 
       ${pushCard(state)}

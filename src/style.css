@@ -1491,11 +1491,6 @@ body:not(.is-onboarding) .app {
   transform: translateY(-1px);
 }
 
-/* Toast über der Leiste */
-body:not(.is-onboarding) .toast {
-  bottom: calc(84px + env(safe-area-inset-bottom));
-}
-
 /* ---------- Tab-Seiten ---------- */
 
 .tab-head {
@@ -4323,7 +4318,7 @@ body.game-open { overflow: hidden; }
 }
 
 /* ---------- Spiele mit Kora: Auswahl ---------- */
-.game-card-icons { margin-left: auto; font-size: 18px; letter-spacing: 2px; opacity: 0.9; display: block !important; }
+.game-card-icons { margin-left: auto; font-size: 18px; line-height: 1.2; opacity: 0.9; display: grid !important; grid-template-columns: repeat(2, auto); gap: 2px 4px; flex: none; }
 .game { color: #f2f3f5; }
 .game-hero.is-small { width: 100px; height: 100px; }
 .game-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 420px; margin-top: 8px; }
@@ -4918,11 +4913,14 @@ body.dlg-open .toast { z-index: 70; top: calc(env(safe-area-inset-top) + 10px); 
 .garf-bubble { position: absolute; right: 0; bottom: calc(100% + 12px); width: max-content; max-width: 220px; padding: 8px 11px; border-radius: 14px 14px 4px 14px; background: #fff8ec; color: #3a2a1a; font-size: 13px; line-height: 1.35; font-weight: 600; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3); pointer-events: none; animation: garf-pop 0.2s ease-out; }
 @keyframes garf-pop { from { transform: scale(0.7); opacity: 0; } }
 .garf-home { position: fixed; z-index: 41; }
-.garf-home.is-onbar { position: absolute; z-index: 2; }
+.garf-home.is-onbar { transition: bottom 0.28s cubic-bezier(0.3, 1.4, 0.6, 1); position: absolute; z-index: 2; }
 body.dlg-open .garf-home { visibility: hidden; }
 .garf-profile-slot { position: relative; height: 30px; margin-top: -8px; }
 .garf-in-profile { position: absolute; right: 4px; bottom: -11px; z-index: 2; width: 108px; height: 72px; }
-.garf-sim-btn { display: block; margin: 0 0 6px auto; padding: 6px 12px; font-size: 13px; }
+.sim-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin: 0 0 10px; }
+.sim-tools:empty { display: none; }
+.garf-sim-btn { display: block; margin: 0; padding: 6px 12px; font-size: 13px; }
+.garf-sim-btn.is-on { background: color-mix(in srgb, var(--accent) 28%, var(--line)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); }
 .tab-page > .garf-profile-slot { height: 40px; margin-top: -10px; }
 .tab-page > .garf-profile-slot .garf-in-profile { right: 14px; bottom: -14px; }
 
@@ -4936,10 +4934,14 @@ body.dlg-open .garf-home { visibility: hidden; }
 /* ---------- 🧑 Mini-Jesse ---------- */
 .mj { position: absolute; z-index: 6; height: var(--h, 84px); pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mj.is-fixed { position: fixed; z-index: 41; }
-.mj.is-onbar { position: absolute; z-index: 3; }
+.mj.is-onbar { position: absolute; z-index: 3; transition: bottom 0.28s cubic-bezier(0.3, 1.4, 0.6, 1); }
+/* über einer Meldung: vor ihr statt dahinter */
+body:has(.toast.is-visible) .tabbar:has(.mj, .garf-home) { z-index: 46; }
 /* nur oberhalb der Kante antippbar – baumelnde Füße blockieren keine Tabs */
 .mj-hit { position: absolute; left: 0; right: 0; top: 0; bottom: var(--seat, 0px); pointer-events: auto; }
-body.dlg-open .mj, body.game-open .mj { visibility: hidden; }
+body.dlg-open .mj, body.game-open .mj, body.tour-open .mj, body.tour-open .garf-home { visibility: hidden; }
+.mj.is-enter { animation: mj-in 0.38s cubic-bezier(0.3, 1.5, 0.6, 1); }
+@keyframes mj-in { from { opacity: 0; transform: translateY(8px) scale(0.9); } }
 .mj-img { display: block; height: 100%; width: auto; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35)); transform-origin: bottom center; animation: mj-breathe 3.4s ease-in-out infinite; }
 .mj.is-sleep .mj-img { animation-duration: 5s; }
 .mj.is-pet .mj-img { animation: mj-wiggle 0.5s ease-in-out infinite; }
@@ -5003,3 +5005,7 @@ section.kora.mj-seat { padding-top: 66px; }
 .mj-pose span { font-size: 26px; line-height: 44px; }
 .mj-pose small { font-size: 9.5px; line-height: 1.15; text-align: center; opacity: 0.8; }
 .mj-pose.is-on { background: var(--accent); color: #fff; }
+
+/* Tagesziel: drei gleich breite Knöpfe über die ganze Breite */
+.set-chips.is-goals { display: grid; grid-template-columns: repeat(3, 1fr); }
+.set-chips.is-goals .set-chip { min-width: 0; }

@@ -14,7 +14,6 @@ function hash(s) {
   for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   return h >>> 0;
 }
-export const pickDay = (list, salt = '') => list[hash(dayKey() + salt) % list.length];
 
 // ---------- Quokka-Fakten ----------
 export const FACTS = [

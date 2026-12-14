@@ -3,6 +3,7 @@
 // schnurrt beim Streicheln und sagt manchmal was.
 // In Ulis Profil (für die anderen): schläft immer, schnurrt beim Streicheln, redet nicht.
 import { loadState } from './store.js';
+import { toastLift, onToastChange } from './util.js';
 
 const BASE = import.meta.env.BASE_URL;
 const pic = (p) => `${BASE}space/garf-pet-${p}.webp`;
@@ -18,7 +19,7 @@ export const simAllowed = (state) => String(state?.name || '').trim().toLowerCas
 export const simUli = (state) => simAllowed(state) && !!state?.simUli;
 export function simUliButton(state) {
   if (!simAllowed(state)) return '';
-  return `<button class="set-btn is-quiet garf-sim-btn" data-action="sim-uli">${state.simUli ? '🐱 Uli simulieren: AN' : '🐱 Uli simulieren'}</button>`;
+  return `<button class="set-btn is-quiet garf-sim-btn${state.simUli ? ' is-on' : ''}" data-action="sim-uli">🐱 Uli simulieren${state.simUli ? ': AN' : ''}</button>`;
 }
 
 const LINES = [
@@ -209,7 +210,7 @@ function place() {
   // direkt in der Tab-Leiste verankert (Fensterhöhe ist auf dem iPhone unzuverlässig)
   if (homePet.parentElement !== bar) bar.appendChild(homePet);
   homePet.classList.add('is-onbar');
-  homePet.style.bottom = 'calc(100% - 7px)';
+  homePet.style.bottom = `calc(100% - 7px + ${toastLift(r.height)}px)`;
   homePet.style.right = '6px';
 }
 window.addEventListener('resize', place);
@@ -223,6 +224,7 @@ export function mountGarf(state, { off = false } = {}) {
     homePet = null;
     return;
   }
+  onToastChange(place);
   if (!homePet) {
     homePet = makePet('garf-home', { awake: true });
     document.body.appendChild(homePet);

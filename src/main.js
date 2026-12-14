@@ -12,6 +12,7 @@ import {
   saveState,
   dayKey,
   dayPoints,
+  todayPoints,
   addEntry,
   removeEntry,
   entriesToday,
@@ -452,10 +453,13 @@ function hideToast() {
 // Punkte vergeben, neu zeichnen, Rückmeldung (inkl. Level-up)
 function award(state, data) {
   const before = levelInfo(state.totalPoints).level;
+  const goalBefore = todayPoints(state) >= state.dailyGoal;
   const entry = addEntry(state, data);
   const after = levelInfo(state.totalPoints).level;
   render();
-  setTimeout(() => mjEvent('points', entry.points), 400);
+  // 🧑 Mini-Jesse freut sich mit (Level-up > Tagesziel > normale Punkte)
+  const goalNow = !goalBefore && todayPoints(state) >= state.dailyGoal;
+  setTimeout(() => mjEvent(after > before ? 'level' : goalNow ? 'goal' : 'points', after > before ? after : entry.points), 400);
   if (after > before) {
     showToast(`<strong>Level ${after} erreicht! 🎉</strong> +${entry.points} P · ${esc(entry.label)}`, {
       entryId: entry.id,
