@@ -12,6 +12,7 @@ import { presetAvatar } from './profiles.js';
 import { esc } from './util.js';
 import { receiveKora } from './admin.js';
 import { receiveRelay } from './relay.js';
+import { receiveShopGift } from './shop.js';
 
 const ID = /^[a-f0-9]{10}$/;
 let flow = null; // { mode: 'gift' | 'trade', give, to?: { id, name }, want? }
@@ -184,6 +185,12 @@ export async function syncInbox(render, showToast, force = false) {
     if (!(await takeGift(g.id).catch(() => false))) continue;
     const from = receiveRelay(g);
     if (from) msgs.push(`<strong>💌 Post von ${esc(from)}!</strong> Kora hat sie dir auf die Startseite gelegt.`);
+  }
+  // Shop-Geschenke (Farbschema, Hintergrund, Kreis, Abzeichen, Icon)
+  for (const g of inbox.gifts.filter((x) => x.incoming && x.kind === 'shopgift')) {
+    if (!(await takeGift(g.id).catch(() => false))) continue;
+    const from = receiveShopGift(g);
+    if (from) msgs.push(`<strong>🎁 ${esc(from)} hat dir was geschenkt!</strong> Kora hat’s auf die Startseite gelegt.`);
   }
   const arrivals = inbox.gifts.filter((g) => g.incoming && (g.kind === 'gift' || g.kind === 'return'));
   for (const g of arrivals) {

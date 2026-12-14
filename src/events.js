@@ -207,13 +207,14 @@ export function seasonShop(state) {
     if (mode === 'soon') action = `<span class="season-soon">ab ${fmt(s.start)}</span>`;
     else if (active) action = '<button class="set-btn is-quiet" data-action="bg-off">✓ Aktiv · ausschalten</button>';
     else if (has) action = `<button class="set-btn" data-action="bg-use" data-bg="${b.id}">Benutzen</button>`;
-    else action = `<button class="set-btn" data-action="bg-buy" data-bg="${b.id}" ${state.tokens < priceOf(state, 'bg', b.id, b.price) ? 'disabled' : ''}>${priceLabel(state, 'bg', b.id, b.price)}</button>`;
+    else action = `<button class="set-btn" data-action="shop-ask" data-kind="bg" data-id="${b.id}">${priceLabel(state, 'bg', b.id, b.price)}</button>`;
     return `
       <article class="season-card ${mode === 'soon' ? 'is-soon' : ''} ${active ? 'is-active' : ''}${b.special ? ' is-special' : ''}${mode !== 'soon' && !has && isDeal(state, 'bg', b.id) ? ' is-deal' : ''}">
-        <div class="season-preview" style="background:${b.grad}, var(--deep)">${b.fx.slice(0, 3).map((e) => `<span>${e}</span>`).join('')}</div>
+        ${mode === 'soon' ? '' : `<button class="cos-look" data-action="shop-ask" data-kind="bg" data-id="${b.id}" aria-label="Vorschau">`}<div class="season-preview" style="background:${b.grad}, var(--deep)">${b.fx.slice(0, 3).map((e) => `<span>${e}</span>`).join('')}</div>${mode === 'soon' ? '' : '</button>'}
         <strong>${b.icon} ${esc(b.name)}</strong>
         ${mode === 'open' && !has ? `<span class="season-timer">⏳ ${daysText(s.daysLeft)}</span>` : ''}
         ${action}
+        ${has ? `<button class="cos-gift" data-action="shop-ask" data-kind="bg" data-id="${b.id}" data-gift="1">🎁 verschenken</button>` : ''}
       </article>`;
   };
 

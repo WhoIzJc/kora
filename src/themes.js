@@ -44,6 +44,26 @@ export const THEMES = [
       line: '#e2d6c5', 'line-strong': '#cbbba5', accent: '#b07a4a', 'accent-2': '#8a5528', 'accent-bg': '#f1e0cc', 'accent-bg-2': '#ead2b6', 'accent-line': '#dcbf9c' },
   },
   {
+    id: 'kaffee', name: 'Flat White', icon: '☕', price: 305,
+    vars: { bg: '#130f0c', card: '#211a15', track: '#30261f', text: '#f7efe8', muted: '#ad9a8a', raise: '#261e18', deep: '#181310',
+      line: '#352a22', 'line-strong': '#4f3f33', accent: '#c8915f', 'accent-2': '#ecc8a3', 'accent-bg': '#33251a', 'accent-bg-2': '#402e20', 'accent-line': '#55402c' },
+  },
+  {
+    id: 'minze', name: 'Minz-Eis', icon: '🍃', price: 330,
+    vars: { bg: '#0b1414', card: '#132222', track: '#1d3332', text: '#ecfbf8', muted: '#8fb0aa', raise: '#162827', deep: '#0f1b1b',
+      line: '#1f3837', 'line-strong': '#2e5450', accent: '#3fd6bf', 'accent-2': '#a6f0e3', 'accent-bg': '#123532', 'accent-bg-2': '#17443f', 'accent-line': '#1f5a54' },
+  },
+  {
+    id: 'kirschbluete', name: 'Kirschblüte', icon: '🌸', price: 495, light: true,
+    vars: { bg: '#fbeff2', card: '#fffafb', track: '#f0dbe1', text: '#3a2530', muted: '#8f7280', raise: '#fdf4f6', deep: '#f5e4e9',
+      line: '#efd6de', 'line-strong': '#dcb5c1', accent: '#d9577f', 'accent-2': '#a8325a', 'accent-bg': '#fbdde6', 'accent-bg-2': '#f6cbd8', 'accent-line': '#eeb3c5' },
+  },
+  {
+    id: 'cyber', name: 'Neon-City', icon: '🌃', price: 560,
+    vars: { bg: '#07060f', card: '#120f24', track: '#1d1838', text: '#f3f0ff', muted: '#9a92c4', raise: '#16122c', deep: '#0c0a19',
+      line: '#221c44', 'line-strong': '#3a2f73', accent: '#ff2fb3', 'accent-2': '#30e8ff', 'accent-bg': '#2a0f3d', 'accent-bg-2': '#36124f', 'accent-line': '#5a1d7c' },
+  },
+  {
     id: 'gold', name: 'Goldene Kora', icon: '👑', price: 1740, special: true,
     vars: { bg: '#100d06', card: '#1d170b', track: '#2c2311', text: '#fff8e6', muted: '#bba878', raise: '#231c0e', deep: '#151108',
       line: '#33290f', 'line-strong': '#5a4818', accent: '#e8b923', 'accent-2': '#ffe08a', 'accent-bg': '#3a2e0c', 'accent-bg-2': '#4a3a10', 'accent-line': '#6b5414' },
@@ -76,14 +96,15 @@ export function themeShop(state) {
           ? '<span class="theme-state">✓ Aktiv</span>'
           : owned
             ? `<button class="set-btn" data-action="theme-use" data-theme="${t.id}">Benutzen</button>`
-            : `<button class="set-btn" data-action="theme-buy" data-theme="${t.id}" ${state.tokens < priceOf(state, 'theme', t.id, t.price) ? 'disabled' : ''}>${priceLabel(state, 'theme', t.id, t.price)}</button>`;
+            : `<button class="set-btn" data-action="shop-ask" data-kind="theme" data-id="${t.id}">${priceLabel(state, 'theme', t.id, t.price)}</button>`;
         return `
           <article class="theme-card ${active ? 'is-active' : ''}${t.special ? ' is-special' : ''}${isDeal(state, 'theme', t.id) && !owned ? ' is-deal' : ''}" style="--p-bg:${v.bg};--p-card:${v.card};--p-text:${v.text};--p-accent:${v.accent};--p-accent2:${v['accent-2']}">
-            <div class="theme-preview" aria-hidden="true">
+            <button class="cos-look" data-action="shop-ask" data-kind="theme" data-id="${t.id}" aria-label="Vorschau"><div class="theme-preview" aria-hidden="true">
               <span class="tp-bar"></span><span class="tp-card"><i></i><b></b></span><span class="tp-dot"></span>
-            </div>
+            </div></button>
             <strong>${t.icon} ${esc(t.name)}</strong>
             ${btn}
+            ${owned && t.price > 0 ? `<button class="cos-gift" data-action="shop-ask" data-kind="theme" data-id="${t.id}" data-gift="1">🎁 verschenken</button>` : ''}
           </article>`;
       }).join('')}
     </div>`;

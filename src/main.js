@@ -24,6 +24,7 @@ import { categoryView, timerBanner } from './quests.js';
 import { koraHome, koraBubble, koraImg, koraReaction, FULL_BODY, isFullBody } from './kora.js';
 import { DIALOGS } from './dialogs.js';
 import { startTutorial, tutorialOpen } from './tutorial.js';
+import { openSheet, closeSheet, sheetOpen, sheetClick, cosUse, applyAppIcon } from './shop.js';
 import { setRelayTarget } from './relay.js';
 import { findSecret, secretToast, poke, pokeHtml, ringTap, strawberryRain, typedWord, berries } from './secrets.js';
 import { levelInfo } from './level.js';
@@ -119,6 +120,7 @@ function render() {
   const state = loadState();
   applyTheme(isImitating() ? null : state);
   applyBackground(isImitating() ? null : state);
+  applyAppIcon(isImitating() ? null : state);
   activeTimer = state.timer;
   // Türsteher-Fragen vor allem anderen (nur beim allerersten Mal)
   if (!gatePassed()) {
@@ -537,7 +539,20 @@ dialogEl.addEventListener('click', (e) => {
   openDialog(typeof o.next === 'function' ? o.next(loadState()) : o.next);
 });
 
+// Kaufbestätigung (liegt außerhalb von #app)
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.shop-sheet')) return;
+  if (e.target.closest('[data-action="backup-export"]')) return exportBackup();
+  sheetClick(e, {
+    render,
+    showToast,
+    imitating: isImitating(),
+    capsuleDraw: () => capsuleAction({ dataset: { action: 'capsule-draw' } }, { render, showToast }),
+  });
+});
+
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && sheetOpen()) closeSheet();
   if (e.key === 'Escape' && dialogEl.classList.contains('is-open')) closeDialog();
   // PC: Geheimwörter tippen
   if (!e.target.closest?.('input, textarea, select, [contenteditable]') && !e.ctrlKey && !e.metaKey && typedWord(e.key) === 'strawberry') {
@@ -754,6 +769,21 @@ app.addEventListener('click', (e) => {
       saveState(s);
       render();
     });
+    return;
+  }
+  if (btn.dataset.action === 'shop-ask') {
+    openSheet(btn.dataset.kind, btn.dataset.id, btn.dataset.gift ? 'gift' : 'buy');
+    return;
+  }
+  if (btn.dataset.action === 'cos-use') {
+    if (isImitating()) return;
+    const s = loadState();
+    const r = cosUse(s, btn.dataset.kind, btn.dataset.id);
+    if (!r) return;
+    saveState(s);
+    render();
+    if (r.msg) showToast(r.msg, { mood: 'starry' });
+    if (r.howTo) openSheet('icon', btn.dataset.id, 'icon');
     return;
   }
   if (btn.dataset.action.startsWith('bg-')) {

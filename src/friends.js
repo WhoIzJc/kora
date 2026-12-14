@@ -1,3 +1,4 @@
+import { validBadge } from './shop.js';
 // Freunde-Seite: Scoreboard + Tagesfotos der anderen
 import { cache, refresh, stale, hasPass, PHOTO_DAYS, REACTIONS, react, photoImage, loadPhotoImage } from './cloud.js';
 import { loadState } from './store.js';
@@ -40,7 +41,7 @@ function board(state) {
           <span class="sb-rank">${v > 0 && i < 3 ? MEDALS[i] : i + 1}</span>
           ${avatar(m, 40)}
           <span class="sb-main">
-            <strong>${esc(m.name)}${m.me ? ' <em>(du)</em>' : ''}</strong>
+            <strong>${esc(m.name)}${validBadge(m.badge) ? ` <span class="name-badge">${validBadge(m.badge)}</span>` : ''}${m.me ? ' <em>(du)</em>' : ''}</strong>
             <span class="sb-sub">Level ${m.level} · 🔥 ${m.streak} · heute ${fmt(m.today)} P</span>
           </span>
           <span class="sb-val"><strong>${fmt(v)}</strong> ${M.unit}</span>

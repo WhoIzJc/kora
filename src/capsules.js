@@ -3,6 +3,7 @@ import { dealBanner } from './deals.js';
 import { tokensToday, TOKEN_DAY_CAP } from './store.js';
 import { seasonShop } from './events.js';
 import { themeShop } from './themes.js';
+import { cosShop } from './shop.js';
 // Kapselautomat: Bilder liegen verschlüsselt in public/capsules/ (siehe tools/capsules.mjs).
 // Erst mit dem Gruppen-Passwort werden sie hier auf dem Handy entschlüsselt.
 import { loadState, saveState } from './store.js';
@@ -111,7 +112,7 @@ function machine(state, { label, disabled, hint }) {
         <span class="gacha-knob" aria-hidden="true"></span>
         <span class="gacha-slot" aria-hidden="true">${busy ? '<span class="gacha-drop"></span>' : ''}</span>
       </div>
-      <button class="gacha-btn" data-action="capsule-draw" ${disabled ? 'disabled' : ''}>${label}</button>
+      <button class="gacha-btn" data-action="shop-ask" data-kind="capsule" data-id="draw" ${disabled ? 'disabled' : ''}>${label}</button>
       ${hint ? `<span class="slot-soon">${hint}</span>` : ''}
     </section>`;
 }
@@ -228,17 +229,18 @@ export function capsulesView(state) {
     <div class="tab-page">
       <header class="tab-head">
         <h1 class="page-title">Shop</h1>
-        <span class="tab-sub">Kapseln ziehen, Farbschemata kaufen – mit deinen Tokens</span>
+        <span class="tab-sub">Kapseln, Farben, Kreis-Designs, Abzeichen & mehr – mit deinen Tokens</span>
       </header>
       ${body}
       ${dealBanner(state, koraImg)}
       ${seasonShop(state)}
       ${themeShop(state)}
+      ${cosShop(state)}
       ${koraBubble({ mood: 'wink', text: 'Was hier rauskommt, bleibt unter uns 🤫 Für jeden Punkt bekommst du einen Token.' }, true)}
       <section class="info-card">
         <h3>Punkte oder Tokens?</h3>
         <p><strong>Punkte</strong> bleiben für immer – sie zählen für Level, Rang und Stats.</p>
-        <p><strong>Tokens</strong> bekommst du genauso viele dazu. Die gibst du hier im Shop aus – für Kapseln und Farbschemata. Deine Punkte verlierst du dabei nie.</p>
+        <p><strong>Tokens</strong> bekommst du genauso viele dazu. Die gibst du hier im Shop aus – für Kapseln, Designs und Geschenke an Freunde. Deine Punkte verlierst du dabei nie.</p>
       </section>
     </div>`;
 }

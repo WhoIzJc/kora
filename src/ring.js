@@ -1,3 +1,4 @@
+import { ringClass } from './shop.js';
 // Der große Punkte-Kreis. Er füllt sich mit den Farben der Kategorien,
 // je nachdem, wo heute die Punkte gesammelt wurden.
 import { categories } from './categories.js';
@@ -29,7 +30,7 @@ export function renderRing(state) {
   }
 
   return `
-    <section class="ring-wrap ${done ? 'is-done' : ''}">
+    <section class="ring-wrap ${ringClass(state)} ${done ? 'is-done' : ''}">
       <div class="ring">
         <svg viewBox="0 0 ${SIZE} ${SIZE}" aria-hidden="true">
           <circle class="ring-track" cx="${SIZE / 2}" cy="${SIZE / 2}" r="${R}" stroke-width="${STROKE}" />

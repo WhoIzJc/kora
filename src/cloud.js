@@ -1,3 +1,4 @@
+import { badgeOf } from './shop.js';
 // Gemeinsamer Teil: Scoreboard + geteilte Tagesfotos über Supabase.
 //
 // Alles wird HIER auf dem Handy mit dem Gruppen-Passwort (dasselbe wie beim Kapselautomaten)
@@ -184,6 +185,7 @@ export function summary(state) {
     todayDay: dayKey(),
     streak: streakOf(state),
     capsules: Object.keys(state.capsules || {}).length,
+    badge: badgeOf(state),
     owned: { ...(state.capsules || {}) }, // { kapselId: Anzahl } – fürs Tauschen
   };
 }
