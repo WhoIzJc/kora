@@ -294,6 +294,9 @@ export function openSpace(state, opts) {
   space();
 }
 
+// Wann sich Kora fürs Erdbeer-Retten bedankt: zufällig 3 bis 30 Stunden später
+export const thanksTime = () => Date.now() + (3 + Math.random() * 27) * 3600e3;
+
 // ---------- Etappe spielen ----------
 function startLevel(id, atBoss = false) {
   el.onclick = null;
@@ -362,6 +365,7 @@ function levelEnd(id, score, { win, reachedBoss }) {
   const first = !storyOf(s)[id];
   if (first) {
     s.spaceStory = { ...storyOf(s), [id]: true };
+    if (id === 'l3' && !s.spaceThanksAt) s.spaceThanksAt = thanksTime();
     s.tokens = (s.tokens || 0) + STORY_REWARD[id];
     saveState(s);
   }

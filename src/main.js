@@ -1,7 +1,7 @@
 import { categories, activeCategories } from './categories.js';
 import { checkAchievements, achievementToast, setTitle } from './achievements.js';
 import { mountGarf, hydrateProfileGarf } from './garf-pet.js';
-import { openSpace } from './game.js';
+import { openSpace, thanksTime } from './game.js';
 import { tabBar, questsView, profileView, TABS, setInstallEvent, runInstall } from './views.js';
 import { journalTab, cal, shiftMonth } from './journal.js';
 import { savePhoto, loadPhoto, deletePhoto, shrinkImage, hydratePhotos, forgetPhotoUrl } from './photos.js';
@@ -185,6 +185,11 @@ function render() {
   }
   // Allererster Start → erst das Tutorial (Geschenk + Begrüßung kommen danach)
   if (tutorialOpen()) return;
+  // 🍓 Wer die Mission schon vor dem Dankeschön geschafft hat, bekommt es auch (irgendwann später)
+  if (state.spaceStory?.l3 && !state.spaceThanksAt && !isImitating()) {
+    state.spaceThanksAt = thanksTime();
+    saveState(state);
+  }
   // 🍓 Kora meldet sich: „Jemand hat meine Erdbeeren geklaut!“ (öffnet Kora im All mit der Geschichte)
   if (tab === 'home' && state.tutorial !== 'pending' && state.koraMet && !state.spaceStory?.intro && state.spaceAsked !== dayKey() && !isImitating() && !dialogEl.classList.contains('is-open')) {
     state.spaceAsked = dayKey();

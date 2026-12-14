@@ -14,6 +14,7 @@ import { esc } from './util.js';
 import { profileFor, PROFILE_DIALOGS } from './profiles.js';
 import { pendingSpecial } from './kora.js';
 import { RELAY_DIALOGS } from './relay.js';
+import { grantKoraBadge } from './shop.js';
 import { FACTS, MOTIVATION, JOKES, RIDDLES, questionFor, qotdToday, answerQuestion, nextChat, freshChats, QUESTIONS } from './content.js';
 
 // Zufällig wählen, aber nie zweimal hintereinander dasselbe
@@ -62,6 +63,23 @@ let groans = 0; // „Oh Kora …“ hintereinander
 const nightOwl = () => { const h = new Date().getHours(); return h >= 2 && h < 5; };
 
 export const DIALOGS = {
+  // 🍓 Koras Dankeschön nach der Erdbeer-Mission
+  spaceThanks: {
+    mood: 'love',
+    text: (state) =>
+      `Danke nochmal, ${esc((state.name || '').trim() || 'du')}, dass du meine Erdbeeren zurückgeholt hast! 🍓 Hier noch ein kleines Dankeschön … ich hoffe, das ist genug für deine riesen Hilfe … 🥺<br /><br /><strong>🛸 Abzeichen „Koras Raumschiff“</strong><br /><strong>🏆 Erfolg „Koras Weltraum-Held“ · +400 🪙</strong>`,
+    options: [
+      {
+        label: 'Danke, Kora! 💛',
+        set: (s) => {
+          s.spaceThanks = true;
+          grantKoraBadge(s, 'koraship');
+        },
+        close: true,
+      },
+    ],
+  },
+
   // Persönliche Dialoge (Begrüßungen, Insider …) aus profiles.js
   ...PROFILE_DIALOGS,
 

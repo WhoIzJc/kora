@@ -69,6 +69,10 @@ export function koraHome(state) {
   if (!state.koraMet) {
     return { mood: 'cheer', text: 'Hi! Ich bin Kora 🌿 Schön, dich kennenzulernen!', button: 'Hallo Kora!', dialog: 'intro1' };
   }
+  // 🍓 Später: Kora bedankt sich nochmal für die Erdbeer-Mission
+  if (state.spaceStory?.l3 && !state.spaceThanks && state.spaceThanksAt && Date.now() >= state.spaceThanksAt) {
+    return { mood: 'love', text: `Ach so, ${name || 'du'} … warte mal kurz! 💛`, button: '🎁 Ja?', dialog: 'spaceThanks' };
+  }
   if (pendingSpecial(state)) {
     return { mood: 'love', text: 'Psst … ich hab eine Nachricht für dich 💌', button: '💌 Nachricht lesen', dialog: 'special' };
   }

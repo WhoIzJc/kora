@@ -54,6 +54,7 @@ export const BADGES = [
   { id: 'rainbow', name: 'Regenbogen', icon: '🌈', price: 195 },
   { id: 'quokka', name: 'Quokka-Hüpfer', icon: '🦘', price: 210 },
   { id: 'rocket', name: 'Rakete', icon: '🚀', price: 260 },
+  { id: 'koraship', name: 'Koras Raumschiff', icon: '🛸', price: 0, koraGift: true }, // 🍓 nur als Dankeschön von Kora
   { id: 'crown', name: 'Krone', icon: '👑', price: 640, special: true },
   { id: 'diamond', name: 'Diamant', icon: '💎', price: 890, special: true },
 ];
@@ -62,7 +63,10 @@ const CATALOG = { ring: RINGS, palette: PALETTES, badge: BADGES };
 const STATE_KEY = { ring: 'ring', palette: 'palette', badge: 'badge' };
 
 const owned = (state, kind) => (state.owned && Array.isArray(state.owned[kind]) ? state.owned[kind] : []);
-const ownsCos = (state, kind, id) => (CATALOG[kind].find((x) => x.id === id)?.price === 0) || owned(state, kind).includes(id);
+const ownsCos = (state, kind, id) => {
+  const x = CATALOG[kind].find((i) => i.id === id);
+  return (x?.price === 0 && !x.koraGift) || owned(state, kind).includes(id);
+};
 const activeCos = (state, kind) => {
   const id = state[STATE_KEY[kind]];
   return id && ownsCos(state, kind, id) ? id : CATALOG[kind][0].id;
@@ -76,6 +80,13 @@ export function applyPalette(state) {
 }
 
 export const ringClass = (state) => `ring-${activeCos(state, 'ring')}`;
+// 🎁 Abzeichen, das Kora verschenkt (z. B. nach der Erdbeer-Mission)
+export function grantKoraBadge(state, id) {
+  state.owned = state.owned || {};
+  const list = Array.isArray(state.owned.badge) ? state.owned.badge : [];
+  if (!list.includes(id)) state.owned.badge = [...list, id];
+}
+
 export function badgeOf(state) {
   const b = BADGES.find((x) => x.id === activeCos(state, 'badge'));
   return b && b.id !== 'none' ? b.icon : null;
@@ -153,7 +164,7 @@ export function itemOf(state, kind, id) {
       : kind === 'palette'
         ? (big) => palettePreview(state, x, big)
         : (big) => `<div class="badge-preview ${big ? 'is-big' : ''}"><span>${x.icon}</span>${big ? `<small>${esc(state.name)} ${x.icon}</small>` : ''}</div>`;
-  return { kind, id, name: x.name, icon: x.icon, what, base: x.price, price: x.price, owned: ownsCos(state, kind, id), open: true, gift: x.price > 0, special: x.special, preview };
+  return { kind, id, name: x.name, icon: x.icon, what, base: x.price, price: x.price, owned: ownsCos(state, kind, id), open: !x.koraGift, gift: x.price > 0 && !x.koraGift, special: x.special, preview };
 }
 
 // ---------------------------------------------------------------- Shop-Abschnitte
@@ -185,7 +196,7 @@ export function cosShop(state) {
 
     <h2 class="section-title section-gap">🏅 Abzeichen</h2>
     <p class="tab-sub shop-sub">Steht im Freunde-Tab neben deinem Namen – alle sehen es.</p>
-    <div class="theme-grid badge-grid">${BADGES.map((x) => cosCard(state, 'badge', x)).join('')}</div>`;
+    <div class="theme-grid badge-grid">${BADGES.filter((x) => !x.koraGift || ownsCos(state, 'badge', x.id)).map((x) => cosCard(state, 'badge', x)).join('')}</div>`;
 }
 
 // ---------------------------------------------------------------- Kaufen-Bestätigung

@@ -25,6 +25,7 @@ const TIERS = {
   leicht: { label: 'Leicht', reward: 30 },
   mittel: { label: 'Mittel', reward: 80 },
   schwer: { label: 'Schwer', reward: 200 },
+  geschenk: { label: 'Geschenk von Kora', reward: 400 },
 };
 
 // ---------------------------------------------------------------- Hilfen
@@ -147,6 +148,8 @@ export const ACHIEVEMENTS = [
     text: 'Koras Freundin werden und 30 Tage zusammen mit Kora verbringen', value: (s) => (s.koraFriend ? activeDays(s) : 0) },
   { id: 'erdbeer', icon: '🍓', name: 'Erdbeer-Retter', title: 'Erdbeer-Retter', tier: 'schwer', goal: 1, for: 'group',
     text: 'Den Erdbeer-Dieb im All besiegen (🚀 Kora im All, Etappe 3)', value: (s) => (s.spaceStory?.l3 ? 1 : 0) },
+  { id: 'weltraumheld', icon: '🛸', name: 'Koras Weltraum-Held', title: 'Weltraum-Held', tier: 'geschenk', goal: 1, for: 'group',
+    text: 'Kora hat sich für deine Hilfe bei der Erdbeer-Mission bedankt', value: (s) => (s.spaceThanks ? 1 : 0) },
   { id: 'quokkaherz', icon: '💕', name: 'Quokka-Herz', title: 'Quokka-Herz', tier: 'schwer', goal: 50, for: 'group',
     text: 'Insgesamt 50 ❤️-Reaktionen auf deine Tagesfotos bekommen', value: (s) => (s.hearts || []).length },
   { id: 'brieftaube', icon: '🕊️', name: 'Brieftaube', title: 'Brieftaube', tier: 'mittel', goal: 40, for: 'group',
