@@ -1,9 +1,9 @@
-// 🧑 Mini-Jesse – ein kleiner Jesse, der (später) bei Hanna in der App wohnt.
+// 🧑 Mini-Jesse – ein kleiner Jesse, der bei Hanna in der App wohnt.
 // – sitzt/liegt auf der Tab-Leiste, auf Koras Sprechblase oder auf einer Karte
 // – schläft von 4 bis 13 Uhr, sonst ist er wach und wechselt immer mal die Pose
 // – antippen = mit ihm reden, gedrückt halten / drüberstreichen = streicheln
 // – mischt sich ab und zu in Koras Gespräche ein
-// Erstmal nur als Simulation für Jesse (Profil → „Hanna simulieren“).
+// Live bei Hanna; Jesse kann ihn weiter simulieren (Profil → „Hanna simulieren“).
 import { loadState, saveState, todayPoints, dayKey } from './store.js';
 import { esc, toastLift, onToastChange } from './util.js';
 
@@ -13,7 +13,7 @@ export const faceSrc = (f) => `${BASE}minijesse/face-${f}.webp`;
 const HN = 'Hanna'; // er redet immer mit Hanna – auch in Jesses Simulation
 
 // Für Hanna freischalten: true setzen
-export const MJ_LIVE = false;
+export const MJ_LIVE = true;
 const lower = (s) => String(s?.name || '').trim().toLowerCase();
 export const mjSimAllowed = (s) => lower(s) === 'jesse';
 const mjEligible = (s) => !!s && ((MJ_LIVE && lower(s) === 'hanna') || (mjSimAllowed(s) && !!s.simHanna));
