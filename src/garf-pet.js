@@ -200,12 +200,17 @@ function place() {
   const bar = document.querySelector('.tabbar');
   const r = bar?.getBoundingClientRect();
   if (!r || r.width < r.height) {
+    if (homePet.parentElement !== document.body) document.body.appendChild(homePet);
+    homePet.classList.remove('is-onbar');
     homePet.style.bottom = '12px';
     homePet.style.right = '12px';
     return;
   }
-  homePet.style.bottom = `${Math.max(0, window.innerHeight - r.top - 7)}px`;
-  homePet.style.right = `${Math.max(6, window.innerWidth - r.right + 6)}px`;
+  // direkt in der Tab-Leiste verankert (Fensterhöhe ist auf dem iPhone unzuverlässig)
+  if (homePet.parentElement !== bar) bar.appendChild(homePet);
+  homePet.classList.add('is-onbar');
+  homePet.style.bottom = 'calc(100% - 7px)';
+  homePet.style.right = '6px';
 }
 window.addEventListener('resize', place);
 
@@ -222,7 +227,7 @@ export function mountGarf(state, { off = false } = {}) {
     homePet = makePet('garf-home', { awake: true });
     document.body.appendChild(homePet);
   }
-  requestAnimationFrame(place);
+  place();
 }
 
 // Im Profil der anderen: schlafend, streichelbar, nicht ansprechbar

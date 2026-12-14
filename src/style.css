@@ -4918,6 +4918,7 @@ body.dlg-open .toast { z-index: 70; top: calc(env(safe-area-inset-top) + 10px); 
 .garf-bubble { position: absolute; right: 0; bottom: calc(100% + 12px); width: max-content; max-width: 220px; padding: 8px 11px; border-radius: 14px 14px 4px 14px; background: #fff8ec; color: #3a2a1a; font-size: 13px; line-height: 1.35; font-weight: 600; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3); pointer-events: none; animation: garf-pop 0.2s ease-out; }
 @keyframes garf-pop { from { transform: scale(0.7); opacity: 0; } }
 .garf-home { position: fixed; z-index: 41; }
+.garf-home.is-onbar { position: absolute; z-index: 2; }
 body.dlg-open .garf-home { visibility: hidden; }
 .garf-profile-slot { position: relative; height: 30px; margin-top: -8px; }
 .garf-in-profile { position: absolute; right: 4px; bottom: -11px; z-index: 2; width: 108px; height: 72px; }
@@ -4935,6 +4936,7 @@ body.dlg-open .garf-home { visibility: hidden; }
 /* ---------- 🧑 Mini-Jesse ---------- */
 .mj { position: absolute; z-index: 6; height: var(--h, 84px); pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mj.is-fixed { position: fixed; z-index: 41; }
+.mj.is-onbar { position: absolute; z-index: 3; }
 /* nur oberhalb der Kante antippbar – baumelnde Füße blockieren keine Tabs */
 .mj-hit { position: absolute; left: 0; right: 0; top: 0; bottom: var(--seat, 0px); pointer-events: auto; }
 body.dlg-open .mj, body.game-open .mj { visibility: hidden; }

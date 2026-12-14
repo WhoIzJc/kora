@@ -60,7 +60,7 @@ export const POSES = {
 const DANGLE = ['sit', 'sit-content', 'sit-laugh', 'sit-cheer', 'sit-wow', 'sit-oh', 'sit-doze'];
 // je Pose einzeln auf der Leiste nachgemessen (Po bzw. Arme genau auf der Kante)
 const SEAT = {
-  sit: 0.23, 'sit-content': 0.23, 'sit-laugh': 0.23, 'sit-cheer': 0.23, 'sit-wow': 0.23, 'sit-oh': 0.23, 'sit-doze': 0.23,
+  sit: 0.25, 'sit-content': 0.25, 'sit-laugh': 0.245, 'sit-cheer': 0.245, 'sit-wow': 0.245, 'sit-oh': 0.25, 'sit-doze': 0.26,
   'side-relax': 0.09, 'hug-knees': 0.08, 'hug-sleepy': 0.11, 'hug-sleep': 0.11, 'lean-back': 0.08, grumpy: 0.11,
   mug: 0.11, strawberry: 0.11, meditate: 0.11, book: 0.11, laptop: 0.11, phone: 0.11, star: 0.11, music: 0.1,
   blanket: 0.06, burrito: 0.06,
@@ -298,22 +298,22 @@ function place() {
   document.querySelectorAll('.mj-seat').forEach((x) => x !== seat && x.classList.remove('mj-seat'));
   seat?.classList.add('mj-seat');
   if (base.at === 'bar') {
-    if (el.parentElement !== document.body) document.body.appendChild(el);
-    el.classList.add('is-fixed');
-    const r = document.querySelector('.tabbar')?.getBoundingClientRect();
-    const horizontal = r && r.width > r.height;
+    // direkt IN der Tab-Leiste verankert – so sitzt er auf jedem Gerät exakt auf der Kante
+    // (die Fensterhöhe ist auf dem iPhone je nach Safari-Leisten unzuverlässig)
+    const bar = document.querySelector('.tabbar');
+    const r = bar?.getBoundingClientRect();
+    const onBar = !!r && r.width > r.height;
+    if (onBar) {
+      if (el.parentElement !== bar) bar.appendChild(el);
+    } else if (el.parentElement !== document.body) document.body.appendChild(el);
+    el.classList.toggle('is-onbar', onBar);
+    el.classList.toggle('is-fixed', !onBar);
     el.style.top = 'auto';
-    el.style.bottom = `${horizontal ? window.innerHeight - r.top - seatPx(curPose()) : 12}px`;
-    const L = horizontal ? r.left : 0;
-    const R = horizontal ? window.innerWidth - r.right : 0;
-    if (base.slot === 'l') {
-      el.style.left = `${L + 6}px`;
-      el.style.right = 'auto';
-    } else {
-      el.style.right = `${R + 6}px`;
-      el.style.left = 'auto';
-    }
+    el.style.bottom = onBar ? `calc(100% - ${seatPx(curPose())}px)` : '12px';
+    el.style.left = base.slot === 'l' ? '6px' : 'auto';
+    el.style.right = base.slot === 'r' ? '6px' : 'auto';
   } else {
+    el.classList.remove('is-onbar');
     // sitzt auf der Kante einer Karte / von Koras Sprechblase – scrollt mit der Seite mit
     if (el.parentElement !== document.body) document.body.appendChild(el);
     el.classList.remove('is-fixed');
