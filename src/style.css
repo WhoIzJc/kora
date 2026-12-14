@@ -4844,3 +4844,28 @@ body.dlg-open .toast { z-index: 70; top: calc(env(safe-area-inset-top) + 10px); 
 .achv-worn { font-size: 13px; font-weight: 700; color: var(--accent); margin-top: 4px; }
 .achv-wear { justify-self: start; margin-top: 6px; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--accent); background: none; color: var(--accent); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .achv-sub { margin: 22px 0 0; font-size: 18px; }
+
+/* ---------- 🚀 Kora im All ---------- */
+.game-pick-item.is-space { grid-column: 1 / -1; background: linear-gradient(135deg, #141a3a, #2a1a4a); border-color: #6a48cc; }
+.game-pick-item.is-space .ship-svg { margin: 0 auto; }
+.is-space-bg { background: radial-gradient(ellipse at top, #2a1a4a, #05060f 70%); overflow-y: auto; justify-content: flex-start; padding-top: calc(60px + env(safe-area-inset-top)); }
+.ship-yard { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 360px; }
+.ship-svg { overflow: visible; filter: drop-shadow(0 6px 18px rgba(76, 201, 240, 0.25)); }
+.ship-fire { animation: pulse 0.15s ease-in-out infinite alternate; transform-origin: 60px 112px; }
+.ship-bar { width: 100%; height: 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.ship-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #4cc9f0, #9270f2); }
+.ship-num { font-size: 12px; opacity: 0.75; }
+.ship-steps { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; width: 100%; text-align: left; font-size: 14px; }
+.ship-steps li { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); opacity: 0.55; }
+.ship-steps li.is-done { opacity: 1; color: #9ff0c8; }
+.ship-steps li.is-now { opacity: 1; background: rgba(146, 112, 242, 0.2); border: 1px solid #9270f2; }
+.ship-steps li span { width: 22px; text-align: center; }
+.ship-msg { padding: 10px 14px; border-radius: 14px; background: rgba(46, 194, 126, 0.15); border: 1px solid #2ec27e; }
+.space-modes { display: grid; gap: 8px; width: 100%; max-width: 340px; margin-top: 6px; }
+.space-mode { display: grid; gap: 2px; padding: 12px 16px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.05); color: inherit; font: inherit; font-weight: 700; text-align: left; }
+.space-mode small { font-weight: 400; font-size: 12px; opacity: 0.7; }
+.space-mode.is-open { background: linear-gradient(135deg, #4cc9f0, #9270f2); color: #05060f; border: 0; cursor: pointer; font-size: 17px; }
+.space-mode:disabled { opacity: 0.45; }
+.game-field.is-space { background: #05060f; }
+.space-cv { position: absolute; inset: 0; display: block; }
+.game-field.is-space .game-hud { pointer-events: none; text-shadow: 0 1px 4px #000; }

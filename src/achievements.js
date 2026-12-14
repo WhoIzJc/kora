@@ -19,7 +19,7 @@ import { THEMES } from './themes.js';
 import { BACKGROUNDS } from './events.js';
 import { RINGS, BADGES } from './shop.js';
 import { esc } from './util.js';
-import { profileFor, oneTimeQuests } from './profiles.js';
+import { profileFor, oneTimeQuests, activeDays } from './profiles.js';
 
 const TIERS = {
   leicht: { label: 'Leicht', reward: 30 },
@@ -143,6 +143,8 @@ export const ACHIEVEMENTS = [
     text: '150× fürs Abi lernen, Hausaufgaben, Karteikarten, Altabis oder Zusammenfassungen', value: (s) => count(s, ...ABI) },
   { id: 'gluecksquokka', icon: '🍀', name: 'Glücks-Quokka', title: 'Glücks-Quokka', tier: 'schwer', goal: 75, for: ['hanna'],
     text: '75 Daily Offers von Kora erledigen', value: (s) => countPrefix(s, 'offer:') },
+  { id: 'bff', icon: '💛', name: 'Beste Freundinnen', title: 'Koras beste Freundin', tier: 'mittel', goal: 30, for: ['hanna'],
+    text: 'Koras Freundin werden und 30 Tage zusammen mit Kora verbringen', value: (s) => (s.koraFriend ? activeDays(s) : 0) },
   { id: 'quokkaherz', icon: '💕', name: 'Quokka-Herz', title: 'Quokka-Herz', tier: 'schwer', goal: 50, for: 'group',
     text: 'Insgesamt 50 ❤️-Reaktionen auf deine Tagesfotos bekommen', value: (s) => (s.hearts || []).length },
   { id: 'brieftaube', icon: '🕊️', name: 'Brieftaube', title: 'Brieftaube', tier: 'mittel', goal: 40, for: 'group',

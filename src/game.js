@@ -3,7 +3,8 @@
 //
 // Balancing: Pro Spiel bringt die erste Runde am Tag +3 P (alle vier = 12 P, wie eine kleine Quest).
 // Danach geht es nur noch um Spaß + Rekorde.
-import { dayKey } from './store.js';
+import { dayKey, loadState, saveState } from './store.js';
+import { SPACE, spaceAllowed, shipDone, shipStart, shipBuild, shipCard, shipSvg, SHIP_STEPS, runSpace } from './space.js';
 
 export const GAME_POINTS = 3;
 const BASE = import.meta.env.BASE_URL;
@@ -52,7 +53,7 @@ export const GAMES = [
     run: runGulls,
   },
 ];
-const gameById = (id) => GAMES.find((g) => g.id === id);
+const gameById = (id) => (id === SPACE.id ? { ...SPACE, run: runSpace } : GAMES.find((g) => g.id === id));
 
 export const bestOf = (state, id) => state.gameBests?.[id] ?? (id === 'berries' ? state.gameBest : undefined);
 export const playedToday = (state, id) => (state.entries || []).some((e) => e.task === `game:${id}` && e.day === dayKey());
@@ -124,9 +125,55 @@ function menu(state) {
             <small>${playedToday(state, g.id) ? '✅ heute gespielt' : `+${GAME_POINTS} P`} · ${bestLabel(state, g)}</small>
           </button>`
         ).join('')}
+        ${
+          spaceAllowed(state)
+            ? `<button class="game-pick-item is-space" data-g="space">
+                ${shipSvg(shipDone(state) ? SHIP_STEPS.length : state.ship?.step || 0, 54)}
+                <strong>🚀 Kora im All</strong>
+                <small>${shipDone(state) ? bestLabel(state, SPACE) : `🛠️ Raumschiff im Bau · ${state.ship?.step || 0} / ${SHIP_STEPS.length}`} · nur für dich 🧪</small>
+              </button>`
+            : ''
+        }
       </div>
     </div>`;
-  bind({ intro: (t) => intro(state, gameById(t.dataset.id)) });
+  bind({ intro: (t) => intro(state, gameById(t.dataset.id)), space: () => space() });
+}
+
+// ---------- 🚀 Kora im All: Werft bzw. Modus-Auswahl ----------
+function space(msg) {
+  const st = loadState();
+  if (shipStart(st)) saveState(st);
+  if (!shipDone(st)) {
+    el.innerHTML = `
+      <div class="game-screen is-space-bg">
+        <button class="game-x" data-g="close" aria-label="Schließen">×</button>
+        ${msg ? `<p class="ship-msg">${msg}</p>` : ''}
+        ${shipCard(st, { cheat: true })}
+        <button class="game-back" data-g="menu">← Andere Spiele</button>
+      </div>`;
+    const build = (cheat) => {
+      const s2 = loadState();
+      const m = shipBuild(s2, cheat);
+      if (!m) return;
+      saveState(s2);
+      space(m);
+    };
+    return bind({ 'ship-build': () => build(false), 'ship-cheat': () => build(true), menu: () => menu(st) });
+  }
+  el.innerHTML = `
+    <div class="game-screen is-space-bg">
+      <button class="game-x" data-g="close" aria-label="Schließen">×</button>
+      ${msg ? `<p class="ship-msg">${msg}</p>` : ''}
+      ${shipSvg(SHIP_STEPS.length, 130)}
+      <h2>🚀 Kora im All</h2>
+      <p>Zieh mit dem Finger irgendwo auf dem Bildschirm – das Schiff fliegt mit, ich schieße von selbst. Nur der kleine Punkt in der Mitte ist verwundbar!</p>
+      <div class="game-legend"><span>⭐ mehr Kanonen</span><span>🛡️ Schild</span><span>❤️ Leben</span></div>
+      <div class="space-modes">
+        ${SPACE.modes.map((m) => (m.soon ? `<button class="space-mode" disabled>🔒 ${m.name}<small>kommt bald</small></button>` : `<button class="space-mode is-open" data-g="start">${m.name}<small>${bestLabel(st, SPACE)}</small></button>`)).join('')}
+      </div>
+      <button class="game-back" data-g="menu">← Andere Spiele</button>
+    </div>`;
+  bind({ start: () => start(loadState(), gameById(SPACE.id)), menu: () => menu(st) });
 }
 
 function intro(state, g) {
@@ -182,7 +229,7 @@ function finish(state, g, score, { fail, line } = {}) {
         <button class="set-btn is-quiet" data-g="menu">Anderes Spiel</button>
       </div>
     </div>`;
-  bind({ again: () => start(fresh, g), menu: () => menu(fresh) });
+  bind({ again: () => start(fresh, g), menu: () => (g.id === SPACE.id ? space() : menu(fresh)) });
 }
 
 // ================= Spiel 1: Beerenjagd =================

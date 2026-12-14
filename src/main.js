@@ -1189,7 +1189,7 @@ function gameReward({ game, score, firstToday, record }) {
   const s = loadState();
   if (record) s.gameBests = { ...(s.gameBests || {}), [game.id]: score };
   if (firstToday && !isImitating()) {
-    addEntry(s, { task: `game:${game.id}`, cat: 'leben', label: `${game.name} mit Kora`, points: GAME_POINTS });
+    addEntry(s, { task: `game:${game.id}`, cat: 'leben', label: game.label || `${game.name} mit Kora`, points: GAME_POINTS });
   } else saveState(s);
   render();
   return loadState();
