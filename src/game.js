@@ -7,7 +7,7 @@ import { dayKey, loadState, saveState } from './store.js';
 import { mountGarf } from './garf-pet.js';
 import { STORY, STORY_REWARD } from './space-story.js';
 import { esc } from './util.js';
-import { mjGameHelp, mjGameBuddy, faceSrc } from './minijesse.js';
+import { mjGameHelp, mjGameBuddy } from './minijesse.js';
 import { freeShip, spaceDev, LEVELS, SPACE, spaceAllowed, shipDone, shipStart, shipBuild, shipCard, shipSvg, SHIP_STEPS, runSpace, shipSetStep, shipDevPanel } from './space.js';
 
 export const GAME_POINTS = 3;
@@ -23,7 +23,6 @@ export const GAMES = [
     text: 'Schieb mich mit dem Finger hin und her und fang so viele Beeren wie möglich!',
     legend: ['🍓 1', '🫐 2', '🍄 5', '🐝 = ❤️ weg'],
     unit: 'Punkte',
-    help: 'Es gibt weniger Bienen, ich verscheuch dir zwei davon und werf dir ab und zu ein 💛 (+5) zu.',
     run: runBerries,
   },
   {
@@ -35,7 +34,6 @@ export const GAMES = [
     legend: ['🍓', '🌿', '🐾', '🌸', '🥕', '🏝️', '🍄', '☀️'],
     unit: 'Züge',
     lowBetter: true,
-    help: 'Am Anfang darfst du kurz alle Karten sehen. Und liegst du zweimal daneben, zeig ich dir, wo das Gegenstück liegt.',
     run: runMemory,
   },
   {
@@ -46,7 +44,6 @@ export const GAMES = [
     text: 'Ich renne über Rottnest! Tipp irgendwo hin, damit ich über Steine und Kakteen springe.',
     legend: ['Tippen = springen', '🌵🪨 = aua', 'wird immer schneller'],
     unit: 'Sprünge',
-    help: 'Ich fang dich zweimal auf, wenn du irgendwo dagegen rennst – und ich bremse das Rennen ein bisschen.',
     run: runHopper,
   },
   {
@@ -57,7 +54,6 @@ export const GAMES = [
     text: 'Hilfe, Möwen! Die wollen meine Snacks 😱 Tipp sie weg – aber nicht meinen Freund Pip!',
     legend: ['🐦 +1', '🦅 +3', 'Pip antippen = −3'],
     unit: 'Möwen',
-    help: 'Pip kommt seltener, die Möwen bleiben länger sitzen, und erwischst du Pip doch, halt ich ihn fest (nur −1).',
     run: runGulls,
   },
 ];
@@ -186,7 +182,6 @@ function space(msg) {
       <h2>🚀 Kora im All</h2>
       <p>Hol Koras Erdbeeren zurück! Zieh mit dem Finger irgendwo – das Schiff fliegt mit, ich schieße von selbst. Nur der kleine Punkt in der Mitte ist verwundbar.</p>
       <div class="game-legend"><span>⭐ mehr Kanonen</span><span>🛡️ Schild</span><span>❤️ Leben</span></div>
-      ${mjHelpNote(st, SPACE_HELP)}
       <div class="space-modes">
         ${['l1', 'l2', 'l3'].map((id, i) => {
           const done = !!story[id];
@@ -447,13 +442,6 @@ function devStep(t) {
   el.querySelector('.ship-dev')?.setAttribute('open', '');
 }
 
-// 🧑 „Mini-Jesse schummelt für dich“
-const SPACE_HELP = 'Du hast ein Extra-Leben, startest mit Schild, und alle 20 Sekunden ohne Schild bau ich dir einen neuen.';
-function mjHelpNote(state, text) {
-  if (!text || !mjGameHelp(state)) return '';
-  return `<p class="game-mj-note"><img src="${faceSrc('smug')}" alt="" /><span><strong>Mini-Jesse schummelt für dich 😏</strong>${esc(text)}</span></p>`;
-}
-
 function intro(state, g) {
   const done = playedToday(state, g.id);
   el.innerHTML = `
@@ -463,7 +451,6 @@ function intro(state, g) {
       <h2>${g.icon} ${g.name}</h2>
       <p>${g.text}</p>
       <div class="game-legend">${g.legend.map((l) => `<span>${l}</span>`).join('')}</div>
-      ${mjHelpNote(state, g.help)}
       <p class="game-note">${done ? `Punkte hast du heute schon – jetzt geht's um den Rekord (${bestLabel(state, g)}).` : `Für die erste Runde heute gibt's +${GAME_POINTS} P.`}</p>
       <button class="set-btn game-go" data-g="start">Los geht's!</button>
       <button class="game-back" data-g="menu">← Anderes Spiel</button>
@@ -834,7 +821,7 @@ function runGulls(field, { hud, end, mj }) {
     if (free.length) {
       const h = free[Math.floor(Math.random() * free.length)];
       const r = Math.random();
-      const what = r < (mj ? 0.07 : 0.16) ? 'pip' : r < (mj ? 0.22 : 0.28) ? 'big' : 'gull'; // 🧑 weniger Pips
+      const what = r < 0.16 ? 'pip' : r < 0.28 ? 'big' : 'gull';
       h.dataset.what = what;
       h.innerHTML = what === 'pip' ? `<img src="${img('love')}" alt="Pip" />` : `<span>${what === 'big' ? '🦅' : '🐦'}</span>`;
       h.classList.add('is-up');
@@ -860,10 +847,8 @@ function runGulls(field, { hud, end, mj }) {
     const px = r.left - f.left + r.width / 2;
     const py = r.top - f.top;
     if (what === 'pip') {
-      const pen = mj ? 1 : 3;
-      score = Math.max(0, score - pen);
-      pop(field, `Hey! Das ist Pip! −${pen}`, px, py, true);
-      mj?.say('Ich halt Pip fest – nur −1! 😅', 'nervous', 1800);
+      score = Math.max(0, score - 3);
+      pop(field, 'Hey! Das ist Pip! −3', px, py, true);
       navigator.vibrate?.(80);
     } else {
       const pts = what === 'big' ? 3 : 1;
@@ -876,6 +861,33 @@ function runGulls(field, { hud, end, mj }) {
     setTimeout(() => clear(h), 150);
     show();
   });
+  // 🧑 Jesse haut zwischendurch selbst eine Möwe weg (Punkte gehören ihr)
+  let mjT = 0;
+  const jesseHit = () => {
+    if (Date.now() - t0 >= ROUND_MS) return;
+    const up = holes.filter((h) => h.dataset.what && h.dataset.what !== 'pip');
+    if (up.length) {
+      const h = up[Math.floor(Math.random() * up.length)];
+      const pts = h.dataset.what === 'big' ? 3 : 1;
+      score += pts;
+      const r = h.getBoundingClientRect();
+      const f = field.getBoundingClientRect();
+      pop(field, `🧑 +${pts}`, r.left - f.left + r.width / 2, r.top - f.top);
+      h.classList.add('is-hit', 'is-mj');
+      delete h.dataset.what;
+      setTimeout(() => {
+        h.classList.remove('is-mj');
+        clear(h);
+      }, 150);
+      show();
+      if (Math.random() < 0.45) mj.say(['Zack! Die hab ich! 👊', 'Weg mit dir, Möwe! 😤', 'Ich helf mit! 💪', `Für dich, Hanna! 💛`][Math.floor(Math.random() * 4)], 'shout', 1500);
+    }
+    mjT = setTimeout(jesseHit, 2200 + Math.random() * 1800);
+  };
+  if (mj) mjT = setTimeout(jesseHit, 2500);
   timer = setTimeout(spawn, 400);
-  return () => clearTimeout(timer);
+  return () => {
+    clearTimeout(timer);
+    clearTimeout(mjT);
+  };
 }

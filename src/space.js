@@ -213,7 +213,7 @@ export function runSpace(field, { hud, end }, mode = 'endless', opts = {}) {
   field.appendChild(cv);
   const ctx = cv.getContext('2d');
   const mj = mjGameHelp(loadState()) ? mjGameBuddy(field) : null; // 🧑 Jesse hilft mit
-  let mjShieldT = 0;
+  let mjShieldT = 0, mjHeartT = 0;
   const shipIm = shipImage();
   const koraIm = new Image();
   koraIm.src = `${BASE}kora/stand.webp`;
@@ -486,6 +486,12 @@ export function runSpace(field, { hud, end }, mode = 'endless', opts = {}) {
       pop('🛡️ von Jesse!', P.x, P.y - 40, '#4cc9f0');
       mj.say('Neuer Schild – von mir! 🛡️💛', 'proud');
     }
+    // 🧑 … und wirft ab und zu ein gelbes Herz rein (gibt Punkte)
+    if (mj && (mjHeartT += dt) > 7) {
+      mjHeartT = -Math.random() * 4;
+      items.push({ kind: 'mjheart', x: rnd(30, W - 30), y: -20, vy: 95 });
+      if (Math.random() < 0.4) mj.say('Fang mein Herz! 💛', 'love', 1600);
+    }
     P.inv = Math.max(0, P.inv - dt);
     const d = diff();
     // Schießen (automatisch)
@@ -579,6 +585,7 @@ export function runSpace(field, { hud, end }, mode = 'endless', opts = {}) {
         }
         if (it.kind === 'shield') { P.shield = 1; pop('Schild!', P.x, P.y - 40, '#4cc9f0'); }
         if (it.kind === 'berry') { score += 100; pop('🍓 +100', P.x, P.y - 40, '#ff8fb1'); }
+        if (it.kind === 'mjheart') { score += 300; pop('💛 +300', P.x, P.y - 40, '#ffd43b'); }
         if (it.kind === 'heart') { if (P.lives < LIVES) P.lives++; else score += 500; pop('❤️', P.x, P.y - 40); }
       }
     }
@@ -608,7 +615,7 @@ export function runSpace(field, { hud, end }, mode = 'endless', opts = {}) {
     ctx.font = '22px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    for (const it of items) ctx.fillText(it.kind === 'gun' ? '⭐' : it.kind === 'shield' ? '🛡️' : it.kind === 'berry' ? '🍓' : '❤️', it.x, it.y);
+    for (const it of items) ctx.fillText(it.kind === 'gun' ? '⭐' : it.kind === 'shield' ? '🛡️' : it.kind === 'berry' ? '🍓' : it.kind === 'mjheart' ? '💛' : '❤️', it.x, it.y);
     // Gegner
     for (const f of foes) drawFoe(f);
     // eigene Schüsse

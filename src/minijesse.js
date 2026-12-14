@@ -21,8 +21,8 @@ const isSim = (s) => mjSimAllowed(s) && !!s.simHanna;
 // Hanna: erst nach der Vorstellung (Kora beichtet, er kommt in den Bildschirm) wohnt er wirklich hier.
 // Simulation: immer da – außer während „🎬 Vorstellung nochmal“ läuft.
 export const mjActive = (s) => !!s && ((isHanna(s) && !!s.mjMet) || (isSim(s) && !s.mjSimReveal));
-// 🎮 In den Spielen hilft er heimlich mit (erstmal nur in Jesses Simulation – für Hanna: true)
-export const MJ_GAME_LIVE = false;
+// 🎮 In den Spielen hilft er heimlich mit (bei Hanna + in Jesses Simulation)
+export const MJ_GAME_LIVE = true;
 export const mjGameHelp = (s) => mjActive(s) && (isSim(s) || (MJ_GAME_LIVE && isHanna(s)));
 let revealAt = 0; // weggeklickt? → frühestens nach 2 Minuten wieder von selbst
 export const mjRevealDue = (s) => !!s && ((isHanna(s) && !s.mjMet) || (isSim(s) && !!s.mjSimReveal)) && Date.now() - revealAt > 120000;
