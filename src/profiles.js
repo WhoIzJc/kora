@@ -138,6 +138,7 @@ export const PROFILES = {
       { mood: 'cheer', text: 'Zehn Minuten Gitarre, dann darfst du wieder an deinen Projekten sitzen 🎸' },
       { mood: 'love', text: 'Ich glaub, Hanna hat heute schon gelächelt. Ich frag mich, wer da dahintersteckt 💛' },
       { mood: 'question', text: 'Kurz unter uns: Hast du heute schon was gegessen – oder nur am Bildschirm gesessen? 😄' },
+      { mood: 'cheer', text: 'Wie steht’s im TikTok-Rennen gegen Laurin? 🏁 Dein Impuls für heute liegt bei den Quests.' },
     ],
     tasks: [
       { id: 'gitarre', cat: 'leben', name: 'Gitarre geübt', icon: '🎸', note: '15+ min', limit: 1,
@@ -208,6 +209,7 @@ export const PROFILES = {
       { mood: 'cheer', text: 'Du strahlst heute wieder wie ein kleines Quokka ☀️' },
       { mood: 'starry', text: 'Kleine Quests, großes Lächeln – das ist unser Ding 💕' },
       { mood: 'wink', text: 'Quokka-Regel Nr. 1: Immer lächeln. Nr. 2: Snacks. Nr. 3: Quests 😋' },
+      { mood: 'wink', text: 'Na, Frau Managerin? Jesse wartet auf seinen Auftrag des Tages 💼' },
     ],
     specials: [
       { id: 'jesse-gruss', after: 3, mood: 'love', button: '🥹 Awww',
@@ -249,6 +251,7 @@ export const PROFILES = {
       { mood: 'calm', text: 'Gute Gestaltung fängt mit einer schlechten ersten Skizze an.' },
       { mood: 'wink', text: 'Heute schon philosophiert?' },
       { mood: 'neutral', text: 'Eigene Wohnung, eigene Regeln – und eigene Quests.' },
+      { mood: 'wink', text: 'Jesse will auch auf 10k. Nur so als Info. 🏁' },
     ],
     tasks: [
       { id: 'philosoph', cat: 'leben', name: 'Der Philosoph', icon: '🗿', note: 'du weißt schon', daily: true,

@@ -196,6 +196,11 @@ export function summary(state) {
     title: titleOf(state),
     garf: state.garfPet ? true : undefined, // 🐱 (wird nur in Ulis Profil gezeigt)
     mj: state.mjMet ? true : undefined, // 🧑 Mini-Jesse (wird nur in Hannas Profil gezeigt)
+    // 📱 TikTok-Main-Quest: Follower-Stand fürs Rennen / für Hanna als Managerin
+    tt: state.tt?.start != null
+      ? { n: state.tt.now, s: state.tt.start, d: state.tt.log?.at(-1)?.[0], at10k: state.tt.at10k || undefined, won: state.tt.won || undefined }
+      : undefined,
+    ttm: state.ttm?.jobs ? { jobs: state.ttm.jobs } : undefined,
     favs: favsOf(state),
     stats: Object.fromEntries(categories.map((c) => [c.id, statValue(allTimePoints(state)[c.id] || 0, c.statMax)])),
     rank: rankInfo(Object.values(recentPoints(state, RANK_DAYS)).reduce((a, b) => a + b, 0)).rank.id,

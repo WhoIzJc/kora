@@ -60,6 +60,8 @@ import { recapCard, openRecap, yearRange, ensureYearBase, YEAR_BADGES } from './
 import { whatsNewDue, openWhatsNew, whatsNewOpen, MAJOR } from './version.js';
 import { newYearCard, openNewYearShow, nyGiftReady, NEWYEAR_GIFT, resAskDue, resYear, resItems, resCheckDue, resCheckClaim } from './newyear.js';
 import { grantKoraBadge } from './shop.js';
+import { tiktokAction } from './tiktok.js';
+import { confetti } from './fx.js';
 
 const START_GIFT = 200; // Tokens zum Start – zwei Kapseln
 let revealing = false; // Aufdeck-Animation nur einmal abspielen
@@ -1034,6 +1036,24 @@ app.addEventListener('click', (e) => {
     return;
   }
   if (friendsAction(btn, { render })) return;
+  // 📱 TikTok-Main-Quest (Jesse, Laurin, Hanna)
+  if (/^ttm?-/.test(btn.dataset.action)) {
+    if (isImitating()) return;
+    const s = loadState();
+    const res = tiktokAction(btn, s);
+    if (!res) return;
+    const last = res.awards.pop();
+    res.awards.forEach((e) => addEntry(s, e));
+    if (last) award(s, last);
+    else {
+      saveState(s);
+      render();
+    }
+    if (res.confetti) confetti({ count: 220 });
+    if (res.toast) setTimeout(() => showToast(res.toast.html, { mood: res.toast.mood }), last ? 2600 : 0);
+    if (btn.dataset.action === 'tt-edit') app.querySelector('[data-tt-input]')?.focus();
+    return;
+  }
   if (btn.dataset.action.startsWith('trade-')) {
     if (isImitating()) return;
     tradeAction(btn, { render, showToast });
@@ -1357,6 +1377,10 @@ app.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target.matches('[data-ob-name]')) {
     e.preventDefault();
     app.querySelector('.ob-next')?.click();
+  }
+  if (e.key === 'Enter' && e.target.matches('[data-tt-input]')) {
+    e.preventDefault();
+    app.querySelector('[data-action="tt-save"]')?.click();
   }
 });
 

@@ -5,6 +5,7 @@ import { GOALS } from './onboarding.js';
 import { esc } from './util.js';
 import { pushStatus, REMIND_HOURS } from './push.js';
 import { VERSION } from './version.js';
+import { tiktokCard } from './tiktok.js';
 
 const fmt = (n) => n.toLocaleString('de-DE');
 const catOf = (id) => categories.find((c) => c.id === id) || categories[0];
@@ -62,7 +63,7 @@ function questRow(q) {
 
 // Oben im Quests-Tab
 export function personalSection(state) {
-  const mains = mainQuests(state).map((m) => mainCard(state, m)).join('');
+  const mains = tiktokCard(state) + mainQuests(state).map((m) => mainCard(state, m)).join('');
   const open = availableQuests(state);
   const locked = lockedQuestCount(state);
   const list = open.length

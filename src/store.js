@@ -159,7 +159,7 @@ function changePoints(state, key, cat, delta) {
 // Tokens: höchstens 300 pro Tag aus Quests/Angeboten/Spielen (Punkte fürs Level bleiben unbegrenzt).
 // Große Quests (Main-Quest-Etappen, persönliche Einmal-Quests) zählen nicht mit.
 export const TOKEN_DAY_CAP = 300;
-const uncapped = (task) => /^(main:|quest:|kora-gift)/.test(task || '');
+const uncapped = (task) => /^(main:|quest:|kora-gift|tt:ms:|tt:imp:|ttm:prov:)/.test(task || '');
 export function tokensToday(state) {
   let n = 0;
   const today = dayKey();
@@ -201,6 +201,23 @@ export function removeEntry(state, id) {
   if (e.task?.startsWith('main:')) {
     const [, mid, step] = e.task.split(':');
     state.mainDone[mid] = Math.min(state.mainDone[mid] || 0, Number(step));
+  }
+  // 📱 TikTok-Main-Quest (tiktok.js)
+  const [kind, sub, tid] = String(e.task || '').split(':');
+  if (kind === 'tt' && state.tt) {
+    if (sub === 'ms') delete state.tt.paid?.[tid];
+    if (sub === 'imp' && state.tt.imp) {
+      delete state.tt.imp.done?.[tid];
+      if (state.tt.imp.day === e.day) state.tt.imp.day = '';
+    }
+  }
+  if (kind === 'ttm' && state.ttm) {
+    if (sub === 'prov') delete state.ttm.prov?.[tid];
+    if (sub === 'job' && state.ttm.imp) {
+      delete state.ttm.imp.done?.[tid];
+      if (state.ttm.imp.day === e.day) state.ttm.imp.day = '';
+      state.ttm.jobs = Math.max(0, (state.ttm.jobs || 0) - 1);
+    }
   }
   saveState(state);
 }
