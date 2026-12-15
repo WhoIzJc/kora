@@ -10,6 +10,7 @@ import { personalSection } from './personal.js';
 import { avatarHtml, avatarSrc } from './profiles.js';
 import { simUli, simUliButton, profileGarfHtml } from './garf-pet.js';
 import { mjSimPanel, mjSimButton } from './minijesse.js';
+import { showMjOnOwnProfile, profileMjHtml } from './mj-profile.js';
 import { ui2Button } from './ui2.js';
 import { resolutionsCard } from './newyear.js';
 
@@ -114,6 +115,7 @@ export function profileView(state) {
       <div class="sim-tools">${ui2Button(state)}${simUliButton(state)}${mjSimButton(state)}</div>
       ${mjSimPanel(state)}
       ${simUli(state) ? profileGarfHtml() : ''}
+      ${showMjOnOwnProfile(state) ? profileMjHtml() : ''}
       ${renderProfile(state)}
       ${achievementsSection(state)}
       ${resolutionsCard(state)}

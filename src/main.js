@@ -1,6 +1,7 @@
 import { categories, activeCategories } from './categories.js';
 import { checkAchievements, achievementToast, setTitle } from './achievements.js';
 import { mountGarf, hydrateProfileGarf } from './garf-pet.js';
+import { hydrateProfileMj } from './mj-profile.js';
 import { applyUi2, afterUi2Render } from './ui2.js';
 import { mountMiniJesse, setMjHooks, mjInterject, mjInterjectHtml, mjDialogHead, mjAction, mjEvent, faceSrc, mjArrive, mjRevealDue, mjRevealClaim } from './minijesse.js';
 import { openSpace, thanksTime } from './game.js';
@@ -191,6 +192,7 @@ function render() {
   hydrateCapsules(app, render);
   hydrateFriends(app, render);
   hydrateProfileGarf(document);
+  hydrateProfileMj(document);
   mountMiniJesse(state, { off: isImitating() }); // 🧑 Mini-Jesse (Hanna / Simulation)
   hydrateAdmin(app, render);
   // Eigenen Stand fürs Scoreboard hochladen (nur wenn sich was geändert hat; beim Imitieren nie)

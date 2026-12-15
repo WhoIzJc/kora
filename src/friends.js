@@ -1,6 +1,7 @@
 import { validBadge } from './shop.js';
 import { validTitle } from './achievements.js';
 import { showGarfInProfile, profileGarfHtml } from './garf-pet.js';
+import { showMjInProfile, profileMjHtml } from './mj-profile.js';
 // Freunde-Seite: Scoreboard + Tagesfotos der anderen
 import { cache, refresh, stale, hasPass, PHOTO_DAYS, REACTIONS, react, photoImage, loadPhotoImage, weekPoints, summaryWeekStart } from './cloud.js';
 import { loadState, saveState } from './store.js';
@@ -156,6 +157,7 @@ function profileOverlay(state) {
           </div>
         </div>
         ${showGarfInProfile(m, state) ? profileGarfHtml() : ''}
+        ${showMjInProfile(m, state) ? profileMjHtml() : ''}
         <div class="prof-tiles">${tiles.map(([i, l, v]) => `<span><small>${i} ${l}</small><strong>${v}</strong></span>`).join('')}</div>
         <h3 class="prof-sub">★ Lieblings-Kapseln</h3>
         ${
