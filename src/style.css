@@ -5312,3 +5312,6 @@ body.wn-open { overflow: hidden; }
 .trade-pick { position: relative; }
 .trade-pick .cap-count { display: none; }
 .trade-n { position: absolute; right: 5px; bottom: 5px; padding: 1px 7px; border-radius: 99px; background: rgb(0 0 0 / 0.72); color: #fff; font-size: 12px; font-weight: 800; pointer-events: none; }
+/* Wer die Kapsel schon hat: abgegraut */
+.trade-person.is-have { opacity: 0.42; filter: grayscale(1); }
+.trade-has { margin-top: -3px; font-size: 11px; font-weight: 700; color: var(--muted); }

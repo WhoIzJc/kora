@@ -68,15 +68,22 @@ export function tradePanel(state) {
       if (!cache.loading) refresh().then(() => document.dispatchEvent(new Event('kora-render')));
       return `<section class="trade-panel">${head}<p class="sb-empty">Lade Freunde …</p></section>`;
     }
-    const others = cache.members.filter((m) => !m.me);
+    // Wer die Kapsel schon hat, wird abgegraut (und kommt nach hinten)
+    const hasIt = (m) => Math.max(0, Math.min(999, Math.floor(Number(m?.owned?.[flow.give]) || 0)));
+    const others = cache.members.filter((m) => !m.me).sort((a, b) => (hasIt(a) ? 1 : 0) - (hasIt(b) ? 1 : 0));
     return `
       <section class="trade-panel">${head}
         <h3>An wen?</h3>
         ${
           others.length
             ? `<div class="trade-people">${others
-                .map((m) => `<button class="trade-person" data-action="trade-to" data-uid="${esc(m.id)}" data-name="${esc(m.name)}">${avatar(m, 48)}<span>${esc(m.name)}</span></button>`)
-                .join('')}</div>`
+                .map(
+                  (m) =>
+                    `<button class="trade-person${hasIt(m) ? ' is-have' : ''}" data-action="trade-to" data-uid="${esc(m.id)}" data-name="${esc(m.name)}">${avatar(m, 48)}<span>${esc(m.name)}</span>${
+                      hasIt(m) ? `<small class="trade-has">hat’s schon${hasIt(m) > 1 ? ` (×${hasIt(m)})` : ''}</small>` : ''
+                    }</button>`
+                )
+                .join('')}</div>${others.some(hasIt) ? '<p class="cap-odds">Abgegraut = hat diese Kapsel schon</p>' : ''}`
             : '<p class="sb-empty">Noch niemand sonst im Scoreboard – die anderen müssen die App einmal öffnen.</p>'
         }
       </section>`;
