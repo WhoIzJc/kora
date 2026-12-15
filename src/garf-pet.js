@@ -217,7 +217,7 @@ window.addEventListener('resize', place);
 
 // Nach jedem render(): Garfungle bleibt dasselbe Element (läuft also einfach weiter)
 export function mountGarf(state, { off = false } = {}) {
-  const want = hasGarf(state) && !off;
+  const want = (hasGarf(state) || simUli(state)) && !off; // 🛠️ Uli-Simulation: auch auf der Leiste
   if (!want) {
     homePet?.stop();
     homePet?.remove();
