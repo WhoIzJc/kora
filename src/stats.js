@@ -198,11 +198,15 @@ export function statsView(state) {
         <span class="tab-sub">Seit ${longDate(first, { day: 'numeric', month: 'long', year: 'numeric' })} mit Kora · ${days.length} ${days.length === 1 ? 'Tag' : 'Tage'}</span>
       </header>
 
-      <div class="st-recaps">
-        <button class="st-recap" data-action="recap-open" data-kind="week" data-offset="0">📽️<span>Diese Woche</span></button>
-        <button class="st-recap" data-action="recap-open" data-kind="week" data-offset="-1">⏪<span>Letzte Woche</span></button>
-        ${hasYear ? `<button class="st-recap is-year" data-action="recap-open" data-kind="year" data-year="${year}">🎆<span>Dein Jahr ${year}</span></button>` : ''}
-      </div>
+      ${
+        hasYear
+          ? `<button class="recap-card is-year st-year" data-action="recap-open" data-year="${year}">
+              <span class="recap-card-icon">🎆</span>
+              <span><strong>Dein Jahr ${year} mit Kora</strong><small>Jahresrückblick als Story ansehen</small></span>
+              <span class="recap-card-go">›</span>
+            </button>`
+          : ''
+      }
 
       <div class="st-grid">
         ${tile(fmt(state.totalPoints), 'Punkte gesamt', `Level ${levelInfo(state.totalPoints).level}`)}

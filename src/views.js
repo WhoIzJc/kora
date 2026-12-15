@@ -119,7 +119,7 @@ export function profileView(state) {
       ${resolutionsCard(state)}
       <a class="data-me settings-link st-link" href="#/statistik">
         <span class="st-link-icon">📊</span>
-        <span class="data-me-txt"><strong>Statistik & Rückblick</strong>Deine Zahlen, Wochen- und Jahresrückblick</span>
+        <span class="data-me-txt"><strong>Statistik & Rückblick</strong>Deine Zahlen, Rekorde und dein Jahresrückblick</span>
         <span class="data-me-edit">›</span>
       </a>
       <a class="data-me settings-link" href="#/einstellungen">

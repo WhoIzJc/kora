@@ -220,7 +220,7 @@ export const CHATS = [
   // ---------- neu in Version 1.0 ----------
   { id: 'c-update', day: 0, steps: [
     { m: 'jump', t: 'Ich muss dir was erzählen: Ich hab ein Update bekommen! Version 1.0 🎉', o: ['Was ist neu?', 'Fühlt sich das komisch an?'] },
-    { m: 'starry', t: 'Ich kann jetzt mit dir atmen, Geschichten erzählen, Glückskekse knacken und auf deine Woche zurückschauen. Und es gibt ein neues Spiel! 🥞', o: [{ l: 'Ganz schön viel!', a: 'Ich weiß! Ich fühl mich wie ein neuer Quokka. Gleiches Lächeln, mehr Tricks 😁', m: 'cheer' }] },
+    { m: 'starry', t: 'Ich kann jetzt mit dir atmen, Geschichten erzählen, Glückskekse knacken und mit dir aufs ganze Jahr zurückschauen. Und es gibt ein neues Spiel! 🥞', o: [{ l: 'Ganz schön viel!', a: 'Ich weiß! Ich fühl mich wie ein neuer Quokka. Gleiches Lächeln, mehr Tricks 😁', m: 'cheer' }] },
     { m: 'love', t: 'Aber das Wichtigste bleibt gleich: Ich bin für dich da. Jeden Tag 💛', o: ['💛'] },
   ] },
   { id: 'c-aussie-summer', day: 1, steps: [

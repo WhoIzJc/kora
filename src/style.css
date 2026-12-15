@@ -5096,14 +5096,6 @@ body.fw-open { overflow: hidden; }
 
 /* ---------- 📊 Statistik (stats.js) ---------- */
 .st-back { display: inline-block; color: var(--muted); text-decoration: none; font-size: 14px; margin-bottom: 6px; }
-.st-recaps { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; margin: 2px 0 14px; }
-.st-recap {
-  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px; border-radius: 16px;
-  border: 1px solid var(--line-strong); background: var(--card); color: var(--text); font: inherit; font-size: 22px; cursor: pointer;
-}
-.st-recap span { font-size: 12px; font-weight: 600; }
-.st-recap.is-year { background: linear-gradient(160deg, #3a2a6b, #1a1433); border-color: #5b47a8; color: #fff; }
-.st-recap:active { transform: scale(0.97); }
 .st-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
 .st-tile { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 16px; background: var(--card); min-width: 0; }
 .st-tile strong { font-size: 22px; font-variant-numeric: tabular-nums; }
@@ -5172,10 +5164,6 @@ body.fw-open { overflow: hidden; }
 .rc-emoji { font-size: 64px; line-height: 1; }
 .rc-kora { width: 120px; height: 120px; object-fit: contain; }
 .rc-kora.is-big { width: 160px; height: 160px; }
-.rc-dots { display: flex; gap: 6px; margin: 4px 0; }
-.rc-dots i { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; background: rgba(255, 255, 255, 0.1); opacity: 0.6; }
-.rc-dots i.is-on { background: rgba(255, 255, 255, 0.35); opacity: 1; }
-.rc-dots i.is-goal { background: #ffd43b; color: #3a2a00; opacity: 1; }
 .rc-cats { width: 100%; display: grid; gap: 8px; margin-top: 6px; }
 .rc-cats div { display: grid; grid-template-columns: 26px 1fr 52px; align-items: center; gap: 8px; }
 .rc-cats i { display: block; height: 10px; border-radius: 5px; min-width: 4px; }
@@ -5188,7 +5176,6 @@ body.fw-open { overflow: hidden; }
 .rc-photos img:nth-child(2) { transform: rotate(2deg) translateY(-6px); }
 .rc-photos img:nth-child(3) { transform: rotate(4deg); }
 .rc-facts { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; font-size: 16px; }
-.rc-moods { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; font-size: 16px; }
 .rc-gift { font-weight: 700; padding: 10px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.14); }
 .rc-done { margin-top: 10px; }
 body.recap-open { overflow: hidden; }

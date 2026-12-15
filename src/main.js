@@ -55,7 +55,7 @@ import { applyTheme, themeAction } from './themes.js';
 import { applyBackground, bgAction, xmasGiftCard, xmasGiftReady, openXmasGift, XMAS_GIFT } from './events.js';
 import { openBreathe, breathedToday, BREATHE_POINTS, BREATHE_TASK } from './breathe.js';
 import { statsView } from './stats.js';
-import { recapCard, openRecap, weekRange, yearRange, ensureYearBase, YEAR_BADGES } from './recap.js';
+import { recapCard, openRecap, yearRange, ensureYearBase, YEAR_BADGES } from './recap.js';
 import { whatsNewDue, openWhatsNew, whatsNewOpen, MAJOR } from './version.js';
 import { newYearCard, openNewYearShow, nyGiftReady, NEWYEAR_GIFT, resAskDue, resYear, resItems, resCheckDue, resCheckClaim } from './newyear.js';
 import { grantKoraBadge } from './shop.js';
@@ -1064,13 +1064,13 @@ app.addEventListener('click', (e) => {
     return;
   }
   if (btn.dataset.action === 'recap-open') {
-    const range = btn.dataset.kind === 'year' ? yearRange(Number(btn.dataset.year)) : weekRange(Number(btn.dataset.offset || -1));
+    const range = yearRange(Number(btn.dataset.year));
     openRecap(loadState(), range, {
       onSeen: () => {
         if (isImitating()) return;
         const s = loadState();
         s.recapSeen = [...new Set([...(s.recapSeen || []), range.key])].slice(-40);
-        if (range.kind === 'year' && YEAR_BADGES[range.year]) grantKoraBadge(s, YEAR_BADGES[range.year]);
+        if (YEAR_BADGES[range.year]) grantKoraBadge(s, YEAR_BADGES[range.year]);
         saveState(s);
         render();
       },

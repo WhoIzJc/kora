@@ -1,7 +1,7 @@
-// 📽️ Rückblick – „Deine Woche“ / „Dein Jahr“ mit Kora, als Story zum Durchtippen.
+// 📽️ Jahresrückblick – „Dein Jahr“ mit Kora, als Story zum Durchtippen.
 //
-// Wochenrückblick: Mo–Mi gibt’s auf der Startseite eine Karte für die letzte Woche (ab 2 aktiven Tagen).
-// Jahresrückblick: vom 20. Dezember bis 10. Januar; wer ihn anschaut, bekommt das Abzeichen „Jahrgang JJJJ“.
+// Vom 20. Dezember bis 10. Januar gibt’s eine Karte auf der Startseite; wer ihn anschaut,
+// bekommt das Abzeichen „Jahrgang JJJJ“.
 // Immer abrufbar über Profil → Statistik.
 import { dayKey } from './store.js';
 import { categories } from './categories.js';
@@ -9,7 +9,7 @@ import { levelInfo } from './level.js';
 import { activeDay } from './streak.js';
 import { loadPhoto } from './photos.js';
 import { esc } from './util.js';
-import { dayTotal, daysBetween, shiftDay, longDate, weekdayIdx, WEEKDAYS, streaksIn, topTasks, firstDay, fmt, MOODS } from './stats.js';
+import { dayTotal, daysBetween, longDate, streaksIn, topTasks, firstDay, fmt } from './stats.js';
 import { SECRETS } from './secrets.js';
 import { CHATS } from './content-chats.js';
 
@@ -18,13 +18,6 @@ const img = (m) => `${BASE}kora/${m}.webp`;
 export const YEAR_BADGES = { 2026: 'jahrgang2026' }; // Abzeichen fürs Anschauen des Jahresrückblicks
 
 // ---------------------------------------------------------------- Zeiträume
-// offset 0 = diese Woche (Mo bis heute), -1 = letzte Woche (Mo–So)
-export function weekRange(offset = -1) {
-  const today = dayKey();
-  const mon = shiftDay(today, -weekdayIdx(today) + offset * 7);
-  const sun = shiftDay(mon, 6);
-  return { kind: 'week', from: mon, to: sun < today ? sun : today, full: sun < today, key: `w-${mon}` };
-}
 export function yearRange(year) {
   const today = dayKey();
   const to = `${year}-12-31`;
@@ -70,20 +63,7 @@ export function recapData(state, range) {
   const goalDays = days.filter((k) => dayTotal(state, k) >= goal).length;
   const { best: streak } = streaksIn(state, days);
   const inRange = (k) => k >= range.from && k <= range.to;
-  let counts;
-  if (range.kind === 'year') counts = yearCounts(state, range.year);
-  else {
-    counts = {};
-    for (const e of state.entries || []) if (e.task && inRange(e.day)) counts[e.task] = (counts[e.task] || 0) + 1;
-  }
-  const moods = Object.fromEntries(MOODS.map((m) => [m.id, 0]));
-  for (const k of days) if (moods[state.moodLog?.[k]] != null) moods[state.moodLog[k]]++;
-  // Vergleich mit dem Zeitraum davor (gleich lang)
-  let prev = null;
-  if (range.kind === 'week') {
-    const pd = daysBetween(shiftDay(range.from, -7), shiftDay(range.from, -7 + days.length - 1));
-    if (pd[0] >= firstDay(state)) prev = pd.reduce((a, k) => a + dayTotal(state, k), 0);
-  }
+  const counts = yearCounts(state, range.year);
   return {
     days,
     total,
@@ -96,8 +76,6 @@ export function recapData(state, range) {
     journal: (state.journal || []).filter((j) => inRange(j.day)).length,
     photos: (state.photoDays || []).filter(inRange).sort(),
     qotd: Object.keys(state.qotd || {}).filter((k) => inRange(k.slice(0, 10))).length,
-    moods,
-    prev,
   };
 }
 
@@ -115,66 +93,6 @@ const BGS = [
 ];
 const kora = (m, cls = '') => `<img class="rc-kora ${cls}" src="${img(m)}" alt="" />`;
 const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
-
-function weekSlides(state, r, d) {
-  const name = esc((state.name || '').trim());
-  const top = categories.map((c) => ({ ...c, p: d.byCat[c.id] })).sort((a, b) => b.p - a.p);
-  const maxCat = Math.max(1, top[0].p);
-  const s = [];
-  s.push(`${kora('jump', 'is-big')}
-    <small class="rc-kicker">${r.full ? 'Dein Wochenrückblick' : 'Deine Woche bisher'}</small>
-    <h2>${longDate(r.from)} – ${longDate(r.to)}</h2>
-    <p>${name ? `${name}, lass` : 'Lass'} uns zurückschauen 🎬</p>`);
-  let cmp = '';
-  if (d.prev != null && d.prev > 0) {
-    const pct = Math.round(((d.total - d.prev) / d.prev) * 100);
-    cmp = pct > 5 ? `${pct} % mehr als in der Woche davor 📈` : pct < -5 ? `${-pct} % weniger als in der Woche davor – jede Woche ist anders 💛` : 'Fast genau so viel wie in der Woche davor – schön konstant ⚖️';
-  } else if (d.prev === null) cmp = 'Deine allererste Woche mit Kora! 🐣';
-  s.push(`<small class="rc-kicker">Diese Woche gesammelt</small>
-    <div class="rc-big">${fmt(d.total)}</div><p class="rc-unit">Punkte</p>
-    ${cmp ? `<p>${cmp}</p>` : ''}`);
-  s.push(`<small class="rc-kicker">Dabei gewesen</small>
-    <div class="rc-big">${d.active}<span>/${d.days.length}</span></div><p class="rc-unit">${d.active === 1 ? 'Tag' : 'Tage'}</p>
-    <div class="rc-dots">${d.days.map((k) => `<i class="${activeDay(state, k) ? (dayTotal(state, k) >= (state.dailyGoal || 100) ? 'is-goal' : 'is-on') : ''}">${WEEKDAYS[weekdayIdx(k)].slice(0, 2)}</i>`).join('')}</div>
-    <p>🎯 ${d.goalDays}× Tagesziel geschafft${d.streak > 1 ? ` · 🔥 ${d.streak} Tage am Stück` : ''}</p>`);
-  if (d.total > 0) {
-    s.push(`<small class="rc-kicker">Deine Top-Kategorie</small>
-      <div class="rc-emoji">${top[0].icon}</div><h2>${top[0].name}</h2><p class="rc-unit">${fmt(top[0].p)} Punkte</p>
-      <div class="rc-cats">${top.map((c) => `<div><span>${c.icon}</span><i style="width:${(c.p / maxCat) * 100}%;background:${c.color}"></i><small>${fmt(c.p)}</small></div>`).join('')}</div>`);
-  }
-  if (d.best) {
-    s.push(`<small class="rc-kicker">Dein bester Tag</small>
-      <div class="rc-emoji">🏆</div><h2>${WEEKDAYS[weekdayIdx(d.best.k)]}</h2>
-      <p>Am ${longDate(d.best.k)} warst du nicht zu stoppen: <strong>${fmt(d.best.p)} Punkte</strong>!</p>`);
-  }
-  if (d.tops.length) {
-    s.push(`<small class="rc-kicker">Am häufigsten gemacht</small>
-      <ol class="rc-list">${d.tops.map(([l, n], i) => `<li><span>${['🥇', '🥈', '🥉'][i]}</span>${esc(l)}<strong>${n}×</strong></li>`).join('')}</ol>`);
-  }
-  if (d.journal || d.photos.length || d.qotd) {
-    s.push(`<small class="rc-kicker">Erinnerungen</small>
-      ${d.photos.length ? `<div class="rc-photos">${d.photos.slice(-3).map((k) => `<img data-rc-photo="${k}" alt="" />`).join('')}</div>` : '<div class="rc-emoji">📓</div>'}
-      <p>${[d.photos.length ? plural(d.photos.length, 'Tagesfoto', 'Tagesfotos') : '', d.journal ? plural(d.journal, 'Journal-Eintrag', 'Journal-Einträge') : '', d.qotd ? plural(d.qotd, 'Frage beantwortet', 'Fragen beantwortet') : ''].filter(Boolean).join(' · ')}</p>`);
-  }
-  const moodN = Object.values(d.moods).reduce((a, b) => a + b, 0);
-  if (moodN) {
-    const top = MOODS.slice().sort((a, b) => d.moods[b.id] - d.moods[a.id])[0];
-    s.push(`<small class="rc-kicker">So ging’s dir</small>
-      <div class="rc-emoji">${top.icon}</div><h2>Meistens: ${top.name}</h2>
-      <div class="rc-moods">${MOODS.filter((m) => d.moods[m.id]).map((m) => `<span>${m.icon} ${d.moods[m.id]}×</span>`).join('')}</div>
-      <p>${top.id === 'schlecht' ? 'Das war keine leichte Woche. Danke, dass du trotzdem da warst 🫂' : top.id === 'muede' ? 'Ganz schön müde … Diese Woche bitte extra gut schlafen, ja? 😴' : 'Schön zu sehen 💛'}</p>`);
-  }
-  const msg =
-    d.active >= 6 ? 'Was für eine Woche! Du warst fast jeden Tag da – ich bin so stolz auf dich 🥹'
-      : d.active >= 4 ? 'Starke Woche! Mehr als die Hälfte der Tage dabei – so wird’s zur Gewohnheit 🌱'
-      : d.active >= 2 ? 'Ein guter Anfang! Nächste Woche schaffen wir noch einen Tag mehr, okay? 💪'
-      : 'Diese Woche war ruhig – und das ist okay. Jede neue Woche ist eine neue Chance 💛';
-  s.push(`${kora(d.active >= 4 ? 'love' : 'cheer', 'is-big')}
-    <h2>${r.full ? 'Neue Woche, neuer Kreis!' : 'Weiter so!'}</h2>
-    <p>${msg}</p>
-    <button class="set-btn rc-done" data-rc="close">Fertig 💛</button>`);
-  return s;
-}
 
 function yearSlides(state, r, d) {
   const name = esc((state.name || '').trim());
@@ -245,7 +163,7 @@ let urls = [];
 export function openRecap(state, range, { onSeen } = {}) {
   if (el) return;
   const d = recapData(state, range);
-  const slides = range.kind === 'year' ? yearSlides(state, range, d) : weekSlides(state, range, d);
+  const slides = yearSlides(state, range, d);
   let i = 0;
   el = document.createElement('div');
   el.className = 'recap';
@@ -301,26 +219,16 @@ export function recapDue(state) {
     const r = yearRange(m === 0 ? now.getFullYear() - 1 : now.getFullYear());
     if (!seen.includes(r.key) && firstDay(state) <= r.to && Object.keys(state.history || {}).some((k) => k >= r.from && k <= r.to && dayTotal(state, k) > 0)) return r;
   }
-  // 📽️ Wochenrückblick: Montag bis Mittwoch, für die letzte Woche (ab 2 aktiven Tagen)
-  if (weekdayIdx(dayKey()) <= 2) {
-    const r = weekRange(-1);
-    if (!seen.includes(r.key) && daysBetween(r.from, r.to).filter((k) => activeDay(state, k)).length >= 2) return r;
-  }
   return null;
 }
 
 export function recapCard(state) {
   const r = recapDue(state);
   if (!r) return '';
-  return r.kind === 'year'
-    ? `<button class="recap-card is-year" data-action="recap-open" data-kind="year" data-year="${r.year}">
-        <span class="recap-card-icon">🎆</span>
-        <span><strong>Dein Jahr ${r.year} mit Kora</strong><small>Dein Jahresrückblick ist da – mit Andenken 🎇</small></span>
-        <span class="recap-card-go">›</span>
-      </button>`
-    : `<button class="recap-card" data-action="recap-open" data-kind="week" data-offset="-1">
-        <span class="recap-card-icon">📽️</span>
-        <span><strong>Dein Wochenrückblick ist da!</strong><small>${longDate(r.from)} – ${longDate(r.to)} · schau mal, was du geschafft hast</small></span>
-        <span class="recap-card-go">›</span>
-      </button>`;
+  return `
+    <button class="recap-card is-year" data-action="recap-open" data-year="${r.year}">
+      <span class="recap-card-icon">🎆</span>
+      <span><strong>Dein Jahr ${r.year} mit Kora</strong><small>Dein Jahresrückblick ist da – mit Andenken 🎇</small></span>
+      <span class="recap-card-go">›</span>
+    </button>`;
 }

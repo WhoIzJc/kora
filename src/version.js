@@ -18,7 +18,7 @@ export const CHANGELOG = [
       ['🎲', 'Lass uns was machen', 'Würdest du eher, Glückskekse, Komplimente und Gute-Nacht-Geschichten mit Kora'],
       ['🧘', 'Kurz durchatmen', 'Drei Atemübungen mit Kora – einmal am Tag +5 P'],
       ['📊', 'Statistik', '12-Wochen-Kalender, deine Wochentage, Kategorien, Lieblings-Quests und Rekorde'],
-      ['📽️', 'Rückblicke', 'Jede Woche und zum Jahresende als Story – mit Andenken'],
+      ['📽️', 'Jahresrückblick', 'Dein Jahr mit Kora als Story – mit Andenken'],
       ['🥞', 'Pfannkuchen-Turm', 'Neues Spiel! Stapeln, Erdbeeren sammeln, nicht umkippen'],
       ['🤝', 'Team-Wochenziel', 'Alle sammeln zusammen – schafft ihr’s, gibt’s Tokens für jeden'],
       ['🎆', 'Silvester', 'Feuerwerk mit Countdown, Neujahrs-Glückstaler und Vorsätze mit Kora'],
