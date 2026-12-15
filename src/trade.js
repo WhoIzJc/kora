@@ -87,19 +87,23 @@ export function tradePanel(state) {
     const m = cache.members?.find((x) => x.id === flow.to.id);
     const theirs = m?.owned && typeof m.owned === 'object' ? m.owned : {};
     const mine = state.capsules || {};
-    const list = (capsuleItems() || []).filter((i) => theirs[i.id] > 0 && i.id !== flow.give);
-    // Zuerst die, die du noch nicht hast
-    list.sort((a, b) => (mine[a.id] ? 1 : 0) - (mine[b.id] ? 1 : 0));
+    const n = (id) => Math.max(0, Math.min(999, Math.floor(Number(theirs[id]) || 0)));
+    const list = (capsuleItems() || []).filter((i) => n(i.id) > 0 && i.id !== flow.give);
+    // Oben die, die die Person am öftesten hat (dreifach, doppelt, …), unten die, die du schon hast
+    const pick = (i, have) => `<div class="trade-pick ${have ? 'is-have' : ''}">${capCell(i, { [i.id]: n(i.id) }, 'trade-want')}<span class="trade-n">×${n(i.id)}</span></div>`;
+    const grid = (items, have) => `<div class="cap-grid">${items.map((i) => pick(i, have)).join('')}</div>`;
+    const fresh = list.filter((i) => !mine[i.id]);
+    const counts = [...new Set(fresh.map((i) => n(i.id)))].sort((a, b) => b - a);
+    const label = (c) => (c === 1 ? '1× – einmal' : c === 2 ? '2× – doppelt' : c === 3 ? '3× – dreifach' : `${c}×`);
+    const have = list.filter((i) => mine[i.id]).sort((a, b) => n(b.id) - n(a.id));
+    const groups = [
+      ...counts.map((c) => `<h4 class="trade-group">${label(c)}</h4>${grid(fresh.filter((i) => n(i.id) === c), false)}`),
+      have.length ? `<h4 class="trade-group is-have">Hast du schon</h4>${grid(have, true)}` : '',
+    ].join('');
     return `
       <section class="trade-panel">${head}
         <h3>Was willst du von ${esc(flow.to.name)}?</h3>
-        ${
-          list.length
-            ? `<div class="cap-grid">${list
-                .map((i) => `<div class="trade-pick ${mine[i.id] ? 'is-have' : ''}">${capCell(i, { [i.id]: theirs[i.id] }, 'trade-want')}</div>`)
-                .join('')}</div><p class="cap-odds">Abgedunkelt = hast du schon</p>`
-            : `<p class="sb-empty">${esc(flow.to.name)} hat noch keine Kapseln zum Tauschen.</p>`
-        }
+        ${list.length ? groups : `<p class="sb-empty">${esc(flow.to.name)} hat noch keine Kapseln zum Tauschen.</p>`}
       </section>`;
   }
 

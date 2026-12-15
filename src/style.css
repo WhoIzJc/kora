@@ -5305,3 +5305,10 @@ body.wn-open { overflow: hidden; }
 .tab-page > .mj-profile-slot { height: 42px; margin-top: -10px; }
 .tab-page > .mj-profile-slot .mj-in-profile { right: 18px; bottom: -20px; }
 .tab-page > .garf-profile-slot + .mj-profile-slot .mj-in-profile { right: 136px; bottom: -14px; }
+
+/* 🔁 Tauschen: nach Anzahl gruppiert, Zahl immer sichtbar */
+.trade-group { margin: 14px 0 8px; font-size: 13px; font-weight: 800; letter-spacing: 0.02em; color: var(--accent); }
+.trade-group.is-have { color: var(--muted); }
+.trade-pick { position: relative; }
+.trade-pick .cap-count { display: none; }
+.trade-n { position: absolute; right: 5px; bottom: 5px; padding: 1px 7px; border-radius: 99px; background: rgb(0 0 0 / 0.72); color: #fff; font-size: 12px; font-weight: 800; pointer-events: none; }
