@@ -3969,7 +3969,6 @@ body.game-open { overflow: hidden; }
 .game-mj.is-pop img { animation: garf-pop 0.25s ease-out; }
 .game-mj-say { max-width: 200px; margin-top: 4px; padding: 6px 9px; border-radius: 12px; border-top-left-radius: 4px; background: #f3f6ff; color: #1f2740; font-size: 12.5px; font-weight: 700; line-height: 1.3; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); }
 .game-mj.is-pop .game-mj-say { animation: garf-pop 0.2s ease-out; }
-.gull-hole.is-mj { box-shadow: 0 0 0 3px #ffd36b inset; }
 .mem-card.is-hint { box-shadow: 0 0 0 3px #ffd36b, 0 0 20px #ffd36b; animation: mj-wiggle 0.3s ease-in-out 4; }
 .game-score::before { content: '🍓 '; }
 .game-time::before { content: '⏱ '; }
@@ -4364,33 +4363,189 @@ body.game-open { overflow: hidden; }
 .mem-card.is-open .mem-front, .mem-card.is-done .mem-front { transform: rotateY(0deg); }
 .mem-card.is-done .mem-front { background: #c9f2d9; box-shadow: 0 0 0 3px #2ec27e inset; }
 
-/* Hüpfrennen */
-.game-field.is-hopper { background: linear-gradient(#78c6e8, #bfe6f2 55%, #f1dfb4 55%); }
-.hop-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 32%; background: linear-gradient(#f1dfb4, #e2c48d); }
-.hop-kora {
-  position: absolute; left: 50px; bottom: calc(32% - 6px); width: 70px; height: 70px; object-fit: contain;
-  pointer-events: none; will-change: transform;
+/* ---------- 🦘 Hüpfrennen: Parallax-Insel ---------- */
+.game-field.is-hopper { background: linear-gradient(#5fb8ea, #a9def5 45%, #e6f6fb 70%); touch-action: none; user-select: none; -webkit-user-select: none; }
+.game-field.is-hopper .game-hud { color: #12324a; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); z-index: 6; }
+.hop-sky { position: absolute; inset: 0; pointer-events: none; }
+.hop-sky.is-dusk { opacity: 0; background: linear-gradient(#3b2a6b, #c4527a 40%, #ff9a5a 62%, #ffd27a 75%); }
+.hop-sun {
+  position: absolute; right: 16%; top: 16%; width: 74px; height: 74px; border-radius: 50%; pointer-events: none; will-change: transform;
+  background: radial-gradient(circle, #fff7c2 0 45%, #ffd34d 60%, #ffb02e);
+  box-shadow: 0 0 40px 14px rgba(255, 214, 90, 0.55), 0 0 110px 40px rgba(255, 200, 80, 0.25);
 }
-.hop-obs { position: absolute; left: 0; bottom: calc(32% - 4px); font-size: 34px; line-height: 1; pointer-events: none; will-change: transform; }
-.game-field.is-hopper .game-hud { color: #1d2a33; }
+.hop-cloud {
+  position: absolute; left: 0; width: 110px; height: 34px; border-radius: 30px; background: #fff; opacity: 0.92; pointer-events: none; will-change: transform;
+  box-shadow: 26px -14px 0 4px #fff, 56px -6px 0 -2px #fff, 0 8px 14px rgba(40, 90, 130, 0.12);
+}
+.hop-cloud.is-s { transform: scale(0.7); opacity: 0.75; }
+.hop-layer { position: absolute; left: 0; right: -420px; pointer-events: none; will-change: transform; background-repeat: repeat-x; }
+.hop-sea {
+  bottom: 33%; height: 19%;
+  background: repeating-radial-gradient(ellipse 30px 6px at 30px 0, rgba(255, 255, 255, 0.55) 0 2px, transparent 3px 60px) 0 6px / 120px 18px repeat-x,
+    linear-gradient(#2a9fd6, #49c0e0 60%, #8fe0e6);
+}
+.hop-dunes {
+  bottom: 27%; height: 20%; background-size: 400px 100%; background-position: bottom;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath d='M0 70 Q60 20 120 55 T240 45 T400 70 V100 H0Z' fill='%23e9cf95'/%3E%3Cpath d='M0 85 Q80 50 170 78 T330 70 T400 85 V100 H0Z' fill='%23dcbb79'/%3E%3C/svg%3E");
+}
+.hop-bush {
+  bottom: 27%; height: 46px; background-size: 260px 46px; background-position: bottom;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 46'%3E%3Cg fill='%2357a84a'%3E%3Ccircle cx='30' cy='36' r='14'/%3E%3Ccircle cx='46' cy='30' r='16'/%3E%3Ccircle cx='62' cy='38' r='11'/%3E%3Ccircle cx='170' cy='38' r='10'/%3E%3Ccircle cx='184' cy='33' r='13'/%3E%3C/g%3E%3Cg fill='%2379c463'%3E%3Ccircle cx='42' cy='26' r='8'/%3E%3Ccircle cx='182' cy='29' r='6'/%3E%3C/g%3E%3Cpath d='M118 46 l4 -18 l3 18 M124 46 l6 -14 l1 14 M110 46 l2 -12 l4 12' stroke='%234f9a43' stroke-width='3' fill='none'/%3E%3C/svg%3E");
+}
+.hop-ground {
+  bottom: 0; height: 28%;
+  background: radial-gradient(circle at 20px 30px, rgba(150, 105, 55, 0.35) 0 3px, transparent 4px) 0 0 / 80px 40px,
+    radial-gradient(circle at 60px 14px, rgba(255, 255, 255, 0.4) 0 2px, transparent 3px) 0 0 / 80px 34px,
+    linear-gradient(#8fcf5c 0 7px, #6aad45 7px 11px, #f3dca6 11px, #e6c283 60%, #d6ac6a);
+}
+.hop-speed {
+  position: absolute; inset: 20% 0 30%; opacity: 0; pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 22px, rgba(255, 255, 255, 0.55) 22px 24px, transparent 24px 61px);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 50%, transparent); mask: linear-gradient(90deg, transparent, #000 50%, transparent);
+  animation: hop-speed 0.25s linear infinite;
+}
+@keyframes hop-speed { to { background-position: 0 61px; } }
+.hop-shadow {
+  position: absolute; left: 86px; bottom: calc(28% - 7px); width: 54px; height: 12px; border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(80, 50, 20, 0.45), transparent 70%); pointer-events: none; will-change: transform, opacity;
+}
+.hop-kora {
+  position: absolute; left: 50px; bottom: calc(28% - 4px); width: 72px; height: 72px; pointer-events: none; will-change: transform;
+  transform-origin: 50% 85%; z-index: 3;
+}
+.hop-kora img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.18)); }
+.hop-kora.is-hurt img { animation: hop-hurt 0.6s ease-in forwards; }
+@keyframes hop-hurt { 30% { transform: translateY(-40px) rotate(-30deg); } to { transform: translateY(10px) rotate(-90deg); } }
+.hop-obs, .hop-berry { position: absolute; left: 0; bottom: 0; line-height: 1; pointer-events: none; will-change: transform; z-index: 2; }
+.hop-obs { font-size: 34px; filter: drop-shadow(0 4px 2px rgba(90, 60, 20, 0.35)); }
+.hop-obs b { font-weight: 400; }
+.hop-obs.is-tall { display: flex; flex-direction: column; line-height: 0.95; font-size: 36px; }
+.hop-obs.is-kicked { animation: hop-kick 0.6s ease-out forwards; }
+@keyframes hop-kick { to { translate: 140px -160px; rotate: 540deg; opacity: 0; } }
+.hop-berry { font-size: 26px; filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9)); }
+.hop-berry.is-got { animation: hop-got 0.3s ease-out forwards; }
+@keyframes hop-got { to { scale: 1.8; opacity: 0; } }
+.hop-dust {
+  position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #f6e6bf; pointer-events: none; z-index: 2;
+  animation: hop-dust 0.55s ease-out forwards;
+}
+@keyframes hop-dust { from { transform: scale(var(--s)); opacity: 0.9; } to { transform: translate(var(--dx), var(--dy)) scale(calc(var(--s) * 1.8)); opacity: 0; } }
+.hop-ring {
+  position: absolute; width: 60px; height: 18px; margin-left: -30px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.9);
+  pointer-events: none; animation: hop-ring 0.45s ease-out forwards;
+}
+@keyframes hop-ring { to { transform: scale(2); opacity: 0; } }
+.hop-hint {
+  position: absolute; left: 50%; top: 38%; transform: translateX(-50%); width: max-content; max-width: 86%; padding: 8px 14px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.85); color: #1d3a50; font-size: 14px; font-weight: 700; text-align: center; pointer-events: none; z-index: 5;
+  transition: opacity 0.4s;
+}
+.hop-hint.is-gone { opacity: 0; }
+.hop-banner {
+  position: absolute; left: 0; right: 0; top: 30%; z-index: 6; text-align: center; pointer-events: none;
+  font-size: 44px; font-weight: 900; color: #fff; letter-spacing: 1px;
+  text-shadow: 0 3px 0 #e8590c, 0 6px 14px rgba(0, 0, 0, 0.25);
+  animation: hop-banner 1.1s ease-out forwards;
+}
+@keyframes hop-banner { 0% { transform: scale(0.3); opacity: 0; } 20% { transform: scale(1.15); opacity: 1; } 35% { transform: scale(1); } 80% { opacity: 1; } to { transform: translateY(-30px); opacity: 0; } }
+.game-field.is-hopper .game-pop { color: #e8590c; text-shadow: 0 1px 0 #fff; z-index: 6; }
+.game-field.is-shake { animation: field-shake 0.35s ease-in-out; }
+@keyframes field-shake { 20% { translate: -6px 2px; } 40% { translate: 5px -2px; } 60% { translate: -4px 1px; } 80% { translate: 3px 0; } }
 
-/* Möwen-Alarm */
-.game-field.is-gulls { background: linear-gradient(#8fd3f4, #d8f1fb 60%, #f1dfb4 60%); }
-.game-field.is-gulls .game-hud { color: #1d2a33; }
+/* ---------- 🐦 Möwen-Alarm: Strand ---------- */
+.game-field.is-gulls { background: linear-gradient(#58b6ea, #a6dcf4 22%, #dff3fb 30%); touch-action: none; user-select: none; -webkit-user-select: none; }
+.game-field.is-gulls .game-hud { color: #12324a; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); z-index: 6; }
+.gul-sun {
+  position: absolute; right: 12%; top: calc(48px + env(safe-area-inset-top)); width: 56px; height: 56px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, #fff7c2 0 45%, #ffd34d 60%, #ffb02e); box-shadow: 0 0 36px 12px rgba(255, 214, 90, 0.5);
+}
+.gul-sea {
+  position: absolute; left: 0; right: 0; top: 30%; height: 14%; overflow: hidden; pointer-events: none;
+  background: linear-gradient(#2a9fd6, #4cc3e2 70%, #9ee6e8);
+}
+.gul-sea i {
+  position: absolute; left: -60px; right: -60px; bottom: -2px; height: 18px;
+  background: radial-gradient(ellipse 34px 12px at 30px 18px, #f6e3b4 98%, transparent) 0 0 / 60px 18px repeat-x;
+  animation: gul-wave 3.2s ease-in-out infinite alternate;
+}
+.gul-sea i + i { bottom: 8px; opacity: 0.55; background: radial-gradient(ellipse 30px 6px at 30px 0, rgba(255, 255, 255, 0.9) 0 2px, transparent 3px) 0 0 / 60px 10px repeat-x; animation-duration: 2.4s; animation-direction: alternate-reverse; }
+@keyframes gul-wave { to { transform: translateX(40px); } }
+.game-field.is-gulls::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 44%; bottom: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(circle at 15px 20px, rgba(170, 120, 60, 0.25) 0 2px, transparent 3px) 0 0 / 46px 38px,
+    radial-gradient(circle at 34px 8px, rgba(255, 255, 255, 0.45) 0 1.5px, transparent 2.5px) 0 0 / 52px 30px,
+    linear-gradient(#f6e3b4, #ecd099 40%, #ddb878);
+}
+.gul-bar { position: absolute; left: 16px; right: 16px; top: calc(42px + env(safe-area-inset-top)); z-index: 6; height: 7px; border-radius: 4px; background: rgba(255, 255, 255, 0.55); overflow: hidden; }
+.gul-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #2ec27e, #8ce99a); transform-origin: left; transition: transform 0.1s linear; }
+.game-field.is-rush .gul-bar i { background: linear-gradient(90deg, #ff6b6b, #ffa94d); animation: gul-blink 0.4s ease-in-out infinite alternate; }
+@keyframes gul-blink { to { opacity: 0.5; } }
+.gul-combo { transition: transform 0.15s; }
+.gul-combo.is-hot { color: #e8590c; transform: scale(1.12); }
 .gull-grid {
-  position: absolute; inset: calc(70px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom));
-  display: grid; grid-template-columns: repeat(3, 1fr); align-content: center; gap: 14px;
-  max-width: 420px; max-height: 480px; margin: auto;
+  position: absolute; z-index: 1; inset: calc(34% + 10px) 14px calc(84px + env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: repeat(3, 1fr); align-content: center; gap: 10px 14px;
+  max-width: 420px; margin: 0 auto;
 }
 .gull-hole {
-  position: relative; aspect-ratio: 1; border: 0; border-radius: 50%; cursor: pointer; overflow: hidden;
-  background: radial-gradient(ellipse at 50% 70%, #6b4f2f 0 45%, #a98457 46% 60%, transparent 61%);
-  font-size: clamp(34px, 11vw, 52px);
+  position: relative; aspect-ratio: 1 / 0.95; border: 0; padding: 0; background: none; cursor: pointer;
+  font-size: clamp(46px, 15vw, 66px); -webkit-tap-highlight-color: transparent;
 }
-.gull-hole > * { display: block; transform: translateY(70%); transition: transform 0.12s ease-out; pointer-events: none; }
-.gull-hole.is-up > * { transform: translateY(0); }
-.gull-hole img { width: 80%; margin: 0 auto; }
-.gull-hole.is-hit > * { transform: scale(0.6) translateY(40%); opacity: 0.4; }
+.gull-pit {
+  position: absolute; left: 8%; right: 8%; bottom: 6%; height: 34%; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 35%, #3d2a16 0 45%, #6b4a28 70%, #a17a48);
+  box-shadow: 0 3px 0 rgba(255, 255, 255, 0.35), inset 0 6px 8px rgba(0, 0, 0, 0.45);
+}
+.gull-slot { position: absolute; left: 0; right: 0; top: -20%; bottom: 23%; overflow: hidden; pointer-events: none; }
+.gull-lip {
+  position: absolute; left: 8%; right: 8%; bottom: 6%; height: 17%; border-radius: 0 0 50% 50% / 0 0 100% 100%; pointer-events: none;
+  background: linear-gradient(#c79c60, #e6c88f); box-shadow: 0 4px 6px rgba(120, 80, 30, 0.25);
+}
+.gull-mob {
+  position: absolute; left: 0; right: 0; bottom: -4%; margin: 0 auto; display: block; text-align: center; line-height: 1;
+  transform: translateY(110%); transition: transform 0.16s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+img.gull-mob { width: 74%; }
+.gull-hole.is-up .gull-mob { transform: translateY(0); }
+.gull-hole.is-up:not(.is-pip):not(.is-hit) .gull-mob { animation: gul-flap 0.32s ease-in-out infinite alternate; }
+@keyframes gul-flap { from { rotate: -8deg; scale: 1 1; } to { rotate: 8deg; scale: 1.06 0.96; } }
+.gull-hole.is-big .gull-mob { font-size: 1.15em; }
+.gull-hole.is-gold .gull-mob { filter: sepia(1) saturate(6) hue-rotate(5deg) brightness(1.15) drop-shadow(0 0 8px #ffd43b); }
+.gull-hole.is-pip.is-up .gull-mob { animation: gul-pip 0.9s ease-in-out infinite; }
+@keyframes gul-pip { 50% { translate: 0 -5%; } }
+.gull-hole.is-hit .gull-mob { transition: transform 0.25s ease-in, opacity 0.25s; transform: translateY(60%) scale(0.5) rotate(200deg); opacity: 0; }
+.gull-hole.is-pip.is-hit .gull-mob { transform: translateY(40%) scale(0.8) rotate(-20deg); opacity: 0.4; }
+@property --gp { syntax: '<number>'; inherits: false; initial-value: 1; }
+.gull-ring {
+  position: absolute; right: 2%; top: -14%; width: 26%; aspect-ratio: 1; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: conic-gradient(#2ec27e calc(var(--gp) * 360deg), rgba(255, 255, 255, 0.35) 0);
+  -webkit-mask: radial-gradient(circle, transparent 52%, #000 54%); mask: radial-gradient(circle, transparent 52%, #000 54%);
+}
+.gull-hole.is-up:not(.is-pip):not(.is-hit) .gull-ring { opacity: 1; animation: gul-time var(--stay, 1s) linear forwards; }
+.gull-hole.is-gold .gull-ring { background: conic-gradient(#fab005 calc(var(--gp) * 360deg), rgba(255, 255, 255, 0.35) 0); }
+@keyframes gul-time { from { --gp: 1; } to { --gp: 0; } }
+.gull-hole.is-mj .gull-pit { box-shadow: 0 0 0 3px #ffd36b, inset 0 6px 8px rgba(0, 0, 0, 0.45); }
+.gul-feather {
+  position: absolute; z-index: 5; font-size: 18px; font-style: normal; pointer-events: none;
+  animation: gul-feather 0.7s ease-out forwards;
+}
+@keyframes gul-feather { from { transform: translate(-50%, 0) scale(0.6); opacity: 1; } to { transform: translate(calc(-50% + var(--dx)), var(--dy)) rotate(var(--r)) scale(1); opacity: 0; } }
+.gul-thief { position: absolute; z-index: 5; font-size: 34px; font-style: normal; pointer-events: none; animation: gul-thief 0.9s ease-in forwards; }
+.gul-thief b { position: absolute; left: 60%; top: 70%; font-size: 18px; font-weight: 400; }
+@keyframes gul-thief { from { transform: translate(-50%, 0); } to { transform: translate(120px, -260px) rotate(-15deg); opacity: 0.2; } }
+.gul-blanket {
+  position: absolute; z-index: 1; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); translate: -50% 0;
+  display: flex; gap: 6px; padding: 8px 14px; border-radius: 12px; transform: perspective(300px) rotateX(28deg);
+  background: repeating-conic-gradient(#ff8787 0 25%, #fff 0 50%) 0 0 / 24px 24px; box-shadow: 0 6px 10px rgba(120, 80, 30, 0.3);
+}
+.gul-blanket span { font-size: 28px; line-height: 1; transition: transform 0.3s, opacity 0.3s; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.2)); }
+.gul-blanket span.is-gone { transform: translateY(-20px) scale(0.4); opacity: 0; }
+.game-field.is-gulls .game-pop { color: #2b8a3e; text-shadow: 0 1px 0 #fff, 0 0 6px #fff; z-index: 6; font-size: 24px; }
+.game-field.is-gulls .game-pop.is-bad { color: #e03131; }
+.game-field.is-gulls .hop-cloud { z-index: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .hop-speed, .gul-sea i, .gull-hole.is-up .gull-mob { animation: none !important; }
+}
 
 /* ---------- Shop ---------- */
 .shop-collection {

@@ -181,7 +181,7 @@ export function statsView(state) {
   const games = [
     ['berries', '🍓 Beerenjagd', 'Punkte'],
     ['memory', '🃏 Memory', 'Züge'],
-    ['hopper', '🦘 Hüpfrennen', 'Sprünge'],
+    ['hopper', '🦘 Hüpfrennen', 'Punkte'],
     ['gulls', '🐦 Möwen-Alarm', 'Möwen'],
     ['stack', '🥞 Pfannkuchen-Turm', 'Pfannkuchen'],
     ['space', '🚀 Kora im All', 'Punkte'],

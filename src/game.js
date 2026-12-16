@@ -42,9 +42,9 @@ export const GAMES = [
     name: 'Koras Hüpfrennen',
     icon: '🦘',
     hero: 'jump',
-    text: 'Ich renne über Rottnest! Tipp irgendwo hin, damit ich über Steine und Kakteen springe.',
-    legend: ['Tippen = springen', '🌵🪨 = aua', 'wird immer schneller'],
-    unit: 'Sprünge',
+    text: 'Ich renne über Rottnest – bis die Sonne untergeht! Tipp, damit ich über Steine und Kakteen springe. In der Luft nochmal tippen = Doppelsprung.',
+    legend: ['Tippen = springen', '2× = Doppelsprung', '🍓 +1 · 🫐 +3', '🌵🪨 = aua'],
+    unit: 'Punkte',
     run: runHopper,
   },
   {
@@ -53,7 +53,7 @@ export const GAMES = [
     icon: '🐦',
     hero: 'surprised',
     text: 'Hilfe, Möwen! Die wollen meine Snacks 😱 Tipp sie weg – aber nicht Pip! Das ist mein bester Freund von Rottnest, ein alter Quokka mit krummem Ohr 🐾',
-    legend: ['🐦 +1', '🦅 +3', 'Pip antippen = −3'],
+    legend: ['🐦 +1', '🦅 +3', '✨ Goldmöwe +5', '🔥 Serie ab 5: +1 extra', 'Pip antippen = −3'],
     unit: 'Möwen',
     run: runGulls,
   },
@@ -724,57 +724,195 @@ function runMemory(field, { hud, end, mj }) {
 }
 
 // ================= Spiel 3: Hüpfrennen =================
+// Parallax-Insel (Wolken, Meer, Dünen, Büsche, Sand), Tag → Sonnenuntergang, Doppelsprung, Beeren in der Luft.
+// Punkte: jedes übersprungene Hindernis +1, jede Beere +1.
 function runHopper(field, { hud, end, mj }) {
   field.insertAdjacentHTML(
     'beforeend',
-    `<div class="hop-ground"></div><img class="hop-kora" src="${img('jump')}" alt="" draggable="false" />`
+    `<div class="hop-sky is-dusk"></div>
+     <div class="hop-sun"></div>
+     <div class="hop-cloud" style="top:14%"></div><div class="hop-cloud is-s" style="top:24%"></div><div class="hop-cloud" style="top:8%"></div>
+     <div class="hop-layer hop-sea"></div>
+     <div class="hop-layer hop-dunes"></div>
+     <div class="hop-layer hop-bush"></div>
+     <div class="hop-layer hop-ground"></div>
+     <div class="hop-speed"></div>
+     <div class="hop-shadow"></div>
+     <div class="hop-kora"><img src="${img('jump')}" alt="" draggable="false" /></div>
+     <div class="hop-hint">Tippen = springen · in der Luft nochmal = Doppelsprung</div>`
   );
-  const kora = field.querySelector('.hop-kora');
+  const $ = (s) => field.querySelector(s);
+  const kora = $('.hop-kora');
+  const koraImg = kora.firstElementChild;
+  const shadow = $('.hop-shadow');
+  const dusk = $('.hop-sky.is-dusk');
+  const sun = $('.hop-sun');
+  const speedFx = $('.hop-speed');
+  const clouds = [...field.querySelectorAll('.hop-cloud')].map((node, i) => ({ node, x: 60 + i * 140, v: 0.05 + i * 0.025 }));
+  const layers = [
+    { node: $('.hop-sea'), f: 0.12, tile: 120 },
+    { node: $('.hop-dunes'), f: 0.3, tile: 400 },
+    { node: $('.hop-bush'), f: 0.6, tile: 260 },
+    { node: $('.hop-ground'), f: 1, tile: 80 },
+  ];
   const W = () => field.clientWidth;
+  const groundY = () => field.clientHeight * 0.28; // Höhe der Bodenkante von unten
   const KX = 50; // Koras Position von links
-  const KS = 70; // Größe
+  const KS = 72; // Größe
   let y = 0; // Höhe über dem Boden
   let vy = 0;
-  let jumps = 0;
+  let air = false;
+  let dbl = false; // Doppelsprung schon verbraucht?
+  let spin = 0;
+  let squash = 0;
+  let score = 0;
+  let dist = 0;
   let obs = [];
-  let nextSpawn = 0;
+  let berries = [];
+  let nextSpawn = performance.now() + 1100;
+  let nextBerry = performance.now() + 2500;
   let raf = 0;
   let over = false;
   let saves = mj ? 2 : 0; // 🧑 so oft fängt Jesse sie auf
   const t0 = performance.now();
   let last = t0;
-  const show = () => hud(`<span>🦘 ${jumps}</span><span>${'💛'.repeat(saves)}</span><span>🏝️ Rottnest</span>`);
+  const show = () => hud(`<span>🦘 ${score}</span><span>${'💛'.repeat(saves)}</span><span>🏝️ ${Math.floor(dist / 50)} m</span>`);
   show();
+  const dust = (n, big) => {
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement('i');
+      d.className = 'hop-dust';
+      d.style.left = `${KX + 26 + Math.random() * 20}px`;
+      d.style.bottom = `${groundY()}px`;
+      d.style.setProperty('--dx', `${-20 - Math.random() * (big ? 60 : 30)}px`);
+      d.style.setProperty('--dy', `${-6 - Math.random() * (big ? 26 : 14)}px`);
+      d.style.setProperty('--s', `${0.6 + Math.random() * (big ? 1 : 0.6)}`);
+      field.appendChild(d);
+      setTimeout(() => d.remove(), 600);
+    }
+  };
+  const banner = (text) => {
+    const b = document.createElement('div');
+    b.className = 'hop-banner';
+    b.textContent = text;
+    field.appendChild(b);
+    setTimeout(() => b.remove(), 1100);
+  };
+  const add = (pts) => {
+    const before = score;
+    score += pts;
+    if (Math.floor(score / 10) > Math.floor(before / 10)) {
+      banner(`${Math.floor(score / 10) * 10}! ${['🔥', '💨', '🌟', '🚀', '👑'][Math.min(4, Math.floor(score / 10) - 1)]}`);
+      if (mj && Math.random() < 0.6) mj.say(['Lauf, Hanna, lauf! 🏃‍♀️', 'Wahnsinn, weiter so! 📣', 'Keiner hüpft wie du! 💛'][Math.floor(Math.random() * 3)], 'shout', 1500);
+    }
+    show();
+  };
   const jump = (e) => {
     e.preventDefault();
-    if (y <= 0.5 && !over) vy = 720;
+    if (over) return;
+    if (!air) {
+      vy = 760;
+      air = true;
+      dbl = false;
+      squash = -0.25; // Strecken beim Absprung
+      dust(4);
+    } else if (!dbl) {
+      vy = 640;
+      dbl = true;
+      spin = 1;
+      const r = document.createElement('i');
+      r.className = 'hop-ring';
+      r.style.left = `${KX + KS / 2}px`;
+      r.style.bottom = `${groundY() + y + 10}px`;
+      field.appendChild(r);
+      setTimeout(() => r.remove(), 450);
+    }
+    $('.hop-hint')?.classList.add('is-gone');
   };
   field.addEventListener('pointerdown', jump);
   const key = (e) => {
     if (e.code === 'Space' || e.key === 'ArrowUp') jump(e);
   };
   document.addEventListener('keydown', key);
+  const place = (node, x, h) => (node.style.transform = `translate3d(${x}px, ${-h}px, 0)`);
   const tick = (now) => {
     const dt = Math.min(40, now - last) / 1000;
     last = now;
     const sec = (now - t0) / 1000;
     const speed = mj ? 240 + Math.min(250, sec * 10) : 260 + Math.min(340, sec * 14); // 🧑 Jesse bremst ein bisschen
-    vy -= 2000 * dt;
-    y = Math.max(0, y + vy * dt);
-    if (y === 0) vy = 0;
-    kora.style.transform = `translateY(${-y}px)`;
-    if (now > nextSpawn) {
-      const big = Math.random() < 0.3;
-      const node = document.createElement('span');
-      node.className = 'hop-obs';
-      node.textContent = big ? '🌵' : '🪨';
-      field.appendChild(node);
-      obs.push({ node, x: W() + 20, w: big ? 34 : 30, h: big ? 40 : 26 });
-      nextSpawn = now + (900 + Math.random() * 900) * (300 / speed);
+    const g = groundY();
+    dist += speed * dt;
+    // 🌅 Tag → Sonnenuntergang über ~70 s
+    const t = Math.min(1, sec / 70);
+    dusk.style.opacity = t;
+    sun.style.transform = `translate3d(0, ${t * 120}px, 0)`;
+    speedFx.style.opacity = Math.max(0, (speed - 420) / 180);
+    for (const l of layers) l.node.style.transform = `translate3d(${-((dist * l.f) % l.tile)}px, 0, 0)`;
+    for (const c of clouds) {
+      c.x -= speed * c.v * dt;
+      if (c.x < -140) c.x = W() + Math.random() * 120;
+      c.node.style.transform = `translate3d(${c.x}px, 0, 0)`;
     }
+    // Kora
+    if (air) {
+      vy -= 2100 * dt;
+      y += vy * dt;
+      if (y <= 0) {
+        y = 0;
+        vy = 0;
+        air = false;
+        squash = 0.3; // plattdrücken bei der Landung
+        dust(6, true);
+      }
+    }
+    squash *= Math.pow(0.0005, dt);
+    if (spin > 0) spin = Math.max(0, spin - dt * 2.4);
+    const tilt = air ? Math.max(-18, Math.min(18, -vy / 40)) : Math.sin(now / 70) * 3;
+    const bob = air ? 0 : Math.abs(Math.sin(now / 90)) * 4;
+    kora.style.transform = `translate3d(0, ${-y - bob}px, 0) rotate(${tilt - (spin > 0 ? (1 - spin) * 360 : 0)}deg) scale(${1 + squash * 0.6}, ${1 - squash * 0.6})`;
+    const sh = Math.max(0.35, 1 - y / 220);
+    shadow.style.transform = `translateX(-50%) scale(${sh})`;
+    shadow.style.opacity = sh;
+    // Hindernisse
+    if (now > nextSpawn) {
+      const r = Math.random();
+      const type = sec > 18 && r < 0.18 ? 'double' : sec > 30 && r < 0.3 ? 'tall' : r < 0.6 ? 'rock' : 'cactus';
+      const node = document.createElement('span');
+      node.className = `hop-obs is-${type}`;
+      node.innerHTML = { rock: '🪨', cactus: '🌵', double: '🪨<b>🪨</b>', tall: '🌵<b>🌵</b>' }[type];
+      field.appendChild(node);
+      const [w, h] = { rock: [32, 26], cactus: [34, 42], double: [66, 26], tall: [34, 74] }[type];
+      obs.push({ node, x: W() + 20, w, h });
+      nextSpawn = now + (950 + Math.random() * 900) * (300 / speed) * (type === 'tall' || type === 'double' ? 1.25 : 1);
+    }
+    // Beeren in der Luft (manche nur mit Doppelsprung erreichbar)
+    if (now > nextBerry) {
+      const node = document.createElement('span');
+      node.className = 'hop-berry';
+      const gold = Math.random() < 0.12;
+      node.textContent = gold ? '🫐' : '🍓';
+      field.appendChild(node);
+      berries.push({ node, x: W() + 20, h: 70 + Math.random() * 120, pts: gold ? 3 : 1 });
+      nextBerry = now + 1800 + Math.random() * 2600;
+    }
+    for (const b of berries) {
+      b.x -= speed * dt;
+      place(b.node, b.x, g + b.h + Math.sin(now / 200 + b.x / 50) * 5);
+      if (!b.got && b.x < KX + KS - 10 && b.x + 26 > KX + 10 && b.h + 26 > y + 8 && b.h < y + KS - 8) {
+        b.got = true;
+        b.node.classList.add('is-got');
+        pop(field, `+${b.pts}`, b.x + 14, field.clientHeight - g - b.h - 20);
+        add(b.pts);
+        setTimeout(() => b.node.remove(), 300);
+      }
+    }
+    berries = berries.filter((b) => {
+      if (b.x < -40 && !b.got) b.node.remove();
+      return b.x >= -40 && !b.got;
+    });
     for (const o of obs) {
       o.x -= speed * dt;
-      o.node.style.transform = `translateX(${o.x}px)`;
+      place(o.node, o.x, g - 4);
       // Treffer? (etwas großzügig)
       if (!o.hit && o.x < KX + KS - 22 && o.x + o.w > KX + 22 && y < o.h - 6) {
         o.hit = true;
@@ -782,28 +920,31 @@ function runHopper(field, { hud, end, mj }) {
           // 🧑 Jesse räumt das Hindernis weg und gibt ihr Schwung
           saves--;
           o.passed = true;
-          o.x = -999;
-          o.node.remove();
-          vy = 620;
-          pop(field, 'Jesse fängt dich! 💛', KX + 40, field.clientHeight - 190);
+          o.node.classList.add('is-kicked');
+          vy = 640;
+          air = true;
+          dbl = false;
+          pop(field, 'Jesse fängt dich! 💛', KX + 40, field.clientHeight - g - 150);
           mj.say(saves ? 'Hab dich! 🫶 Einmal geht noch.' : 'Puh! Das war mein letzter Rettungs-Hechtsprung 😅', 'proud');
           show();
           continue;
         }
         over = true;
-        kora.src = img('surprised');
+        koraImg.src = img('surprised');
+        kora.classList.add('is-hurt');
+        field.classList.add('is-shake');
+        dust(10, true);
         navigator.vibrate?.(120);
-        setTimeout(() => end(jumps, { fail: true, line: jumps >= 25 ? 'Was für ein Lauf! 🏃‍♀️💨' : jumps >= 10 ? 'Gar nicht schlecht! 🦘' : 'Aua … mein Fuß! Nochmal? 😅' }), 600);
+        setTimeout(() => end(score, { fail: true, line: score >= 40 ? 'Was für ein Lauf! 🏃‍♀️💨' : score >= 15 ? 'Gar nicht schlecht! 🦘' : 'Aua … mein Fuß! Nochmal? 😅' }), 800);
         return;
       }
       if (!o.passed && o.x + o.w < KX) {
         o.passed = true;
-        jumps++;
-        show();
+        add(o.w > 50 || o.h > 50 ? 2 : 1); // Doppel-Hindernisse zählen doppelt
       }
     }
     obs = obs.filter((o) => {
-      if (o.x < -60) {
+      if (o.x < -90) {
         o.node.remove();
         return false;
       }
@@ -819,67 +960,159 @@ function runHopper(field, { hud, end, mj }) {
 }
 
 // ================= Spiel 4: Möwen-Alarm =================
+// Strand mit Wellen, 9 Sandlöcher, Möwen flattern raus. Zeitring zeigt, wie lange eine bleibt.
+// Serie: ab 5 Treffern in Folge +1 extra pro Möwe. Entwischte Möwen klauen einen Snack (und brechen die Serie).
 function runGulls(field, { hud, end, mj }) {
   const ROUND_MS = 30000;
+  const SNACKS = ['🍓', '🥪', '🍉', '🍪', '🧃'];
+  field.insertAdjacentHTML(
+    'beforeend',
+    `<div class="gul-sun"></div>
+     <div class="hop-cloud" style="top:12%;left:12%"></div><div class="hop-cloud is-s" style="top:20%;left:62%"></div>
+     <div class="gul-sea"><i></i><i></i></div>
+     <div class="gul-bar"><i></i></div>
+     <div class="gul-blanket">${SNACKS.map((s) => `<span>${s}</span>`).join('')}</div>`
+  );
   const grid = document.createElement('div');
   grid.className = 'gull-grid';
-  grid.innerHTML = Array.from({ length: 9 }, (_, i) => `<button class="gull-hole" data-i="${i}"></button>`).join('');
+  grid.innerHTML = Array.from({ length: 9 }, (_, i) => `<button class="gull-hole" data-i="${i}"><span class="gull-pit"></span><span class="gull-slot"></span><span class="gull-lip"></span><span class="gull-ring"></span></button>`).join('');
   field.appendChild(grid);
   const holes = [...grid.children];
+  const bar = field.querySelector('.gul-bar i');
+  const snackEls = [...field.querySelectorAll('.gul-blanket span')];
   let score = 0;
+  let combo = 0;
   let timer = 0;
+  let rush = false;
   const t0 = Date.now();
-  const show = () => hud(`<span>🐦 ${score}</span><span>⏱ ${Math.max(0, Math.ceil((ROUND_MS - (Date.now() - t0)) / 1000))}</span><span>🍓 Snacks</span>`);
+  const left = () => Math.max(0, ROUND_MS - (Date.now() - t0));
+  const show = () => hud(`<span>🐦 ${score}</span><span class="gul-combo ${combo >= 5 ? 'is-hot' : ''}">${combo >= 3 ? `🔥 ×${combo}` : ''}</span><span>⏱ ${Math.ceil(left() / 1000)}</span>`);
   show();
+  const barT = setInterval(() => {
+    bar.style.transform = `scaleX(${left() / ROUND_MS})`;
+    if (left() < 6000 && !rush) {
+      rush = true;
+      field.classList.add('is-rush');
+      banner('Endspurt! ⚡');
+    }
+    show();
+  }, 100);
+  const banner = (text) => {
+    const b = document.createElement('div');
+    b.className = 'hop-banner';
+    b.textContent = text;
+    field.appendChild(b);
+    setTimeout(() => b.remove(), 1100);
+  };
+  const posOf = (h) => {
+    const r = h.getBoundingClientRect();
+    const f = field.getBoundingClientRect();
+    return [r.left - f.left + r.width / 2, r.top - f.top + r.height * 0.25];
+  };
+  const burst = (h, emoji) => {
+    const [px, py] = posOf(h);
+    for (let i = 0; i < 7; i++) {
+      const p = document.createElement('i');
+      p.className = 'gul-feather';
+      p.textContent = emoji;
+      const a = (i / 7) * Math.PI * 2 + Math.random() * 0.5;
+      const d = 40 + Math.random() * 30;
+      p.style.left = `${px}px`;
+      p.style.top = `${py + 20}px`;
+      p.style.setProperty('--dx', `${Math.cos(a) * d}px`);
+      p.style.setProperty('--dy', `${Math.sin(a) * d - 20}px`);
+      p.style.setProperty('--r', `${Math.random() * 360 - 180}deg`);
+      field.appendChild(p);
+      setTimeout(() => p.remove(), 700);
+    }
+  };
+  // Snack geklaut (nur Optik): einer verschwindet, kommt nach ein paar Sekunden wieder
+  const steal = (h) => {
+    const s = snackEls.find((x) => !x.classList.contains('is-gone'));
+    if (!s) return;
+    s.classList.add('is-gone');
+    const [px, py] = posOf(h);
+    const fly = document.createElement('i');
+    fly.className = 'gul-thief';
+    fly.innerHTML = `🐦<b>${s.textContent}</b>`;
+    fly.style.left = `${px}px`;
+    fly.style.top = `${py}px`;
+    field.appendChild(fly);
+    setTimeout(() => fly.remove(), 900);
+    setTimeout(() => s.classList.remove('is-gone'), 5000);
+  };
+  const clear = (h) => {
+    delete h.dataset.what;
+    h.classList.remove('is-up', 'is-hit', 'is-gold', 'is-pip', 'is-big');
+    h.querySelector('.gull-slot').innerHTML = '';
+  };
   const spawn = () => {
     const elapsed = Date.now() - t0;
     if (elapsed >= ROUND_MS) {
-      return end(score, { line: score >= 35 ? 'Mein Held! Keine Möwe weit und breit 🦸' : score >= 18 ? 'Danke, meine Snacks sind sicher! 🥰' : 'Puh … ein paar haben was geklaut 🐦' });
+      return end(score, { line: score >= 42 ? 'Mein Held! Keine Möwe weit und breit 🦸' : score >= 22 ? 'Danke, meine Snacks sind sicher! 🥰' : 'Puh … ein paar haben was geklaut 🐦' });
     }
     const t = elapsed / ROUND_MS;
     const free = holes.filter((h) => !h.dataset.what);
     if (free.length) {
       const h = free[Math.floor(Math.random() * free.length)];
       const r = Math.random();
-      const what = r < 0.16 ? 'pip' : r < 0.28 ? 'big' : 'gull';
+      const what = r < 0.15 ? 'pip' : r < 0.19 ? 'gold' : r < 0.31 ? 'big' : 'gull';
       h.dataset.what = what;
-      h.innerHTML = what === 'pip' ? `<img src="${img('love')}" alt="Pip" />` : `<span>${what === 'big' ? '🦅' : '🐦'}</span>`;
-      h.classList.add('is-up');
-      const stay = (1100 - 550 * t) * (mj ? 1.35 : 1); // 🧑 Jesse hält sie ein bisschen fest
+      h.querySelector('.gull-slot').innerHTML =
+        what === 'pip' ? `<img class="gull-mob" src="${img('love')}" alt="Pip" />` : `<span class="gull-mob">${what === 'big' ? '🦅' : '🐦'}</span>`;
+      const stay = (1150 - 550 * t) * (mj ? 1.35 : 1) * (what === 'gold' ? 0.7 : 1); // 🧑 Jesse hält sie ein bisschen fest
+      h.style.setProperty('--stay', `${stay}ms`);
+      h.classList.add('is-up', `is-${what}`);
       setTimeout(() => {
-        if (h.dataset.what === what) clear(h);
+        if (h.dataset.what !== what) return;
+        if (what !== 'pip') {
+          combo = 0;
+          steal(h);
+          show();
+        }
+        clear(h);
       }, stay);
     }
-    show();
-    timer = setTimeout(spawn, 620 - 330 * t);
+    timer = setTimeout(spawn, (620 - 330 * t) * (rush ? 0.8 : 1));
   };
-  const clear = (h) => {
+  const hit = (h, byJesse) => {
+    const what = h.dataset.what;
+    const [px, py] = posOf(h);
+    combo++;
+    const base = what === 'gold' ? 5 : what === 'big' ? 3 : 1;
+    const pts = base + (combo >= 5 ? 1 : 0);
+    score += pts;
+    if (combo === 5 || combo === 10 || combo === 20) banner(`${combo}er-Serie! 🔥`);
+    pop(field, `${byJesse ? '🧑 ' : ''}+${pts}`, px, py);
+    burst(h, what === 'gold' ? '✨' : '🪶');
+    h.classList.add('is-hit');
     delete h.dataset.what;
-    h.classList.remove('is-up', 'is-hit');
-    h.innerHTML = '';
+    setTimeout(() => clear(h), 260);
+    show();
+    return what;
   };
   grid.addEventListener('pointerdown', (e) => {
     const h = e.target.closest('.gull-hole');
     if (!h?.dataset.what) return;
-    const what = h.dataset.what;
-    const r = h.getBoundingClientRect();
-    const f = field.getBoundingClientRect();
-    const px = r.left - f.left + r.width / 2;
-    const py = r.top - f.top;
-    if (what === 'pip') {
+    if (h.dataset.what === 'pip') {
+      const [px, py] = posOf(h);
       score = Math.max(0, score - 3);
+      combo = 0;
       pop(field, 'Hey! Das ist Pip! −3', px, py, true);
+      burst(h, '💢');
+      field.classList.remove('is-shake');
+      void field.offsetWidth;
+      field.classList.add('is-shake');
       navigator.vibrate?.(80);
-    } else {
-      const pts = what === 'big' ? 3 : 1;
-      score += pts;
-      if (mj && what === 'big' && Math.random() < 0.4) mj.say(['Den großen hast du! 🦅💪', 'Stark, Hanna! 📣', 'Ja! Weg mit dem! 😤'][Math.floor(Math.random() * 3)], 'shout', 1500);
-      pop(field, `+${pts}`, px, py);
+      h.classList.add('is-hit');
+      delete h.dataset.what;
+      setTimeout(() => clear(h), 260);
+      show();
+      return;
     }
-    h.classList.add('is-hit');
-    delete h.dataset.what;
-    setTimeout(() => clear(h), 150);
-    show();
+    navigator.vibrate?.(15);
+    const what = hit(h);
+    if (mj && what !== 'gull' && Math.random() < 0.4) mj.say(['Den großen hast du! 🦅💪', 'Stark, Hanna! 📣', 'Ja! Weg mit dem! 😤'][Math.floor(Math.random() * 3)], 'shout', 1500);
   });
   // 🧑 Jesse haut zwischendurch selbst eine Möwe weg (Punkte gehören ihr)
   let mjT = 0;
@@ -888,26 +1121,19 @@ function runGulls(field, { hud, end, mj }) {
     const up = holes.filter((h) => h.dataset.what && h.dataset.what !== 'pip');
     if (up.length) {
       const h = up[Math.floor(Math.random() * up.length)];
-      const pts = h.dataset.what === 'big' ? 3 : 1;
-      score += pts;
-      const r = h.getBoundingClientRect();
-      const f = field.getBoundingClientRect();
-      pop(field, `🧑 +${pts}`, r.left - f.left + r.width / 2, r.top - f.top);
-      h.classList.add('is-hit', 'is-mj');
-      delete h.dataset.what;
-      setTimeout(() => {
-        h.classList.remove('is-mj');
-        clear(h);
-      }, 150);
-      show();
+      h.classList.add('is-mj');
+      setTimeout(() => h.classList.remove('is-mj'), 260);
+      hit(h, true);
       if (Math.random() < 0.45) mj.say(['Zack! Die hab ich! 👊', 'Weg mit dir, Möwe! 😤', 'Ich helf mit! 💪', `Für dich, Hanna! 💛`][Math.floor(Math.random() * 4)], 'shout', 1500);
     }
     mjT = setTimeout(jesseHit, 2200 + Math.random() * 1800);
   };
   if (mj) mjT = setTimeout(jesseHit, 2500);
-  timer = setTimeout(spawn, 400);
+  timer = setTimeout(spawn, 700);
+  setTimeout(() => banner('Los! 🐦'), 50);
   return () => {
     clearTimeout(timer);
     clearTimeout(mjT);
+    clearInterval(barT);
   };
 }
