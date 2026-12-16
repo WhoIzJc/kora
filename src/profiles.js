@@ -1,7 +1,7 @@
 // Personen-Profile – alles, was die App für bestimmte Leute anders macht.
 // Erkannt wird das Profil am Namen (Groß-/Kleinschreibung egal).
 //
-// tone:      'cute' (kitschiger, mehr Herzchen) · 'normal' · 'calm' (ruhig, wenig Kitsch)
+// tone:      'cute' (kitschiger, mehr Herzchen) · 'normal' · 'calm' (ruhig, wenig Kitsch) · 'baddie' (erwachsen, selbstbewusst 💅)
 // intro:     Dialog, den Kora beim ersten Mal von selbst startet
 // dialogs:   eigene Dialog-Schritte (wie in dialogs.js)
 // menu:      zusätzliche Antworten im "Mit Kora reden"-Menü
@@ -91,6 +91,27 @@ const ABI_LINES = [
   { mood: 'calm', text: 'Kleiner Tipp: 25 Minuten lernen, 5 Minuten Pause. Quokkas schwören drauf 🍅' },
   { mood: 'wink', text: 'Wenn du später Abi-Präsidentin bist, will ich einen Platz in der ersten Reihe 🎓' },
   { mood: 'love', text: 'Egal wie die Noten werden: Ich bin jetzt schon stolz auf dich 💛' },
+];
+
+// Für Rebecca & Maggie 💅 – Kora mit Baddie-Energie: erwachsen, selbstbewusst, trocken. Nicht verspielt.
+const BADDIE_HYPE = [
+  'Du bist nicht „zu viel“. Die anderen sind einfach zu wenig. 💅',
+  'Main-Character-Energy heute. Ich lass mir nichts anderes erzählen.',
+  'Wer dich unterschätzt, hat schon verloren. Ist einfach so.',
+  'Du siehst aus wie jemand, der heute alles abhakt und dabei noch gut riecht. 😌',
+  'Standards hoch, Ausreden runter. Du weißt, wie’s geht.',
+  'Ganz ehrlich: Wenn du in den Raum kommst, ändert sich die Stimmung. Nutz das.',
+  'Du schuldest niemandem eine Erklärung. Nur dir selbst ein paar erledigte Quests 😏',
+  'Selbstbewusst ist kein Charakterzug, das ist dein Standard-Modus.',
+  'Heute ist kein Tag für Zweifel. Heute ist ein Tag für „watch me“.',
+];
+const BADDIE_LINES = [
+  { mood: 'wink', text: 'Du siehst heute schon nach Hauptfigur aus. Jetzt noch die Quests, dann sind wir fertig 💅' },
+  { mood: 'calm', text: 'Kein Stress. Eine Sache nach der anderen – aber mit Stil.' },
+  { mood: 'wink', text: 'Erst die Quests, dann der Auftritt. So läuft das hier 😏' },
+  { mood: 'starry', text: 'Erinnerung: Du bist die Person, über die man nachher redet. Positiv.' },
+  { mood: 'neutral', text: 'Ausreden? Hab ich nicht bestellt.' },
+  { mood: 'cheer', text: 'Kreis voll machen und dann gönnen. Du hast es dir verdient.' },
 ];
 
 export const PROFILES = {
@@ -625,6 +646,296 @@ export const PROFILES = {
         ],
       },
       ABI_MAIN,
+    ],
+  },
+
+  // ---------------------------------------------------------------- Rebecca
+  // Kora hat hier Baddie-Energie: erwachsen, selbstbewusst, trocken – nicht verspielt.
+  rebecca: {
+    avatar: 'rebecca',
+    tone: 'baddie',
+    interests: ['gaming'],
+    socialMedia: true,
+    intro: 'rebeccaIntro1',
+    dialogs: {
+      rebeccaIntro1: {
+        mood: 'wink',
+        text: 'Rebecca. Endlich. Ich hab schon gehört, dass du die Frau bist, die früher live gegangen ist, als wär’s nichts 😏',
+        options: [
+          { label: 'Früher, ja …', next: 'rebeccaIntro2' },
+          { label: 'Gerüchte stimmen 💅', next: 'rebeccaIntro2' },
+        ],
+      },
+      rebeccaIntro2: {
+        mood: 'calm',
+        text: 'Kein Druck, kein Follower-Wahn. Wir machen dein Setup wieder ready, du gehst ein paar Mal live – und dann gucken wir weiter. Kleine Schritte, große Ausstrahlung.',
+        options: [{ label: 'Klingt machbar.', next: 'rebeccaIntro3' }],
+      },
+      rebeccaIntro3: {
+        mood: 'starry',
+        text: 'Main Quest liegt bereit: „Back on Air“ 🎙️ Und ich bin ab jetzt dein Hype-Girl. Gewöhn dich dran.',
+        options: [{ label: 'Let’s go 🔥', close: true }],
+      },
+      rebeccaHype: {
+        mood: 'wink',
+        text: () => pickRandom(BADDIE_HYPE),
+        options: [
+          { label: '💅 Mehr davon', next: 'rebeccaHype' },
+          { label: 'Ich weiß 😌', close: true },
+        ],
+      },
+      rebeccaStream: {
+        mood: 'question',
+        text: 'Ehrliche Frage: Was hält dich gerade am meisten vom nächsten Stream ab?',
+        options: [
+          { label: 'Keine Zeit', next: 'rebeccaStreamZeit' },
+          { label: 'Keine Idee, was ich streamen soll', next: 'rebeccaStreamIdee' },
+          { label: 'Ich bin aus der Übung', next: 'rebeccaStreamUebung' },
+        ],
+      },
+      rebeccaStreamZeit: {
+        mood: 'calm',
+        text: 'Dann eben kurz. Ein 45-Minuten-Stream zählt genauso. Niemand hat gesagt, dass ein Comeback vier Stunden dauern muss.',
+        options: [{ label: 'Fair.', close: true }],
+      },
+      rebeccaStreamIdee: {
+        mood: 'wink',
+        text: 'Das Spiel, auf das du gerade sowieso Bock hast. Dein Chat will dich sehen, nicht das perfekte Konzept 😏',
+        options: [{ label: 'Okay, überzeugt.', close: true }],
+      },
+      rebeccaStreamUebung: {
+        mood: 'cheer',
+        text: 'Aus der Übung heißt: Du konntest es schon mal. Der erste Stream ist ein Warm-up, kein Casting. Danach läuft’s wieder.',
+        options: [{ label: 'Danke, Kora.', close: true }],
+      },
+    },
+    menu: [
+      { label: '💅 Hype mich mal', next: 'rebeccaHype' },
+      { label: '🎙️ Warum streame ich gerade nicht?', next: 'rebeccaStream' },
+    ],
+    lines: [
+      ...BADDIE_LINES,
+      { mood: 'wink', text: 'Dein Chat vermisst dich. Ich hab nachgefragt. (Hab ich nicht, aber es stimmt bestimmt.) 🎙️' },
+      { mood: 'calm', text: 'Ein Stream diese Woche. Mehr verlang ich gar nicht.' },
+      { mood: 'starry', text: '„Ich bin wieder live“ – sag’s mal laut. Fühlt sich gut an, oder? 🔴' },
+      { mood: 'cheer', text: 'Setup ready, Kaffee ready, du ready. Was fehlt noch? Genau: Go Live.' },
+    ],
+    tasks: [
+      { id: 'stream', cat: 'soziales', name: 'Gestreamt', icon: '🔴', note: 'jeder Stream zählt', limit: 1,
+        variants: [
+          { label: 'Kurz (bis 1 h)', points: 25 },
+          { label: 'Lang (1 h+)', points: 40 },
+        ] },
+      { id: 'stream-prep', cat: 'struktur', name: 'Stream vorbereitet', icon: '🎛️', note: 'Overlay, Szenen, Ankündigung …', limit: 1,
+        variants: [{ label: 'Vorbereitet', points: 15 }] },
+      { id: 'stream-clip', cat: 'soziales', name: 'Clip gepostet', icon: '✂️', note: 'TikTok, Shorts, Insta', limit: 1,
+        variants: [{ label: 'Gepostet', points: 15 }] },
+    ],
+    quests: [
+      { id: 'rebecca-setup', cat: 'struktur', icon: '🖥️', title: 'Setup-Check', points: 35,
+        text: 'Mach alles einmal an: Kamera, Mikro, Streaming-Software. Updates drauf, kurz testen. Mehr nicht.' },
+      { id: 'rebecca-panels', cat: 'struktur', icon: '🎨', title: 'Kanal aufhübschen', points: 40, after: 2,
+        text: 'Profilbild, Banner, Panels – mach deinen Kanal so, dass du ihn selbst gern teilen würdest.' },
+      { id: 'rebecca-plan', cat: 'struktur', icon: '📅', title: 'Ein fester Stream-Tag', points: 30, after: 3,
+        text: 'Such dir einen festen Tag pro Woche aus und schreib ihn in deine Bio. Einer reicht völlig.' },
+      { id: 'rebecca-ankuendigung', cat: 'soziales', icon: '📣', title: 'Comeback ankündigen', points: 40, after: 4,
+        text: 'Poste, dass du wieder streamst. Kurz und mit Selbstbewusstsein – kein „sorry, dass ich weg war“.' },
+      { id: 'rebecca-zusammen', cat: 'soziales', icon: '🤝', title: 'Duo-Stream', points: 55, after: 10,
+        text: 'Streame einmal mit jemand anderem zusammen – oder lad jemanden in deinen Call ein.' },
+      { id: 'rebecca-highlight', cat: 'soziales', icon: '🎞️', title: 'Bester Moment', points: 45, after: 15,
+        text: 'Schneid den besten Moment aus deinen letzten Streams zu einem Clip und poste ihn.' },
+      { id: 'rebecca-selfcare', cat: 'leben', icon: '🛁', title: 'Off Day', points: 30, after: 20,
+        text: 'Ein Abend komplett ohne Bildschirm-Arbeit. Gesichtsmaske, Badewanne, Serie – du weißt, wie das geht.' },
+    ],
+    main: [
+      {
+        id: 'back-on-air',
+        cat: 'soziales',
+        icon: '🎙️',
+        title: 'Back on Air',
+        text: 'Wieder mit dem Streamen anfangen – Setup ready machen, reinkommen, dranbleiben.',
+        note: 'Zahlen sind egal. Hauptsache, du bist wieder live. 🔴',
+        steps: [
+          { label: 'Setup läuft wieder (Kamera, Mikro, Software)', points: 50 },
+          { label: 'Kanal aufgeräumt & Comeback angekündigt', points: 70 },
+          { label: 'Erster Stream seit langem 🔴', points: 120 },
+          { label: '4 Streams in einem Monat', points: 180 },
+          { label: '10 Streams seit dem Comeback 👑', points: 380 },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------- Maggie
+  // Auch Baddie-Kora. Noch wenig bekannt – deshalb erst mal allgemein, ohne Main Quest.
+  maggie: {
+    avatar: 'maggie',
+    tone: 'baddie',
+    intro: 'maggieIntro1',
+    dialogs: {
+      maggieIntro1: {
+        mood: 'wink',
+        text: 'Maggie. Okay, wow. Du bist also die, über die alle reden 😏 Ich bin Kora.',
+        options: [
+          { label: 'Hoffentlich nur Gutes', next: 'maggieIntro2' },
+          { label: 'Natürlich bin ich das 💅', next: 'maggieIntro2' },
+        ],
+      },
+      maggieIntro2: {
+        mood: 'calm',
+        text: 'Hier läuft’s so: Du machst ein paar Dinge für dich, ich zähl mit und erinner dich dran, wie gut du bist. Kein Kindergarten, versprochen.',
+        options: [{ label: 'Deal.', close: true }],
+      },
+      maggieHype: {
+        mood: 'wink',
+        text: () => pickRandom(BADDIE_HYPE),
+        options: [
+          { label: '💅 Nochmal', next: 'maggieHype' },
+          { label: 'Ich weiß 😌', close: true },
+        ],
+      },
+    },
+    menu: [{ label: '💅 Hype mich mal', next: 'maggieHype' }],
+    lines: [
+      ...BADDIE_LINES,
+      { mood: 'wink', text: 'Maggie-Regel: Erst die Quests, dann die Ausreden. Meistens braucht man die Ausreden dann gar nicht mehr 😏' },
+    ],
+    quests: [
+      { id: 'maggie-glow', cat: 'leben', icon: '✨', title: 'Glow-up-Abend', points: 30,
+        text: 'Ein Abend nur für dich: Skincare, Lieblingsplaylist, Handy weg.' },
+      { id: 'maggie-outfit', cat: 'leben', icon: '👠', title: 'Outfit für nichts', points: 25, after: 3,
+        text: 'Zieh dein bestes Outfit an, obwohl du nirgendwo hingehst. Foto machen ist Pflicht.' },
+      { id: 'maggie-girls', cat: 'soziales', icon: '🥂', title: 'Girls Night', points: 45, after: 7,
+        text: 'Plan einen Abend mit deinen Leuten. Du bestimmst, wo es hingeht.' },
+      { id: 'maggie-ziel', cat: 'struktur', icon: '🎯', title: 'Ein Ziel für dich', points: 35, after: 10,
+        text: 'Schreib ein Ziel für die nächsten drei Monate auf. Nur für dich, nicht für Instagram.' },
+    ],
+  },
+
+  // ---------------------------------------------------------------- Henna
+  // Gerade noch in Amerika (wie Laurin vorher), kommt aus Berlin, kreativ – Mischung aus Laurin & Charly.
+  henna: {
+    avatar: 'henna',
+    tone: 'normal',
+    interests: ['kreativ'],
+    intro: 'hennaIntro1',
+    dialogs: {
+      hennaIntro1: {
+        mood: 'surprised',
+        text: 'Henna! Moment, ich muss kurz rechnen … bei dir ist es gerade wie spät? Egal – hi aus Deutschland! 🇺🇸👋',
+        options: [{ label: 'Hi Kora!', next: 'hennaIntro2' }],
+      },
+      hennaIntro2: {
+        mood: 'wink',
+        text: 'Ich hab gehört, du bist die Letzte, die noch drüben ist. Und dass da noch ein gewisses Auto rumsteht, das mal Laurin gehört hat 🚗',
+        options: [{ label: 'Oh ja … das Auto.', next: 'hennaIntro3' }],
+      },
+      hennaIntro3: {
+        mood: 'cheer',
+        text: 'Dann machen wir das zur Main Quest: Laurins Auto verkaufen. Und für zwischendurch hab ich dir ein paar kreative Sachen hingelegt – nichts Wildes ✏️',
+        options: [{ label: 'Klingt gut 🙌', close: true }],
+      },
+      hennaAuto: {
+        mood: 'question',
+        text: 'Wie steht’s ums Auto? 🚗',
+        options: [
+          { label: 'Noch nichts passiert', next: 'hennaAutoNix' },
+          { label: 'Es gab Interessenten!', next: 'hennaAutoJa' },
+          { label: 'Die Leute nerven …', next: 'hennaAutoNerv' },
+        ],
+      },
+      hennaAutoNix: {
+        mood: 'calm',
+        text: 'Kein Stress. Heute nur ein Mini-Schritt: fünf gute Fotos bei Tageslicht. Der Rest kommt von allein.',
+        options: [{ label: 'Okay, mach ich', close: true }],
+      },
+      hennaAutoJa: {
+        mood: 'starry',
+        text: 'Yes! Denk dran: öffentlicher Ort zum Treffen, Probefahrt nur mit Führerschein-Foto – und erst Geld, dann Title 💸',
+        options: [{ label: 'Notiert!', close: true }],
+      },
+      hennaAutoNerv: {
+        mood: 'wink',
+        text: '„Is this still available?“ – und dann nie wieder antworten. Klassiker. Einfach ignorieren, der richtige Käufer kommt 😤',
+        options: [{ label: 'Hoffentlich bald 😅', close: true }],
+      },
+    },
+    menu: [{ label: '🚗 Lass uns übers Auto reden', next: 'hennaAuto' }],
+    lines: [
+      { mood: 'wink', text: 'Berliner Schnauze trifft American Dream. Gefährliche Mischung 😏' },
+      { mood: 'question', text: 'Kurzer Auto-Check: Hat sich schon jemand gemeldet? 🚗' },
+      { mood: 'calm', text: 'Zehn Minuten skizzieren, egal was gerade vor dir steht. Der Stift freut sich ✏️' },
+      { mood: 'cheer', text: 'Laurin hat das Auto dagelassen, du verkaufst es. Teamwork über Kontinente hinweg 🌍' },
+      { mood: 'love', text: 'Vermisst du Berlin manchmal? Berlin vermisst dich bestimmt 🐻' },
+      { mood: 'starry', text: 'Mach heute ein Foto von etwas, das es in Deutschland so nicht gibt 📸' },
+    ],
+    tasks: [
+      { id: 'henna-kreativ', cat: 'leben', name: 'Kreativ gewesen', icon: '🎨', note: 'zeichnen, basteln, gestalten – 15+ min', limit: 2,
+        variants: [{ label: 'Gemacht', points: 15, decay: 5, min: 10 }] },
+      { id: 'henna-auto', cat: 'struktur', name: 'Was fürs Auto erledigt', icon: '🚗', note: 'Nachricht beantwortet, Fotos, Termin …', limit: 1,
+        variants: [{ label: 'Erledigt', points: 15 }] },
+    ],
+    quests: [
+      { id: 'henna-skizze', cat: 'leben', icon: '✏️', title: 'Der Ausblick', points: 35,
+        text: 'Zeichne, was du gerade aus deinem Fenster siehst. Grob reicht völlig.' },
+      { id: 'henna-collage', cat: 'leben', icon: '🧾', title: 'US-Collage', points: 40, after: 3,
+        text: 'Kleb aus Tickets, Kassenzetteln und Verpackungen eine kleine Collage über deine Zeit drüben.' },
+      { id: 'henna-laurin', cat: 'soziales', icon: '📸', title: 'Grüße ans Auto', points: 25, after: 4,
+        text: 'Schick Laurin ein Foto von seinem alten Auto. Er soll ruhig ein bisschen sentimental werden.' },
+      { id: 'henna-postkarte', cat: 'soziales', icon: '💌', title: 'Postkarte nach Berlin', points: 45, after: 8,
+        text: 'Gestalte eine Postkarte selbst und schick sie an jemanden in Berlin.' },
+      { id: 'henna-fotowalk', cat: 'leben', icon: '🌆', title: 'Foto-Spaziergang', points: 40, after: 12,
+        text: 'Geh eine Stunde raus und fotografier nur Dinge in einer Farbe.' },
+      { id: 'henna-skizzenbuch', cat: 'leben', icon: '📓', title: 'Reise-Skizzenbuch', points: 50, after: 20,
+        text: 'Fülle fünf Seiten mit Skizzen von Orten, die du drüben vermissen wirst.' },
+    ],
+    main: [
+      {
+        id: 'laurins-auto',
+        cat: 'struktur',
+        icon: '🚗',
+        title: 'Laurins Auto verkaufen',
+        text: 'Das Auto, das Laurin dagelassen hat, soll einen neuen Besitzer finden – und das Geld seinen Weg zurück.',
+        note: 'Treffen nur an öffentlichen Orten · erst Geld, dann Title übergeben 💸',
+        steps: [
+          { label: 'Auto geputzt & gute Fotos gemacht', points: 50 },
+          { label: 'Preis gecheckt & Inserat online', points: 80 },
+          { label: 'Erste Besichtigung / Probefahrt', points: 90 },
+          { label: 'Deal steht – Preis ausgehandelt 🤝', points: 150 },
+          { label: 'VERKAUFT! Title übergeben, Geld da 🚗💸', points: 350 },
+        ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------- Luna
+  // Noch wenig bekannt – erst mal ein freundliches Standard-Profil ohne Main Quest.
+  luna: {
+    avatar: 'luna',
+    tone: 'normal',
+    intro: 'lunaIntro1',
+    dialogs: {
+      lunaIntro1: {
+        mood: 'starry',
+        text: 'Luna! Wie der Mond 🌙 Das ist offiziell der schönste Name, den ich heute gehört hab. Ich bin Kora.',
+        options: [{ label: 'Hi Kora 🌙', next: 'lunaIntro2' }],
+      },
+      lunaIntro2: {
+        mood: 'calm',
+        text: 'Ich lern dich erst noch kennen. Erzähl mir bei der Frage des Tages ruhig ein bisschen was von dir – dann wird das hier immer mehr deins.',
+        options: [{ label: 'Mach ich', close: true }],
+      },
+    },
+    lines: [
+      { mood: 'calm', text: 'Mondphase heute: perfekt für eine kleine Quest 🌙' },
+      { mood: 'starry', text: 'Auch der Mond leuchtet nicht jeden Tag voll. Ein bisschen reicht auch ✨' },
+      { mood: 'wink', text: 'Luna, ich hab beschlossen: Heute wird ein guter Tag. Keine Widerrede 😌' },
+    ],
+    quests: [
+      { id: 'luna-mond', cat: 'leben', icon: '🌕', title: 'Vollmond-Spaziergang', points: 35, after: 2,
+        text: 'Geh bei Vollmond (oder einfach abends) eine Runde raus und schau mal hoch.' },
+      { id: 'luna-ziel', cat: 'struktur', icon: '🎯', title: 'Drei Wünsche', points: 30, after: 5,
+        text: 'Schreib drei Dinge auf, die du dieses Jahr noch schaffen willst.' },
     ],
   },
 };

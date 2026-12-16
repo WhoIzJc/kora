@@ -10,6 +10,10 @@ const CROPS = {
   hanna: ['hanna.webp', 300, 330, 360],
   alina: ['alina.webp', 70, 20, 420],
   charly: ['charly.webp', 120, 230, 880],
+  henna: ['henna.webp', 110, 470, 520],
+  rebecca: ['rebecca.webp', 390, 250, 580],
+  maggie: ['maggie.png', 25, 0, 270],
+  luna: ['luna.webp', 470, 60, 600],
 };
 
 for (const [name, [file, left, top, size]] of Object.entries(CROPS)) {

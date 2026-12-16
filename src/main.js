@@ -41,7 +41,7 @@ import { ensureOffers, generateOffers, logDecision, offerById } from './offers.j
 import { offerCard } from './offer-card.js';
 import { settingsView } from './personal.js';
 import { gatePassed, gateView, gateInput, gateCheck } from './gate.js';
-import { debugAllowed, debugTap, debugView, debugBanner, isImitating, startImitation, stopImitation } from './debug.js';
+import { debugAllowed, debugTap, debugView, debugBanner, isImitating, startImitation, stopImitation, setFakeDays, simDays, simFillToday, simNextQuest, simMainStep, simAutoStep, simReset } from './debug.js';
 import { capsulesView, capsuleAction, capsuleSubmit, hydrateCapsules } from './capsules.js';
 import { PROFILES, profileFor, mainQuests, oneTimeQuests } from './profiles.js';
 import { schedulePush, sharePhoto, unsharePhoto, removeMe } from './cloud.js';
@@ -189,7 +189,7 @@ function render() {
   const category = activeCategories(state).find((c) => c.id === id);
   const pages = { quests: questsView, journal: journalTab, kapseln: capsulesView, freunde: friendsView, profil: profileView, einstellungen: settingsView, statistik: statsView };
   if (debugAllowed(state)) {
-    pages.debug = debugView;
+    pages.debug = (s) => debugView(s, { autoOn: !!simTimer });
     if (!isImitating()) pages.admin = adminView;
   }
   let tab = 'home';
@@ -781,22 +781,48 @@ toast.addEventListener('click', (e) => {
 
 // ---------- Debug (nur Jesse) ----------
 
+// ▶️ Auto-Lauf im Debug-Menü (nur beim Imitieren): jede Sekunde ein simulierter Tag
+let simTimer = null;
+function stopSim() {
+  clearInterval(simTimer);
+  simTimer = null;
+}
+function startSim() {
+  stopSim();
+  simTimer = setInterval(() => {
+    if (!isImitating()) return stopSim();
+    const s = loadState();
+    simAutoStep(s);
+    render();
+  }, 1000);
+}
+
 function debugAction(btn) {
   const state = loadState();
   if (!debugAllowed(state)) return;
+  const imit = isImitating();
+  const done = (html, mood = 'wink') => {
+    render();
+    if (html) showToast(html, { mood });
+  };
   switch (btn.dataset.action) {
     case 'debug-as':
+      stopSim();
       startImitation(btn.dataset.name);
       location.hash = '#/';
       render();
       showToast(`<strong>🛠️ Du bist jetzt ${esc(loadState().name)}</strong> – oben geht’s zurück`, { mood: 'wink' });
       return;
     case 'debug-stop':
+      stopSim();
       stopImitation();
       location.hash = '#/profil';
       render();
       showToast('<strong>Willkommen zurück, Jesse!</strong> Alles wie vorher 🌿', { mood: 'cheer' });
       return;
+    case 'debug-days':
+      setFakeDays(Number(btn.dataset.days));
+      return done();
     case 'debug-intro':
       state.introsSeen = state.introsSeen.filter((n) => n !== state.name.trim().toLowerCase());
       state.seenSpecials = [];
@@ -807,8 +833,37 @@ function debugAction(btn) {
     case 'debug-tokens':
       state.tokens += 500;
       saveState(state);
-      render();
-      showToast('<strong>+500 🪙</strong>', { mood: 'starry' });
+      return done('<strong>+500 🪙</strong>', 'starry');
+  }
+  // ⏩ Ab hier: nur beim Imitieren – Jesses echte Daten werden nie vorgespult
+  if (!imit) return;
+  switch (btn.dataset.action) {
+    case 'debug-sim': {
+      const n = Number(btn.dataset.n) || 1;
+      const pts = simDays(state, n);
+      return done(`<strong>⏩ +${n} Tag${n > 1 ? 'e' : ''}</strong> · +${pts} P`);
+    }
+    case 'debug-fill': {
+      const pts = simFillToday(state);
+      return done(pts ? `<strong>⭕ Kreis voll</strong> · +${pts} P` : 'Heute ist der Kreis schon voll');
+    }
+    case 'debug-quest': {
+      const q = simNextQuest(state);
+      return done(q ? `<strong>✅ ${esc(q.title)}</strong> · +${q.points} P` : 'Keine offene Quest – erst Tage vorspulen', q ? 'cheer' : 'question');
+    }
+    case 'debug-main': {
+      const r = simMainStep(state, btn.dataset.main);
+      return done(r ? `<strong>🏆 ${esc(r.step.label)}</strong> · +${r.step.points} P` : 'Keine offene Main-Etappe', r ? 'starry' : 'question');
+    }
+    case 'debug-auto':
+      if (simTimer) stopSim();
+      else startSim();
+      return done(simTimer ? '<strong>▶️ Auto-Lauf</strong> – tippe nochmal zum Stoppen' : '⏸️ Auto-Lauf gestoppt');
+    case 'debug-reset':
+      if (!confirm(`${state.name} komplett neu starten?`)) return;
+      stopSim();
+      simReset(state.name.trim().toLowerCase());
+      return done(`<strong>🔄 ${esc(state.name)} neu gestartet</strong>`);
   }
 }
 

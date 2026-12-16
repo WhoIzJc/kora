@@ -224,6 +224,13 @@ const REACTIONS = {
     { mood: 'cheer', text: 'Du Süße, stark! 💖' },
     { mood: 'love', text: 'Hach, toll gemacht 🥹' },
   ],
+  baddie: [
+    { mood: 'wink', text: 'Slay. 💅' },
+    { mood: 'starry', text: 'Ate. Keine Krümel.' },
+    { mood: 'cheer', text: 'Genau so. 😏' },
+    { mood: 'wink', text: 'Zu gut. 💋' },
+    { mood: 'calm', text: 'Standard für dich.' },
+  ],
   calm: [
     { mood: 'neutral', text: 'Sauber.' },
     { mood: 'wink', text: 'Gut gemacht.' },
