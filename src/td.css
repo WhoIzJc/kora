@@ -430,3 +430,34 @@ html.td .app.td-enter :is(.tab-page, .cat-page) { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   html.td .app.td-enter *, html.td .tabbar::before { animation: none !important; }
 }
+
+/* =====================================================================
+   🧺 Gruppen-Flächen: zusammengehörige Bereiche liegen auf EINER großen Fläche
+   (Überschrift + Kachel-Raster, Kapselautomat, Erfolge, Countdowns).
+   Die Kacheln darin werden zur Innenfläche – so ist klar, was wohin gehört.
+   ===================================================================== */
+html.td :is(.td-group, .achv, .cd-section) {
+  margin: 28px 0 0; padding: 18px 14px 14px;
+  border-radius: 28px; background: var(--card); box-shadow: var(--sh);
+}
+html.td .td-group > .section-title:first-child { margin-top: 0; padding: 0 4px; }
+html.td .td-group > .shop-sub { margin: -6px 4px 14px; }
+html.td .td-group > :last-child { margin-bottom: 0; }
+html.td :is(.achv-head, .cd-head) { margin: 0 4px 12px; }
+html.td .achv > .tab-sub { margin: -4px 4px 14px; }
+html.td .achv-sub { margin: 18px 4px 10px; }
+
+/* Kacheln auf der Gruppen-Fläche: ruhige Innenfläche statt eigener Karte */
+html.td :is(.td-group, .achv, .cd-section) :is(.theme-card, .achv-card.is-done, .cd-card, .season-outfit, .shop-collection) {
+  background: var(--soft); box-shadow: none;
+}
+html.td :is(.td-group, .achv, .cd-section) .theme-card.is-active { box-shadow: 0 0 0 2px var(--td-acc) inset; }
+html.td .achv .achv-card.is-done { box-shadow: 0 0 0 2px color-mix(in srgb, var(--color) 55%, transparent) inset; }
+html.td .achv .achv-card:not(.is-done) { background: transparent; }
+html.td .cd-section .cd-card.is-done { box-shadow: 0 0 0 2px color-mix(in srgb, #2ec27e 60%, transparent) inset; }
+html.td .td-group .theme-grid { margin-bottom: 0; }
+
+/* Kapselautomat: Automat, Knopf und Schloss auf einer Fläche */
+html.td .td-machine { margin-top: 12px; padding: 18px 14px 14px; }
+html.td .td-machine .gacha { margin: 0; }
+html.td .td-machine .capsule-lock { margin: 14px 0 0; padding: 14px 4px 0; border-radius: 0; background: none; box-shadow: none; border-top: 1px solid var(--hair); }

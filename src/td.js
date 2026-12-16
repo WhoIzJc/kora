@@ -64,6 +64,7 @@ export function afterTdRender(route) {
     bar.style.setProperty('--from', lastTab ?? i);
     lastTab = i;
   }
+  tdGroup(document.getElementById('app'));
   if (route !== lastRoute) {
     const app = document.getElementById('app');
     app.classList.remove('td-enter');
@@ -73,6 +74,37 @@ export function afterTdRender(route) {
     enterT = setTimeout(() => app.classList.remove('td-enter'), 900);
   }
   lastRoute = route;
+}
+
+// Bereiche zusammenfassen: Überschrift + Kachel-Raster (bzw. der Kapselautomat mit allem,
+// was dazugehört) bekommen eine gemeinsame große Fläche – so sieht man, was wohin gehört.
+const HEADS = 'h2.section-title';
+const GRIDS = ':is(.theme-grid, .cap-grid, .shop-collection)';
+const wrap = (els, cls) => {
+  const box = document.createElement('div');
+  box.className = `td-group ${cls}`;
+  els[0].before(box);
+  box.append(...els);
+};
+function tdGroup(root) {
+  if (!root) return;
+  for (const page of [root, ...root.querySelectorAll(':is(.tab-page, .cat-page)')]) {
+    const kids = [...page.children];
+    // Kapselautomat: Automat + Schloss bzw. Hinweis darunter
+    const g = kids.find((k) => k.matches('.gacha'));
+    if (g) {
+      const els = [g];
+      for (let n = g.nextElementSibling; n?.matches('.capsule-lock'); n = n.nextElementSibling) els.push(n);
+      wrap(els, 'td-machine');
+    }
+    for (const head of [...page.children].filter((k) => k.matches(HEADS))) {
+      const els = [head];
+      for (let n = head.nextElementSibling; n && !n.matches(HEADS) && !n.matches('.td-group'); n = n.nextElementSibling) els.push(n);
+      let last = -1;
+      els.forEach((e, i) => { if (e.matches(GRIDS)) last = i; });
+      if (last > 0) wrap(els.slice(0, last + 1), 'td-tiles');
+    }
+  }
 }
 
 const MODE_LABEL = { hell: 'Hell', dunkel: 'Dunkel', aus: 'Aus' };
