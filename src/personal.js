@@ -47,8 +47,35 @@ function mainCard(state, m) {
     </section>`;
 }
 
-function questRow(q) {
+const daysSince = (day) => Math.max(0, Math.round((new Date(new Date().toLocaleDateString('sv')) - new Date(day)) / 864e5));
+
+function questRow(q, state) {
   const c = catOf(q.cat);
+  const g = q.goal && state.questGoals?.[q.id];
+  // 🎯 Ziel-Quest: erst Ziel festlegen, dann (später) abhaken
+  if (q.goal) {
+    const d = g ? daysSince(g.day) : 0;
+    const left = (q.goal.days || 0) - (d + 1); // Tage nach heute
+    return `
+    <li class="pq ${g ? 'has-goal' : ''}" style="--color:${c.color}">
+      <span class="q-icon" aria-hidden="true">${q.icon}</span>
+      <span class="pq-txt">
+        <strong>${esc(q.title)}</strong>
+        <span>${esc(q.text)}</span>
+        ${
+          g
+            ? `<span class="pq-goal">🎯 ${esc(g.text)}<small>${left > 0 ? `Tag ${d + 1} von ${q.goal.days} · noch ${left} ${left === 1 ? 'Tag' : 'Tage'}` : left === 0 ? `Tag ${q.goal.days} von ${q.goal.days} – letzter Tag!` : 'Zeit um – geschafft?'} · <button class="pq-goal-edit" data-action="quest-goal-edit" data-quest="${q.id}">ändern</button></small></span>`
+            : ''
+        }
+        <em>${c.icon} ${c.short}${g ? '' : ' · erst Ziel festlegen'}</em>
+      </span>
+      ${
+        g
+          ? `<button class="pq-done" data-action="quest-done" data-quest="${q.id}">✓<span>+${q.points}</span></button>`
+          : `<button class="pq-done is-goal" data-action="quest-done" data-quest="${q.id}">🎯<span>Ziel</span></button>`
+      }
+    </li>`;
+  }
   return `
     <li class="pq" style="--color:${c.color}">
       <span class="q-icon" aria-hidden="true">${q.icon}</span>
@@ -57,7 +84,7 @@ function questRow(q) {
         <span>${esc(q.text)}</span>
         <em>${c.icon} ${c.short}</em>
       </span>
-      <button class="pq-done" data-action="quest-done" data-quest="${q.id}">✓<span>+${q.points}</span></button>
+      <button class="pq-done" data-action="quest-done" data-quest="${q.id}">${q.input ? '✍️' : '✓'}<span>+${q.points}</span></button>
     </li>`;
 }
 
@@ -67,7 +94,7 @@ export function personalSection(state) {
   const open = availableQuests(state);
   const locked = lockedQuestCount(state);
   const list = open.length
-    ? `<ul class="pqs">${open.map(questRow).join('')}</ul>`
+    ? `<ul class="pqs">${open.map((q) => questRow(q, state)).join('')}</ul>`
     : '<p class="j-empty">Alles erledigt – neue Quests kommen mit der Zeit 🌱</p>';
   return `
     ${mains}

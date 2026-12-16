@@ -9,7 +9,11 @@
 // specials:  einmalige Nachrichten, die nach X aktiven Tagen kommen
 // tasks:     eigene wiederholbare Quests (sind sofort aktiv)
 // quests:    persönliche Einmal-Quests (bleiben, bis sie erledigt sind) · after = ab X aktiven Tagen
-// main:      Main Quests – nur, wenn hier welche eingetragen sind. Mit Etappen.
+// main:      Main Quests – nur, wenn hier welche eingetragen sind. Mit Etappen. (Darf auch eine Funktion (state) => [...] sein.)
+//
+// Eingaben bei Einmal-Quests:
+//   input: { label, placeholder, rows } – beim Abhaken was aufschreiben (landet auch im Journal)
+//   goal:  { label, placeholder, days } – zwei Schritte: erst Ziel festlegen, später „geschafft“ bestätigen
 //
 // Punkte (automatisch im Rahmen gehalten):
 //   persönliche Quests ≈ 25–70 P (leicht über normalen Quests)
@@ -52,7 +56,8 @@ const ABI_TASKS = [
 ];
 const ABI_QUESTS = [
   { id: 'abi-faecher', cat: 'wissen', icon: '🗺️', title: 'Die Abi-Landkarte', points: 30,
-    text: 'Schreib alle Prüfungsfächer und ihre Themen auf eine Seite. Dann weißt du genau, was auf dich zukommt.' },
+    text: 'Schreib alle Prüfungsfächer und ihre Themen auf eine Seite. Dann weißt du genau, was auf dich zukommt.',
+    input: { label: 'Deine Prüfungsfächer (und die wichtigsten Themen):', placeholder: 'Mathe: Analysis, Stochastik …', rows: 5 } },
   { id: 'abi-lernplan', cat: 'wissen', icon: '📅', title: 'Lernplan bis April', points: 45, after: 2,
     text: 'Mach einen Lernplan bis zu den Prüfungen am 13. April – mit Pausen und freien Tagen!' },
   { id: 'abi-lerngruppe', cat: 'soziales', icon: '👯', title: 'Lerngruppe', points: 40, after: 4,
@@ -68,7 +73,8 @@ const ABI_QUESTS = [
   { id: 'abi-pause', cat: 'leben', icon: '🛋️', title: 'Ein ganzer freier Tag', points: 30, after: 25,
     text: 'Nimm dir einen kompletten Tag frei vom Lernen. Ohne schlechtes Gewissen. Pausen gehören zum Plan!' },
   { id: 'abi-zukunft', cat: 'wissen', icon: '🧭', title: 'Was kommt danach?', points: 40, after: 30,
-    text: 'Recherchiere drei Sachen, die du nach dem Abi machen könntest – Studium, Ausbildung, Reisen, FSJ …' },
+    text: 'Recherchiere drei Sachen, die du nach dem Abi machen könntest – Studium, Ausbildung, Reisen, FSJ …',
+    input: { label: 'Deine drei Ideen für nach dem Abi:', placeholder: '1. …\n2. …\n3. …', rows: 4 } },
 ];
 const ABI_MAIN = {
   id: 'abitur',
@@ -208,7 +214,8 @@ export const PROFILES = {
       { id: 'jesse-song', cat: 'leben', icon: '🎸', title: 'Ein ganzes Lied', points: 60,
         text: 'Lerne ein komplettes Lied auf der Gitarre – von Anfang bis Ende, ohne Spickzettel.' },
       { id: 'jesse-ideen', cat: 'soziales', icon: '💡', title: '5 TikTok-Ideen', points: 30,
-        text: 'Schreib fünf TikTok-Ideen auf, die du wirklich machen willst.' },
+        text: 'Schreib fünf TikTok-Ideen auf, die du wirklich machen willst.',
+        input: { label: 'Deine fünf Ideen:', placeholder: '1. …\n2. …\n3. …\n4. …\n5. …', rows: 6 } },
       { id: 'jesse-tiktok-musik', cat: 'soziales', icon: '🎬', title: 'Gitarren-TikTok', points: 50, after: 4,
         text: 'Nimm ein TikTok mit deiner Gitarre auf. Perfekt muss es nicht sein.' },
       { id: 'jesse-tonleiter', cat: 'leben', icon: '🎹', title: 'Tonleiter', points: 40, after: 7,
@@ -768,7 +775,8 @@ export const PROFILES = {
       { id: 'rebecca-panels', cat: 'struktur', icon: '🎨', title: 'Kanal aufhübschen', points: 40, after: 2,
         text: 'Profilbild, Banner, Panels – mach deinen Kanal so, dass du ihn selbst gern teilen würdest.' },
       { id: 'rebecca-plan', cat: 'struktur', icon: '📅', title: 'Ein fester Stream-Tag', points: 30, after: 3,
-        text: 'Such dir einen festen Tag pro Woche aus und schreib ihn in deine Bio. Einer reicht völlig.' },
+        text: 'Such dir einen festen Tag pro Woche aus und schreib ihn in deine Bio. Einer reicht völlig.',
+        input: { label: 'Dein fester Stream-Tag:', placeholder: 'z. B. Freitag, 20 Uhr', rows: 1 } },
       { id: 'rebecca-ankuendigung', cat: 'soziales', icon: '📣', title: 'Comeback ankündigen', points: 40, after: 4,
         text: 'Poste, dass du wieder streamst. Kurz und mit Selbstbewusstsein – kein „sorry, dass ich weg war“.' },
       { id: 'rebecca-zusammen', cat: 'soziales', icon: '🤝', title: 'Duo-Stream', points: 55, after: 10,
@@ -839,7 +847,8 @@ export const PROFILES = {
       { id: 'maggie-girls', cat: 'soziales', icon: '🥂', title: 'Girls Night', points: 45, after: 7,
         text: 'Plan einen Abend mit deinen Leuten. Du bestimmst, wo es hingeht.' },
       { id: 'maggie-ziel', cat: 'struktur', icon: '🎯', title: 'Ein Ziel für dich', points: 35, after: 10,
-        text: 'Schreib ein Ziel für die nächsten drei Monate auf. Nur für dich, nicht für Instagram.' },
+        text: 'Schreib ein Ziel für die nächsten drei Monate auf. Nur für dich, nicht für Instagram.',
+        input: { label: 'Dein Ziel für die nächsten drei Monate:', placeholder: 'Bleibt unter uns 🤫', rows: 2 } },
     ],
   },
 
@@ -1016,8 +1025,19 @@ export const PROFILES = {
       { mood: 'cheer', text: 'Jede Stunde weniger am Handy ist eine Stunde mehr für dich ✨' },
     ],
     tasks: [
-      { id: 'luna-unterziel', cat: 'leben', name: 'Unter meinem Bildschirmzeit-Ziel', icon: '📉', note: 'Etappen-Ziel aus der Main Quest', daily: true,
-        variants: [{ label: 'Geschafft', points: 20 }] },
+      { id: 'luna-unterziel', cat: 'leben', name: 'Bildschirmzeit von gestern', icon: '📉', note: 'unter dem Etappen-Ziel = volle Punkte', daily: true,
+        variants: [{ label: 'Eintragen', points: 20,
+          count: {
+            label: 'Wie viel Bildschirmzeit hattest du gestern? (Einstellungen → Bildschirmzeit)', unit: 'Std.', max: 24, step: 0.5, record: false,
+            // unter dem aktuellen Etappen-Ziel: 20 P · drüber: 5 P fürs ehrliche Eintragen
+            points: (h, s) => (!screenPlan(s) ? 10 : h < screenNext(s) ? 20 : 5),
+            note: (h, s) => (!screenPlan(s) ? '' : h < screenNext(s) ? `✓ unter ${fmtH(screenNext(s))}` : `Ziel: unter ${fmtH(screenNext(s))}`),
+            save: (h, s) => {
+              const d = new Date();
+              d.setDate(d.getDate() - 1);
+              s.screenLog = { ...(s.screenLog || {}), [d.toLocaleDateString('sv')]: h };
+            },
+          } }] },
       { id: 'luna-offline', cat: 'leben', name: 'Handyfreie Stunde', icon: '📵', note: 'Handy weg, was anderes machen', limit: 2,
         variants: [{ label: 'Geschafft', points: 15, decay: 5, min: 10 }] },
     ],
@@ -1035,7 +1055,8 @@ export const PROFILES = {
       { id: 'luna-morgen', cat: 'leben', icon: '🌅', title: 'Handyfreier Morgen', points: 40, after: 7,
         text: 'Die erste Stunde nach dem Aufwachen kein Handy. Erst Kaffee, Licht, Gedanken – dann die Welt.' },
       { id: 'luna-hobby', cat: 'leben', icon: '📖', title: 'Was mit der Zeit anfangen', points: 45, after: 10,
-        text: 'Such dir eine Offline-Sache für die gewonnene Zeit: Buch, Zeichnen, Spaziergang, Instrument. Und mach sie einmal richtig.' },
+        text: 'Such dir eine Offline-Sache für die gewonnene Zeit: Buch, Zeichnen, Spaziergang, Instrument. Und mach sie einmal richtig.',
+        input: { label: 'Was hast du gemacht?', placeholder: 'z. B. ein Kapitel gelesen', rows: 1 } },
       { id: 'luna-mond', cat: 'leben', icon: '🌕', title: 'Vollmond-Spaziergang', points: 35, after: 12,
         text: 'Geh bei Vollmond (oder einfach abends) eine Runde raus und schau mal hoch – ohne Foto davon zu machen 🌙' },
       { id: 'luna-nachmittag', cat: 'leben', icon: '🌳', title: 'Ein handyfreier Nachmittag', points: 50, after: 18,
@@ -1090,7 +1111,8 @@ export const PROFILES = {
     ],
     quests: [
       { id: 'elli-spontan', cat: 'leben', icon: '🎲', title: 'Ganz spontan', points: 30,
-        text: 'Mach heute eine Sache, die auf keiner Liste steht. Einfach, weil du Lust hast.' },
+        text: 'Mach heute eine Sache, die auf keiner Liste steht. Einfach, weil du Lust hast.',
+        input: { label: 'Was war’s?', placeholder: 'Spontan, ohne Plan …', rows: 2 } },
       { id: 'elli-heimat', cat: 'soziales', icon: '📞', title: 'Anruf nach Hause', points: 25, after: 3,
         text: 'Ruf jemanden in Deutschland an. Zeitverschiebung im Blick behalten 😉' },
       { id: 'elli-usa', cat: 'leben', icon: '📸', title: 'Amerika-Moment', points: 35, after: 7,
@@ -1108,13 +1130,15 @@ export const COMMON_QUESTS = [
   { id: 'c-ausflug', cat: 'soziales', icon: '🗺️', title: 'Tagesausflug', points: 60, after: 14,
     text: 'Fahr mit jemandem an einen Ort, an dem ihr noch nie wart.' },
   { id: 'c-erstes-mal', cat: 'leben', icon: '✨', title: 'Zum ersten Mal', points: 50, after: 21,
-    text: 'Mach heute etwas, das du noch nie in deinem Leben gemacht hast.' },
+    text: 'Mach heute etwas, das du noch nie in deinem Leben gemacht hast.',
+    input: { label: 'Was hast du zum ersten Mal gemacht?', placeholder: 'Erzähl!', rows: 2 } },
   { id: 'c-brief', cat: 'leben', icon: '📮', title: 'Brief an dich', points: 50, after: 30,
     text: 'Schreib einen Brief an dein Ich in einem Jahr. Versteck ihn gut.' },
   { id: 'c-spieleabend', cat: 'soziales', icon: '🎲', title: 'Spieleabend', points: 60, after: 45,
     text: 'Organisier einen Spieleabend mit Freunden – Snacks inklusive.' },
   { id: 'c-sportziel', cat: 'sport', icon: '🏅', title: 'Monatsziel', points: 80, after: 60,
-    text: 'Setz dir ein Sportziel für die nächsten vier Wochen – und schaff es.' },
+    text: 'Setz dir ein Sportziel für die nächsten vier Wochen – und schaff es.',
+    goal: { label: 'Dein Sportziel für die nächsten vier Wochen:', placeholder: 'z. B. 12× joggen, 50 Liegestütze am Stück …', days: 28 } },
 ];
 
 export function profileFor(state) {

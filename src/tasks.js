@@ -13,6 +13,8 @@
 //   min:      weniger als das gibt es nie
 //   limit:    wie oft diese Option pro Tag geht
 //   disables: sperrt nach Benutzung diese anderen Optionen (Nummer, ab 0) für den Tag
+//   count:    vorher eine Zahl eintragen (z. B. wie viele Liegestütze) – { label, unit, max, step }
+//             höhere Zahl als je zuvor = Rekord (+5 P Bonus), außer record: false
 export const tasks = [
   // ---------- Sport ----------
   {
@@ -23,7 +25,8 @@ export const tasks = [
     variants: [
       { label: '10 Stück', points: 10, limit: 5 },
       // 25 → 20 → 15 → 10 → 5, danach Schluss. Sperrt "10 Stück".
-      { label: 'Muskelversagen', points: 25, decay: 5, min: 5, limit: 5, disables: [0] },
+      { label: 'Muskelversagen', hint: 'so viele du schaffst', points: 25, decay: 5, min: 5, limit: 5, disables: [0],
+        count: { label: 'Wie viele hast du geschafft?', unit: 'Stück', max: 300 } },
     ],
   },
   {
@@ -33,7 +36,8 @@ export const tasks = [
     icon: '🔥',
     variants: [
       { label: '10 Stück', points: 10, limit: 5 },
-      { label: 'Muskelversagen', points: 25, decay: 5, min: 5, limit: 5, disables: [0] },
+      { label: 'Muskelversagen', hint: 'so viele du schaffst', points: 25, decay: 5, min: 5, limit: 5, disables: [0],
+        count: { label: 'Wie viele hast du geschafft?', unit: 'Stück', max: 300 } },
     ],
   },
   {
@@ -300,7 +304,8 @@ tasks.push(
   { id: 'klimmzuege', cat: 'sport', name: 'Klimmzüge', icon: '🧗', extra: true,
     variants: [
       { label: '5 Stück', points: 10, limit: 5 },
-      { label: 'Muskelversagen', points: 25, decay: 5, min: 5, limit: 5, disables: [0] },
+      { label: 'Muskelversagen', hint: 'so viele du schaffst', points: 25, decay: 5, min: 5, limit: 5, disables: [0],
+        count: { label: 'Wie viele hast du geschafft?', unit: 'Stück', max: 300 } },
     ] },
   { id: 'seilspringen', cat: 'sport', name: 'Seilspringen', icon: '🪢', extra: true, limit: 3,
     variants: [{ label: '100 Sprünge', points: 10 }] },

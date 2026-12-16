@@ -449,8 +449,42 @@ function offerAction(action, id) {
     case 'offer-done': {
       if (!entry || entry.status !== 'accepted') return;
       const o = offerById(id);
+      const data = { task: `offer:${id}`, cat: o.cat, variant: 0, label: `Daily Offer · ${o.title}` };
+      const done = (s) => {
+        const it = s.offers?.items?.find((i) => i.id === id);
+        if (!it || it.status !== 'accepted') return null;
+        it.status = 'done';
+        return s;
+      };
+      if (o.count) {
+        const rec = state.records?.[`offer:${id}`];
+        askForm({
+          text: o.count.label,
+          field: { type: 'number', unit: o.count.unit, max: o.count.max, step: o.count.step, placeholder: rec ? `Rekord: ${fmtNum(rec)}` : '' },
+          onSubmit: (n) => {
+            const s2 = done(loadState());
+            if (s2) awardCount(s2, o.count, `offer:${id}`, o.points, data)(n);
+          },
+        });
+        return;
+      }
+      if (o.input) {
+        askForm({
+          mood: 'starry',
+          text: o.input.label,
+          field: { rows: o.input.rows, placeholder: o.input.placeholder },
+          button: `✓ Fertig · +${o.points}`,
+          onSubmit: (t) => {
+            const s2 = done(loadState());
+            if (!s2) return;
+            noteToJournal(s2, `${o.icon} ${o.title}`, t);
+            award(s2, { ...data, points: o.points });
+          },
+        });
+        return;
+      }
       entry.status = 'done';
-      award(state, { task: `offer:${id}`, cat: o.cat, variant: 0, label: `Daily Offer · ${o.title}`, points: o.points });
+      award(state, { ...data, points: o.points });
       return;
     }
     case 'offer-reroll': {
@@ -599,6 +633,87 @@ function award(state, data) {
   }
 }
 
+// ---------- Eingaben bei Quests (Zahl, Text, Ziel) ----------
+// Kora fragt im Dialog nach – mit Eingabefeld. onSubmit(wert) erledigt den Rest.
+const RECORD_BONUS = 5;
+const fmtNum = (n) => String(n).replace('.', ',');
+function parseNum(raw, f) {
+  const n = Number(String(raw || '').trim().replace(',', '.'));
+  if (!Number.isFinite(n) || n < (f.min ?? 0) || n > (f.max ?? 9999)) return null;
+  const step = f.step || 1;
+  const v = Math.round(n / step) * step;
+  return step >= 1 && v < 1 ? null : v;
+}
+function askForm({ mood = 'question', text, field, button = '✓ Eintragen', onSubmit }) {
+  const isNum = field.type === 'number';
+  const inp = isNum
+    ? `<span class="dlg-num"><input class="dlg-input" data-dlg-input type="text" inputmode="${(field.step || 1) < 1 ? 'decimal' : 'numeric'}" autocomplete="off" placeholder="${esc(field.placeholder || '')}" /><em>${esc(field.unit || '')}</em></span>`
+    : `<textarea class="dlg-input" data-dlg-input rows="${field.rows || 2}" maxlength="${field.max || 800}" placeholder="${esc(field.placeholder || '')}">${esc(field.value || '')}</textarea>`;
+  DIALOGS.__form = {
+    mood,
+    text: `${esc(text)}${inp}`,
+    options: [
+      {
+        label: button,
+        run: (raw) => {
+          const v = isNum ? parseNum(raw, field) : String(raw || '').trim().slice(0, field.max || 800);
+          if (v === null || v === '') return null; // leer/ungültig → Feld wackelt
+          return onSubmit(v) === false ? null : true;
+        },
+      },
+      { label: 'Abbrechen', close: true },
+    ],
+  };
+  openDialog('__form');
+  setTimeout(() => dialogEl.querySelector('[data-dlg-input]')?.focus(), 60);
+}
+// Kurze Ja/Nein-Frage von Kora (z. B. „Ziel wirklich geschafft?“)
+function askConfirm({ mood = 'question', text, yes, no = 'Noch nicht', onYes }) {
+  DIALOGS.__confirm = { mood, text: esc(text), options: [{ label: yes, run: () => (onYes(), true) }, { label: no, close: true }] };
+  openDialog('__confirm');
+}
+// 🎯 Ziel festlegen (Schritt 1 einer Ziel-Quest) – Punkte gibt’s erst beim Bestätigen
+function askGoal(q, current = '') {
+  askForm({
+    mood: 'starry',
+    text: q.goal.label,
+    field: { rows: 2, placeholder: q.goal.placeholder, value: current, max: 200 },
+    button: current ? '💾 Ziel ändern' : '🎯 Ziel festlegen',
+    onSubmit: (t) => {
+      const s = loadState();
+      const old = s.questGoals?.[q.id];
+      s.questGoals = { ...(s.questGoals || {}), [q.id]: { text: t, day: old?.day || dayKey() } };
+      saveState(s);
+      render();
+      showToast(`<strong>🎯 Ziel steht!</strong> ${q.goal.days ? `In ${q.goal.days} Tagen frag ich nach – ` : ''}abhaken, sobald du’s geschafft hast`, { mood: 'cheer' });
+    },
+  });
+}
+// Zahl eintragen → Punkte (mit Rekord). c = count-Angabe der Quest/des Angebots
+function awardCount(s, c, key, base, data) {
+  return (n) => {
+    let pts = c.points ? c.points(n, s) : base;
+    let extra = c.note ? c.note(n, s) : '';
+    if (c.record !== false) {
+      const prev = s.records?.[key] || 0;
+      if (n > prev) {
+        s.records = { ...(s.records || {}), [key]: n };
+        if (prev) {
+          pts += RECORD_BONUS;
+          extra = `🏆 Rekord! (vorher ${fmtNum(prev)})`;
+        }
+      }
+    }
+    c.save?.(n, s);
+    award(s, { ...data, label: `${data.label} · ${fmtNum(n)} ${c.unit}${extra ? ` · ${extra}` : ''}`, points: pts, amount: n });
+  };
+}
+// Text (z. B. 5 Ideen) zusätzlich im Journal ablegen, damit man ihn wiederfindet
+function noteToJournal(s, title, text) {
+  s.journal.push({ id: newId(), t: Date.now(), day: dayKey(), text: `${title}\n${text}` });
+}
+const daysSince = (day) => Math.max(0, Math.round((new Date(dayKey()) - new Date(day)) / 864e5));
+
 // ---------- Dialoge mit Kora ----------
 
 let dialogOptions = null;
@@ -692,6 +807,7 @@ dialogEl.addEventListener('click', (e) => {
     const label = btn.innerHTML;
     btn.innerHTML = '🦘 …';
     Promise.resolve(o.run(input ? input.value : '')).then((next) => {
+      if (next === true) return closeDialog(); // fertig (z. B. Eingabe bei einer Quest)
       if (next) return openDialog(next);
       opts.forEach((b) => (b.disabled = false));
       btn.innerHTML = label;
@@ -1190,6 +1306,20 @@ app.addEventListener('click', (e) => {
       if (s.disabled) return;
       const v = task.variants[index];
       const label = task.variants.length > 1 ? `${task.name} · ${v.label}` : task.name;
+      if (v.count) {
+        const rec = v.count.record !== false && state.records?.[task.id];
+        askForm({
+          text: v.count.label,
+          field: { type: 'number', unit: v.count.unit, max: v.count.max, step: v.count.step, placeholder: rec ? `Rekord: ${fmtNum(rec)}` : '' },
+          onSubmit: (n) => {
+            const s2 = loadState();
+            const st = variantState(task, index, entriesToday(s2));
+            if (st.disabled) return true;
+            awardCount(s2, v.count, task.id, st.points, { task: task.id, cat: task.cat, variant: index, label })(n);
+          },
+        });
+        return;
+      }
       award(state, { task: task.id, cat: task.cat, variant: index, label, points: s.points });
       break;
     }
@@ -1307,8 +1437,41 @@ app.addEventListener('click', (e) => {
     case 'quest-done': {
       const q = oneTimeQuests(state).find((x) => x.id === btn.dataset.quest);
       if (!q || state.questDone[q.id]) return;
-      state.questDone[q.id] = dayKey();
-      award(state, { task: `quest:${q.id}`, cat: q.cat, variant: 0, label: q.title, points: q.points });
+      const finish = (s, note) => {
+        if (s.questDone[q.id]) return;
+        s.questDone[q.id] = dayKey();
+        if (note) {
+          s.questNotes = { ...(s.questNotes || {}), [q.id]: note };
+          noteToJournal(s, `${q.icon} ${q.title}`, note);
+        }
+        award(s, { task: `quest:${q.id}`, cat: q.cat, variant: 0, label: q.title, points: q.points });
+      };
+      // 🎯 Ziel-Quest: Schritt 1 = Ziel festlegen, Schritt 2 = „geschafft“ bestätigen
+      if (q.goal) {
+        const g = state.questGoals?.[q.id];
+        if (!g) return askGoal(q);
+        const days = daysSince(g.day);
+        const early = days + 1 < (q.goal.days || 0);
+        askConfirm({
+          mood: early ? 'surprised' : 'starry',
+          text: early
+            ? `Dein Ziel: „${g.text}“ – es ist erst Tag ${days + 1} von ${q.goal.days}. Hast du es wirklich schon geschafft?`
+            : `Dein Ziel: „${g.text}“. Hast du es geschafft? 🏅`,
+          yes: early ? 'Ja, schon geschafft! 💪' : 'Ja, geschafft! 🏅',
+          onYes: () => finish(loadState(), `Ziel: ${g.text} ✓ geschafft an Tag ${days + 1}`),
+        });
+        return;
+      }
+      if (q.input) {
+        askForm({ mood: 'starry', text: q.input.label, field: { rows: q.input.rows, placeholder: q.input.placeholder }, button: `✓ Fertig · +${q.points}`, onSubmit: (t) => finish(loadState(), t) });
+        return;
+      }
+      finish(state);
+      break;
+    }
+    case 'quest-goal-edit': {
+      const q = oneTimeQuests(state).find((x) => x.id === btn.dataset.quest);
+      if (q?.goal) askGoal(q, state.questGoals?.[q.id]?.text);
       break;
     }
     case 'main-step': {

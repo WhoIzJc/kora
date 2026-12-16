@@ -24,6 +24,7 @@ export const INTERESTS = [
 
 // min: Dauer in Minuten (null = über den Tag verteilt)
 // tags: passende Interessen · task: zugehörige Quest (für "aufgeschoben")
+// input / count: beim Erledigen was aufschreiben bzw. eine Zahl eintragen (wie bei den Quests)
 // easy: geht auch an müden Tagen
 export const OFFERS = [
   // ---------- Struktur ----------
@@ -70,7 +71,8 @@ export const OFFERS = [
   { id: 'reset', cat: 'leben', icon: '🫧', title: 'Reset Button', min: 5, tags: ['achtsam'], easy: true,
     text: 'Fünf Minuten bewusst atmen. Einfach sitzen, nichts tun, nichts müssen.' },
   { id: 'three-good', cat: 'leben', icon: '🌟', title: 'Three Good Things', min: 5, tags: ['achtsam'], easy: true, task: 'journal',
-    text: 'Schreib drei Dinge auf, die heute gut waren. Auch kleine zählen.' },
+    text: 'Schreib drei Dinge auf, die heute gut waren. Auch kleine zählen.',
+    input: { label: 'Drei gute Dinge von heute:', placeholder: '1. …\n2. …\n3. …', rows: 4 } },
   { id: 'offline-hour', effort: 0.6, cat: 'leben', icon: '📵', title: 'Offline Hour', min: 60, tags: ['achtsam'],
     text: 'Eine ganze Stunde ohne Handy. Kora passt so lange auf die App auf.' },
   { id: 'say-hi', cat: 'leben', icon: '💬', title: 'Say Hi', min: 10, tags: ['freunde'], easy: true,
@@ -345,7 +347,8 @@ export const PROFILE_OFFERS = {
     { id: 'j-hanna', cat: 'soziales', icon: '💛', title: 'Hanna Moment', min: 5, easy: true,
       text: 'Schreib Hanna, was du heute an ihr besonders magst. Konkret, nicht nur „alles“.' },
     { id: 'j-kora', cat: 'wissen', icon: '🛠️', title: 'Kora-Idee', min: 5, easy: true,
-      text: 'Schreib eine neue Idee für Kora auf. Ich warte schon gespannt 👀' },
+      text: 'Schreib eine neue Idee für Kora auf. Ich warte schon gespannt 👀',
+      input: { label: 'Deine Idee für Kora:', placeholder: 'Kora sollte …', rows: 3 } },
   ],
   hanna: [
     { id: 'h-selfcare', cat: 'leben', icon: '🛁', title: 'Spa Evening', min: 20, easy: true,
@@ -357,7 +360,8 @@ export const PROFILE_OFFERS = {
     { id: 'h-dance', cat: 'sport', icon: '💃', title: 'Kitchen Disco', min: 8, easy: true,
       text: 'Drei Lieblingslieder an und durch die Küche tanzen. Bonus, wenn Jesse mitmacht.' },
     { id: 'h-wish', cat: 'leben', icon: '🌟', title: 'Wish List', min: 5, easy: true,
-      text: 'Schreib drei kleine Dinge auf, auf die du dich diesen Monat freust.' },
+      text: 'Schreib drei kleine Dinge auf, auf die du dich diesen Monat freust.',
+      input: { label: 'Darauf freust du dich diesen Monat:', placeholder: '1. …\n2. …\n3. …', rows: 4 } },
     { id: 'h-friend', cat: 'soziales', icon: '👭', title: 'Girl Talk', min: 10, easy: true,
       text: 'Ruf eine Freundin an oder schick ihr eine lange Sprachnachricht. Tratsch ausdrücklich erlaubt.' },
   ],
@@ -439,7 +443,8 @@ export const PROFILE_OFFERS = {
   ],
   alina: [
     { id: 'a-wall', cat: 'sport', icon: '🏐', title: 'Wall Touches', min: 10,
-      text: 'Zehn Minuten pritschen gegen die Wand. Zähl, wie viele du am Stück schaffst.' },
+      text: 'Zehn Minuten pritschen gegen die Wand. Zähl, wie viele du am Stück schaffst.',
+      count: { label: 'Wie viele hast du am Stück geschafft?', unit: 'Pässe', max: 999 } },
     { id: 'a-jump', cat: 'sport', icon: '🦘', title: 'Jump Power', min: 8,
       text: 'Sprungkraft: 3 × 10 Hocksprünge, 3 × 15 Wadenheben. Für den Sprungaufschlag!' },
     { id: 'a-learn', cat: 'wissen', icon: '📚', title: 'Abi Sprint', min: 20,

@@ -4957,6 +4957,13 @@ img.gull-mob, svg.gull-mob { width: 78%; }
   resize: vertical;
 }
 .dlg-input:focus { outline: none; border-color: var(--accent); }
+.dlg-num { display: flex; align-items: center; gap: 10px; }
+.dlg-num .dlg-input { flex: 1; font-size: 22px; font-weight: 800; text-align: center; }
+.dlg-num em { font-style: normal; font-weight: 700; opacity: 0.7; margin-top: 8px; }
+.pq-goal { display: block; margin: 6px 0 2px; padding: 8px 10px; border-radius: 12px; background: color-mix(in srgb, var(--color) 14%, transparent); font-weight: 700; color: var(--text) !important; }
+.pq-goal small { display: block; margin-top: 3px; font-weight: 500; opacity: 0.75; }
+.pq-goal-edit { border: 0; padding: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.pq-done.is-goal span { font-size: 11px; }
 .dlg-input.is-shake { animation: dlg-shake 0.35s; border-color: #e0736a; }
 @keyframes dlg-shake {
   25% { transform: translateX(-6px); }
