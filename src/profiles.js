@@ -1,7 +1,7 @@
 // Personen-Profile – alles, was die App für bestimmte Leute anders macht.
 // Erkannt wird das Profil am Namen (Groß-/Kleinschreibung egal).
 //
-// tone:      'cute' (kitschiger, mehr Herzchen) · 'normal' · 'calm' (ruhig, wenig Kitsch) · 'baddie' (erwachsen, selbstbewusst 💅)
+// tone:      'cute' (kitschiger, mehr Herzchen) · 'normal' · 'calm' (ruhig, wenig Kitsch) · 'baddie' (erwachsen, selbstbewusst 💅) · 'tiktok' (jung, TikTok-Baddie)
 // intro:     Dialog, den Kora beim ersten Mal von selbst startet
 // dialogs:   eigene Dialog-Schritte (wie in dialogs.js)
 // menu:      zusätzliche Antworten im "Mit Kora reden"-Menü
@@ -39,6 +39,35 @@ const DINO_FACTS = [
   'Auch in Deutschland gab es Dinos: Der Archaeopteryx (halb Dino, halb Vogel) wurde in Bayern gefunden 🪶',
   'Der kleinste bekannte Dino, Microraptor, war so groß wie eine Krähe und hatte vier Flügel.',
   'Kein Dino hat je einen Menschen gesehen. Nicht mal Feuerstein-Style. Sorry.',
+];
+
+// Schule ohne Abi-Druck (Luna, Abi erst 2029): Noten, Hausaufgaben, Klassenarbeiten
+const SCHOOL_TASKS = [
+  { id: 'schule-lernen', cat: 'wissen', name: 'Für die Schule gelernt', icon: '📚', note: 'Timer = Punkte nach Zeit', limit: 2,
+    variants: [{ label: 'Gelernt', points: 15, decay: 5, min: 5 }], timer: { minutes: [15, 25, 45, 60], rate: 1 } },
+  { id: 'hausaufgaben', cat: 'wissen', name: 'Hausaufgaben erledigt', icon: '✏️', limit: 1,
+    variants: [{ label: 'Erledigt', points: 15 }] },
+  { id: 'karteikarten', cat: 'wissen', name: 'Karteikarten / Vokabeln', icon: '🗂️', limit: 2,
+    variants: [{ label: 'Gelernt', points: 10, decay: 5, min: 5 }] },
+];
+const SCHOOL_QUESTS = [
+  { id: 'schule-noten', cat: 'wissen', icon: '📊', title: 'Noten-Check', points: 25,
+    text: 'Schreib deine aktuellen Noten auf – ehrlich, ohne Drama. Dann weißt du, wo’s easy läuft und wo nicht.',
+    input: { label: 'Deine Noten (und wo du besser werden willst):', placeholder: 'Mathe 3, Englisch 2 … besser werden in: …', rows: 4 } },
+  { id: 'schule-arbeit', cat: 'wissen', icon: '📅', title: 'Nächste Arbeit, früh dran', points: 35, after: 3,
+    text: 'Fang für die nächste Klassenarbeit schon eine Woche vorher an – jeden Tag 15 Minuten statt alles am Abend davor.' },
+  { id: 'schule-frage', cat: 'wissen', icon: '🙋', title: 'Einmal nachfragen', points: 25, after: 6,
+    text: 'Frag in einem Fach, wo du hängst, einmal bei der Lehrkraft oder jemandem aus der Klasse nach. Fragen ist kein Cringe.' },
+  { id: 'schule-besser', cat: 'wissen', icon: '📈', title: 'Eine Note hochholen', points: 50, after: 14,
+    text: 'Such dir ein Fach aus und hol dort bei der nächsten Arbeit oder im Test eine bessere Note als beim letzten Mal.' },
+];
+const TIKTOK_HYPE = [
+  'POV: Du hast heute dein Handy weggelegt und bist einfach main character 🌙✨',
+  'Nicht ich, die hier für dich hyped. Doch, genau ich. 💅',
+  'Luna, du bist literally die Mondphase „voll leuchten“ 🌕',
+  'Der Algorithmus vermisst dich? Gut so. Lass ihn warten 😮‍💨',
+  'It’s giving Disziplin. It’s giving glow-up. It’s giving Luna 💫',
+  'Real talk: Du bist cooler als jedes Video auf deiner For You Page.',
 ];
 
 // Für Schüler:innen (Abi 2027, Sachsen-Anhalt) – Alina & Charly
@@ -121,8 +150,8 @@ const BADDIE_LINES = [
 ];
 
 // Für Luna 📱 – Bildschirmzeit runter. Etappen werden aus ihrem Startwert gerechnet:
-//   Ziel = 60 % vom Start (mind. 1½ Std.), dazwischen zwei gleich große Schritte, alles auf ½ Std. gerundet.
-//   z. B. 4 Std. → 3½ → 3 → 2½ · 6 Std. → 5 → 4½ → 3½ · 8 Std. → 7 → 6 → 5
+//   Ziel = 70 % vom Start (mind. 2 Std.), sanfter Handy-Entzug; dazwischen zwei gleich große Schritte, alles auf ½ Std. gerundet.
+//   z. B. 4 Std. → 3½ → 3 → 3 · 6 Std. → 5½ → 4½ → 4 · 8 Std. → 7 → 6½ → 5½
 const SCREEN_CHOICES = [
   { label: 'Unter 3 Std.', h: 2.5 },
   { label: '3–5 Std.', h: 4 },
@@ -135,9 +164,12 @@ const half = (n) => Math.round(n * 2) / 2;
 export function screenPlan(state) {
   const start = Number(state?.screen?.start);
   if (!start) return null;
-  const goal = half(Math.max(1.5, start * 0.6));
+  const goal = half(Math.max(2, start * 0.7)); // sanft: rund ein Drittel weniger
   const d = start - goal;
-  return { start, goal, a: half(start - d / 3), b: half(start - (2 * d) / 3) };
+  // Etappen immer echt kleiner als die vorige (bei kleinen Werten sonst doppelt)
+  const a = Math.max(goal, Math.min(start - 0.5, half(start - d / 3)));
+  const b = Math.max(goal, Math.min(a - 0.5, half(start - (2 * d) / 3)));
+  return { start, goal, a, b };
 }
 // Aktuelles Etappen-Ziel (je nachdem, wie weit die Main Quest ist)
 function screenNext(state) {
@@ -953,22 +985,23 @@ export const PROFILES = {
   // und rechnet daraus die Etappen der Main Quest aus (siehe SCREEN_* oben).
   luna: {
     avatar: 'luna',
-    tone: 'normal',
+    tone: 'tiktok', // jung, bisschen TikTok-Baddie 💅
+    interests: ['achtsam'],
     intro: 'lunaIntro1',
     dialogs: {
       lunaIntro1: {
         mood: 'starry',
-        text: 'Luna! Wie der Mond 🌙 Das ist offiziell der schönste Name, den ich heute gehört hab. Ich bin Kora.',
-        options: [{ label: 'Hi Kora 🌙', next: 'lunaIntro2' }],
+        text: 'Okay wait – Luna? Wie der Mond? 🌙 Der Name ist straight up iconic. Ich bin Kora, deine neue Lieblings-App. Die einzige, die gut für dich ist 💅',
+        options: [{ label: 'Hiii Kora 🌙', next: 'lunaIntro2' }],
       },
       lunaIntro2: {
         mood: 'question',
-        text: 'Mir wurde geflüstert, du willst weniger am Handy hängen. Find ich stark – und ich helf dir. Dafür muss ich aber erst wissen, wo wir starten 📱',
+        text: 'Mir wurde geflüstert, wir machen einen kleinen Handy-Entzug 📵 Keine Sorge, nicht cold turkey – eher Soft-Detox. Aber erst mal: Wo starten wir?',
         options: [{ label: 'Okay, frag', next: 'lunaScreen1' }],
       },
       lunaScreen1: {
         mood: 'question',
-        text: 'Schau mal kurz nach: Einstellungen → Bildschirmzeit. Wie viel ist es im Schnitt pro Tag? Ganz ehrlich, ich urteile nicht 🤞',
+        text: 'Schau mal kurz nach: Einstellungen → Bildschirmzeit. Wie viel ist es im Schnitt pro Tag? Sei ehrlich, ich judge nicht. Okay, nur ein bisschen 😌',
         options: [
           ...SCREEN_CHOICES.map((c) => ({ label: c.label, set: (s) => { s.screen = { ...(s.screen || {}), start: c.h, day: new Date().toLocaleDateString('sv') }; }, next: 'lunaScreen2' })),
           { label: 'Muss erst nachschauen 👀', next: 'lunaScreenLater' },
@@ -976,12 +1009,12 @@ export const PROFILES = {
       },
       lunaScreenLater: {
         mood: 'wink',
-        text: 'Kein Problem! Tipp mich einfach an und wähl „📱 Meine Bildschirmzeit“, wenn du’s weißt. Bis dahin: Mond-Quests 🌙',
+        text: 'Kein Stress! Tipp mich an und wähl „📱 Mein Handy-Entzug“, wenn du’s weißt. Bis dahin: Quests slayen 🌙',
         options: [{ label: 'Mach ich', close: true }],
       },
       lunaScreen2: {
         mood: 'question',
-        text: 'Und welche App frisst am meisten davon?',
+        text: 'Und welche App ist der Main Villain? 👀',
         options: [
           ...SCREEN_APPS.map((a) => ({ label: a, set: (s) => { s.screen = { ...(s.screen || {}), app: a }; }, next: 'lunaScreenPlan' })),
           { label: 'Bunt gemischt', set: (s) => { s.screen = { ...(s.screen || {}), app: '' }; }, next: 'lunaScreenPlan' },
@@ -991,22 +1024,30 @@ export const PROFILES = {
         mood: 'starry',
         text: (s) => {
           const p = screenPlan(s);
-          if (!p) return 'Hmm, da hat was nicht geklappt. Versuch’s nochmal über „📱 Meine Bildschirmzeit“.';
-          return `Okay, Plan steht! Du startest bei ${fmtH(p.start)} am Tag. Wir gehen in kleinen Schritten runter: erst ${fmtH(p.a)}, dann ${fmtH(p.b)}, und am Ende ${fmtH(p.goal)} 🎯 Das sind ${fmtH(p.start - p.goal)} mehr Zeit für dich – jeden Tag.${s.screen?.app ? ` Und ${s.screen.app} bekommt ein App-Limit, versprochen 😏` : ''}`;
+          if (!p) return 'Hmm, da hat was nicht geklappt. Versuch’s nochmal über „📵 Mein Handy-Entzug“.';
+          return `Okay, Entzugsplan steht 📵 Du startest bei ${fmtH(p.start)} am Tag. Wir gehen ganz chillig runter: erst ${fmtH(p.a)}, dann ${fmtH(p.b)}, am Ende ${fmtH(p.goal)} 🎯 Nicht brutal, versprochen – aber ${fmtH(p.start - p.goal)} mehr Zeit für dich, jeden Tag.${s.screen?.app ? ` Und ${s.screen.app}? Bekommt ein App-Limit. Sorry not sorry 😏` : ''}`;
         },
-        options: [{ label: 'Klingt machbar 💪', next: 'lunaScreenIdeas' }],
+        options: [{ label: 'Okay, we ball 💪', next: 'lunaScreenIdeas' }],
       },
       lunaScreenIdeas: {
         mood: 'wink',
-        text: 'Ich hab dir ein paar Ideen in die Quests gelegt: App-Limit, Handy raus aus dem Schlafzimmer, Graustufen-Modus … Such dir aus, was zu dir passt. Kein Zwang, nur Angebote 🌙',
-        options: [{ label: 'Danke, Kora!', close: true }],
+        text: 'Ich hab dir Ideen in die Quests gelegt: App-Limit, Handy schläft draußen, Graustufen-Modus … Pick, was zu dir passt. Kleine Schritte sind auch Schritte 🌙',
+        options: [{ label: 'Danke, Kora 🫶', close: true }],
+      },
+      lunaHype: {
+        mood: 'wink',
+        text: () => pickRandom(TIKTOK_HYPE),
+        options: [
+          { label: '💅 Mehr davon', next: 'lunaHype' },
+          { label: 'Okay, genug Ego-Boost', close: true },
+        ],
       },
       lunaScreenMenu: {
         mood: 'calm',
         text: (s) => {
           const p = screenPlan(s);
           if (!p) return 'Wir haben noch keinen Startwert. Wollen wir den jetzt festlegen?';
-          return `Dein Startwert: ${fmtH(p.start)} am Tag. Dein aktuelles Etappen-Ziel: unter ${fmtH(screenNext(s))}. Endziel: ${fmtH(p.goal)} 🎯`;
+          return `Dein Handy-Entzug 📵 Start: ${fmtH(p.start)} am Tag. Aktuelle Etappe: unter ${fmtH(screenNext(s))}. Endziel: ${fmtH(p.goal)} 🎯 Du packst das.`;
         },
         options: (s) =>
           s.screen?.start
@@ -1014,23 +1055,27 @@ export const PROFILES = {
             : [{ label: 'Ja, los', next: 'lunaScreen1' }, { label: 'Später', close: true }],
       },
     },
-    menu: [{ label: '📱 Meine Bildschirmzeit', next: 'lunaScreenMenu' }],
+    menu: [
+      { label: '📵 Mein Handy-Entzug', next: 'lunaScreenMenu' },
+      { label: '💅 Hype mich mal', next: 'lunaHype' },
+    ],
     lines: [
-      { mood: 'calm', text: 'Mondphase heute: perfekt für eine kleine Quest 🌙' },
+      { mood: 'wink', text: 'Hey bestie 🌙 Kurzer Vibe-Check: Wie viel Bildschirmzeit heute? Ehrlich sein 👀' },
+      { mood: 'starry', text: 'Mondphase heute: main character 🌕✨' },
+      { mood: 'wink', text: 'Ich bin die einzige App, bei der du bleiben darfst. Kurz. Dann ab, leben 😏' },
+      { mood: 'calm', text: 'Handy in einen anderen Raum legen? Ich warte hier. Lowkey stolz auf dich 🫶' },
+      { mood: 'cheer', text: 'Jede Stunde weniger Scrollen = eine Stunde mehr Luna. Slay 💅' },
       { mood: 'starry', text: 'Auch der Mond leuchtet nicht jeden Tag voll. Ein bisschen reicht auch ✨' },
-      { mood: 'wink', text: 'Luna, ich hab beschlossen: Heute wird ein guter Tag. Keine Widerrede 😌' },
-      { mood: 'question', text: 'Kurzer Check: Wie sieht die Bildschirmzeit heute aus? 📱' },
-      { mood: 'wink', text: 'Psst … ich bin die einzige App, bei der du gern Zeit verbringen darfst. Kurz. 😏' },
-      { mood: 'calm', text: 'Handy mal in einen anderen Raum legen? Ich warte hier, versprochen 🌙' },
-      { mood: 'cheer', text: 'Jede Stunde weniger am Handy ist eine Stunde mehr für dich ✨' },
+      { mood: 'question', text: 'Hausaufgaben schon? Ich frag nur. Ganz random. 👀📚' },
+      { mood: 'wink', text: 'Der Algorithmus vermisst dich. Lass ihn. 😮‍💨' },
     ],
     tasks: [
       { id: 'luna-unterziel', cat: 'leben', name: 'Bildschirmzeit von gestern', icon: '📉', note: 'unter dem Etappen-Ziel = volle Punkte', daily: true,
-        variants: [{ label: 'Eintragen', points: 20,
+        variants: [{ label: 'Eintragen', points: 15,
           count: {
             label: 'Wie viel Bildschirmzeit hattest du gestern? (Einstellungen → Bildschirmzeit)', unit: 'Std.', max: 24, step: 0.5, record: false,
             // unter dem aktuellen Etappen-Ziel: 20 P · drüber: 5 P fürs ehrliche Eintragen
-            points: (h, s) => (!screenPlan(s) ? 10 : h < screenNext(s) ? 20 : 5),
+            points: (h, s) => (!screenPlan(s) ? 10 : h < screenNext(s) ? 15 : 5),
             note: (h, s) => (!screenPlan(s) ? '' : h < screenNext(s) ? `✓ unter ${fmtH(screenNext(s))}` : `Ziel: unter ${fmtH(screenNext(s))}`),
             save: (h, s) => {
               const d = new Date();
@@ -1040,6 +1085,7 @@ export const PROFILES = {
           } }] },
       { id: 'luna-offline', cat: 'leben', name: 'Handyfreie Stunde', icon: '📵', note: 'Handy weg, was anderes machen', limit: 2,
         variants: [{ label: 'Geschafft', points: 15, decay: 5, min: 10 }] },
+      ...SCHOOL_TASKS,
     ],
     quests: [
       { id: 'luna-limit', cat: 'struktur', icon: '⏳', title: 'App-Limit', points: 30,
@@ -1061,6 +1107,7 @@ export const PROFILES = {
         text: 'Geh bei Vollmond (oder einfach abends) eine Runde raus und schau mal hoch – ohne Foto davon zu machen 🌙' },
       { id: 'luna-nachmittag', cat: 'leben', icon: '🌳', title: 'Ein handyfreier Nachmittag', points: 50, after: 18,
         text: 'Einen ganzen Nachmittag offline. Handy aus oder zu Hause lassen. Du wirst überrascht sein, wie lang ein Nachmittag ist.' },
+      ...SCHOOL_QUESTS,
     ],
     main: (s) => {
       const p = screenPlan(s);
@@ -1069,17 +1116,17 @@ export const PROFILES = {
           id: 'screen',
           cat: 'leben',
           icon: '📱',
-          title: 'Weniger Bildschirmzeit',
+          title: 'Handy-Entzug 📵',
           text: p
-            ? `Von ${fmtH(p.start)} runter auf ${fmtH(p.goal)} am Tag – Schritt für Schritt.`
-            : 'Erst mal ehrlich hinschauen: Tipp Kora an → „📱 Meine Bildschirmzeit“ und sag ihr deinen Startwert. Dann rechnet sie dir die Etappen aus.',
-          note: 'Gezählt wird der Tagesschnitt aus Einstellungen → Bildschirmzeit.',
+            ? `Soft-Detox: von ${fmtH(p.start)} ganz entspannt runter auf ${fmtH(p.goal)} am Tag. Kein cold turkey.`
+            : 'Erst mal ehrlich hinschauen: Tipp Kora an → „📵 Mein Handy-Entzug“ und sag ihr deinen Startwert. Dann rechnet sie dir die Etappen aus.',
+          note: 'Gezählt wird der Tagesschnitt aus Einstellungen → Bildschirmzeit. Ein Ausrutscher-Tag ist okay – der Wochenschnitt zählt.',
           steps: [
-            { label: p ? `Startwert steht: ${fmtH(p.start)} am Tag 📊` : 'Bildschirmzeit nachgeschaut & Kora verraten 📊', points: 40 },
-            { label: p ? `Eine Woche im Schnitt unter ${fmtH(p.a)}` : 'Eine Woche unter Etappe 1', points: 80 },
-            { label: p ? `Eine Woche im Schnitt unter ${fmtH(p.b)}` : 'Eine Woche unter Etappe 2', points: 120 },
-            { label: p ? `Eine Woche unter ${fmtH(p.goal)} 🎯` : 'Eine Woche unter dem Ziel 🎯', points: 180 },
-            { label: p ? `Einen ganzen Monat unter ${fmtH(p.goal)} 🌙` : 'Einen ganzen Monat unter dem Ziel 🌙', points: 330 },
+            { label: p ? `Ehrlich hingeschaut: ${fmtH(p.start)} am Tag 📊` : 'Bildschirmzeit nachgeschaut & Kora verraten 📊', points: 25 },
+            { label: p ? `Eine Woche im Schnitt unter ${fmtH(p.a)}` : 'Eine Woche unter Etappe 1', points: 60 },
+            { label: p ? `Eine Woche im Schnitt unter ${fmtH(p.b)}` : 'Eine Woche unter Etappe 2', points: 80 },
+            { label: p ? `Eine Woche unter ${fmtH(p.goal)} 🎯` : 'Eine Woche unter dem Ziel 🎯', points: 110 },
+            { label: p ? `Entzug geschafft: ein Monat unter ${fmtH(p.goal)} 🌙` : 'Entzug geschafft: ein Monat unter dem Ziel 🌙', points: 175 },
           ],
         },
       ];

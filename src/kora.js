@@ -231,6 +231,13 @@ const REACTIONS = {
     { mood: 'wink', text: 'Zu gut. 💋' },
     { mood: 'calm', text: 'Standard für dich.' },
   ],
+  tiktok: [
+    { mood: 'wink', text: 'Slay 💅' },
+    { mood: 'starry', text: 'Main character energy ✨' },
+    { mood: 'cheer', text: 'No cap, das war clean.' },
+    { mood: 'wink', text: 'It’s giving Disziplin 😮‍💨' },
+    { mood: 'love', text: 'Lowkey stolz auf dich 🫶' },
+  ],
   calm: [
     { mood: 'neutral', text: 'Sauber.' },
     { mood: 'wink', text: 'Gut gemacht.' },
