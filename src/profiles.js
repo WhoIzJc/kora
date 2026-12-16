@@ -83,6 +83,70 @@ const DRACHE_JOKES = [
   'Etzala mal ehrlich: Du hast mehr Ausstrahlung als ein Drache mit Feueratem 🔥',
 ];
 
+// 🚭 Vape-Detox (Maggie & Charly): ohne Druck, Rückfall = kein Drama, einfach weiter
+const VAPE_TASKS = [
+  { id: 'vape-frei', cat: 'leben', name: 'Vape-frei heute', icon: '🚭', note: 'den ganzen Tag keinen Zug', limit: 1,
+    variants: [{ label: 'Geschafft', points: 15 }] },
+  { id: 'vape-craving', cat: 'leben', name: 'Craving überstanden', icon: '🌊', note: 'Lust kam – du hast nicht gezogen', limit: 3,
+    variants: [{ label: 'Überstanden', points: 5 }] },
+];
+const VAPE_QUESTS = [
+  { id: 'vape-warum', cat: 'leben', icon: '📝', title: 'Dein Warum', points: 25,
+    text: 'Schreib auf, warum du von der Vape weg willst. Wenn’s hart wird, liest du das nochmal.',
+    input: { label: 'Warum willst du aufhören?', placeholder: 'Für mich, weil …', rows: 3 } },
+  { id: 'vape-planb', cat: 'leben', icon: '🧠', title: 'Plan B fürs Craving', points: 25, after: 1,
+    text: 'Leg dir drei Sachen zurecht, die du machst, wenn die Lust kommt: Wasser trinken, Kaugummi, kurz raus …',
+    input: { label: 'Deine drei Notfall-Sachen:', placeholder: '1. …\n2. …\n3. …', rows: 3 } },
+  { id: 'vape-weg', cat: 'struktur', icon: '🗑️', title: 'Aus den Augen', points: 30, after: 2,
+    text: 'Vape und Liquids aus Tasche und Zimmer verbannen. Was nicht griffbereit ist, zieht man seltener.' },
+  { id: 'vape-buddy', cat: 'soziales', icon: '🤝', title: 'Jemanden einweihen', points: 25, after: 3,
+    text: 'Sag einer Person, dass du aufhörst. Jemand, der dich anfeuert, macht alles leichter.' },
+  { id: 'vape-geld', cat: 'leben', icon: '💸', title: 'Was du sparst', points: 30, after: 10,
+    text: 'Rechne aus, wie viel Geld du im Monat ohne Vape sparst – und gönn dir davon was Schönes.',
+    input: { label: 'So viel sparst du – und das gönnst du dir:', placeholder: 'ca. … € im Monat → …', rows: 2 } },
+];
+const VAPE_MAIN = {
+  id: 'vape',
+  cat: 'leben',
+  icon: '🚭',
+  title: 'Vape-Detox',
+  text: 'Weg von der Vape – Schritt für Schritt, ohne dich fertigzumachen.',
+  note: 'Die ersten drei Tage sind die härtesten, danach wird’s leichter. Rückfall? Kein Drama, einfach weitermachen. Hilfe gibt’s auch bei rauchfrei-info.de 💛',
+  steps: [
+    { label: 'Entschieden & dein Warum aufgeschrieben', points: 25 },
+    { label: 'Erster ganzer Tag ohne Vape', points: 40 },
+    { label: 'Drei Tage am Stück vape-frei', points: 60 },
+    { label: 'Eine Woche vape-frei', points: 90 },
+    { label: 'Zwei Wochen vape-frei', points: 120 },
+    { label: 'Einen Monat vape-frei 🌬️', points: 180 },
+  ],
+};
+const VAPE_LINES = [
+  { mood: 'calm', text: 'Craving? Zehn tiefe Atemzüge, ein Glas Wasser – meistens ist es nach drei Minuten wieder weg 🌊' },
+  { mood: 'cheer', text: 'Jeder Tag ohne Vape zählt. Auch die, an denen es schwer war 🚭💪' },
+  { mood: 'love', text: 'Falls du heute doch gezogen hast: kein Drama. Morgen ist ein neuer Tag 💛' },
+];
+
+// 👑 Maggies zweite große Liebe: König Söder (harmlos, kein Politik-Kram)
+const SOEDER_JOKES = [
+  'Breaking News: König Söder hat angerufen. Er will wissen, ob du heute schon deine Quests gemacht hast 👑🥨',
+  'Maggie & Markus – klingt wie ein Liebesfilm. Bayern-Edition 💘🥨',
+  'Söder würde für deinen Lidstrich ein eigenes Gesetz erlassen. Mindestens. 👑🖤',
+  'Wenn du heute alles schaffst, postet Söder bestimmt eine Bratwurst nur für dich 🌭',
+  'Er isst Döner auf Instagram, du slayst Quests. Ihr seid quasi gleich 👑',
+  'Königin an der Seite vom König? Erst die Quests, dann der Thron 👑🖤',
+  'Goth-Queen trifft Bayern-König. Das Crossover, das keiner kommen sah 🖤🥨',
+];
+
+// 💔 Rebecca vs. Tinder
+const TINDER_JOKES = [
+  'Neues Match? Lass mich raten: „Hey“. Ohne Punkt. Ohne Frage. Ohne Persönlichkeit 🙄',
+  'Männer auf Tinder: „Ich bin anders.“ Spoiler: Sind sie nicht 💅',
+  'Wenn er nicht weiß, wie man eine Frage stellt, weiß er auch nicht, wie man eine Frau behandelt. Next.',
+  'Kompetenz-Check: Kann er einen ganzen Satz schreiben? Nein? Dann war’s das 🚮',
+  'Du bist Lehrerin, Designerin, Streamerin und Atzin. Er hat „Gym“ in der Bio. Ich sag nur … 😏',
+];
+
 // Für Schüler:innen (Abi 2027, Sachsen-Anhalt) – Alina & Charly
 const ABI_TASKS = [
   { id: 'abi-lernen', cat: 'wissen', name: 'Fürs Abi gelernt', icon: '📚', note: 'Timer = Punkte nach Zeit', limit: 3,
@@ -470,6 +534,30 @@ export const PROFILES = {
         options: [{ label: 'Ich bin ein Held 🦸', close: true }],
       },
       // --- Dinos
+      uliAuto: {
+        mood: 'question',
+        text: 'Uli. Ehrlich jetzt: Wie war die Fahrt heute? 🚗',
+        options: [
+          { label: 'Ohne Zwischenfälle 😎', next: 'uliAutoGut' },
+          { label: 'Jemand hat gehupt …', next: 'uliAutoHup' },
+          { label: 'Ich bin lieber nicht gefahren 🫣', next: 'uliAutoNix' },
+        ],
+      },
+      uliAutoGut: {
+        mood: 'starry',
+        text: 'Ohne Zwischenfälle?! Ich trag das sofort in die Chroniken ein. Uli, der sichere Fahrer. Klingt noch komisch, aber wir arbeiten dran 🏆',
+        options: [{ label: 'Danke 😤', close: true }],
+      },
+      uliAutoHup: {
+        mood: 'wink',
+        text: 'Hupen ist nur Applaus von Leuten, die dich nicht verstehen 😏 … Okay, vielleicht doch: Blinker, Schulterblick, nicht im Kreisel stehen bleiben. Nur so ein Tipp.',
+        options: [{ label: 'Ich blinke IMMER', close: true }],
+      },
+      uliAutoNix: {
+        mood: 'calm',
+        text: 'Auch eine Strategie! Aber Übung macht den Meister – heute vielleicht eine kleine Runde auf einem leeren Parkplatz? 🅿️',
+        options: [{ label: 'Vielleicht …', close: true }],
+      },
       uliDino: {
         mood: 'starry',
         text: () => `🦖 Dino-Fakt: ${pickRandom(DINO_FACTS)}`,
@@ -484,6 +572,7 @@ export const PROFILES = {
       { label: '🪄 Die Arbeit war heute nervig …', next: 'uliWork' },
       { label: '🦖 Erzähl mir was über Dinos!', next: 'uliDino' },
       { label: '📚 Frag mich nach der Bachelorarbeit', next: 'uliBa' },
+      { label: '🚗 Wie war die Fahrt heute?', next: 'uliAuto' },
     ],
     lines: [
       { mood: 'wink', text: 'Uli! Schon die Füße hochgelegt heute? 🦶 … rein entspannungstechnisch natürlich.' },
@@ -499,6 +588,9 @@ export const PROFILES = {
       { mood: 'starry', text: 'RAWR! 🦖 Das heißt auf Dino: „Du schaffst heute alles“.' },
       { mood: 'cheer', text: 'Ein T-Rex hätte die Quests heute nicht geschafft. Zu kurze Arme. Du schon! 🦖💪' },
       { mood: 'wink', text: 'Lieblingsdino? Ich tippe auf alle. Hab ich recht? 🦕' },
+      { mood: 'surprised', text: 'Gerücht aus Magdeburg: Der Blinker in Ulis Auto ist noch originalverpackt 🚗👀' },
+      { mood: 'wink', text: 'Uli, ein Stegosaurus fährt entspannter Auto als du. Und der hat ein Gehirn so groß wie eine Walnuss 🦕🚗' },
+      { mood: 'calm', text: 'Fahr-Tipp des Tages: Abstand halten. Der Vordermann ist kein Dino, den du jagen musst 🦖' },
     ],
     specials: [
       { id: 'uli-ba-geist', after: 4, mood: 'surprised', button: '👻 Ich hab nichts gesehen',
@@ -513,6 +605,8 @@ export const PROFILES = {
         variants: [{ label: 'Gesessen', points: 25, decay: 10, min: 15 }] },
       { id: 'gritt-kaffee', cat: 'soziales', name: 'Käffchen mit Gritt', icon: '☕', note: 'Mama-Zeit', limit: 1,
         variants: [{ label: 'Getrunken', points: 15 }] },
+      { id: 'uli-fahrt', cat: 'struktur', name: 'Entspannt Auto gefahren', icon: '🚗', note: 'Blinker, Abstand, keiner hat gehupt', limit: 1,
+        variants: [{ label: 'Gefahren', points: 10 }] },
     ],
     quests: [
       { id: 'uli-max', cat: 'soziales', icon: '😈', title: 'Max mal so richtig dick aufn Sack gehen', points: 35,
@@ -542,6 +636,15 @@ export const PROFILES = {
         text: 'Teil deine Playlist mit der Gruppe und lass sie bewerten.' },
       { id: 'uli-fussbad', cat: 'leben', icon: '🛁', title: 'Wellness-Abend', points: 30, after: 21,
         text: 'Gönn dir ein Fußbad. Einfach so. Niemand muss es wissen. 🦶' },
+      { id: 'uli-einparken', cat: 'struktur', icon: '🅿️', title: 'Einpark-Training', points: 35, after: 1,
+        text: 'Such dir einen leeren Parkplatz und park zehnmal ein – vorwärts, rückwärts, seitlich. Keine Zuschauer nötig.' },
+      { id: 'uli-schulterblick', cat: 'struktur', icon: '👀', title: 'Schulterblick-Tag', points: 25, after: 4,
+        text: 'Einen Tag lang bei jedem Abbiegen und Spurwechsel: Blinker UND Schulterblick. Jedes. Einzelne. Mal.' },
+      { id: 'uli-tempo', cat: 'struktur', icon: '🚦', title: 'Schild-Treue', points: 30, after: 9,
+        text: 'Eine ganze Fahrt exakt nach Tempolimit. Nicht drüber, nicht schleichen. Einfach … normal.' },
+      { id: 'uli-beifahrer', cat: 'soziales', icon: '🧑‍✈️', title: 'Beifahrer-Bewertung', points: 35, after: 14,
+        text: 'Nimm jemanden mit und lass dir nach der Fahrt ehrlich eine Note geben. Ehrlich!',
+        input: { label: 'Welche Note gab’s (und warum)?', placeholder: 'z. B. 3+, „zu spät gebremst“ …', rows: 2 } },
     ],
     main: [
       {
@@ -571,6 +674,21 @@ export const PROFILES = {
           { label: 'Die erste Seite ist geschrieben', points: 120 },
           { label: 'Die Hälfte ist geschafft', points: 250 },
           { label: 'Abgegeben!!! 🎓🦖', points: 600 },
+        ],
+      },
+      {
+        id: 'fahrstil',
+        cat: 'struktur',
+        icon: '🚗',
+        title: 'Fahrstil-Upgrade',
+        text: 'Uli am Steuer – bisher eher ein Abenteuer. Zeit, daraus eine entspannte Fahrt zu machen.',
+        note: 'Sicherheit geht vor: Üben am besten auf leeren Parkplätzen oder mit jemandem daneben 🚦',
+        steps: [
+          { label: 'Zugegeben: Mein Fahrstil ist … speziell 🫣', points: 20 },
+          { label: 'Eine Fahrt ganz ohne Gemecker vom Beifahrer', points: 50 },
+          { label: 'In einem Zug eingeparkt', points: 80 },
+          { label: 'Eine Woche nur entspannt & vorausschauend gefahren', points: 100 },
+          { label: 'Jemand sagt freiwillig: „Du fährst echt gut“ 🏆', points: 150 },
         ],
       },
     ],
@@ -609,12 +727,15 @@ export const PROFILES = {
       { mood: 'love', text: 'Wir zwei Kleinen rocken das heute 💪✨' },
       { mood: 'wink', text: 'Klein sein hat Vorteile: Man ist schneller wieder oben beim Backflip 😏' },
       { mood: 'starry', text: 'Erst Abi, dann Backflip zur Feier. Das wird legendär 🎓🤸' },
+      { mood: 'love', text: 'Kleine Lunge, großes Herz: Heute vape-frei? Ich glaub an dich 🚭💕' },
       ...ABI_LINES,
+      ...VAPE_LINES,
     ],
     tasks: [
       { id: 'basteln', cat: 'leben', name: 'Gebastelt', icon: '✂️', note: '15+ min', limit: 2,
         variants: [{ label: 'Gebastelt', points: 15, decay: 5, min: 10 }] },
       ...ABI_TASKS,
+      ...VAPE_TASKS,
     ],
     quests: [
       { id: 'charly-geschenk', cat: 'soziales', icon: '🎁', title: 'Ein Geschenk für Uli', points: 40,
@@ -630,6 +751,7 @@ export const PROFILES = {
       { id: 'charly-naehen', cat: 'leben', icon: '🪡', title: 'Nähen lernen', points: 35, after: 35,
         text: 'Lerne eine Naht von Hand – und flick damit etwas.' },
       ...ABI_QUESTS,
+      ...VAPE_QUESTS,
     ],
     main: [
       {
@@ -648,6 +770,7 @@ export const PROFILES = {
         ],
       },
       ABI_MAIN,
+      VAPE_MAIN,
     ],
   },
 
@@ -784,6 +907,39 @@ export const PROFILES = {
           { label: 'Ich bin aus der Übung', next: 'rebeccaStreamUebung' },
         ],
       },
+      rebeccaTinder: {
+        mood: 'question',
+        text: 'Okay, Tinder-Update. Wie schlimm ist es heute? 💔',
+        options: [
+          { label: 'Wieder ein Totalausfall', next: 'rebeccaTinderNope' },
+          { label: 'Einer war … okay?!', next: 'rebeccaTinderOk' },
+          { label: 'Ich lösch die App', next: 'rebeccaTinderWeg' },
+          { label: 'Der hat mir WAS geschickt?!', next: 'rebeccaTinderCreep' },
+        ],
+      },
+      rebeccaTinderNope: {
+        mood: 'wink',
+        text: () => pickRandom(TINDER_JOKES),
+        options: [
+          { label: '😂 Noch einer', next: 'rebeccaTinderNope' },
+          { label: 'Männer, ey.', close: true },
+        ],
+      },
+      rebeccaTinderOk: {
+        mood: 'surprised',
+        text: 'Moment. Ein kompetenter Mann? Auf Tinder? Ich brauch Beweise 👀 Kann er Fragen stellen? Antwortet er in ganzen Sätzen? Dann – vorsichtig – gelbe Flagge statt rot 🟨',
+        options: [{ label: 'Wir beobachten das 😏', close: true }],
+      },
+      rebeccaTinderWeg: {
+        mood: 'cheer',
+        text: 'Ehrlich? Fair. Der Richtige findet dich auch beim Streamen, im Lehrerzimmer oder beim Döner um zwei Uhr nachts. Du musst nicht suchen, du bist der Main Event 💅',
+        options: [{ label: 'Facts.', close: true }],
+      },
+      rebeccaTinderCreep: {
+        mood: 'calm',
+        text: 'Ugh. Erst: Screenshot sichern. Dann: melden & blocken. Und wenn du ihn exposed – Namen und Profilbild schwärzen, dann bist du rechtlich safe. Atzin-Regel 🔥',
+        options: [{ label: 'Schon passiert 😤', close: true }],
+      },
       rebeccaStreamZeit: {
         mood: 'calm',
         text: 'Dann eben kurz. Ein 45-Minuten-Stream zählt genauso. Niemand hat gesagt, dass ein Comeback vier Stunden dauern muss.',
@@ -803,6 +959,7 @@ export const PROFILES = {
     menu: [
       { label: '💅 Hype mich mal', next: 'rebeccaHype' },
       { label: '🎙️ Warum streame ich gerade nicht?', next: 'rebeccaStream' },
+      { label: '💔 Tinder-Update', next: 'rebeccaTinder' },
     ],
     lines: [
       ...BADDIE_LINES,
@@ -810,6 +967,12 @@ export const PROFILES = {
       { mood: 'calm', text: 'Ein Stream diese Woche. Mehr verlang ich gar nicht.' },
       { mood: 'starry', text: '„Ich bin wieder live“ – sag’s mal laut. Fühlt sich gut an, oder? 🔴' },
       { mood: 'cheer', text: 'Setup ready, Kaffee ready, du ready. Was fehlt noch? Genau: Go Live.' },
+      { mood: 'wink', text: 'Atzin-Modus: an 🔥 Wer heute dumm kommt, kriegt’s live im Stream erklärt.' },
+      { mood: 'calm', text: 'Frau Lehrerin, Hefte korrigiert? Oder streamen wir das Korrigieren einfach? 📚🔴' },
+      { mood: 'surprised', text: 'Neues Match? Lass mich raten: „Hey“. Ohne Punkt. 🙄' },
+      { mood: 'starry', text: 'Industrie-Design studiert, unterrichtet, streamt, verteidigt Frauenrechte. Und die Männer schreiben „wyd“. Unfassbar 💅' },
+      { mood: 'cheer', text: 'Wieder einen Creep exposed? Der Feminismus dankt 🫡' },
+      { mood: 'wink', text: 'Blaue Haare, große Klappe, noch größeres Herz. Ich sag nur Fakten 💙' },
     ],
     tasks: [
       { id: 'stream', cat: 'soziales', name: 'Gestreamt', icon: '🔴', note: 'jeder Stream zählt', limit: 1,
@@ -821,6 +984,12 @@ export const PROFILES = {
         variants: [{ label: 'Vorbereitet', points: 15 }] },
       { id: 'stream-clip', cat: 'soziales', name: 'Clip gepostet', icon: '✂️', note: 'TikTok, Shorts, Insta', limit: 1,
         variants: [{ label: 'Gepostet', points: 15 }] },
+      { id: 'rebecca-schule', cat: 'struktur', name: 'Schultag überlebt', icon: '🍎', note: 'Unterricht, Pausenaufsicht, alles', limit: 1,
+        variants: [{ label: 'Überlebt', points: 10 }] },
+      { id: 'korrigiert', cat: 'struktur', name: 'Korrigiert', icon: '🖍️', note: 'Arbeiten, Hefte, Tests', limit: 2,
+        variants: [{ label: 'Korrigiert', points: 15, decay: 5, min: 5 }] },
+      { id: 'rebecca-design', cat: 'leben', name: 'Was designt / skizziert', icon: '📐', note: 'Industrie-Design-Brain an', limit: 1,
+        variants: [{ label: 'Gemacht', points: 15 }] },
     ],
     quests: [
       { id: 'rebecca-setup', cat: 'struktur', icon: '🖥️', title: 'Setup-Check', points: 35,
@@ -838,6 +1007,16 @@ export const PROFILES = {
         text: 'Schneid den besten Moment aus deinen letzten Streams zu einem Clip und poste ihn.' },
       { id: 'rebecca-selfcare', cat: 'leben', icon: '🛁', title: 'Off Day', points: 30, after: 20,
         text: 'Ein Abend komplett ohne Bildschirm-Arbeit. Gesichtsmaske, Badewanne, Serie – du weißt, wie das geht.' },
+      { id: 'rebecca-redesign', cat: 'leben', icon: '📐', title: 'Redesign', points: 40, after: 5,
+        text: 'Such dir ein Alltagsding, das schlecht designt ist (Duschkopf, Fernbedienung, Tinder …), und skizzier, wie du’s besser machen würdest.' },
+      { id: 'rebecca-creeps', cat: 'soziales', icon: '🧾', title: 'Creep des Monats', points: 35, after: 7,
+        text: 'Problematische Nachricht bekommen? Screenshot, melden, blocken – und wenn du exposed: Namen & Bild schwärzen. Atzin-Style, aber safe.' },
+      { id: 'rebecca-stimme', cat: 'soziales', icon: '📢', title: 'Laut sein', points: 40, after: 12,
+        text: 'Poste etwas zu einem Frauenrechte-Thema, das dir wichtig ist – oder mach einen Stream-Talk dazu.' },
+      { id: 'rebecca-selfdate', cat: 'leben', icon: '🍷', title: 'Date mit dir selbst', points: 35, after: 16,
+        text: 'Statt Tinder: Führ dich selbst aus. Gutes Essen, schönes Outfit, keine inkompetenten Männer 💅' },
+      { id: 'rebecca-feierabend', cat: 'leben', icon: '🛋️', title: 'Korrekturfreier Sonntag', points: 30, after: 24,
+        text: 'Ein ganzer Sonntag ohne Korrigieren und Unterrichtsvorbereitung. Lehrerin hat Feierabend.' },
     ],
     main: [
       {
@@ -859,15 +1038,16 @@ export const PROFILES = {
   },
 
   // ---------------------------------------------------------------- Maggie
-  // Auch Baddie-Kora. Noch wenig bekannt – deshalb erst mal allgemein, ohne Main Quest.
+  // Baddie-Kora · Goth-Girl, Make-up-Queen, Drachenlord- & Söder-Fan · Main Quest: Vape-Detox
   maggie: {
     avatar: 'maggie',
     tone: 'baddie',
+    interests: ['kreativ', 'kreativ.malen'],
     intro: 'maggieIntro1',
     dialogs: {
       maggieIntro1: {
         mood: 'wink',
-        text: 'Maggie. Okay, wow. Die Ausstrahlung merk ich bis hierher 😏 Ich bin Kora.',
+        text: 'Maggie. Okay, wow. Goth-Queen-Ausstrahlung bis hierher 🖤 Und dieser Lidstrich? Illegal gut. Ich bin Kora.',
         options: [
           { label: 'Hoffentlich nur Gutes', next: 'maggieIntro2' },
           { label: 'Natürlich bin ich das 💅', next: 'maggieIntro2' },
@@ -881,7 +1061,23 @@ export const PROFILES = {
       maggieIntro3: {
         mood: 'starry',
         text: 'Ach, und ich weiß Bescheid, wer dein Idol ist … Meddl Loide! 🤘🐉',
-        options: [{ label: 'Meddl on! 🤘', close: true }],
+        options: [{ label: 'Meddl on! 🤘', next: 'maggieIntro4' }],
+      },
+      maggieIntro4: {
+        mood: 'calm',
+        text: 'Und eine Sache noch, ganz ohne Urteil: die Vape. Wollen wir die zusammen loswerden? Ich hab dir einen sanften Vape-Detox als Main Quest gebaut 🚭',
+        options: [
+          { label: 'Okay … ja.', close: true },
+          { label: 'Schauen wir mal 😅', close: true },
+        ],
+      },
+      maggieSoeder: {
+        mood: 'love',
+        text: () => pickRandom(SOEDER_JOKES),
+        options: [
+          { label: '👑 Mehr Söder', next: 'maggieSoeder' },
+          { label: 'Mein König 😍', close: true },
+        ],
       },
       maggieDrache: {
         mood: 'wink',
@@ -903,10 +1099,15 @@ export const PROFILES = {
     menu: [
       { label: '💅 Hype mich mal', next: 'maggieHype' },
       { label: '🐉 Meddl-Moment', next: 'maggieDrache' },
+      { label: '👑 Erzähl mir was über König Söder', next: 'maggieSoeder' },
     ],
     lines: [
       ...BADDIE_LINES,
       ...DRACHE_JOKES.slice(0, 6).map((text, i) => ({ mood: ['cheer', 'wink', 'starry'][i % 3], text })),
+      ...SOEDER_JOKES.slice(0, 4).map((text) => ({ mood: 'love', text })),
+      ...VAPE_LINES,
+      { mood: 'starry', text: 'Make-up-Skills auf Profi-Level. Ehrlich, wer hat dir das beigebracht – Pinterest persönlich? 💄🖤' },
+      { mood: 'wink', text: 'Schwarz ist keine Farbe, es ist ein Lifestyle 🖤' },
       { mood: 'wink', text: 'Maggie-Regel: Erst die Quests, dann die Ausreden. Meistens braucht man die Ausreden dann gar nicht mehr 😏' },
     ],
     quests: [
@@ -921,7 +1122,25 @@ export const PROFILES = {
         input: { label: 'Dein Ziel für die nächsten drei Monate:', placeholder: 'Bleibt unter uns 🤫', rows: 2 } },
       { id: 'maggie-meddl', cat: 'leben', icon: '🤘', title: 'Meddl-Stunde', points: 25, after: 5,
         text: 'Eine Stunde Metal aufdrehen und laut mitsingen. Meddl on! 🐉' },
+      { id: 'maggie-look', cat: 'leben', icon: '💄', title: 'Look of the Day', points: 30, after: 2,
+        text: 'Mach einen Make-up-Look, den du noch nie ausprobiert hast – und halt ihn mit einem Foto fest.' },
+      { id: 'maggie-pinsel', cat: 'struktur', icon: '🖌️', title: 'Pinsel-Pflege', points: 25, after: 4,
+        text: 'Alle Pinsel und Schwämmchen waschen und abgelaufene Produkte aussortieren. Deine Haut sagt danke.' },
+      { id: 'maggie-tutorial', cat: 'soziales', icon: '🎥', title: 'Make-up-Masterclass', points: 45, after: 9,
+        text: 'Schmink jemand anderen oder dreh ein kurzes Tutorial zu deinem Signature-Look. Teil das Wissen, Queen.' },
+      { id: 'maggie-goth', cat: 'soziales', icon: '🖤', title: 'Goth Night', points: 40, after: 14,
+        text: 'Full Goth Look, dunkle Playlist, raus mit deinen Leuten. Die Nacht gehört dir 🦇' },
+      { id: 'maggie-soeder', cat: 'soziales', icon: '👑', title: 'Ein Brief an den König', points: 30, after: 18,
+        text: 'Schreib (oder entwirf) eine Fan-Nachricht an König Söder. Abschicken optional 😏',
+        input: { label: 'Dein Brief an den König:', placeholder: 'Lieber Markus, …', rows: 3 } },
+      ...VAPE_QUESTS,
     ],
+    tasks: [
+      { id: 'maggie-makeup', cat: 'leben', name: 'Make-up-Look kreiert', icon: '💄', note: 'ein Look, der sitzt', limit: 1,
+        variants: [{ label: 'Gemacht', points: 10 }] },
+      ...VAPE_TASKS,
+    ],
+    main: [VAPE_MAIN],
   },
 
   // ---------------------------------------------------------------- Henna
@@ -929,7 +1148,7 @@ export const PROFILES = {
   henna: {
     avatar: 'henna',
     tone: 'normal',
-    interests: ['kreativ'],
+    interests: ['kreativ', 'sport', 'achtsam', 'achtsam.selfcare'],
     intro: 'hennaIntro1',
     dialogs: {
       hennaIntro1: {
@@ -945,7 +1164,41 @@ export const PROFILES = {
       hennaIntro3: {
         mood: 'cheer',
         text: 'Dann machen wir das zur Main Quest: Laurins Auto verkaufen. Und für zwischendurch hab ich dir ein paar kreative Sachen hingelegt – nichts Wildes ✏️',
-        options: [{ label: 'Klingt gut 🙌', close: true }],
+        options: [{ label: 'Klingt gut 🙌', next: 'hennaIntro4' }],
+      },
+      hennaIntro4: {
+        mood: 'wink',
+        text: 'Ach, und ich hab gehört: Kleiderschrank platzt, aber nichts zum Anziehen? Wir fixen deinen Chic-Girl-Style. Und sportlicher werden wir auch. Wallah 🤝',
+        options: [{ label: 'Wallah, deal 😂', close: true }],
+      },
+      hennaStyle: {
+        mood: 'question',
+        text: 'Style-Krise? Erzähl. 👗',
+        options: [
+          { label: 'Zu viel Zeug, nichts zum Anziehen', next: 'hennaStyleZuviel' },
+          { label: 'Ich weiß nicht, was mein Style ist', next: 'hennaStyleWer' },
+          { label: 'Alles passt nicht mehr 🫠', next: 'hennaStylePasst' },
+        ],
+      },
+      hennaStyleZuviel: {
+        mood: 'calm',
+        text: 'Klassiker. Regel: Was du drei Monate nicht getragen hast, kommt in eine Kiste. Kiste ab in den Keller – vermisst du nach vier Wochen nichts, darf es gehen.',
+        options: [{ label: 'Okay, Kiste holen', close: true }],
+      },
+      hennaStyleWer: {
+        mood: 'starry',
+        text: 'Chic Girl in drei Worten: neutral, clean, sitzt perfekt. Creme, Schwarz, Beige, ein gutes Paar Schuhe, eine schöne Tasche. Weniger Teile, die alle zusammenpassen ✨',
+        options: [{ label: 'Das will ich 😍', close: true }],
+      },
+      hennaStylePasst: {
+        mood: 'love',
+        text: 'Das ist ein Luxusproblem, Henna – du hast das geschafft! Gönn dir ein, zwei Basics, die richtig sitzen, und bau von da aus auf. Den Rest verkaufen oder spenden 💛',
+        options: [{ label: 'Stimmt eigentlich 🥹', close: true }],
+      },
+      hennaLaurin: {
+        mood: 'surprised',
+        text: 'Henna, Ehrenfrage: Hast du Laurin heute angelogen? … Ach, was frag ich, du kannst das ja gar nicht 😂 Einmal versucht und nach drei Sekunden: „Okay okay, wallah, es war so …“',
+        options: [{ label: 'Er sieht’s mir immer an 😭', close: true }],
       },
       hennaAuto: {
         mood: 'question',
@@ -972,7 +1225,11 @@ export const PROFILES = {
         options: [{ label: 'Hoffentlich bald 😅', close: true }],
       },
     },
-    menu: [{ label: '🚗 Lass uns übers Auto reden', next: 'hennaAuto' }],
+    menu: [
+      { label: '🚗 Lass uns übers Auto reden', next: 'hennaAuto' },
+      { label: '👗 Ich hab ’ne Style-Krise', next: 'hennaStyle' },
+      { label: '🤥 Kann ich Laurin anlügen?', next: 'hennaLaurin' },
+    ],
     lines: [
       { mood: 'wink', text: 'Berliner Schnauze trifft American Dream. Gefährliche Mischung 😏' },
       { mood: 'question', text: 'Kurzer Auto-Check: Hat sich schon jemand gemeldet? 🚗' },
@@ -980,12 +1237,22 @@ export const PROFILES = {
       { mood: 'cheer', text: 'Laurin hat das Auto dagelassen, du verkaufst es. Teamwork über Kontinente hinweg 🌍' },
       { mood: 'love', text: 'Vermisst du Berlin manchmal? Berlin vermisst dich bestimmt 🐻' },
       { mood: 'starry', text: 'Mach heute ein Foto von etwas, das es in Deutschland so nicht gibt 📸' },
+      { mood: 'wink', text: 'Wallah, heute wird ein guter Tag. Kora schwört 🤞' },
+      { mood: 'calm', text: 'Masken-Abend heute? Deine Haut hat’s verdient 🧖‍♀️' },
+      { mood: 'cheer', text: 'Du hast so viel geschafft – jetzt bauen wir Kraft auf. Stark ist das neue Chic 💪✨' },
+      { mood: 'surprised', text: 'Gerücht: In deinem Kleiderschrank lebt ein ganzes Volk. Und trotzdem „nichts zum Anziehen“ 👀👗' },
+      { mood: 'wink', text: 'Laurin hat gefragt, ob du was verheimlichst. Ich hab gesagt: Henna? Die kann nicht mal lügen, wallah 😂' },
+      { mood: 'starry', text: 'Chic-Girl-Checkliste: Haare sitzen, Skin glowt, Outfit clean. Du bist bereit ✨' },
     ],
     tasks: [
       { id: 'henna-kreativ', cat: 'leben', name: 'Kreativ gewesen', icon: '🎨', note: 'zeichnen, basteln, gestalten – 15+ min', limit: 2,
         variants: [{ label: 'Gemacht', points: 15, decay: 5, min: 10 }] },
       { id: 'henna-auto', cat: 'struktur', name: 'Was fürs Auto erledigt', icon: '🚗', note: 'Nachricht beantwortet, Fotos, Termin …', limit: 1,
         variants: [{ label: 'Erledigt', points: 15 }] },
+      { id: 'henna-sport', cat: 'sport', name: 'Workout gemacht', icon: '💪', note: '20+ min – Kraft, Laufen, Pilates …', limit: 1,
+        variants: [{ label: 'Gemacht', points: 20, decay: 5, min: 10 }] },
+      { id: 'henna-skincare', cat: 'leben', name: 'Skincare / Maske', icon: '🧖‍♀️', note: 'die ganze Routine', limit: 1,
+        variants: [{ label: 'Gemacht', points: 10 }] },
     ],
     quests: [
       { id: 'henna-skizze', cat: 'leben', icon: '✏️', title: 'Der Ausblick', points: 35,
@@ -1000,6 +1267,19 @@ export const PROFILES = {
         text: 'Geh eine Stunde raus und fotografier nur Dinge in einer Farbe.' },
       { id: 'henna-skizzenbuch', cat: 'leben', icon: '📓', title: 'Reise-Skizzenbuch', points: 50, after: 20,
         text: 'Fülle fünf Seiten mit Skizzen von Orten, die du drüben vermissen wirst.' },
+      { id: 'henna-schrank', cat: 'struktur', icon: '👗', title: 'Kleiderschrank-Detox', points: 45, after: 1,
+        text: 'Alles raus, alles anprobieren. Behalten, was sitzt und dir gefällt – der Rest wird verkauft oder gespendet.' },
+      { id: 'henna-moodboard', cat: 'leben', icon: '📌', title: 'Chic-Girl-Moodboard', points: 30, after: 2,
+        text: 'Sammle 20 Outfits, die du richtig feierst (Pinterest, Insta …). Was haben sie gemeinsam?',
+        input: { label: 'Dein Style in drei Worten:', placeholder: 'z. B. clean, neutral, elegant', rows: 1 } },
+      { id: 'henna-workout', cat: 'sport', icon: '🏋️‍♀️', title: 'Dein erstes richtiges Workout', points: 35, after: 3,
+        text: 'Such dir ein 30-Minuten-Workout (YouTube, App oder Gym) und zieh es komplett durch.' },
+      { id: 'henna-maske', cat: 'leben', icon: '🧖‍♀️', title: 'Spa-Abend', points: 30, after: 5,
+        text: 'Maske, Skincare-Routine, Tee, Lieblingsserie. Ein Abend nur für deine Haut und dich.' },
+      { id: 'henna-capsule', cat: 'struktur', icon: '🧥', title: 'Capsule Wardrobe', points: 50, after: 6,
+        text: 'Such dir 10 Teile aus, die alle zusammenpassen, und mach daraus mindestens 5 Outfits. Fotos davon = dein Style-Katalog.' },
+      { id: 'henna-ehrlich', cat: 'soziales', icon: '🤥', title: 'Lügen-Challenge', points: 25, after: 10,
+        text: 'Versuch, Laurin eine harmlose Mini-Lüge zu erzählen und eine Minute durchzuhalten. (Spoiler: Du schaffst es nicht, wallah 😂)' },
     ],
     main: [
       {
@@ -1015,6 +1295,20 @@ export const PROFILES = {
           { label: 'Erste Besichtigung / Probefahrt', points: 90 },
           { label: 'Deal steht – Preis ausgehandelt 🤝', points: 150 },
           { label: 'VERKAUFT! Title übergeben, Geld da 🚗💸', points: 350 },
+        ],
+      },
+      {
+        id: 'henna-fit',
+        cat: 'sport',
+        icon: '💪',
+        title: 'Sportlicher werden',
+        text: 'Du hast schon so viel geschafft – jetzt geht’s um Kraft, Ausdauer und ein gutes Körpergefühl.',
+        note: 'Nicht um die Waage, sondern darum, was dein Körper kann 💛',
+        steps: [
+          { label: 'Erstes richtiges Workout durchgezogen', points: 30 },
+          { label: 'Zwei Workouts in einer Woche', points: 50 },
+          { label: 'Vier Wochen lang zweimal pro Woche Sport', points: 100 },
+          { label: 'Etwas geschafft, das vorher nicht ging (5 km, 10 Liegestütze …) 🏅', points: 150 },
         ],
       },
     ],
@@ -1176,25 +1470,66 @@ export const PROFILES = {
   // ---------------------------------------------------------------- Elli
   // Gerade auch in Amerika, schon sehr strukturiert – erst mal schlicht, später mehr.
   elli: {
-    tone: 'normal',
+    tone: 'baddie',
+    interests: ['kreativ'],
     intro: 'elliIntro1',
     dialogs: {
       elliIntro1: {
         mood: 'wink',
-        text: 'Hi Elli! Ich bin Kora 👋 Mir wurde gesagt, du bist so organisiert, dass ich hier eigentlich gar nichts zu tun hab 😅',
-        options: [{ label: 'Kann schon sein 😌', next: 'elliIntro2' }],
+        text: 'Elli. Hi. Ich bin Kora 👋 Mir wurde gesagt, du bist die Geilste überhaupt – und weißt es nur selbst noch nicht so richtig 😏',
+        options: [
+          { label: 'Ähm … 🙈', next: 'elliIntro2' },
+          { label: 'Wer sagt das?!', next: 'elliIntro2' },
+        ],
       },
       elliIntro2: {
-        mood: 'calm',
-        text: 'Dann mach ich’s anders: Ich sorg dafür, dass du zwischen all den Plänen auch mal was Ungeplantes machst. Und Grüße nach Amerika schick ich natürlich auch 🇺🇸',
+        mood: 'love',
+        text: 'Alle. Und schüchtern sein ist komplett okay – ich bin einfach laut für uns beide 💅 Du musst gar nichts beweisen.',
+        options: [{ label: 'Okay 😌', next: 'elliIntro3' }],
+      },
+      elliIntro3: {
+        mood: 'starry',
+        text: 'Eine Sache aber schon: Du bist kreativ, und da bleibst du dran. Dafür gibt’s eine Main Quest. Und Grüße nach Amerika natürlich 🇺🇸🎨',
         options: [{ label: 'Deal!', close: true }],
       },
+      elliHype: {
+        mood: 'wink',
+        text: () => pickRandom(BADDIE_HYPE),
+        options: [
+          { label: '💅 Nochmal', next: 'elliHype' },
+          { label: 'Okay okay 🙈', close: true },
+        ],
+      },
     },
+    menu: [{ label: '💅 Hype mich mal', next: 'elliHype' }],
     lines: [
+      { mood: 'wink', text: 'Leise sein und trotzdem die Geilste im Raum? Geht. Du bist der Beweis 😏' },
+      { mood: 'starry', text: 'Grüße über den Atlantik! Was hast du heute Kreatives gemacht? 🇺🇸🎨' },
+      { mood: 'calm', text: 'Zehn Minuten kreativ sein reicht. Hauptsache, die Kette reißt nicht ✏️' },
+      { mood: 'love', text: 'Du musst niemandem was zeigen. Aber wenn du willst: Die Gruppe würde es lieben 💛' },
+      { mood: 'cheer', text: 'Baddie, aber schüchtern. Die gefährlichste Kombi überhaupt 💅' },
       { mood: 'wink', text: 'Lass mich raten: Deine To-do-Liste hat eine eigene To-do-Liste? 😄' },
-      { mood: 'calm', text: 'Heute mal was machen, das in keinem Plan steht?' },
-      { mood: 'starry', text: 'Grüße über den Atlantik! Wie ist das Wetter drüben? 🇺🇸' },
-      { mood: 'cheer', text: 'So strukturiert wie du bist, ist der Kreis bestimmt gleich voll ⭕' },
+    ],
+    tasks: [
+      { id: 'elli-kreativ', cat: 'leben', name: 'Kreativ gewesen', icon: '🎨', note: 'zeichnen, malen, gestalten – 10+ min', limit: 2,
+        variants: [{ label: 'Gemacht', points: 15, decay: 5, min: 10 }] },
+    ],
+    main: [
+      {
+        id: 'elli-kreativ',
+        cat: 'leben',
+        icon: '🎨',
+        title: 'Kreativ dranbleiben',
+        text: 'Das Kreative ist dein Ding – und es bleibt dein Ding. Auch in Amerika, auch wenn viel los ist.',
+        note: 'Klein ist okay. Zehn Minuten am Tag schlagen einmal im Monat drei Stunden.',
+        steps: [
+          { label: 'Kreativ-Ecke & Material bereit', points: 30 },
+          { label: 'Eine Woche lang jeden Tag was Kreatives', points: 60 },
+          { label: 'Ein Projekt komplett fertig gemacht', points: 100 },
+          { label: 'Etwas davon gezeigt – und sei’s nur der Gruppe 🙈', points: 120 },
+          { label: '30 kreative Sessions geschafft 🎨', points: 150 },
+        ],
+      },
     ],
     quests: [
       { id: 'elli-spontan', cat: 'leben', icon: '🎲', title: 'Ganz spontan', points: 30,
@@ -1204,6 +1539,14 @@ export const PROFILES = {
         text: 'Ruf jemanden in Deutschland an. Zeitverschiebung im Blick behalten 😉' },
       { id: 'elli-usa', cat: 'leben', icon: '📸', title: 'Amerika-Moment', points: 35, after: 7,
         text: 'Mach ein Foto von etwas, das du in Deutschland vermissen wirst – und schick es in die Gruppe.' },
+      { id: 'elli-ecke', cat: 'struktur', icon: '🖌️', title: 'Kreativ-Ecke', points: 30, after: 1,
+        text: 'Richte dir einen kleinen Platz ein, an dem dein Material griffbereit liegt. Was rumliegt, wird benutzt.' },
+      { id: 'elli-skizzenbuch', cat: 'leben', icon: '📓', title: 'USA-Skizzenbuch', points: 40, after: 5,
+        text: 'Fang ein Skizzenbuch über deine Zeit drüben an – die ersten drei Seiten reichen.' },
+      { id: 'elli-kompliment', cat: 'leben', icon: '💬', title: 'Kompliment annehmen', points: 25, after: 9,
+        text: 'Wenn dir heute jemand ein Kompliment macht: nicht abwinken. Einfach „Danke“ sagen. Mehr nicht 😌' },
+      { id: 'elli-zeigen', cat: 'soziales', icon: '🖼️', title: 'Zeig’s uns', points: 40, after: 14,
+        text: 'Schick eine Sache, die du gemacht hast, in die Gruppe. Ohne „ist nicht so gut geworden“ davor 💅' },
     ],
   },
 };

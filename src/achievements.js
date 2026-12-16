@@ -167,6 +167,8 @@ export const ACHIEVEMENTS = [
     text: '150× fürs Abi lernen, Hausaufgaben, Karteikarten, Altabis oder Zusammenfassungen', value: (s) => count(s, ...ABI) },
   { id: 'onair', icon: '🔴', name: 'Back on Air', title: 'Comeback-Queen', tier: 'schwer', goal: 25, for: ['rebecca'],
     text: '25× streamen seit dem Comeback', value: (s) => count(s, 'stream') },
+  { id: 'vape-frei', icon: '🌬️', name: 'Frische Luft', title: 'Vape-frei', tier: 'schwer', goal: 30, for: ['maggie', 'charly'],
+    text: '30 vape-freie Tage abhaken', value: (s) => count(s, 'vape-frei') },
   { id: 'henna-art', icon: '🎨', name: 'Transatlantik-Künstlerin', title: 'Künstlerin', tier: 'mittel', goal: 40, for: ['henna'],
     text: '40× kreativ sein – zeichnen, basteln, gestalten', value: (s) => count(s, 'henna-kreativ') },
   { id: 'gluecksquokka', icon: '🍀', name: 'Glücks-Quokka', title: 'Glücks-Quokka', tier: 'schwer', goal: 75, for: ['hanna'],

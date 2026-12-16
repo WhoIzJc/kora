@@ -17,6 +17,7 @@ export const CHANGELOG = [
     title: 'Neue Leute, Eingabefelder & genauere Interessen',
     items: [
       ['👋', 'Fünf Neue in der Crew', 'Rebecca, Maggie, Henna, Luna und Elli sind dabei – mit eigenen Quests und eigener Kora', '#/freunde'],
+      ['🏁', 'Neue Main Quests', 'Vape-Detox (Maggie & Charly), Fahrstil-Upgrade (Uli), Sportlicher werden (Henna), Kreativ dranbleiben (Elli) – alle sanft, ohne Druck', '#/quests'],
       ['🎯', 'Genauere Interessen', 'Unter jedem Bereich gibt’s jetzt Unterkategorien – z. B. Kunst → Zeichnen, Basteln, Fotografie. Deine Angebote passen dadurch besser', 'interests'],
       ['💪', 'So viele du schaffst', 'Bei Muskelversagen trägst du ein, wie viele es waren. Neuer Rekord = +5 P extra, dein Rekord steht auf der Karte', '#/sport'],
       ['📅', 'Monatsziel in zwei Schritten', 'Erst Ziel festlegen (Tag X von 28 auf der Karte), am Ende bei Kora bestätigen', '#/quests'],
