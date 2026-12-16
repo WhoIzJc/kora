@@ -960,6 +960,23 @@ function runHopper(field, { hud, end, mj }) {
 }
 
 // ================= Spiel 4: Möwen-Alarm =================
+// 🐾 Pip: Koras bester Freund – ein alter, grau-brauner Quokka mit krummem Ohr, grauen Brauen, Brille und Bärtchen
+const PIP_SVG = `<svg class="gull-mob" viewBox="0 0 100 100" role="img" aria-label="Pip">
+  <ellipse cx="50" cy="96" rx="34" ry="22" fill="#857261"/>
+  <ellipse cx="27" cy="28" rx="10" ry="11" fill="#857261"/><ellipse cx="27" cy="29.5" rx="5.5" ry="6.5" fill="#d6a39c"/>
+  <path d="M66 30c4-6 12-9 18-6 6 3 9 10 8 17-1 5-5 6-7 3-2-5-6-10-13-11z" fill="#857261"/><path d="M80 29c4 2 7 7 7 11-3-3-6-6-10-8z" fill="#6f5e4f"/>
+  <ellipse cx="50" cy="54" rx="33" ry="30" fill="#9c8875"/>
+  <ellipse cx="50" cy="67" rx="17" ry="13" fill="#d9c8b4"/>
+  <ellipse cx="29" cy="62" rx="5" ry="3.2" fill="#e3a59b" opacity=".7"/><ellipse cx="71" cy="62" rx="5" ry="3.2" fill="#e3a59b" opacity=".7"/>
+  <path d="M29 40q7-6 15-1M56 39q8-5 15 1" stroke="#f1ede6" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+  <path d="M35 51q3-2.5 6 0M59 51q3-2.5 6 0" stroke="#2a1d14" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <circle cx="38" cy="51" r="8.5" fill="rgba(255,255,255,.18)" stroke="#5a4535" stroke-width="2.2"/><circle cx="62" cy="51" r="8.5" fill="rgba(255,255,255,.18)" stroke="#5a4535" stroke-width="2.2"/><path d="M46.5 50q3.5-2 7 0" stroke="#5a4535" stroke-width="2.2" fill="none"/>
+  <ellipse cx="50" cy="61" rx="4.8" ry="3.4" fill="#3a2a20"/>
+  <path d="M44 68q6 5 12 0" stroke="#3a2a20" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <path d="M42 74q8 9 16 0q-2 7-8 8q-6-1-8-8z" fill="#f1ede6"/>
+  <path d="M33 66l-9 -2M33 69l-9 1M67 66l9 -2M67 69l9 1" stroke="#f1ede6" stroke-width="1.4" stroke-linecap="round"/>
+</svg>`;
+
 // Strand mit Wellen, 9 Sandlöcher, Möwen flattern raus. Zeitring zeigt, wie lange eine bleibt.
 // Serie: ab 5 Treffern in Folge +1 extra pro Möwe. Entwischte Möwen klauen einen Snack (und brechen die Serie).
 function runGulls(field, { hud, end, mj }) {
@@ -1059,7 +1076,7 @@ function runGulls(field, { hud, end, mj }) {
       const what = r < 0.15 ? 'pip' : r < 0.19 ? 'gold' : r < 0.31 ? 'big' : 'gull';
       h.dataset.what = what;
       h.querySelector('.gull-slot').innerHTML =
-        what === 'pip' ? `<img class="gull-mob" src="${img('love')}" alt="Pip" />` : `<span class="gull-mob">${what === 'big' ? '🦅' : '🐦'}</span>`;
+        what === 'pip' ? PIP_SVG : `<span class="gull-mob">${what === 'big' ? '🦅' : '🐦'}</span>`;
       const stay = (1150 - 550 * t) * (mj ? 1.35 : 1) * (what === 'gold' ? 0.7 : 1); // 🧑 Jesse hält sie ein bisschen fest
       h.style.setProperty('--stay', `${stay}ms`);
       h.classList.add('is-up', `is-${what}`);

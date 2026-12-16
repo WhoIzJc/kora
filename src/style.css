@@ -1490,6 +1490,14 @@ body:not(.is-onboarding) .app {
   filter: none;
   transform: translateY(-1px);
 }
+/* eigene SVG-Icons (views.js TAB_ICONS) */
+.tab-icon:has(.tab-svg) { filter: none; color: #dcc6b4; opacity: 0.6; --tab-gap: var(--bg); }
+.tab.is-active .tab-icon:has(.tab-svg) { opacity: 1; color: #ecd6c2; --tab-gap: var(--accent-bg); }
+.tab-svg { width: 24px; height: 24px; fill: currentColor; overflow: visible; }
+.tab-svg .ln { fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; }
+.tab-svg .gap { fill: none; stroke: var(--tab-gap); stroke-width: 2.6; stroke-linejoin: round; }
+.theme-light .tab-icon:has(.tab-svg) { color: #9b7d66; }
+.theme-light .tab.is-active .tab-icon:has(.tab-svg) { color: #7a5c46; }
 
 /* ---------- Tab-Seiten ---------- */
 
@@ -4505,7 +4513,7 @@ body.game-open { overflow: hidden; }
   position: absolute; left: 0; right: 0; bottom: -4%; margin: 0 auto; display: block; text-align: center; line-height: 1;
   transform: translateY(110%); transition: transform 0.16s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
-img.gull-mob { width: 74%; }
+img.gull-mob, svg.gull-mob { width: 78%; }
 .gull-hole.is-up .gull-mob { transform: translateY(0); }
 .gull-hole.is-up:not(.is-pip):not(.is-hit) .gull-mob { animation: gul-flap 0.32s ease-in-out infinite alternate; }
 @keyframes gul-flap { from { rotate: -8deg; scale: 1 1; } to { rotate: 8deg; scale: 1.06 0.96; } }

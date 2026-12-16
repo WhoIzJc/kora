@@ -205,6 +205,8 @@ html.ui2 .cat-today strong { font-family: var(--u-serif); }
   }
   html.ui2 .tab { position: relative; z-index: 1; padding: 5px 0 4px; }
   html.ui2 .tab-icon { height: 30px; }
+  html.ui2 .tab-icon:has(.tab-svg) { --tab-gap: var(--card); }
+  html.ui2 .tab.is-active .tab-icon:has(.tab-svg) { --tab-gap: var(--accent-bg-2); }
   html.ui2 .tab.is-active .tab-icon { background: none; transform: translateY(-1px) scale(1.06); }
   html.ui2 .tab-label { font-size: 10.5px; letter-spacing: 0.01em; }
   html.ui2 .tab.is-active .tab-label { color: var(--accent-2); }
