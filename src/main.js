@@ -2,7 +2,7 @@ import { categories, activeCategories } from './categories.js';
 import { checkAchievements, achievementToast, setTitle } from './achievements.js';
 import { mountGarf, hydrateProfileGarf } from './garf-pet.js';
 import { hydrateProfileMj } from './mj-profile.js';
-import { applyUi2, afterUi2Render } from './ui2.js';
+import { applyUi3, afterUi3Render, ui3On, ui3Hero } from './ui3.js';
 import { mountMiniJesse, setMjHooks, mjInterject, mjInterjectHtml, mjDialogHead, mjAction, mjEvent, faceSrc, mjArrive, mjRevealDue, mjRevealClaim } from './minijesse.js';
 import { openSpace, thanksTime } from './game.js';
 import { tabBar, questsView, profileView, TABS, setInstallEvent, runInstall } from './views.js';
@@ -75,6 +75,22 @@ document.body.append(nav);
 
 // Startseite: Kora + Daily Offer + Punkte-Kreis
 function homeView(state) {
+  // 🎨 Test-Design: „Dein Tag“-Karte ganz oben, Kora darunter, Spiele vor den Countdowns
+  if (!isImitating() && ui3On(state))
+    return `
+    ${timerBanner(state)}
+    ${ui3Hero(state, renderRing(state))}
+    ${koraBubble(koraHome(state))}
+    ${koraNotesCard(state)}
+    ${xmasGiftCard(state)}
+    ${newYearCard(state)}
+    ${recapCard(state)}
+    ${rescueCard(state)}
+    ${homeInbox(state)}
+    ${offerCard(state, { revealing })}
+    ${gameCard(state)}
+    ${countdownSection(state)}
+  `;
   return `
     ${timerBanner(state)}
     ${koraBubble(koraHome(state))}
@@ -138,7 +154,7 @@ function render() {
   applyTheme(isImitating() ? null : state);
   applyBackground(isImitating() ? null : state);
   applyPalette(isImitating() ? null : state);
-  applyUi2(state, { imitating: isImitating() }); // 🎨 neues Design (Entwurf, nur Jesse)
+  applyUi3(state, { imitating: isImitating() }); // 🎨 Test-Design „Abendhimmel“ (nur Jesse)
   activeTimer = state.timer;
   // Türsteher-Fragen vor allem anderen (nur beim allerersten Mal)
   if (!gatePassed()) {
@@ -187,7 +203,7 @@ function render() {
   }
   if (isImitating()) app.insertAdjacentHTML('afterbegin', debugBanner(state));
   nav.innerHTML = tabBar(tab, state);
-  afterUi2Render(id || 'home');
+  afterUi3Render(id || 'home');
   mountGarf(state, { off: isImitating() }); // 🐱 Ulis Garfungle liegt auf der Leiste
   revealing = false;
   hydratePhotos(app);
@@ -960,13 +976,13 @@ app.addEventListener('click', (e) => {
     if (!isImitating()) mjAction(btn, { render, openDialog });
     return;
   }
-  if (btn.dataset.action === 'ui2-toggle') {
+  if (btn.dataset.action === 'ui3-toggle') {
     if (isImitating()) return;
     const s = loadState();
-    s.ui2Off = !s.ui2Off;
+    s.ui3Off = !s.ui3Off;
     saveState(s);
     render();
-    showToast(s.ui2Off ? '🎨 Altes Design – zum Vergleichen' : '🎨 Neues Design (Entwurf) – nur du siehst das', { mood: 'wink' });
+    showToast(s.ui3Off ? '🎨 Altes Design – zum Vergleichen' : '🎨 Test-Design „Abendhimmel“ – nur du siehst das', { mood: 'wink' });
     return;
   }
   if (btn.dataset.action === 'sim-uli') {
