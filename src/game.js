@@ -1,7 +1,7 @@
 // „Spiele mit Kora“ – kleine Minispiele als eigene Ebene über der App (eigenes Element am <body>),
 // damit Neuzeichnen der App das Spiel nicht stört.
 //
-// Balancing: Pro Spiel bringt die erste Runde am Tag +3 P (alle fünf = 15 P, wie eine kleine Quest).
+// Balancing: Pro Spiel bringt die erste Runde am Tag +3 P (alle sechs = 18 P, gut eine kleine Quest).
 // Danach geht es nur noch um Spaß + Rekorde.
 import { dayKey, loadState, saveState } from './store.js';
 import { mountGarf } from './garf-pet.js';
@@ -9,6 +9,7 @@ import { STORY, STORY_REWARD } from './space-story.js';
 import { esc } from './util.js';
 import { mjGameHelp, mjGameBuddy } from './minijesse.js';
 import { STACK, runStack } from './stack-game.js';
+import { CLOUDS, runClouds } from './cloud-game.js';
 import { freeShip, spaceDev, LEVELS, SPACE, spaceAllowed, shipDone, shipStart, shipBuild, shipCard, shipSvg, SHIP_STEPS, runSpace, shipSetStep, shipDevPanel } from './space.js';
 
 export const GAME_POINTS = 3;
@@ -58,6 +59,7 @@ export const GAMES = [
     run: runGulls,
   },
   { ...STACK, run: runStack }, // 🥞 neu in 1.0
+  { ...CLOUDS, run: runClouds }, // ☁️ neu
 ];
 const gameById = (id) => (id === SPACE.id ? { ...SPACE, run: runSpace } : GAMES.find((g) => g.id === id));
 
@@ -127,7 +129,7 @@ function menu(state) {
         ${GAMES.map(
           (g) => `
           <button class="game-pick-item" data-g="intro" data-id="${g.id}">
-            ${g.id === STACK.id && bestOf(state, g.id) == null ? '<span class="game-new">NEU</span>' : ''}
+            ${g.id === CLOUDS.id && bestOf(state, g.id) == null ? '<span class="game-new">NEU</span>' : ''}
             <span class="game-pick-icon">${g.icon}</span>
             <strong>${g.name}</strong>
             <small>${playedToday(state, g.id) ? '✅ heute gespielt' : `+${GAME_POINTS} P`} · ${bestLabel(state, g)}</small>
@@ -615,7 +617,7 @@ function runBerries(field, { hud, end, mj }) {
       node.className = `game-drop ber-drop ${d.bad ? 'is-bee' : ''}`;
       node.textContent = d.e;
       field.appendChild(node);
-      drops.push({ d, node, x0: 24 + Math.random() * (W() - 48), y: 40, v: 150 + 170 * t + Math.random() * 60, ph: Math.random() * 6, rot: Math.random() * 40 - 20 });
+      drops.push({ d, node, x0: 24 + Math.random() * (W() - 48), y: 78, v: 150 + 170 * t + Math.random() * 60, ph: Math.random() * 6, rot: Math.random() * 40 - 20 });
     }
     const catchY = H() - 96;
     for (const o of drops) {

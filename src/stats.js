@@ -184,6 +184,7 @@ export function statsView(state) {
     ['hopper', '🦘 Hüpfrennen', 'Punkte'],
     ['gulls', '🐦 Möwen-Alarm', 'Möwen'],
     ['stack', '🥞 Pfannkuchen-Turm', 'Pfannkuchen'],
+    ['clouds', '☁️ Wolkenhüpfer', 'Punkte'],
     ['space', '🚀 Kora im All', 'Punkte'],
   ].filter(([id]) => state.gameBests?.[id] != null || (id === 'berries' && state.gameBest != null));
   // Jahresrückblick: ab Dezember fürs laufende Jahr, sonst fürs letzte (wenn es da schon Kora gab)
