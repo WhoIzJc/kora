@@ -4351,25 +4351,167 @@ body.game-open { overflow: hidden; }
 .game-back { border: 0; background: none; color: inherit; opacity: 0.7; font: inherit; font-size: 14px; cursor: pointer; margin-top: 4px; }
 .game-hud span:nth-child(2) { opacity: 0.85; }
 
-/* Memory */
+/* ---------- 🃏 Memory: Picknickdecke ---------- */
+.game-field.is-memory {
+  background: radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.1), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 22px, transparent 22px 44px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.07) 0 22px, transparent 22px 44px),
+    linear-gradient(#3f7d4e, #2f6a3f);
+}
+.game-field.is-memory .game-hud { text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35); }
 .mem-grid {
-  position: absolute; inset: calc(60px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  position: absolute; inset: calc(60px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom));
   display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; gap: 10px;
-  max-width: 460px; max-height: 560px; margin: auto;
+  max-width: 440px; max-height: 540px; margin: auto;
 }
 .mem-card {
   position: relative; border: 0; border-radius: 16px; cursor: pointer; padding: 0;
-  font-size: clamp(26px, 8vw, 40px); background: transparent; perspective: 600px;
+  font-size: clamp(30px, 10.5vw, 48px); background: transparent; perspective: 700px; -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s;
 }
+.mem-card:active { transform: scale(0.95); }
 .mem-card span {
   position: absolute; inset: 0; display: grid; place-items: center; border-radius: 16px;
-  backface-visibility: hidden; transition: transform 0.35s ease;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform 0.42s cubic-bezier(0.3, 1.4, 0.5, 1), background 0.3s;
 }
-.mem-back { background: linear-gradient(135deg, #a77b56, #6e4a2e); transform: rotateY(0deg); }
-.mem-front { background: #f4efe6; transform: rotateY(180deg); }
+.mem-back {
+  transform: rotateY(0deg);
+  background: radial-gradient(circle at 50% 50%, transparent 0 34%, rgba(255, 255, 255, 0.08) 35% 37%, transparent 38%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.06) 0 6px, transparent 6px 12px),
+    linear-gradient(145deg, #c08a5c, #8a5a35 60%, #6e4426);
+  box-shadow: inset 0 0 0 3px rgba(255, 228, 190, 0.55), inset 0 0 0 6px rgba(110, 68, 38, 0.6), 0 4px 0 #4e2f19, 0 8px 14px rgba(0, 0, 0, 0.3);
+}
+.mem-back b { font-size: 0.62em; font-weight: 400; opacity: 0.75; filter: grayscale(1) brightness(2.6) sepia(0.5); }
+.mem-front {
+  transform: rotateY(180deg);
+  background: radial-gradient(circle at 30% 20%, #fff, #f6efe2 70%);
+  box-shadow: inset 0 0 0 3px #e6d6bb, 0 4px 0 #cbb48f, 0 8px 14px rgba(0, 0, 0, 0.25);
+}
 .mem-card.is-open .mem-back, .mem-card.is-done .mem-back { transform: rotateY(-180deg); }
 .mem-card.is-open .mem-front, .mem-card.is-done .mem-front { transform: rotateY(0deg); }
-.mem-card.is-done .mem-front { background: #c9f2d9; box-shadow: 0 0 0 3px #2ec27e inset; }
+.mem-card.is-done .mem-front { background: radial-gradient(circle at 30% 20%, #fffbe6, #ffe8a3 80%); box-shadow: inset 0 0 0 3px #f2c94c, 0 4px 0 #d6a72c, 0 0 18px rgba(255, 214, 90, 0.55); }
+.mem-card.is-match { animation: mem-match 0.5s ease-out; }
+@keyframes mem-match { 40% { transform: scale(1.14) rotate(-3deg); } 70% { transform: scale(0.97); } }
+.mem-card.is-wrong { animation: mem-wrong 0.4s ease-in-out; }
+@keyframes mem-wrong { 20%, 60% { transform: translateX(-5px) rotate(-2deg); } 40%, 80% { transform: translateX(5px) rotate(2deg); } }
+.mem-card.is-deal { animation: mem-deal 0.45s cubic-bezier(0.3, 1.3, 0.5, 1) var(--d) backwards; }
+@keyframes mem-deal { from { transform: translateY(70vh) rotate(25deg) scale(0.6); opacity: 0; } }
+.mem-card.is-wave { animation: mem-wave 0.6s ease-in-out; }
+@keyframes mem-wave { 40% { transform: translateY(-14px) rotate(4deg); } }
+.mem-kora {
+  position: absolute; left: 50%; bottom: calc(8px + env(safe-area-inset-bottom)); width: 86px; height: 86px; margin-left: -43px;
+  object-fit: contain; pointer-events: none; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.3));
+}
+.mem-kora.is-bounce { animation: mem-bounce 0.45s ease-out; }
+@keyframes mem-bounce { 40% { transform: translateY(-16px) scale(1.06, 0.96); } }
+
+/* ---------- 🍓 Beerenjagd: Beerengarten ---------- */
+.game-field.is-berries { background: linear-gradient(#6cc3ee, #b7e4f6 45%, #e9f8fc 62%); touch-action: none; user-select: none; -webkit-user-select: none; }
+.game-field.is-berries .game-hud { color: #12324a; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); z-index: 6; top: calc(64px + env(safe-area-inset-top)); }
+.ber-bar { top: calc(100px + env(safe-area-inset-top)); }
+.ber-sun {
+  position: absolute; right: 14%; top: 34%; width: 60px; height: 60px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, #fff7c2 0 45%, #ffd34d 60%, #ffb02e); box-shadow: 0 0 36px 12px rgba(255, 214, 90, 0.5);
+}
+.ber-hills {
+  position: absolute; left: 0; right: 0; bottom: 14%; height: 26%; pointer-events: none; background-size: 100% 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cpath d='M0 55 Q70 15 150 45 T300 35 T400 50 V100 H0Z' fill='%2397cf7a'/%3E%3Cpath d='M0 75 Q90 40 200 70 T400 65 V100 H0Z' fill='%237dbd5f'/%3E%3C/svg%3E");
+}
+.ber-meadow {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 15%; pointer-events: none;
+  background: radial-gradient(circle at 12px 10px, #ff8fab 0 3px, transparent 4px) 0 0 / 70px 40px,
+    radial-gradient(circle at 44px 26px, #fff3b0 0 3px, transparent 4px) 0 0 / 90px 46px,
+    linear-gradient(#6fb64f, #4f9a3a);
+}
+.ber-bush {
+  position: absolute; left: -20px; right: -20px; top: 0; height: calc(78px + env(safe-area-inset-top)); pointer-events: none; z-index: 1;
+  background: radial-gradient(circle at 20px 70%, #ff4d6d 0 4px, transparent 5px) 0 0 / 74px 100%,
+    radial-gradient(circle at 55px 55%, #5c7cfa 0 4px, transparent 5px) 0 0 / 96px 100%,
+    radial-gradient(circle at 30px 100%, #3f8f3a 0 30px, transparent 31px) 0 0 / 60px 100%,
+    radial-gradient(circle at 10px 80%, #4fa548 0 26px, transparent 27px) 0 0 / 46px 100%,
+    linear-gradient(#2f7a33, #3f8f3a);
+  filter: drop-shadow(0 6px 6px rgba(20, 60, 20, 0.25));
+}
+.ber-drop { font-size: 34px; z-index: 2; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.2)); }
+.ber-drop.is-bee { filter: drop-shadow(0 0 6px rgba(255, 210, 0, 0.6)); }
+.ber-drop.is-splat { transition: opacity 0.5s, scale 0.5s; opacity: 0; scale: 1.5 0.4; }
+.ber-player {
+  position: absolute; left: 0; bottom: calc(10px + env(safe-area-inset-bottom)); width: 92px; height: 108px; pointer-events: none; z-index: 3;
+  will-change: transform; transform-origin: 50% 100%;
+}
+.ber-player img { position: absolute; left: 4px; top: 0; width: 84px; height: 84px; object-fit: contain; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.2)); }
+.ber-basket {
+  position: absolute; left: 14px; right: 14px; bottom: 0; height: 30px; border-radius: 6px 6px 20px 20px;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 3px, transparent 3px 10px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.14) 0 3px, transparent 3px 8px),
+    linear-gradient(#d9a066, #b07a42);
+  box-shadow: inset 0 4px 0 #8a5a2b, 0 4px 6px rgba(0, 0, 0, 0.25);
+}
+.ber-basket::before { content: '🍓🫐'; position: absolute; left: 0; right: 0; top: -9px; text-align: center; font-size: 13px; letter-spacing: -2px; }
+.ber-basket.is-bump { animation: ber-bump 0.25s ease-out; }
+@keyframes ber-bump { 40% { transform: scale(1.12, 0.88) translateY(3px); } }
+.ber-player.is-hurt img { animation: ber-hurt 0.5s ease-in-out; }
+@keyframes ber-hurt { 25%, 75% { filter: drop-shadow(0 0 10px #ff3b3b) brightness(1.3); transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+.game-field.is-berries.is-rush { background: linear-gradient(#ff9a5a, #ffc48a 45%, #fff0c8 62%); }
+.game-field.is-berries.is-rush .ber-player img { filter: drop-shadow(0 0 12px #ffb02e); }
+.game-field.is-berries .game-pop { color: #c2255c; text-shadow: 0 1px 0 #fff, 0 0 6px #fff; z-index: 6; font-size: 24px; }
+
+/* ---------- 🥞 Pfannkuchen: Küche → Himmel → Weltall ---------- */
+.game-field.is-stack { background: #ffd7ad; touch-action: none; user-select: none; -webkit-user-select: none; }
+.stk-bg { position: absolute; inset: 0; pointer-events: none; transition: opacity 0.8s; }
+.stk-bg.is-kitchen {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0 2px, transparent 2px) 0 0 / 44px 44px,
+    linear-gradient(rgba(255, 255, 255, 0.35) 0 2px, transparent 2px) 0 0 / 44px 44px,
+    linear-gradient(#ffe9cf, #ffd7ad 70%, #f4bb8c);
+}
+.stk-window {
+  position: absolute; left: 14%; top: 18%; width: 120px; height: 100px; border-radius: 10px;
+  background: linear-gradient(90deg, transparent 48%, #fff 48% 52%, transparent 52%), linear-gradient(transparent 48%, #fff 48% 52%, transparent 52%), linear-gradient(#7cc8f0, #cdeefb);
+  box-shadow: 0 0 0 6px #fff, 0 0 0 9px #e9c9a3, 0 10px 20px rgba(120, 70, 30, 0.2);
+}
+.stk-bg.is-sky { opacity: 0; background: linear-gradient(#5fb8ea, #a9def5 60%, #e6f6fb); }
+.stk-bg.is-sky::before, .stk-bg.is-sky::after {
+  content: ''; position: absolute; width: 110px; height: 34px; border-radius: 30px; background: #fff; opacity: 0.9;
+  box-shadow: 26px -14px 0 4px #fff, 56px -6px 0 -2px #fff;
+}
+.stk-bg.is-sky::before { left: 8%; top: 22%; }
+.stk-bg.is-sky::after { right: 14%; top: 46%; transform: scale(0.7); }
+.stk-bg.is-space {
+  opacity: 0;
+  background: radial-gradient(circle at 78% 18%, #fffbe6 0 22px, rgba(255, 250, 220, 0.25) 23px 30px, transparent 31px),
+    radial-gradient(1.5px 1.5px at 20px 30px, #fff 99%, transparent) 0 0 / 90px 80px,
+    radial-gradient(1px 1px at 60px 60px, #fff 99%, transparent) 0 0 / 70px 110px,
+    radial-gradient(1.5px 1.5px at 40px 10px, #ffe9a8 99%, transparent) 0 0 / 130px 95px,
+    linear-gradient(#0b0d26, #1d1b4a 60%, #3b2a6b);
+}
+.game-field.is-stack .game-hud { color: #5a3413; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); z-index: 6; }
+.stk-counter {
+  position: absolute; left: -20px; right: -20px; bottom: 0; height: 70px;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 60px), linear-gradient(#c98b57 0 10px, #a8693a 10px 14px, #b8784a 14px);
+  box-shadow: 0 -4px 10px rgba(90, 50, 20, 0.2);
+}
+.stk-cake {
+  background: radial-gradient(ellipse at 30% 30%, rgba(255, 245, 210, 0.7), transparent 40%),
+    radial-gradient(circle at 70% 60%, rgba(160, 90, 30, 0.25) 0 2px, transparent 3px) 0 0 / 18px 12px,
+    linear-gradient(#f9d792, #e5a95c 55%, #c8863b);
+  box-shadow: inset 0 -3px 0 rgba(120, 70, 20, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 2px 2px rgba(90, 50, 20, 0.2);
+}
+.stk-cake.is-land { animation: stk-land 0.25s ease-out; }
+@keyframes stk-land { 40% { transform: scaleY(0.75) scaleX(1.04); } }
+.stk-butter {
+  position: absolute; left: 50%; top: -9px; width: 20px; height: 10px; margin-left: -10px; border-radius: 3px; pointer-events: none;
+  background: linear-gradient(#fff6bf, #ffe27a); box-shadow: inset 0 -2px 0 rgba(200, 150, 30, 0.4);
+}
+.stk-syrup {
+  position: absolute; top: 2px; width: 7px; height: 0; border-radius: 0 0 6px 6px; pointer-events: none;
+  background: linear-gradient(#b5651d, #8a4a12); animation: stk-syrup 0.6s ease-out 0.05s forwards;
+}
+@keyframes stk-syrup { to { height: 15px; } }
+.stk-flash { position: absolute; inset: -8px -10px; border-radius: 14px; border: 3px solid #fff3b0; pointer-events: none; animation: stk-flash 0.5s ease-out forwards; }
+@keyframes stk-flash { from { opacity: 1; transform: scale(0.9); } to { opacity: 0; transform: scale(1.25, 1.8); } }
+@media (prefers-reduced-motion: reduce) {
+  .mem-card.is-deal, .mem-card.is-wave { animation: none; }
+}
 
 /* ---------- 🦘 Hüpfrennen: Parallax-Insel ---------- */
 .game-field.is-hopper { background: linear-gradient(#5fb8ea, #a9def5 45%, #e6f6fb 70%); touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -5354,18 +5496,12 @@ body.recap-open { overflow: hidden; }
 .recap-card-go { margin-left: auto; font-size: 22px; opacity: 0.7; }
 
 /* ---------- 🥞 Pfannkuchen-Turm (stack-game.js) ---------- */
-.game-field.is-stack { background: linear-gradient(#ffe9cf, #ffd7ad 60%, #f4bb8c); }
-.game-field.is-stack .game-hud { color: #5a3413; }
 .stk-world { position: absolute; inset: 0; transition: transform 0.3s ease-out; will-change: transform; }
 .stk-plate {
   position: absolute; left: 50%; bottom: 62px; width: 260px; height: 22px; transform: translateX(-50%); border-radius: 50%;
   background: radial-gradient(ellipse at 50% 35%, #ffffff, #dfe6ee 70%, #b8c3cf); box-shadow: 0 6px 14px rgba(90, 50, 20, 0.25);
 }
-.stk-cake {
-  position: absolute; height: 18px; border-radius: 9px;
-  background: linear-gradient(#f7cf8a, #e0a458 55%, #c98a3e);
-  box-shadow: inset 0 -3px 0 rgba(120, 70, 20, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-}
+.stk-cake { position: absolute; height: 18px; border-radius: 9px; }
 .stk-cake.is-moving { will-change: transform; box-shadow: inset 0 -3px 0 rgba(120, 70, 20, 0.35), 0 8px 10px rgba(90, 50, 20, 0.18); }
 .stk-cake.is-drop { transition: bottom 0.1s ease-in; }
 .stk-cake.is-cut { animation: stk-fall 0.9s ease-in forwards; }

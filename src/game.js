@@ -22,7 +22,7 @@ export const GAMES = [
     icon: '🍓',
     hero: 'cheer',
     text: 'Schieb mich mit dem Finger hin und her und fang so viele Beeren wie möglich!',
-    legend: ['🍓 1', '🫐 2', '🍄 5', '🐝 = ❤️ weg'],
+    legend: ['🍓 1', '🫐 2', '🍄 5', '🐝 = ❤️ weg', `🔥 12 in Folge = Beeren-Rausch ×2`],
     unit: 'Punkte',
     run: runBerries,
   },
@@ -505,9 +505,14 @@ function finish(state, g, score, { fail, line } = {}) {
 }
 
 // ================= Spiel 1: Beerenjagd =================
+// Beerengarten: Früchte fallen aus dem Busch oben, Kora fängt sie mit dem Korb.
+// 🔥 Beeren-Rausch: 12 Früchte in Folge gefangen (ohne eine fallen zu lassen) → 5 s lang zählt alles doppelt und keine Bienen.
+// Bienen summen im Zickzack. Liegengelassene Früchte brechen die Serie.
 function runBerries(field, { hud, end, mj }) {
   const ROUND_MS = 30000;
   const LIVES = 3;
+  const RUSH_AT = 12;
+  const RUSH_MS = 5000;
   const DROPS = [
     { e: '🍓', pts: 1, w: 60 },
     { e: '🫐', pts: 2, w: 22 },
@@ -519,21 +524,35 @@ function runBerries(field, { hud, end, mj }) {
     DROPS[3].w = 6;
     DROPS.push({ e: '💛', pts: 5, w: 4, gift: true });
   }
-  const WSUM = DROPS.reduce((a, d) => a + d.w, 0);
-  const pickDrop = () => {
-    let r = Math.random() * WSUM;
-    for (const d of DROPS) if ((r -= d.w) <= 0) return d;
-    return DROPS[0];
+  const pickDrop = (noBees) => {
+    const list = noBees ? DROPS.filter((d) => !d.bad) : DROPS;
+    let r = Math.random() * list.reduce((a, d) => a + d.w, 0);
+    for (const d of list) if ((r -= d.w) <= 0) return d;
+    return list[0];
   };
-  field.insertAdjacentHTML('beforeend', `<img class="game-kora" src="${img('stand')}" alt="" draggable="false" />`);
-  const kora = field.querySelector('.game-kora');
+  field.insertAdjacentHTML(
+    'beforeend',
+    `<div class="ber-sun"></div>
+     <div class="hop-cloud" style="top:16%;left:8%"></div><div class="hop-cloud is-s" style="top:24%;left:60%"></div>
+     <div class="ber-hills"></div>
+     <div class="ber-meadow"></div>
+     <div class="ber-bush"></div>
+     <div class="gul-bar ber-bar"><i></i></div>
+     <div class="ber-player"><img src="${img('stand')}" alt="" draggable="false" /><span class="ber-basket"></span></div>`
+  );
+  const player = field.querySelector('.ber-player');
+  const kora = player.querySelector('img');
+  const basket = player.querySelector('.ber-basket');
+  const bar = field.querySelector('.ber-bar i');
   const W = () => field.clientWidth;
   const H = () => field.clientHeight;
-  const KW = 84;
+  const KW = 92;
   let x = W() / 2;
   let target = x;
   let score = 0;
   let lives = LIVES;
+  let streak = 0;
+  let rushUntil = 0;
   let shields = mj ? 2 : 0; // 🧑 so viele Bienen verscheucht er
   let drops = [];
   let lastSpawn = 0;
@@ -542,7 +561,9 @@ function runBerries(field, { hud, end, mj }) {
   const t0 = performance.now();
   let last = t0;
   const show = (secs) =>
-    hud(`<span>🍓 ${score}</span><span>⏱ ${secs}</span><span>${'❤️'.repeat(Math.max(0, lives))}${'🤍'.repeat(LIVES - Math.max(0, lives))}</span>`);
+    hud(
+      `<span>🍓 ${score}</span><span class="gul-combo ${rushUntil ? 'is-hot' : ''}">${rushUntil ? '🔥 ×2' : streak >= 4 ? `🧺 ${streak}/${RUSH_AT}` : ''}</span><span>${'❤️'.repeat(Math.max(0, lives))}${'🤍'.repeat(LIVES - Math.max(0, lives))}</span>`
+    );
   show(30);
   const move = (e) => {
     const r = field.getBoundingClientRect();
@@ -554,31 +575,55 @@ function runBerries(field, { hud, end, mj }) {
     kora.src = img(m);
     moodUntil = performance.now() + ms;
   };
+  const sparkle = (px, py, emoji, n = 6) => {
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('i');
+      p.className = 'gul-feather';
+      p.textContent = emoji;
+      const a = -Math.PI * (0.15 + 0.7 * (i / (n - 1 || 1)));
+      const d = 30 + Math.random() * 30;
+      p.style.left = `${px}px`;
+      p.style.top = `${py}px`;
+      p.style.setProperty('--dx', `${Math.cos(a) * d}px`);
+      p.style.setProperty('--dy', `${Math.sin(a) * d}px`);
+      p.style.setProperty('--r', `${Math.random() * 180 - 90}deg`);
+      field.appendChild(p);
+      setTimeout(() => p.remove(), 700);
+    }
+  };
   const tick = (now) => {
     const dt = Math.min(50, now - last) / 1000;
     last = now;
     const elapsed = now - t0;
     const t = elapsed / ROUND_MS;
+    const prevX = x;
     x += (target - x) * Math.min(1, dt * 14);
-    kora.style.transform = `translateX(${x - KW / 2}px)`;
+    const lean = Math.max(-14, Math.min(14, ((x - prevX) / (dt || 0.016)) / 60));
+    player.style.transform = `translate3d(${x - KW / 2}px, 0, 0) rotate(${lean}deg)`;
     if (moodUntil && now > moodUntil) {
       kora.src = img('stand');
       moodUntil = 0;
     }
-    if (now - lastSpawn > 700 - 380 * t) {
+    if (rushUntil && now > rushUntil) {
+      rushUntil = 0;
+      field.classList.remove('is-rush');
+    }
+    if (now - lastSpawn > (700 - 380 * t) * (rushUntil ? 0.6 : 1)) {
       lastSpawn = now;
-      const d = pickDrop();
+      const d = pickDrop(!!rushUntil);
       const node = document.createElement('span');
-      node.className = 'game-drop';
+      node.className = `game-drop ber-drop ${d.bad ? 'is-bee' : ''}`;
       node.textContent = d.e;
       field.appendChild(node);
-      drops.push({ d, node, x: 20 + Math.random() * (W() - 40), y: -30, v: 150 + 170 * t + Math.random() * 60 });
+      drops.push({ d, node, x0: 24 + Math.random() * (W() - 48), y: 40, v: 150 + 170 * t + Math.random() * 60, ph: Math.random() * 6, rot: Math.random() * 40 - 20 });
     }
-    const catchY = H() - 70;
+    const catchY = H() - 96;
     for (const o of drops) {
       o.y += o.v * dt;
-      o.node.style.transform = `translate(${o.x - 16}px, ${o.y}px)`;
-      if (!o.done && o.y > catchY - 30 && o.y < catchY + 10 && Math.abs(o.x - x) < KW / 2 + (mj ? 20 : 6)) {
+      o.x = o.d.bad ? o.x0 + Math.sin(o.y / 40 + o.ph) * 22 : o.x0;
+      const rot = o.d.bad ? Math.sin(now / 60) * 12 : o.rot + Math.sin(o.y / 50 + o.ph) * 15;
+      o.node.style.transform = `translate3d(${o.x - 16}px, ${o.y}px, 0) rotate(${rot}deg)`;
+      if (!o.done && o.y > catchY - 34 && o.y < catchY + 12 && Math.abs(o.x - x) < KW / 2 + (mj ? 20 : 6)) {
         o.done = true;
         o.node.remove();
         if (o.d.bad && shields > 0) {
@@ -587,33 +632,67 @@ function runBerries(field, { hud, end, mj }) {
           mj.say(shields ? 'Weg da, Biene! 😤 Die hab ich erledigt.' : 'Die letzte hab ich noch verscheucht – ab jetzt pass auf! 😅', 'grr');
         } else if (o.d.bad) {
           lives--;
+          streak = 0;
           mood('surprised', 600);
           pop(field, 'autsch!', x, catchY - 40, true);
+          player.classList.remove('is-hurt');
+          void player.offsetWidth;
+          player.classList.add('is-hurt');
+          field.classList.remove('is-shake');
+          void field.offsetWidth;
+          field.classList.add('is-shake');
           navigator.vibrate?.(80);
         } else {
-          score += o.d.pts;
+          const pts = o.d.pts * (rushUntil ? 2 : 1);
+          score += pts;
+          streak++;
+          if (!rushUntil && streak >= RUSH_AT) {
+            streak = 0;
+            rushUntil = now + RUSH_MS;
+            field.classList.add('is-rush');
+            banner(field, 'Beeren-Rausch! 🔥 ×2');
+            if (mj) mj.say('Jetzt alles einsammeln! 🧺💨', 'shout', 1500);
+          }
           if (o.d.gift) mj.say('Von mir für dich! 💛 +5', 'love', 1800);
           mood(o.d.pts >= 5 ? 'starry' : 'cheer');
-          pop(field, `+${o.d.pts}`, x, catchY - 40);
+          pop(field, `+${pts}`, x, catchY - 46);
+          sparkle(x, catchY - 10, o.d.pts >= 5 ? '✨' : rushUntil ? '🔥' : '✨', o.d.pts >= 5 ? 8 : 4);
+          basket.classList.remove('is-bump');
+          void basket.offsetWidth;
+          basket.classList.add('is-bump');
         }
       }
-      if (!o.done && o.y > H()) {
+      if (!o.done && o.y > H() - 40) {
         o.done = true;
-        o.node.remove();
+        if (!o.d.bad) {
+          if (!rushUntil) streak = 0;
+          o.node.classList.add('is-splat');
+          setTimeout(() => o.node.remove(), 500);
+        } else o.node.remove();
       }
     }
     drops = drops.filter((o) => !o.done);
+    bar.style.transform = `scaleX(${Math.max(0, 1 - t)})`;
     show(Math.max(0, Math.ceil((ROUND_MS - elapsed) / 1000)));
     if (elapsed >= ROUND_MS || lives <= 0) {
       const stung = lives <= 0;
       return end(score, {
-        line: score >= 40 ? 'Wahnsinn, ich platze gleich! 🤩' : score >= 15 ? 'Lecker, danke dir! 🥰' : stung ? 'Die Bienen waren gemein … 🐝' : undefined,
+        line: score >= 48 ? 'Wahnsinn, ich platze gleich! 🤩' : score >= 18 ? 'Lecker, danke dir! 🥰' : stung ? 'Die Bienen waren gemein … 🐝' : undefined,
       });
     }
     raf = requestAnimationFrame(tick);
   };
   raf = requestAnimationFrame(tick);
   return () => cancelAnimationFrame(raf);
+}
+
+// großes Banner in der Mitte (Serien, Meilensteine)
+function banner(field, text) {
+  const b = document.createElement('div');
+  b.className = 'hop-banner';
+  b.textContent = text;
+  field.appendChild(b);
+  setTimeout(() => b.remove(), 1100);
 }
 
 function pop(field, text, px, py, bad) {
@@ -627,6 +706,8 @@ function pop(field, text, px, py, bad) {
 }
 
 // ================= Spiel 2: Memory =================
+// Picknickdecke mit Karten, die reinfliegen. Kora sitzt unten und fiebert mit.
+// Paare in Folge → Serien-Banner (nur Show, gezählt werden weiter die Züge).
 function runMemory(field, { hud, end, mj }) {
   const faces = ['🍓', '🌿', '🐾', '🌸', '🥕', '🏝️', '🍄', '☀️'];
   const deck = [...faces, ...faces]
@@ -635,33 +716,71 @@ function runMemory(field, { hud, end, mj }) {
     .map((c) => c.f);
   let moves = 0;
   let found = 0;
+  let run = 0;
   let open = [];
-  let lock = false;
+  let lock = true; // bis alle Karten ausgeteilt sind
   const t0 = Date.now();
   let timer = 0;
   const show = () => hud(`<span>🃏 ${found} / 8</span><span>👣 ${moves} Züge</span><span>⏱ ${Math.floor((Date.now() - t0) / 1000)}s</span>`);
   show();
   timer = setInterval(show, 1000);
+  field.insertAdjacentHTML('beforeend', `<img class="mem-kora" src="${img('question')}" alt="" draggable="false" />`);
+  const kora = field.querySelector('.mem-kora');
+  let faceT = 0;
+  const face = (m, ms = 900) => {
+    kora.src = img(m);
+    kora.classList.remove('is-bounce');
+    void kora.offsetWidth;
+    kora.classList.add('is-bounce');
+    clearTimeout(faceT);
+    faceT = setTimeout(() => (kora.src = img('question')), ms);
+  };
   const grid = document.createElement('div');
   grid.className = 'mem-grid';
-  grid.innerHTML = deck.map((f, i) => `<button class="mem-card" data-i="${i}"><span class="mem-back">🐾</span><span class="mem-front">${f}</span></button>`).join('');
+  grid.innerHTML = deck
+    .map((f, i) => `<button class="mem-card is-deal" data-i="${i}" style="--d:${i * 45}ms"><span class="mem-back"><b>🐾</b></span><span class="mem-front">${f}</span></button>`)
+    .join('');
   field.appendChild(grid);
+  const cards = [...grid.querySelectorAll('.mem-card')];
+  let dealT = setTimeout(() => {
+    cards.forEach((c) => c.classList.remove('is-deal'));
+    if (!mj) lock = false;
+  }, 16 * 45 + 450);
+  const sparkle = (c) => {
+    const r = c.getBoundingClientRect();
+    const f = field.getBoundingClientRect();
+    const px = r.left - f.left + r.width / 2;
+    const py = r.top - f.top + r.height / 2;
+    for (let i = 0; i < 6; i++) {
+      const p = document.createElement('i');
+      p.className = 'gul-feather';
+      p.textContent = '✨';
+      const a = (i / 6) * Math.PI * 2;
+      p.style.left = `${px}px`;
+      p.style.top = `${py - 10}px`;
+      p.style.setProperty('--dx', `${Math.cos(a) * 42}px`);
+      p.style.setProperty('--dy', `${Math.sin(a) * 42}px`);
+      p.style.setProperty('--r', '0deg');
+      field.appendChild(p);
+      setTimeout(() => p.remove(), 700);
+    }
+  };
   // 🧑 Jesse: am Anfang kurz alle Karten zeigen
   let misses = 0;
   let peeking = false, peekT = 0;
   if (mj) {
-    lock = true;
-    const cards = grid.querySelectorAll('.mem-card');
-    cards.forEach((c) => c.classList.add('is-open'));
-    mj.say('Psst … kurz gucken! 👀 Sag’s keinem.', 'smug', 2000);
     setTimeout(() => {
-      cards.forEach((c) => c.classList.remove('is-open'));
-      lock = false;
-    }, 1600);
+      cards.forEach((c) => c.classList.add('is-open'));
+      mj.say('Psst … kurz gucken! 👀 Sag’s keinem.', 'smug', 2000);
+      setTimeout(() => {
+        cards.forEach((c) => c.classList.remove('is-open'));
+        lock = false;
+      }, 1600);
+    }, 16 * 45 + 450);
     // …und gut 10 Sekunden später nochmal gaaanz kurz (nur die, die noch zu sind)
     peekT = setTimeout(() => {
       if (found === faces.length || !grid.isConnected) return;
-      const shut = [...cards].filter((c) => !c.classList.contains('is-open') && !c.classList.contains('is-done'));
+      const shut = cards.filter((c) => !c.classList.contains('is-open') && !c.classList.contains('is-done'));
       if (!shut.length) return;
       peeking = true;
       shut.forEach((c) => c.classList.add('is-open'));
@@ -670,7 +789,7 @@ function runMemory(field, { hud, end, mj }) {
         shut.forEach((c) => c.classList.remove('is-open'));
         peeking = false;
       }, 750);
-    }, 11600);
+    }, 12400);
   }
   grid.addEventListener('click', (e) => {
     const c = e.target.closest('.mem-card');
@@ -682,21 +801,35 @@ function runMemory(field, { hud, end, mj }) {
     const [a, b] = open;
     open = [];
     if (deck[a.dataset.i] === deck[b.dataset.i]) {
-      a.classList.add('is-done');
-      b.classList.add('is-done');
       found++;
+      run++;
       misses = 0;
       show();
+      setTimeout(() => {
+        a.classList.add('is-done', 'is-match');
+        b.classList.add('is-done', 'is-match');
+        sparkle(a);
+        sparkle(b);
+        navigator.vibrate?.(20);
+      }, 300);
+      if (run >= 2 && found < faces.length) banner(field, run >= 4 ? `${run} Paare am Stück! 🤯` : `${run}er-Serie! 🔥`);
+      face(run >= 2 ? 'starry' : 'cheer');
       if (found === faces.length) {
+        lock = true;
+        setTimeout(() => {
+          cards.forEach((c, i) => setTimeout(() => c.classList.add('is-wave'), i * 40));
+          face('love', 2000);
+        }, 650);
         setTimeout(
           () =>
             end(moves, {
               line: moves <= 12 ? 'Was für ein Gedächtnis! 🧠✨' : moves <= 18 ? 'Super gemacht! 🥰' : 'Geschafft! Beim nächsten Mal weniger Züge? 😉',
             }),
-          500
+          1700
         );
       }
     } else {
+      run = 0;
       // 🧑 zweimal daneben → Jesse zeigt, wo das Gegenstück zur ersten Karte liegt
       if (mj && ++misses >= 2) {
         misses = 0;
@@ -711,15 +844,22 @@ function runMemory(field, { hud, end, mj }) {
       lock = true;
       show();
       setTimeout(() => {
-        a.classList.remove('is-open');
-        b.classList.remove('is-open');
+        a.classList.add('is-wrong');
+        b.classList.add('is-wrong');
+        face('surprised', 700);
+      }, 380);
+      setTimeout(() => {
+        a.classList.remove('is-open', 'is-wrong');
+        b.classList.remove('is-open', 'is-wrong');
         lock = false;
-      }, 750);
+      }, 900);
     }
   });
   return () => {
     clearInterval(timer);
     clearTimeout(peekT);
+    clearTimeout(faceT);
+    clearTimeout(dealT);
   };
 }
 

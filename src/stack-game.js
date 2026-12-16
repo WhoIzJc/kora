@@ -24,6 +24,14 @@ export const STACK = {
   unit: 'Pfannkuchen',
 };
 
+function banner(field, text) {
+  const b = document.createElement('div');
+  b.className = 'hop-banner';
+  b.textContent = text;
+  field.appendChild(b);
+  setTimeout(() => b.remove(), 1100);
+}
+
 function pop(field, text, px, py, bad) {
   const p = document.createElement('span');
   p.className = `game-pop ${bad ? 'is-bad' : ''}`;
@@ -40,10 +48,20 @@ export function runStack(field, { hud, end, mj }) {
   const tol = mj ? 12 : TOL;
   field.insertAdjacentHTML(
     'beforeend',
-    `<div class="stk-world"><div class="stk-plate"></div></div>
+    `<div class="stk-bg is-kitchen"><span class="stk-window"></span></div><div class="stk-bg is-sky"></div><div class="stk-bg is-space"></div>
+     <div class="stk-world"><div class="stk-counter"></div><div class="stk-plate"></div></div>
      <img class="stk-kora" src="${img('cheer')}" alt="" draggable="false" />`
   );
   const world = field.querySelector('.stk-world');
+  const sky = field.querySelector('.stk-bg.is-sky');
+  const space = field.querySelector('.stk-bg.is-space');
+  const butter = document.createElement('i');
+  butter.className = 'stk-butter';
+  // 🌤️ Je höher der Turm, desto mehr verschwindet die Küche: erst Himmel, dann Weltall
+  const scenery = () => {
+    sky.style.opacity = Math.min(1, Math.max(0, (score - 6) / 12));
+    space.style.opacity = Math.min(1, Math.max(0, (score - 24) / 14));
+  };
   const kora = field.querySelector('.stk-kora');
   const slot = (i) => PLATE + 10 + i * H; // Unterkante des i-ten Pfannkuchens (0 = unterster)
 
@@ -58,7 +76,7 @@ export function runStack(field, { hud, end, mj }) {
   };
 
   const stack = [{ x: (W() - startW) / 2, w: startW }];
-  cake(stack[0].x, startW, 0);
+  cake(stack[0].x, startW, 0).appendChild(butter);
   let score = 0;
   let perfects = 0;
   let streak = 0;
@@ -139,7 +157,8 @@ export function runStack(field, { hud, end, mj }) {
         w += grow;
       }
       placed = { x, w };
-      pop(field, streak >= 3 ? `Perfekt ×${streak}! 🍓` : 'Perfekt! 🍓', x + w / 2, py);
+      pop(field, 'Perfekt! 🍓', x + w / 2, py);
+      if (streak >= 3) banner(field, `Perfekt ×${streak}! 🍯`);
       setFace('starry');
       navigator.vibrate?.(20);
       if (mj && streak === 3) mj.say('Drei perfekte! Du bist ein Profi 🤩', 'starry');
@@ -164,13 +183,17 @@ export function runStack(field, { hud, end, mj }) {
       navigator.vibrate?.(10);
     }
     cur.el.remove();
-    const d = cake(placed.x, placed.w, i);
-    if (Math.abs(off) <= tol) d.insertAdjacentHTML('beforeend', `<i class="stk-berry" style="left:${20 + Math.random() * 60}%">🍓</i>`);
+    const d = cake(placed.x, placed.w, i, 'is-land');
+    d.appendChild(butter);
+    if (Math.abs(off) <= tol) {
+      d.insertAdjacentHTML('beforeend', `<i class="stk-berry" style="left:${20 + Math.random() * 60}%">🍓</i><i class="stk-syrup" style="${Math.random() < 0.5 ? 'left' : 'right'}:${12 + Math.random() * 25}%"></i><i class="stk-flash"></i>`);
+    }
     stack.push(placed);
     score++;
     show();
+    scenery();
     if (score % 10 === 0) {
-      pop(field, score >= 30 ? 'Riesig! 🤤' : 'Lecker! 😋', W() / 2, py - 30);
+      banner(field, `${score}! ${score >= 40 ? '🌙' : score >= 30 ? '🚀' : score >= 20 ? '☁️' : '😋'}`);
       setFace('jump', 900);
     }
     if (placed.w < 6) return finish();
