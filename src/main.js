@@ -57,7 +57,7 @@ import { applyBackground, bgAction, xmasGiftCard, xmasGiftReady, openXmasGift, X
 import { openBreathe, breathedToday, BREATHE_POINTS, BREATHE_TASK } from './breathe.js';
 import { statsView } from './stats.js';
 import { recapCard, openRecap, yearRange, ensureYearBase, YEAR_BADGES } from './recap.js';
-import { whatsNewDue, openWhatsNew, whatsNewOpen, MAJOR } from './version.js';
+import { whatsNewDue, openWhatsNew, whatsNewOpen, MAJOR, LOG_V, logUnseen } from './version.js';
 import { newYearCard, openNewYearShow, nyGiftReady, NEWYEAR_GIFT, resAskDue, resYear, resItems, resCheckDue, resCheckClaim } from './newyear.js';
 import { grantKoraBadge } from './shop.js';
 import { tiktokAction } from './tiktok.js';
@@ -293,10 +293,25 @@ function render() {
           onClose: () => {
             const s2 = loadState();
             grantV1(s2);
+            s2.seenLog = LOG_V; // das neueste Update-Log nicht gleich hinterher
             saveState(s2);
             render();
           },
         });
+      }, 900);
+      return;
+    }
+  }
+  // 📋 Update-Log: wer schon länger dabei ist, sieht es einmal (Neue bekommen es still)
+  if (!isImitating() && state.seenVersion === MAJOR && logUnseen(state) && state.tutorial !== 'pending') {
+    if (!whatsNewDue({ ...state, seenVersion: null }, dayKey())) {
+      state.seenLog = LOG_V;
+      saveState(state);
+    } else if (tab === 'home' && !dialogEl.classList.contains('is-open')) {
+      setTimeout(() => {
+        const s = loadState();
+        if (!logUnseen(s) || whatsNewOpen() || dialogEl.classList.contains('is-open') || document.querySelector('.game, .fw-show, .recap, .breathe, .tour') || location.hash.replace('#/', '')) return;
+        openLog();
       }, 900);
       return;
     }
@@ -503,6 +518,24 @@ function offerAction(action, id) {
 
 // Aus einem Kora-Dialog heraus etwas in der App auslösen
 // 🎉 1.0-Geschenk: Abzeichen + Merker (der Erfolg „Von Anfang an“ schaltet sich danach frei)
+// 📋 Update-Log: als gesehen merken · „Ansehen ›“ springt an die Stelle, wo’s neu ist
+function markLogSeen() {
+  const s = loadState();
+  if (s.seenLog === LOG_V) return;
+  s.seenLog = LOG_V;
+  saveState(s);
+  render();
+}
+function openLog() {
+  openWhatsNew({
+    onClose: markLogSeen,
+    onGo: (go) => {
+      markLogSeen();
+      if (go === 'interests') DIALOG_ACTIONS['edit-interests']();
+      else location.hash = go;
+    },
+  });
+}
 function grantV1(s) {
   s.seenVersion = MAJOR;
   s.v1 = true;
@@ -1005,8 +1038,17 @@ function onboardingClick(btn) {
       ob.goal = Number(btn.dataset.goal);
       break;
     case 'interest': {
+      // Oberbegriff aus → seine Unterkategorien gehen mit
       const id = btn.dataset.interest;
-      ob.interests = ob.interests.includes(id) ? ob.interests.filter((x) => x !== id) : [...ob.interests, id];
+      ob.interests = ob.interests.includes(id) ? ob.interests.filter((x) => x !== id && !x.startsWith(id + '.')) : [...ob.interests, id];
+      break;
+    }
+    case 'interest-sub': {
+      // Unterkategorie an → Oberbegriff kommt automatisch mit
+      const id = btn.dataset.interest;
+      const main = id.split('.')[0];
+      if (ob.interests.includes(id)) ob.interests = ob.interests.filter((x) => x !== id);
+      else ob.interests = [...new Set([...ob.interests, main, id])];
       break;
     }
     case 'back':
@@ -1116,7 +1158,7 @@ app.addEventListener('click', (e) => {
     return;
   }
   if (btn.dataset.action === 'whats-new') {
-    openWhatsNew();
+    openLog();
     return;
   }
   if (btn.dataset.action === 'ny-show') {

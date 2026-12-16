@@ -5724,3 +5724,36 @@ body.wn-open { overflow: hidden; }
 .tt-race-row:not(.is-me) .main-bar i { background: #7aa7ff; }
 .tt-race-row b { min-width: 48px; text-align: right; }
 .tt-prov { display: block; margin-top: 10px; }
+
+/* ---------- Interessen beim Start: Bereich + aufklappbare Unterkategorien ---------- */
+.ob-ints { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.ob-int { border: 2px solid transparent; border-radius: 18px; background: var(--card); overflow: hidden; transition: border-color 0.15s; }
+.ob-int.is-on { border-color: var(--accent-2); }
+.ob-int-main {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 15px 16px;
+  border: 0; background: none; color: var(--text); font: inherit; font-size: 17px; font-weight: 700; text-align: left; cursor: pointer;
+}
+.ob-int-main span { flex: 1; }
+.ob-int-main small { font-size: 13px; font-weight: 600; color: var(--accent-2); }
+.ob-int-main i {
+  display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 50%;
+  background: var(--accent-bg); color: var(--accent-2); font-style: normal; font-weight: 800;
+}
+.ob-int.is-on .ob-int-main i { background: var(--accent); color: #fff; }
+.ob-subs { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 14px 14px; animation: ob-subs-in 0.25s ease-out; }
+.ob-subs .ob-chip { padding: 9px 13px; border-radius: 999px; background: var(--bg); font-size: 14.5px; }
+.ob-subs .ob-chip.is-on { background: var(--accent-bg); }
+@keyframes ob-subs-in { from { opacity: 0; transform: translateY(-4px); } }
+
+/* 📋 Update-Log: NEU-Schildchen, „Ansehen ›“ und Zeile im Profil */
+.wn-new {
+  display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 999px; vertical-align: 2px;
+  background: var(--accent); color: #fff; font-size: 10.5px; font-style: normal; font-weight: 800; letter-spacing: 0.06em;
+}
+.wn-link {
+  margin-top: 5px; padding: 0; border: 0; background: none; color: var(--accent-2);
+  font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+button.wn-row { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.set-btn .wn-new { background: #fff; color: var(--accent-2); }
+.ob.is-still { animation: none; }

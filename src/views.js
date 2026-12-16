@@ -1,5 +1,6 @@
 // Tab-Seiten: Quests, Kapseln, Profil + die Leiste unten
 import { activeCategories } from './categories.js';
+import { LOG_V, logUnseen } from './version.js';
 import { allTasks, taskActive } from './tasks.js';
 import { dayPoints, entriesToday } from './store.js';
 import { renderProfile } from './profile.js';
@@ -139,6 +140,11 @@ export function profileView(state) {
         <span class="data-me-txt"><strong>Statistik & Rückblick</strong>Deine Zahlen, Rekorde und dein Jahresrückblick</span>
         <span class="data-me-edit">›</span>
       </a>
+      <button class="data-me settings-link wn-row" data-action="whats-new">
+        <span class="st-link-icon">📋</span>
+        <span class="data-me-txt"><strong>Was ist neu? ${logUnseen(state) ? '<em class="wn-new">NEU</em>' : ''}</strong>Update-Log – Version ${LOG_V}</span>
+        <span class="data-me-edit">›</span>
+      </button>
       <a class="data-me settings-link" href="#/einstellungen">
         ${avatarHtml(state, 44)}
         <span class="data-me-txt"><strong>Profil & Einstellungen</strong>Bild, Name, Tagesziel, Sicherung</span>

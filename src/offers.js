@@ -11,16 +11,27 @@
 import { categories } from './categories.js';
 import { dayKey } from './store.js';
 
+// Interessen: Oberbegriff + Unterkategorien ("kreativ.zeichnen"). Wer eine Unterkategorie wählt,
+// hat automatisch auch den Oberbegriff. Angebote mit passender Unterkategorie kommen noch öfter.
 export const INTERESTS = [
-  { id: 'musik', label: '🎸 Musik' },
-  { id: 'lesen', label: '📚 Lesen & Lernen' },
-  { id: 'kreativ', label: '🎨 Kreatives' },
-  { id: 'kochen', label: '🍳 Kochen' },
-  { id: 'natur', label: '🌳 Natur & Draußen' },
-  { id: 'achtsam', label: '🧘 Achtsamkeit' },
-  { id: 'gaming', label: '🎮 Gaming' },
-  { id: 'freunde', label: '👥 Freunde & Familie' },
+  { id: 'kreativ', label: '🎨 Kunst & Kreatives', subs: [['zeichnen', '✏️ Zeichnen'], ['malen', '🖌️ Malen'], ['basteln', '✂️ Basteln'], ['foto', '📷 Fotografie'], ['schreiben', '📝 Schreiben'], ['handarbeit', '🧶 Nähen & Stricken']] },
+  { id: 'musik', label: '🎸 Musik', subs: [['gitarre', '🎸 Gitarre & Bass'], ['klavier', '🎹 Klavier'], ['singen', '🎤 Singen'], ['hoeren', '🎧 Musik hören'], ['produzieren', '🎛️ Songs & Beats machen']] },
+  { id: 'sport', label: '💪 Sport & Bewegung', subs: [['laufen', '🏃 Laufen'], ['kraft', '🏋️ Fitness & Kraft'], ['yoga', '🧘 Yoga & Dehnen'], ['tanzen', '💃 Tanzen'], ['rad', '🚴 Radfahren'], ['ballsport', '⚽ Ballsport'], ['kampf', '🥊 Boxen & Kampfsport']] },
+  { id: 'lesen', label: '📚 Lesen & Lernen', subs: [['buecher', '📖 Bücher'], ['podcasts', '🎙️ Podcasts'], ['sprachen', '🔤 Sprachen'], ['wissen', '🧠 Wissen & Dokus'], ['news', '📰 Nachrichten']] },
+  { id: 'kochen', label: '🍳 Kochen & Essen', subs: [['kochen', '🍲 Kochen'], ['backen', '🧁 Backen'], ['gesund', '🥗 Gesund essen']] },
+  { id: 'natur', label: '🌳 Natur & Draußen', subs: [['spazieren', '🚶 Spazieren'], ['wandern', '🥾 Wandern'], ['pflanzen', '🪴 Pflanzen & Garten'], ['himmel', '🌌 Sterne & Himmel'], ['tiere', '🐾 Tiere']] },
+  { id: 'achtsam', label: '🧘 Achtsamkeit', subs: [['atmen', '🫧 Meditation & Atmen'], ['journal', '📔 Journaling'], ['rituale', '🍵 Kleine Rituale'], ['selfcare', '🛁 Self-Care'], ['offline', '📵 Weniger Handy']] },
+  { id: 'gaming', label: '🎮 Gaming & Digitales', subs: [['games', '🕹️ Videospiele'], ['stream', '📺 Streaming'], ['content', '📱 Content & TikTok'], ['ordnung', '🗂️ Digital aufräumen']] },
+  { id: 'freunde', label: '👥 Freunde & Familie', subs: [['treffen', '🍻 Treffen & Pläne'], ['telefon', '📞 Telefonieren'], ['familie', '👨‍👩‍👧 Familie'], ['nett', '💌 Anderen eine Freude machen']] },
 ];
+export const subId = (main, sub) => `${main}.${sub}`;
+// Label für Ober- oder Unterkategorie (ohne Emoji)
+export function interestLabel(id) {
+  const [main, sub] = String(id).split('.');
+  const m = INTERESTS.find((i) => i.id === main);
+  const l = sub ? m?.subs.find(([k]) => k === sub)?.[1] : m?.label;
+  return (l || '').replace(/^\S+\s/, '');
+}
 
 // min: Dauer in Minuten (null = über den Tag verteilt)
 // tags: passende Interessen · task: zugehörige Quest (für "aufgeschoben")
@@ -457,6 +468,54 @@ export const PROFILE_OFFERS = {
       text: 'Zehn Minuten Regeneration: Beine hoch, dehnen, viel trinken. Profis machen das auch.' },
   ],
 };
+// Unterkategorien je Angebot (ergänzt die Oberbegriffe in tags)
+const SUB_TAGS = {
+  'kreativ.zeichnen': ['blind-sketch', 'doodle', 'l-five-sketch', 'l-hands', 'hn-sketch', 'level-design'],
+  'kreativ.basteln': ['c-fold', 'hn-craft'],
+  'kreativ.foto': ['photo-hunt', 'story-share', 'photo-clean'],
+  'kreativ.schreiben': ['three-good', 'brain-dump', 'j-hook', 'j-draft', 'j-kora'],
+  'musik.gitarre': ['practice', 'j-riff', 'u-bass'],
+  'musik.klavier': ['practice', 'j-piano'],
+  'musik.singen': ['song-learn', 'talent-test'],
+  'musik.hoeren': ['nice-music', 'dance-break', 'song-learn'],
+  'musik.produzieren': ['talent-test', 'j-hook'],
+  'sport.laufen': ['into-the-wild', 'comeback', 'step-goal', 'stair-master', 'stairs-only'],
+  'sport.kraft': ['push-limit', 'plank-duel', 'seven-storm', 'squat-ladder', 'burpee-ten', 'core-five', 'wall-sit', 'plank-30', 'squat-20', 'glute-bridge', 'wall-push', 'ten-ten', 'gaming-reps'],
+  'sport.yoga': ['stretch', 'yoga-flow', 'mobility', 'hip-opener', 'stretch-bed', 'neck-shoulder', 'toe-touch', 'balance'],
+  'sport.tanzen': ['dance-break', 'game-dance'],
+  'sport.rad': ['into-the-wild', 'evening-walk'],
+  'sport.ballsport': ['jump-rope', 'jumping-jacks', 'calf-raise'],
+  'sport.kampf': ['shadow-box', 'burpee-ten'],
+  'lesen.buecher': ['chapter-one', 'read-ten'],
+  'lesen.podcasts': ['podcast-walk', 'podcast-ep'],
+  'lesen.sprachen': ['new-word', 'five-words'],
+  'lesen.wissen': ['brain-snack', 'wiki-hole', 'explain-it', 'doc-short', 'how-made', 'map-game', 'history-day', 'fact-share', 'mental-math'],
+  'lesen.news': ['news-five'],
+  'kochen.kochen': ['chefs-special', 'new-recipe', 'proper-meal', 'fridge-check', 'shopping-list'],
+  'kochen.backen': ['chefs-special', 'new-recipe'],
+  'kochen.gesund': ['vitamin', 'veggie-plus', 'water-first', 'hydration', 'proper-meal'],
+  'natur.spazieren': ['sunlight', 'mini-walk', 'evening-walk', 'walk-call', 'podcast-walk'],
+  'natur.wandern': ['into-the-wild', 'step-goal'],
+  'natur.pflanzen': ['plant-care', 'h-flowers'],
+  'natur.himmel': ['sky-watch'],
+  'natur.tiere': ['photo-hunt', 'sunlight'],
+  'achtsam.atmen': ['reset', 'body-scan'],
+  'achtsam.journal': ['three-good', 'brain-dump'],
+  'achtsam.rituale': ['tea-ritual', 'cozy-corner', 'early-night', 'screen-free-morning'],
+  'achtsam.selfcare': ['skin-care', 'h-selfcare', 'compliment-self', 'favorite-thing'],
+  'achtsam.offline': ['offline-hour', 'screen-free-morning', 'eyes-break', 'gaming-detox'],
+  'gaming.games': ['level-design', 'gaming-reps', 'gaming-detox', 'game-dance'],
+  'gaming.stream': ['r-clip'],
+  'gaming.content': ['r-clip', 'j-hook', 'meme-share'],
+  'gaming.ordnung': ['digital-clean', 'app-purge', 'photo-clean', 'inbox-zero'],
+  'freunde.treffen': ['plan-meet', 'say-hi'],
+  'freunde.telefon': ['friend-call', 'listen-call', 'walk-call', 'voice-note'],
+  'freunde.familie': ['family-hi'],
+  'freunde.nett': ['compliment-text', 'kind-act', 'thank-someone', 'gratitude-text', 'ask-how'],
+};
+// Sport-Angebote passen zum neuen Oberbegriff „Sport & Bewegung“
+for (const o of OFFERS) if (o.cat === 'sport') o.tags = [...new Set([...(o.tags || []), 'sport'])];
+
 const PROFILE_IDS = new Set(Object.values(PROFILE_OFFERS).flat().map((o) => o.id));
 const ownOffers = (state) => PROFILE_OFFERS[(state.name || '').trim().toLowerCase()] || [];
 
@@ -476,6 +535,11 @@ export function balancePoints(o) {
 for (const o of [...OFFERS, ...Object.values(PROFILE_OFFERS).flat()]) o.points = balancePoints(o);
 
 const ALL = [...OFFERS, ...Object.values(PROFILE_OFFERS).flat()];
+for (const [tag, ids] of Object.entries(SUB_TAGS))
+  for (const id of ids) {
+    const o = ALL.find((x) => x.id === id);
+    if (o) o.tags = [...new Set([...(o.tags || []), tag.split('.')[0], tag])];
+  }
 export const offerById = (id) => ALL.find((o) => o.id === id);
 
 // ---------- Fester Zufall pro Tag ----------
@@ -528,10 +592,11 @@ function score(state, offer, recent) {
     s *= 4; // persönliche Angebote kommen öfter (≈ jeden zweiten Tag eins)
     why = 'Extra für dich';
   }
-  const match = (offer.tags || []).find((t) => interests.includes(t));
+  const subMatch = (offer.tags || []).find((t) => t.includes('.') && interests.includes(t));
+  const match = subMatch || (offer.tags || []).find((t) => !t.includes('.') && interests.includes(t));
   if (match) {
-    s *= 3.5;
-    why = `Weil du ${INTERESTS.find((i) => i.id === match).label.replace(/^\S+\s/, '')} magst`;
+    s *= subMatch ? 5 : 3.5;
+    why = `Weil du ${interestLabel(match)} magst`;
   }
 
   // "Aufgeschoben" / "vernachlässigt" erst, wenn du die App schon eine Weile nutzt

@@ -5,11 +5,25 @@
 // bekommt beides still mit – für die ist ja eh alles neu.
 import { confetti } from './fx.js';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 export const MAJOR = '1.0';
 const BASE = import.meta.env.BASE_URL;
 
+// Einträge: [Symbol, Titel, Beschreibung, optional: wohin „Ansehen ›“ führt]
 export const CHANGELOG = [
+  {
+    v: '1.1',
+    when: 'Dezember 2026',
+    title: 'Neue Leute, Eingabefelder & genauere Interessen',
+    items: [
+      ['👋', 'Fünf Neue in der Crew', 'Rebecca, Maggie, Henna, Luna und Elli sind dabei – mit eigenen Quests und eigener Kora', '#/freunde'],
+      ['🎯', 'Genauere Interessen', 'Unter jedem Bereich gibt’s jetzt Unterkategorien – z. B. Kunst → Zeichnen, Basteln, Fotografie. Deine Angebote passen dadurch besser', 'interests'],
+      ['💪', 'So viele du schaffst', 'Bei Muskelversagen trägst du ein, wie viele es waren. Neuer Rekord = +5 P extra, dein Rekord steht auf der Karte', '#/sport'],
+      ['📅', 'Monatsziel in zwei Schritten', 'Erst Ziel festlegen (Tag X von 28 auf der Karte), am Ende bei Kora bestätigen', '#/quests'],
+      ['✍️', 'Schreib-Quests', 'Ideen, Pläne und „Drei gute Dinge“ schreibst du direkt in ein Textfeld – landet auch im Journal', '#/journal'],
+      ['🎨', 'Aufgeräumter Shop', 'Zusammengehöriges liegt im Test-Design auf einer Fläche', '#/kapseln'],
+    ],
+  },
   {
     v: '1.0',
     when: 'Dezember 2026',
@@ -39,6 +53,10 @@ export const CHANGELOG = [
   },
 ];
 
+// Update-Log: neuester Eintrag schon gesehen?
+export const LOG_V = CHANGELOG[0].v;
+export const logUnseen = (state) => state.seenLog !== LOG_V;
+
 // Schon vor 1.0 dabei? (Punkte an einem Tag vor heute)
 export function whatsNewDue(state, today) {
   if (state.seenVersion === MAJOR) return false;
@@ -46,12 +64,15 @@ export function whatsNewDue(state, today) {
 }
 
 let el = null;
+const itemHtml = ([i, t, d, go]) =>
+  `<li><span class="wn-icon">${i}</span><span><strong>${t}</strong><small>${d}</small>${go ? `<button class="wn-link" data-wn="go" data-go="${go}">Ansehen ›</button>` : ''}</span></li>`;
 export const whatsNewOpen = () => !!el;
 
-// gift: true → mit Geschenk-Knopf · onClose(claimed)
-export function openWhatsNew({ gift = false, onClose } = {}) {
+// gift: true → mit Geschenk-Knopf · onClose(claimed) · onGo(ziel): „Ansehen ›“ angetippt
+export function openWhatsNew({ gift = false, onClose, onGo } = {}) {
   if (el) return;
-  const [cur, ...old] = CHANGELOG;
+  const cur = gift ? CHANGELOG.find((c) => c.v === MAJOR) : CHANGELOG[0];
+  const old = CHANGELOG.filter((c) => c !== cur);
   el = document.createElement('div');
   el.className = 'wn';
   el.innerHTML = `
@@ -64,7 +85,7 @@ export function openWhatsNew({ gift = false, onClose } = {}) {
       <h2>${gift ? `Kora ${cur.v} ist da! 🎉` : `Was ist neu in ${cur.v}?`}</h2>
       <p class="wn-sub">${gift ? 'Das größte Update bisher – Jesse und ich haben richtig durchgezogen. Schau mal:' : cur.title}</p>
       <ul class="wn-list">
-        ${cur.items.map(([i, t, d]) => `<li><span class="wn-icon">${i}</span><span><strong>${t}</strong><small>${d}</small></span></li>`).join('')}
+        ${cur.items.map(itemHtml).join('')}
       </ul>
       ${
         gift
@@ -76,7 +97,7 @@ export function openWhatsNew({ gift = false, onClose } = {}) {
           : `${old
               .map(
                 (o) => `<h3 class="wn-old">${o.v} · ${o.when}</h3>
-                  <ul class="wn-list is-old">${o.items.map(([i, t, d]) => `<li><span class="wn-icon">${i}</span><span><strong>${t}</strong><small>${d}</small></span></li>`).join('')}</ul>`
+                  <ul class="wn-list is-old">${o.items.map(itemHtml).join('')}</ul>`
               )
               .join('')}
              <button class="set-btn wn-go" data-wn="close">Schließen</button>`
@@ -101,6 +122,10 @@ export function openWhatsNew({ gift = false, onClose } = {}) {
       confetti({ count: 220, duration: 3800 });
       navigator.vibrate?.([30, 40, 60]);
       return close(true);
+    }
+    if (b?.dataset.wn === 'go') {
+      close(false);
+      return onGo?.(b.dataset.go);
     }
     if (b?.dataset.wn === 'close' || e.target === el) close(false);
   });

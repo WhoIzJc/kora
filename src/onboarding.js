@@ -19,6 +19,7 @@ const STEPS = 6;
 export const ob = { step: 0, name: '', custom: false, goal: 100, interests: [], editing: false };
 
 export function resetOnboarding(state, startStep = 0) {
+  shownStep = -1;
   ob.step = startStep;
   ob.editing = startStep > 0;
   ob.interests = [...(state.interests || [])];
@@ -42,9 +43,13 @@ function dots() {
   ).join('')}</div>`;
 }
 
+// Nur beim Schrittwechsel einblenden – nicht bei jedem Antippen
+let shownStep = -1;
 function frame({ mood, size = 150, title, text, body = '', primary, primaryDisabled = false, back = true }) {
+  const fresh = ob.step !== shownStep;
+  shownStep = ob.step;
   return `
-    <section class="ob">
+    <section class="ob${fresh ? '' : ' is-still'}">
       <div class="ob-top">
         ${back && ob.step > 0 ? '<button class="ob-back" data-ob="back" aria-label="Zurück">‹ Zurück</button>' : '<span></span>'}
         ${dots()}
@@ -104,16 +109,30 @@ function nameStep() {
 }
 
 function interestStep() {
-  const chips = INTERESTS.map(
-    (i) =>
-      `<button class="ob-chip ob-chip-sm ${ob.interests.includes(i.id) ? 'is-on' : ''}" data-ob="interest" data-interest="${i.id}">${i.label}</button>`
-  ).join('');
-  const n = ob.interests.length;
+  // Erst die großen Bereiche, beim Antippen klappen die Unterkategorien auf
+  const blocks = INTERESTS.map((i) => {
+    const on = ob.interests.includes(i.id);
+    const subs = on
+      ? `<div class="ob-subs">${i.subs
+          .map(([k, l]) => {
+            const id = `${i.id}.${k}`;
+            return `<button class="ob-chip ob-chip-sm ${ob.interests.includes(id) ? 'is-on' : ''}" data-ob="interest-sub" data-interest="${id}">${l}</button>`;
+          })
+          .join('')}</div>`
+      : '';
+    const n = ob.interests.filter((x) => x.startsWith(i.id + '.')).length;
+    return `<div class="ob-int ${on ? 'is-on' : ''}">
+        <button class="ob-int-main" data-ob="interest" data-interest="${i.id}" aria-expanded="${on}">
+          <span>${i.label}</span><small>${on ? (n ? `${n} gewählt` : 'Was genau?') : ''}</small><i>${on ? '✓' : '+'}</i>
+        </button>${subs}
+      </div>`;
+  }).join('');
+  const n = INTERESTS.filter((i) => ob.interests.includes(i.id)).length;
   return frame({
     mood: 'wink',
     title: 'Was magst du?',
-    text: 'Daraus baue ich dir jeden Morgen deine persönlichen Angebote. Wähl so viele du willst.',
-    body: `<div class="ob-chips">${chips}</div>`,
+    text: 'Tipp an, was dich interessiert – dann sag mir, was genau. Daraus baue ich dir jeden Morgen deine persönlichen Angebote.',
+    body: `<div class="ob-ints">${blocks}</div>`,
     primary: n ? `Weiter (${n} gewählt)` : 'Überspringen',
   });
 }

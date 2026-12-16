@@ -4,7 +4,7 @@ import { mainQuests, availableQuests, lockedQuestCount, avatarHtml, profileFor }
 import { GOALS } from './onboarding.js';
 import { esc } from './util.js';
 import { pushStatus, REMIND_HOURS } from './push.js';
-import { VERSION } from './version.js';
+import { VERSION, logUnseen } from './version.js';
 import { tiktokCard } from './tiktok.js';
 
 const fmt = (n) => n.toLocaleString('de-DE');
@@ -221,7 +221,7 @@ export function settingsView(state) {
       <section class="set-card about-card">
         <h3>Über Kora</h3>
         <p>Version ${VERSION} · mit 💛 für euch gebaut</p>
-        <button class="set-btn" data-action="whats-new">🎉 Was ist neu?</button>
+        <button class="set-btn" data-action="whats-new">🎉 Was ist neu?${logUnseen(state) ? ' <em class="wn-new">NEU</em>' : ''}</button>
       </section>
     </div>`;
 }
