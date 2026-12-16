@@ -11,7 +11,7 @@ import { avatarHtml, avatarSrc } from './profiles.js';
 import { simUli, simUliButton, profileGarfHtml } from './garf-pet.js';
 import { mjSimPanel, mjSimButton } from './minijesse.js';
 import { showMjOnOwnProfile, profileMjHtml } from './mj-profile.js';
-import { ui3Button } from './ui3.js';
+import { tdButton } from './td.js';
 import { resolutionsCard } from './newyear.js';
 
 // Eigene Icons für die Leiste (gefüllt, abgerundet, beige – Farbe per CSS über currentColor).
@@ -126,7 +126,7 @@ export function profileView(state) {
         </div>
         <a class="tab-avatar-big" href="#/einstellungen" aria-label="Profilbild ändern">${avatarHtml(state, 64)}</a>
       </header>
-      <div class="sim-tools">${ui3Button(state)}${simUliButton(state)}${mjSimButton(state)}</div>
+      <div class="sim-tools">${tdButton(state)}${simUliButton(state)}${mjSimButton(state)}</div>
       ${mjSimPanel(state)}
       ${simUli(state) ? profileGarfHtml() : ''}
       ${showMjOnOwnProfile(state) ? profileMjHtml() : ''}

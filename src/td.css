@@ -1,0 +1,432 @@
+/* =====================================================================
+   🎨 Test-Design „Klar“ (nur Jesse, im Profil: Hell → Dunkel → Aus)
+
+   Neu von Grund auf – EIN System für die ganze App statt vieler Einzelstile:
+   · Farben:   warmes Papier (oder warmes Dunkel) + Tinte, nur EIN Akzent (Koras Orange).
+               Kategorie-Farben gibt es nur in Symbol-Kacheln, Balken und Punkte-Schildchen.
+   · Flächen:  genau drei Ebenen – Hintergrund, Karte, Innenfläche. Keine Rahmen, keine
+               Verläufe, keine Leuchteffekte. Alle Karten gleicher Radius, gleicher Schatten.
+   · Schrift:  runde Schrift für Überschriften, Zahlen & Knöpfe, normale für Text.
+               Eine feste Größen-Treppe: 32 Seitentitel · 20 Abschnitt · 17 Kartentitel · 15 Text · 13 Info.
+   · Abstände: 16 innen, 12 zwischen Karten, 32 zwischen Abschnitten.
+   · Listen:   Zeilen in einer gemeinsamen Karte mit feinen Trennlinien (wie in iOS).
+   · Knöpfe:   Hauptknopf = Akzent-Pille, alles andere = ruhige Innenfläche.
+   Alles unter html.td – ohne die Klasse bleibt das normale Design unberührt.
+   ===================================================================== */
+
+html.td {
+  --f-round: ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-text: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  --td-acc: var(--accent);
+  --r-card: 24px;
+  --r-in: 16px;
+  --hair: color-mix(in srgb, var(--text) 8%, transparent);
+  --soft: color-mix(in srgb, var(--text) 5%, transparent);
+  --soft-2: color-mix(in srgb, var(--text) 9%, transparent);
+  --sh: 0 1px 2px rgba(70, 45, 25, 0.05), 0 10px 26px -14px rgba(70, 45, 25, 0.22);
+  --sh-up: 0 2px 6px rgba(70, 45, 25, 0.06), 0 22px 44px -18px rgba(70, 45, 25, 0.32);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+  font-family: var(--f-text);
+}
+html.td.td-dark {
+  --sh: 0 0 0 1px rgba(255, 255, 255, 0.045) inset, 0 12px 30px -18px rgba(0, 0, 0, 0.85);
+  --sh-up: 0 0 0 1px rgba(255, 255, 255, 0.06) inset, 0 22px 44px -16px rgba(0, 0, 0, 0.9);
+}
+html.td body { background: var(--bg); -webkit-font-smoothing: antialiased; }
+html.td :is(button, input, textarea, select) { font-family: inherit; }
+html.td :is(h1, h2, h3, h4, .page-title, .section-title, .offer-title, .ring-value, .token-amount, .qcat-pts strong,
+  .cat-today strong, .profile-level, .set-btn, .kora-btn, .offer-reveal, .dlg-opt, .pq-done, .main-go, .add-submit,
+  .cd-card h4, .tab-label, .td-stat b, .td-cat b, .td-today-txt strong, .achv-count, .game-card strong) {
+  font-family: var(--f-round);
+}
+
+/* =====================================================================
+   1 · Schrift-Treppe & Seitenkopf
+   ===================================================================== */
+html.td .tab-head { padding: 6px 2px 22px; }
+html.td .page-title { font-size: 32px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; }
+html.td .tab-sub, html.td .cat-sub { margin-top: 4px; font-size: 15px; color: var(--muted); }
+html.td .section-title,
+html.td .cd-head h3 {
+  margin: 32px 2px 12px; font-size: 20px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.2;
+}
+html.td .section-gap { margin-top: 32px; }
+html.td .cd-head { margin: 32px 2px 12px; }
+html.td .cd-head h3 { margin: 0; }
+html.td :is(.pq-hint, .shop-sub) { margin: -6px 2px 14px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+html.td .eyebrow,
+html.td .kora-name,
+html.td .offer-eyebrow {
+  font-family: var(--f-round); font-size: 12px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--accent-2);
+}
+
+/* =====================================================================
+   2 · Flächen: Karte (eine für alles) & Innenfläche
+   ===================================================================== */
+html.td :is(.quest, .qcats, .pqs, .set-card, .info-card, .cd-card, .token-card, .offer-card, .achv-card, .profile, .cal,
+  .main-quest, .theme-card, .season-outfit, .deal-banner, .kora-note, .inbox-card, .rescue-card, .recap-card, .ny-card,
+  .xmas-gift-card, .timer-banner, .game-card, .td-today, .td-stat, .data-card, .feed-card, .j-entry, .sb-row,
+  .settings-link, .j-photo-add, .skill-lock, .kora-bubble, .capsule-lock, .add-quest[open]) {
+  border: 0;
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow: var(--sh);
+}
+html.td :is(.offer, .offer-back, .main-note, .opt, .cd-add, .dlg-opt, .toast button, .dlg-x) {
+  border: 0;
+  border-radius: var(--r-in);
+  background: var(--soft);
+  box-shadow: none;
+  color: var(--text);
+}
+html.td :is(input[type='text'], input[type='number'], input[type='password'], input[type='date'], input[type='time'], input:not([type]), textarea, select) {
+  border: 0; border-radius: var(--r-in); background: var(--soft); color: var(--text); box-shadow: none;
+}
+html.td :is(input, textarea, select):focus { outline: none; box-shadow: 0 0 0 2px var(--td-acc) inset; }
+html.td :is(input, textarea)::placeholder { color: color-mix(in srgb, var(--muted) 80%, transparent); }
+
+/* Antippen: alles Antippbare gibt gleich nach */
+html.td :is(.qcat, .cd-card, .game-card, .settings-link, .td-stat, .td-cat, .theme-card, .j-photo-add, .pq-done, .opt,
+  .set-btn, .kora-btn, .offer-reveal, .dlg-opt, .main-go, .add-submit) { transition: transform 0.16s var(--ease), background 0.16s; }
+html.td :is(.qcat, .cd-card, .game-card, .settings-link, .td-stat, .td-cat, .j-photo-add):active { transform: scale(0.97); }
+html.td :is(.set-btn, .kora-btn, .offer-reveal, .dlg-opt, .main-go, .add-submit, .pq-done, .opt:not(:disabled)):active { transform: scale(0.96); }
+
+/* Symbol-Kacheln: überall gleich, in Kategorie-Farbe getönt */
+html.td :is(.q-icon, .qcat-icon, .cat-icon, .main-icon, .achv-icon) {
+  display: grid; place-items: center; flex: none; border-radius: 14px;
+  background: color-mix(in srgb, var(--color, var(--td-acc)) 15%, var(--card));
+}
+html.td.td-dark :is(.q-icon, .qcat-icon, .cat-icon, .main-icon, .achv-icon) { background: color-mix(in srgb, var(--color, var(--td-acc)) 20%, var(--card)); }
+html.td :is(.q-icon, .qcat-icon) { width: 44px; height: 44px; font-size: 22px; }
+html.td :is(.cat-icon, .main-icon) { width: 56px; height: 56px; font-size: 28px; border-radius: 18px; }
+
+/* Balken: überall gleich dünn und rund */
+html.td :is(.qcat-bar, .cat-bar, .xp-bar, .main-bar, .achv-bar, .td-stat-bar, .td-cat-bar) {
+  height: 6px; border-radius: 99px; background: var(--soft-2); overflow: hidden;
+}
+html.td :is(.qcat-bar i, .cat-bar span, .main-bar i, .achv-bar i, .td-stat-bar i, .td-cat-bar i) {
+  display: block; height: 100%; border-radius: inherit; background: var(--color, var(--td-acc));
+}
+
+/* =====================================================================
+   3 · Knöpfe: Hauptknopf = Akzent-Pille, sonst ruhig
+   ===================================================================== */
+html.td :is(.set-btn, .kora-btn, .offer-reveal, .add-submit, .main-go) {
+  min-height: 44px; padding: 11px 20px; border: 0; border-radius: 999px;
+  background: var(--td-acc); color: #fff;
+  font-size: 15px; font-weight: 700; letter-spacing: 0.005em;
+  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--td-acc) 80%, transparent);
+}
+html.td :is(.set-btn.is-quiet, .kora-btn.is-quiet) {
+  background: var(--soft); color: var(--text); box-shadow: none;
+}
+html.td .set-btn.is-quiet.is-on { background: var(--accent-bg); color: var(--accent-2); }
+html.td .add-submit { background: var(--color, var(--td-acc)); box-shadow: none; }
+html.td .kora-btn { min-height: 38px; padding: 8px 16px; font-size: 14px; }
+html.td .theme-card .set-btn { min-height: 36px; padding: 7px 14px; font-size: 14px; }
+html.td .cd-add { padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; }
+
+/* =====================================================================
+   🏠 Startseite
+   ===================================================================== */
+html.td .td-head { align-items: flex-end; }
+html.td .td-me { flex: none; border-radius: 50%; box-shadow: 0 0 0 3px var(--card), var(--sh); }
+html.td .td-me .avatar { box-shadow: none; }
+
+/* Heute-Karte: Ring + was fehlt, darunter die fünf Kategorien */
+html.td .td-today { padding: 18px 16px 14px; }
+html.td .td-today-main { display: flex; align-items: center; gap: 18px; }
+html.td .td-today .ring-wrap { margin: 0; gap: 0; flex: none; }
+html.td .td-today .ring { width: 124px; }
+html.td .td-today .total { display: none; }
+html.td .td-today .ring-label { display: none; }
+html.td .td-today .ring-value { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; }
+html.td .td-today .ring-goal { font-size: 12px; color: var(--muted); }
+html.td .ring-track { stroke: var(--soft-2); }
+html.td .td-today-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+html.td .td-today-txt strong { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+html.td .td-today-txt span { font-size: 14px; line-height: 1.35; color: var(--muted); }
+html.td .td-cats {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+  margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--hair);
+}
+html.td .td-cat {
+  display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 2px 9px; border-radius: 16px;
+  color: var(--text); text-decoration: none;
+}
+html.td .td-cat:active { background: var(--soft); }
+html.td .td-cat-ico { font-size: 20px; line-height: 1; }
+html.td .td-cat b { font-size: 15px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+html.td .td-cat.has-pts b { color: var(--text); }
+html.td .td-cat-bar { width: 70%; height: 4px; }
+html.td .td-cat-bar i { background: var(--c); }
+
+/* Kennzahlen: drei gleiche Kacheln */
+html.td .td-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 0; }
+html.td .td-stat {
+  display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 12px 14px; border-radius: 20px;
+  color: var(--text); text-decoration: none;
+}
+html.td .td-stat small { font-size: 12px; font-weight: 600; color: var(--muted); }
+html.td .td-stat b { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
+html.td .td-stat .td-rank { color: var(--rc); }
+html.td .td-stat-bar { margin-top: 6px; height: 4px; }
+
+/* Kora: Sprechblase als Karte */
+html.td .kora { align-items: flex-end; gap: 6px; margin: 28px 0 0; }
+html.td .kora-mini { margin: 0 0 16px; }
+html.td .kora-img { filter: drop-shadow(0 5px 8px rgba(60, 35, 15, 0.22)); }
+html.td.td-dark .kora-img { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5)); }
+html.td .kora-bubble { margin-bottom: 12px; padding: 12px 16px 14px; border-radius: 22px 22px 22px 6px; }
+html.td .kora-bubble::before { display: none; }
+html.td .kora-bubble p { margin-top: 3px; font-size: 15.5px; line-height: 1.42; color: var(--text); }
+html.td .kora-mini .kora-bubble { margin-bottom: 6px; padding: 11px 14px; }
+html.td .kora-mini .kora-bubble p { margin: 0; font-size: 14.5px; color: var(--text); }
+html.td .kora-btn { margin-top: 10px; }
+html.td .kora-btn.is-quiet { color: var(--text); }
+
+/* Weitere Karten auf der Startseite: gleiche Abstände */
+html.td :is(.kora-note, .inbox-card, .rescue-card, .recap-card, .ny-card, .xmas-gift-card, .timer-banner) { margin: 12px 0 0; }
+html.td .app > .kora + * { margin-top: 12px; }
+
+/* Daily Offer */
+html.td .offer-card { margin: 32px 0 0; padding: 18px 14px 14px; }
+html.td .offer-head { padding: 0 4px 14px; }
+html.td .offer-title { margin: 6px 0 4px; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+html.td .offer-sub { font-size: 14px; color: var(--muted); }
+html.td .offer-spark { background: var(--accent-bg); color: var(--td-acc); }
+html.td .offer-back { color: color-mix(in srgb, var(--color) 85%, var(--text)); background: color-mix(in srgb, var(--color) 12%, var(--card)); }
+html.td .offer { padding: 14px; }
+html.td .offer-reveal { width: 100%; margin-top: 14px; }
+
+/* Spiele: normale Karte, Kora in einer Kachel */
+html.td .td-label + .game-card { margin-top: 0; }
+html.td .game-card { margin: 0; padding: 14px 16px 14px 14px; gap: 14px; color: var(--text); }
+html.td .game-card img {
+  width: 56px; height: 56px; padding: 6px; border-radius: 18px; flex: none;
+  background: color-mix(in srgb, #2ec27e 16%, var(--card));
+}
+html.td .game-card strong { font-size: 17px; font-weight: 800; }
+html.td .game-card small { font-size: 13px; color: var(--muted); opacity: 1; }
+html.td .game-card-icons { display: none !important; }
+html.td .game-card::after { content: '›'; margin-left: auto; font-size: 24px; line-height: 1; color: var(--muted); opacity: 0.6; }
+
+/* Countdowns */
+html.td .cd-list { gap: 10px; }
+html.td .cd-card { padding: 16px 10px 14px; }
+html.td .cd-card.is-done { box-shadow: var(--sh), 0 0 0 2px color-mix(in srgb, #2ec27e 60%, transparent) inset; }
+html.td .cd-card h4 { font-size: 15px; font-weight: 800; }
+html.td .cd-card p { font-size: 12.5px; color: var(--muted); }
+
+/* =====================================================================
+   ⚔️ Quests
+   ===================================================================== */
+
+/* Main Quest: gleiche Karte, Gold nur im Schild, in der Kachel und im Balken */
+html.td .main-quest { --color: #e0a526; margin: 0; padding: 18px 16px 16px; }
+html.td .main-badge {
+  position: static; display: inline-block; margin: 0 0 12px; padding: 4px 10px;
+  background: color-mix(in srgb, #e0a526 18%, var(--card)); color: #a8770c; font-family: var(--f-round);
+  font-size: 11.5px; letter-spacing: 0.07em;
+}
+html.td.td-dark .main-badge { color: #f2c14e; }
+html.td .main-head h3 { font-size: 19px; font-weight: 800; }
+html.td .main-head p, html.td .main-note { color: var(--muted); }
+html.td .main-note { padding: 10px 12px; font-size: 13px; }
+html.td .main-sum, html.td .main-win { color: #b88512; }
+html.td.td-dark :is(.main-sum, .main-win) { color: #f2c14e; }
+html.td .main-step.is-next { background: color-mix(in srgb, #e0a526 12%, transparent); }
+html.td .main-go { background: #e0a526; color: #fff; padding: 7px 14px; min-height: 0; }
+html.td .main-quest .set-btn { background: #e0a526; }
+
+/* Listen in einer Karte: Kategorien & „Für dich“ */
+html.td :is(.qcats, .pqs) { display: block; padding: 4px 0; overflow: hidden; }
+html.td :is(.qcats > li, .pqs > li) { position: relative; }
+html.td :is(.qcats > li + li, .pqs > li + li)::before {
+  content: ''; position: absolute; top: 0; left: 72px; right: 0; height: 1px; background: var(--hair);
+}
+html.td .qcat { gap: 14px; padding: 13px 16px; border-radius: 0; background: none; box-shadow: none; }
+html.td .qcat::after { content: '›'; margin-left: 2px; font-size: 22px; line-height: 1; color: var(--muted); opacity: 0.6; }
+html.td .qcat-name { font-size: 17px; font-weight: 700; }
+html.td .qcat-sub { font-size: 13px; }
+html.td .qcat-bar { margin-top: 7px; height: 4px; }
+html.td .qcat-pts { font-size: 12px; color: var(--muted); }
+html.td .qcat-pts strong { font-size: 19px; font-weight: 800; color: var(--text); }
+html.td .pq { gap: 14px; padding: 13px 14px 13px 16px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html.td .pq .q-icon { width: 44px; height: 44px; }
+html.td .pq-txt strong { font-size: 16px; }
+html.td .pq-txt em { font-family: var(--f-round); }
+html.td .pq-done {
+  width: 52px; padding: 7px 0; border-radius: 16px;
+  background: color-mix(in srgb, var(--color) 15%, var(--card)); color: var(--color); font-weight: 800;
+}
+html.td .pq-locked { margin: 10px 0 0; padding: 10px 12px; border: 0; border-radius: var(--r-in); background: var(--soft); }
+
+/* Kategorie-Seite: Kopf wie jede Seite, Farbe nur in Kachel, Zahl und Balken */
+html.td .cat-hero { margin: 0 0 22px; padding: 0 2px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html.td .back {
+  display: inline-flex; align-items: center; gap: 2px; margin: 0 0 10px; padding: 6px 12px 6px 8px; border-radius: 999px;
+  background: var(--soft); color: var(--text); font-size: 14px; font-weight: 700;
+}
+html.td .cat-hero-main { margin-top: 4px; }
+html.td .cat-today strong { font-size: 30px; font-weight: 800; color: var(--text); }
+html.td .cat-bar { margin-top: 16px; }
+
+/* Quest-Karten */
+html.td .quests { gap: 12px; }
+html.td .quest { padding: 14px; }
+html.td .quest.is-running { box-shadow: var(--sh), 0 0 0 2px color-mix(in srgb, var(--color) 60%, transparent) inset; }
+html.td .quest.is-done { background: var(--card); }
+html.td .quest.is-done .quest-name { color: var(--muted); }
+html.td .quest-name { font-size: 17px; font-weight: 700; }
+html.td .q-check { background: var(--color); }
+html.td .opt { min-height: 50px; padding: 10px 12px 10px 14px; }
+html.td .opt:not(:disabled):active { background: color-mix(in srgb, var(--color, var(--td-acc)) 16%, transparent); }
+html.td .opt-label { font-size: 15px; font-weight: 600; }
+html.td .opt-pts {
+  padding: 4px 9px; background: color-mix(in srgb, var(--color, var(--td-acc)) 15%, var(--card));
+  color: color-mix(in srgb, var(--color, var(--td-acc)) 80%, var(--text)); font-family: var(--f-round); font-size: 13px;
+}
+html.td .opt:disabled { background: transparent; box-shadow: 0 0 0 1px var(--hair) inset; }
+
+/* Quest hinzufügen / mehr Quests: ruhige Zeile statt gestricheltem Rahmen */
+html.td .add-quest { margin-top: 12px; border: 0; border-radius: var(--r-card); background: var(--soft); }
+html.td .add-quest[open] { background: var(--card); }
+html.td .add-quest summary { padding: 15px 16px; font-size: 15px; color: var(--text); }
+
+/* =====================================================================
+   📔 Journal
+   ===================================================================== */
+html.td .cal { padding: 14px 12px 12px; }
+html.td .cal-nav { border-radius: 50%; background: var(--soft); color: var(--text); }
+html.td .cal-cell { border-radius: 12px; background: var(--soft); font-family: var(--f-round); font-weight: 600; }
+html.td .cal-cell.is-empty { background: none; }
+html.td .cal-cell.is-written { background: #2ec27e; color: #fff; }
+html.td .cal-cell.is-today { border-color: transparent; color: var(--td-acc); font-weight: 800; }
+html.td .cal-cell.is-selected { border-color: var(--text); }
+html.td .j-photo-add { margin-bottom: 12px; padding: 14px 16px; border: 0; }
+html.td .j-write textarea { min-height: 130px; padding: 14px 16px; background: var(--card); box-shadow: var(--sh); border-radius: var(--r-card); font-size: 15.5px; line-height: 1.45; }
+html.td .j-save { justify-content: space-between; min-height: 50px; border-radius: 999px; background: var(--td-acc); color: #fff; }
+html.td .j-save .opt-pts { background: rgba(255, 255, 255, 0.22); color: #fff; }
+
+/* =====================================================================
+   🛍️ Shop
+   ===================================================================== */
+html.td .token-card { padding: 16px 18px; }
+html.td .token-amount { font-size: 30px; font-weight: 800; color: var(--text); }
+html.td .theme-grid { gap: 10px; margin-bottom: 8px; }
+html.td .theme-card { padding: 10px 10px 14px; gap: 10px; }
+html.td .theme-card.is-active { box-shadow: var(--sh), 0 0 0 2px var(--td-acc) inset; }
+html.td .theme-card strong { font-size: 14.5px; font-family: var(--f-round); font-weight: 800; }
+html.td .theme-preview { border: 0; border-radius: 16px; }
+html.td .theme-state { color: var(--td-acc); }
+html.td .season-outfit, html.td .deal-banner { padding: 14px 16px; }
+html.td .gacha { margin: 8px 0 4px; }
+
+/* =====================================================================
+   👤 Profil & Erfolge
+   ===================================================================== */
+html.td .profile { --accent: var(--td-acc); padding: 18px 16px; }
+html.td .profile-level { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+html.td .profile hr { border-top-color: var(--hair); }
+html.td .xp-bar { height: 8px; margin-top: 14px; }
+html.td .xp-bar span { background: var(--td-acc); }
+html.td .radar-grid { stroke: var(--hair); }
+html.td .sim-tools { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin: -8px 0 16px; }
+html.td .sim-tools .set-btn { min-height: 36px; padding: 7px 14px; font-size: 13.5px; }
+html.td .tab-avatar-big .avatar { box-shadow: 0 0 0 3px var(--card), var(--sh); }
+html.td .profile-title { font-family: var(--f-round); color: var(--accent-2); }
+
+/* Erfolge als Kacheln im Raster */
+html.td .achv-head { align-items: center; margin: 32px 2px 12px; }
+html.td .achv-head .section-title { flex: 1; margin: 0; }
+html.td .achv-count { font-size: 15px; color: var(--muted); }
+html.td .achv-list { grid-template-columns: 1fr 1fr; gap: 10px; }
+html.td .achv-card { flex-direction: column; gap: 10px; padding: 14px 12px 12px; opacity: 1; }
+html.td .achv-card:not(.is-done) { background: color-mix(in srgb, var(--card) 55%, transparent); box-shadow: 0 0 0 1px var(--hair) inset; }
+html.td .achv-card:not(.is-done) :is(strong, .achv-text) { color: var(--muted); }
+html.td .achv-icon { width: 44px; height: 44px; padding: 0; font-size: 22px; background: var(--soft); }
+html.td .achv-card.is-leicht { --color: #2ec27e; }
+html.td .achv-card.is-mittel { --color: #3d8bfd; }
+html.td .achv-card.is-schwer { --color: #e0a526; }
+html.td .achv-card.is-done .achv-icon { background: color-mix(in srgb, var(--color) 16%, var(--card)); }
+html.td .achv-card.is-done { box-shadow: var(--sh), 0 0 0 2px color-mix(in srgb, var(--color) 55%, transparent) inset; }
+html.td .achv-main strong { font-size: 15px; font-family: var(--f-round); }
+html.td .achv-text { font-size: 13px; line-height: 1.35; }
+html.td .achv-title { font-size: 11px; color: var(--muted); }
+html.td .achv-bar { height: 4px; }
+html.td .achv-wear { border: 0; background: var(--accent-bg); color: var(--accent-2); }
+
+/* Einstellungen & Datenschutz-Zeilen */
+html.td .settings-link { margin-top: 12px; padding: 14px 16px; }
+html.td .data-me { border-bottom-color: var(--hair); }
+html.td .data-me-avatar { background: var(--td-acc); }
+
+/* =====================================================================
+   💬 Dialoge & Meldungen
+   ===================================================================== */
+html.td .dlg-backdrop { background: rgba(20, 14, 10, 0.42); }
+html.td.td-dark .dlg-backdrop { background: rgba(0, 0, 0, 0.6); }
+html.td .dlg-sheet { border-radius: 30px 30px 0 0; background: var(--card); box-shadow: 0 -18px 50px rgba(30, 20, 10, 0.25); }
+html.td.td-dark .dlg-sheet { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset, 0 -18px 50px rgba(0, 0, 0, 0.6); }
+html.td .dlg-x { width: 36px; height: 36px; border-radius: 50%; font-size: 18px; color: var(--muted); }
+html.td .dlg-text { font-family: var(--f-round); font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+html.td .dlg-options { gap: 8px; }
+html.td .dlg-opt { padding: 15px 18px; font-size: 16px; font-weight: 700; }
+html.td .dlg-opt:first-child { background: var(--td-acc); color: #fff; box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--td-acc) 80%, transparent); }
+html.td .toast {
+  border-radius: 20px; background: var(--card); color: var(--text);
+  box-shadow: 0 0 0 1px var(--hair) inset, 0 18px 40px -14px rgba(40, 25, 10, 0.45);
+}
+html.td.td-dark .toast { background: var(--raise); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset, 0 18px 40px -12px rgba(0, 0, 0, 0.8); }
+
+/* =====================================================================
+   🧭 Leiste unten: schwebende Karte, Marker gleitet mit
+   ===================================================================== */
+html.td .tab-icon:has(.tab-svg) { color: var(--muted); opacity: 1; --tab-gap: var(--card); }
+html.td .tab.is-active .tab-icon:has(.tab-svg) { color: var(--td-acc); --tab-gap: var(--accent-bg); }
+html.td .tab.is-active .tab-avatar { box-shadow: 0 0 0 2px var(--td-acc); }
+@media (max-width: 899px) {
+  html.td body:not(.is-onboarding) .app { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+  html.td .tabbar {
+    left: 12px; right: 12px; bottom: max(12px, calc(env(safe-area-inset-bottom) - 6px));
+    max-width: 520px; padding: 6px; border: 0; border-radius: 28px;
+    background: color-mix(in srgb, var(--card) 86%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5);
+    box-shadow: var(--sh-up);
+  }
+  html.td .tabbar::before {
+    content: ''; position: absolute; top: 6px; bottom: 6px; left: 6px;
+    width: calc((100% - 12px) / var(--n, 6)); border-radius: 22px; background: var(--accent-bg);
+    transform: translateX(calc(var(--i, 0) * 100%));
+    animation: td-tab 0.45s var(--spring);
+    pointer-events: none;
+  }
+  html.td .tab { position: relative; z-index: 1; padding: 7px 0 6px; gap: 2px; }
+  html.td .tab-icon, html.td .tab.is-active .tab-icon { height: 28px; background: none; transform: none; }
+  html.td .tab-label { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+  html.td .tab.is-active .tab-label { color: var(--accent-2); }
+  html.td .tab:active .tab-icon { transform: scale(0.88); transition: transform 0.15s; }
+  html.td body:not(.is-onboarding) .toast { bottom: calc(max(12px, calc(env(safe-area-inset-bottom) - 6px)) + 82px); }
+  html.td .mj.is-onbar[data-slot='l'] { left: 20px !important; }
+  html.td .mj.is-onbar[data-slot='r'] { right: 20px !important; }
+  html.td .garf-home.is-onbar { right: 18px !important; }
+}
+@keyframes td-tab { from { transform: translateX(calc(var(--from, 0) * 100%)); } }
+
+/* =====================================================================
+   ✨ Seitenwechsel: alles gleitet gleich herein
+   ===================================================================== */
+html.td .app.td-enter > *,
+html.td .app.td-enter :is(.tab-page, .cat-page) > * { animation: td-in 0.42s var(--ease) backwards; }
+html.td .app.td-enter > :nth-child(2), html.td .app.td-enter :is(.tab-page, .cat-page) > :nth-child(2) { animation-delay: 0.04s; }
+html.td .app.td-enter > :nth-child(3), html.td .app.td-enter :is(.tab-page, .cat-page) > :nth-child(3) { animation-delay: 0.08s; }
+html.td .app.td-enter > :nth-child(4), html.td .app.td-enter :is(.tab-page, .cat-page) > :nth-child(4) { animation-delay: 0.12s; }
+html.td .app.td-enter > :nth-child(n + 5), html.td .app.td-enter :is(.tab-page, .cat-page) > :nth-child(n + 5) { animation-delay: 0.16s; }
+html.td .app.td-enter :is(.tab-page, .cat-page) { animation: none; }
+@keyframes td-in { from { opacity: 0; transform: translateY(10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html.td .app.td-enter *, html.td .tabbar::before { animation: none !important; }
+}
