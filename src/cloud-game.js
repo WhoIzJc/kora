@@ -91,22 +91,26 @@ export function runClouds(field, { hud, end, mj }) {
     koraImg.src = img(m);
   };
 
-  const addPlat = (py, type, px) => {
+  // 🌬️ Ab 3000 m wird's windig: bis 4500 m langsam schwerer (k = 0 … 1), danach bleibt es so.
+  // Schmalere Wolken (−30 %), größere Abstände (höchstens 200 px < 225 px Sprunghöhe), mehr Hauch- und Wanderwolken,
+  // die schneller ziehen, weniger Regenbögen.
+  const hard = (h) => Math.min(1, Math.max(0, (h - 12000) / 6000));
+  const addPlat = (py, type, px, k = 0) => {
     const wide = mj ? 1.18 : 1;
-    const w = Math.round((type === 'spring' ? 84 : type === 'weak' ? 78 : 92) * wide);
+    const w = Math.round((type === 'spring' ? 84 : type === 'weak' ? 78 : 92) * wide * (1 - 0.3 * k));
     const node = document.createElement('div');
     node.className = `cld-plat is-${type}`;
     node.style.width = `${w}px`;
-    if (type === 'spring') node.innerHTML = '<i>🌈</i>';
+    node.innerHTML = `<span class="cld-body"></span>${type === 'spring' ? '<i>🌈</i>' : ''}`;
     world.appendChild(node);
-    const p = { x: px ?? 10 + Math.random() * (W() - w - 20), y: py, w, type, node, dir: Math.random() < 0.5 ? -1 : 1, v: 50 + Math.random() * 50 };
+    const p = { x: px ?? 10 + Math.random() * (W() - w - 20), y: py, w, type, node, dir: Math.random() < 0.5 ? -1 : 1, v: (50 + Math.random() * 50) * (1 + 0.8 * k) };
     plats.push(p);
     // manchmal schwebt etwas Leckeres darüber
     if (type !== 'spring' && Math.random() < 0.22) {
       const star = Math.random() < 0.15;
       const it = document.createElement('span');
       it.className = 'cld-item';
-      it.textContent = star ? '⭐' : '🍓';
+      it.innerHTML = `<b>${star ? '⭐' : '🍓'}</b>`;
       world.appendChild(it);
       items.push({ x: p.x + w / 2, y: py + 70 + Math.random() * 60, pts: star ? 10 : 3, node: it });
     }
@@ -117,15 +121,17 @@ export function runClouds(field, { hud, end, mj }) {
   const spawnUpTo = (limit) => {
     while (topY < limit) {
       const h = topY - BOTTOM;
-      const gap = Math.min(175, 70 + h / 45 + Math.random() * 45);
+      const k = hard(h);
+      const gap = Math.min(175, 70 + h / 45 + Math.random() * 45) + k * Math.random() * 25;
       topY += gap;
       const r = Math.random();
-      const weakP = Math.min(0.28, h / 9000) * (mj ? 0.5 : 1);
-      const moveP = Math.min(0.3, h / 6000);
-      const type = r < 0.07 ? 'spring' : r < 0.07 + weakP ? 'weak' : r < 0.07 + weakP + moveP ? 'move' : 'cloud';
+      const springP = 0.07 - 0.03 * k;
+      const weakP = (Math.min(0.28, h / 9000) + 0.12 * k) * (mj ? 0.5 : 1);
+      const moveP = Math.min(0.3, h / 6000) + 0.15 * k;
+      const type = r < springP ? 'spring' : r < springP + weakP ? 'weak' : r < springP + weakP + moveP ? 'move' : 'cloud';
       // nach einer Hauchwolke sicherheitshalber eine normale dazwischen (die Hauchwolke darf nicht die einzige sein)
-      addPlat(topY, type);
-      if (type === 'weak') addPlat(topY + 10 + Math.random() * 30, 'cloud');
+      addPlat(topY, type, undefined, k);
+      if (type === 'weak') addPlat(topY + 10 + Math.random() * 30, 'cloud', undefined, k);
     }
   };
   spawnUpTo(BOTTOM + H() + 300);
@@ -232,7 +238,10 @@ export function runClouds(field, { hud, end, mj }) {
       const m = meters();
       if (m >= lastMilestone + 250) {
         lastMilestone = Math.floor(m / 250) * 250;
-        banner(field, `${lastMilestone} m! ${lastMilestone >= 1500 ? '🌟' : lastMilestone >= 1000 ? '🌙' : lastMilestone >= 500 ? '🌅' : '☁️'}`);
+        if (lastMilestone === 3000) {
+          banner(field, 'Jetzt wird’s windig! 🌬️');
+          if (mj) mj.say('Ab hier wird’s wackelig – ich pass auf dich auf! 💛', 'proud', 2200);
+        } else banner(field, `${lastMilestone} m! ${lastMilestone >= 1500 ? '🌟' : lastMilestone >= 1000 ? '🌙' : lastMilestone >= 500 ? '🌅' : '☁️'}`);
         if (mj && Math.random() < 0.7) mj.say(['Wahnsinn, so hoch! 😍', 'Ich seh dich kaum noch! 🔭', 'Weiter, weiter! 📣'][Math.floor(Math.random() * 3)], 'shout', 1500);
       }
     }
@@ -263,7 +272,7 @@ export function runClouds(field, { hud, end, mj }) {
         // 🧑 Jesse schiebt eine goldene Wolke drunter
         saves--;
         const p = addPlat(cam + 30, 'gold', Math.max(6, Math.min(W() - 110, x - 55)));
-        p.node.innerHTML = '<i>💛</i>';
+        p.node.insertAdjacentHTML('beforeend', '<i>💛</i>');
         y = p.y;
         bounce({ ...p, type: 'spring', gold: true });
         pop(field, 'Jesse fängt dich! 💛', x, H() - 140);
