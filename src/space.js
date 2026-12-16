@@ -7,7 +7,7 @@
 // Balancing Werft: 6 Teile, zusammen ~620 P ≈ eine gute Woche normales Spielen.
 import { allTimePoints, loadState } from './store.js';
 import { categories } from './categories.js';
-import { esc } from './util.js';
+import { esc, isDevName } from './util.js';
 import { mjGameHelp, mjGameBuddy } from './minijesse.js';
 
 const BASE = import.meta.env.BASE_URL;
@@ -15,7 +15,7 @@ const BASE = import.meta.env.BASE_URL;
 // Nur für mich (Jesse) – später für alle
 export const spaceAllowed = () => true; // 🚀 für alle freigeschaltet
 // 🛠️ Test-Werkzeug nur für Jesse
-export const spaceDev = (state) => (state?.name || '').trim().toLowerCase() === 'jesse';
+export const spaceDev = (state) => isDevName(state?.name);
 // 🎁 Zum Start: Wer bis einschließlich 17.12.2026 reinschaut, bekommt das Raumschiff geschenkt
 export const SHIP_FREE_UNTIL = new Date('2026-12-18T00:00:00').getTime();
 

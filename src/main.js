@@ -41,7 +41,7 @@ import { ensureOffers, generateOffers, logDecision, offerById } from './offers.j
 import { offerCard } from './offer-card.js';
 import { settingsView } from './personal.js';
 import { gatePassed, gateView, gateInput, gateCheck } from './gate.js';
-import { debugAllowed, debugTap, debugView, debugBanner, isImitating, startImitation, stopImitation, setFakeDays, simDays, simFillToday, simNextQuest, simMainStep, simAutoStep, simReset } from './debug.js';
+import { debugAllowed, adminAllowed, debugTap, debugView, debugBanner, isImitating, startImitation, stopImitation, setFakeDays, simDays, simFillToday, simNextQuest, simMainStep, simAutoStep, simReset } from './debug.js';
 import { capsulesView, capsuleAction, capsuleSubmit, hydrateCapsules } from './capsules.js';
 import { PROFILES, profileFor, mainQuests, oneTimeQuests } from './profiles.js';
 import { schedulePush, sharePhoto, unsharePhoto, removeMe } from './cloud.js';
@@ -190,7 +190,7 @@ function render() {
   const pages = { quests: questsView, journal: journalTab, kapseln: capsulesView, freunde: friendsView, profil: profileView, einstellungen: settingsView, statistik: statsView };
   if (debugAllowed(state)) {
     pages.debug = (s) => debugView(s, { autoOn: !!simTimer });
-    if (!isImitating()) pages.admin = adminView;
+    if (adminAllowed(state)) pages.admin = adminView;
   }
   let tab = 'home';
   if (category) {
@@ -818,7 +818,7 @@ function debugAction(btn) {
       stopImitation();
       location.hash = '#/profil';
       render();
-      showToast('<strong>Willkommen zurück, Jesse!</strong> Alles wie vorher 🌿', { mood: 'cheer' });
+      showToast(`<strong>Willkommen zurück, ${esc(loadState().name)}!</strong> Alles wie vorher 🌿`, { mood: 'cheer' });
       return;
     case 'debug-days':
       setFakeDays(Number(btn.dataset.days));
@@ -1390,7 +1390,7 @@ app.addEventListener('submit', async (e) => {
   }
   if (e.target.matches('[data-admin-form]')) {
     e.preventDefault();
-    if (!debugAllowed(loadState()) || isImitating()) return;
+    if (!adminAllowed(loadState())) return;
     adminSubmit(e.target, { render, showToast });
     return;
   }

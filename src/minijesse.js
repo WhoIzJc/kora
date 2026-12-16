@@ -5,7 +5,7 @@
 // – mischt sich ab und zu in Koras Gespräche ein
 // Live bei Hanna; Jesse kann ihn weiter simulieren (Profil → „Hanna simulieren“).
 import { loadState, saveState, todayPoints, dayKey } from './store.js';
-import { esc, toastLift, onToastChange } from './util.js';
+import { esc, toastLift, onToastChange, isDevName } from './util.js';
 
 const BASE = import.meta.env.BASE_URL;
 export const bodySrc = (p) => `${BASE}minijesse/body-${p}.webp`;
@@ -15,7 +15,7 @@ const HN = 'Hanna'; // er redet immer mit Hanna – auch in Jesses Simulation
 // Für Hanna freischalten: true setzen
 export const MJ_LIVE = true;
 const lower = (s) => String(s?.name || '').trim().toLowerCase();
-export const mjSimAllowed = (s) => lower(s) === 'jesse';
+export const mjSimAllowed = (s) => isDevName(s?.name);
 const isHanna = (s) => MJ_LIVE && lower(s) === 'hanna';
 const isSim = (s) => mjSimAllowed(s) && !!s.simHanna;
 // Hanna: erst nach der Vorstellung (Kora beichtet, er kommt in den Bildschirm) wohnt er wirklich hier.

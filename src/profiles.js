@@ -114,6 +114,37 @@ const BADDIE_LINES = [
   { mood: 'cheer', text: 'Kreis voll machen und dann gönnen. Du hast es dir verdient.' },
 ];
 
+// Für Luna 📱 – Bildschirmzeit runter. Etappen werden aus ihrem Startwert gerechnet:
+//   Ziel = 60 % vom Start (mind. 1½ Std.), dazwischen zwei gleich große Schritte, alles auf ½ Std. gerundet.
+//   z. B. 4 Std. → 3½ → 3 → 2½ · 6 Std. → 5 → 4½ → 3½ · 8 Std. → 7 → 6 → 5
+const SCREEN_CHOICES = [
+  { label: 'Unter 3 Std.', h: 2.5 },
+  { label: '3–5 Std.', h: 4 },
+  { label: '5–7 Std.', h: 6 },
+  { label: '7–9 Std.', h: 8 },
+  { label: 'Über 9 Std. 🫣', h: 10 },
+];
+const SCREEN_APPS = ['TikTok', 'Instagram', 'YouTube', 'Snapchat', 'Spiele'];
+const half = (n) => Math.round(n * 2) / 2;
+export function screenPlan(state) {
+  const start = Number(state?.screen?.start);
+  if (!start) return null;
+  const goal = half(Math.max(1.5, start * 0.6));
+  const d = start - goal;
+  return { start, goal, a: half(start - d / 3), b: half(start - (2 * d) / 3) };
+}
+// Aktuelles Etappen-Ziel (je nachdem, wie weit die Main Quest ist)
+function screenNext(state) {
+  const p = screenPlan(state);
+  const done = state.mainDone?.screen || 0;
+  return done <= 1 ? p.a : done === 2 ? p.b : p.goal;
+}
+const fmtH = (h) => {
+  const whole = Math.floor(h);
+  const frac = h - whole >= 0.5 ? '½' : '';
+  return `${whole || ''}${frac || (whole ? '' : '0')} Std.`;
+};
+
 export const PROFILES = {
   // ---------------------------------------------------------------- Jesse
   jesse: {
@@ -909,7 +940,8 @@ export const PROFILES = {
   },
 
   // ---------------------------------------------------------------- Luna
-  // Noch wenig bekannt – erst mal ein freundliches Standard-Profil ohne Main Quest.
+  // Will ihre Bildschirmzeit reduzieren. Kora fragt erst, wie hoch sie ist (state.screen),
+  // und rechnet daraus die Etappen der Main Quest aus (siehe SCREEN_* oben).
   luna: {
     avatar: 'luna',
     tone: 'normal',
@@ -921,21 +953,148 @@ export const PROFILES = {
         options: [{ label: 'Hi Kora 🌙', next: 'lunaIntro2' }],
       },
       lunaIntro2: {
-        mood: 'calm',
-        text: 'Ich lern dich erst noch kennen. Erzähl mir bei der Frage des Tages ruhig ein bisschen was von dir – dann wird das hier immer mehr deins.',
+        mood: 'question',
+        text: 'Mir wurde geflüstert, du willst weniger am Handy hängen. Find ich stark – und ich helf dir. Dafür muss ich aber erst wissen, wo wir starten 📱',
+        options: [{ label: 'Okay, frag', next: 'lunaScreen1' }],
+      },
+      lunaScreen1: {
+        mood: 'question',
+        text: 'Schau mal kurz nach: Einstellungen → Bildschirmzeit. Wie viel ist es im Schnitt pro Tag? Ganz ehrlich, ich urteile nicht 🤞',
+        options: [
+          ...SCREEN_CHOICES.map((c) => ({ label: c.label, set: (s) => { s.screen = { ...(s.screen || {}), start: c.h, day: new Date().toLocaleDateString('sv') }; }, next: 'lunaScreen2' })),
+          { label: 'Muss erst nachschauen 👀', next: 'lunaScreenLater' },
+        ],
+      },
+      lunaScreenLater: {
+        mood: 'wink',
+        text: 'Kein Problem! Tipp mich einfach an und wähl „📱 Meine Bildschirmzeit“, wenn du’s weißt. Bis dahin: Mond-Quests 🌙',
         options: [{ label: 'Mach ich', close: true }],
       },
+      lunaScreen2: {
+        mood: 'question',
+        text: 'Und welche App frisst am meisten davon?',
+        options: [
+          ...SCREEN_APPS.map((a) => ({ label: a, set: (s) => { s.screen = { ...(s.screen || {}), app: a }; }, next: 'lunaScreenPlan' })),
+          { label: 'Bunt gemischt', set: (s) => { s.screen = { ...(s.screen || {}), app: '' }; }, next: 'lunaScreenPlan' },
+        ],
+      },
+      lunaScreenPlan: {
+        mood: 'starry',
+        text: (s) => {
+          const p = screenPlan(s);
+          if (!p) return 'Hmm, da hat was nicht geklappt. Versuch’s nochmal über „📱 Meine Bildschirmzeit“.';
+          return `Okay, Plan steht! Du startest bei ${fmtH(p.start)} am Tag. Wir gehen in kleinen Schritten runter: erst ${fmtH(p.a)}, dann ${fmtH(p.b)}, und am Ende ${fmtH(p.goal)} 🎯 Das sind ${fmtH(p.start - p.goal)} mehr Zeit für dich – jeden Tag.${s.screen?.app ? ` Und ${s.screen.app} bekommt ein App-Limit, versprochen 😏` : ''}`;
+        },
+        options: [{ label: 'Klingt machbar 💪', next: 'lunaScreenIdeas' }],
+      },
+      lunaScreenIdeas: {
+        mood: 'wink',
+        text: 'Ich hab dir ein paar Ideen in die Quests gelegt: App-Limit, Handy raus aus dem Schlafzimmer, Graustufen-Modus … Such dir aus, was zu dir passt. Kein Zwang, nur Angebote 🌙',
+        options: [{ label: 'Danke, Kora!', close: true }],
+      },
+      lunaScreenMenu: {
+        mood: 'calm',
+        text: (s) => {
+          const p = screenPlan(s);
+          if (!p) return 'Wir haben noch keinen Startwert. Wollen wir den jetzt festlegen?';
+          return `Dein Startwert: ${fmtH(p.start)} am Tag. Dein aktuelles Etappen-Ziel: unter ${fmtH(screenNext(s))}. Endziel: ${fmtH(p.goal)} 🎯`;
+        },
+        options: (s) =>
+          s.screen?.start
+            ? [{ label: '🔄 Startwert neu festlegen', next: 'lunaScreen1' }, { label: 'Passt so', close: true }]
+            : [{ label: 'Ja, los', next: 'lunaScreen1' }, { label: 'Später', close: true }],
+      },
     },
+    menu: [{ label: '📱 Meine Bildschirmzeit', next: 'lunaScreenMenu' }],
     lines: [
       { mood: 'calm', text: 'Mondphase heute: perfekt für eine kleine Quest 🌙' },
       { mood: 'starry', text: 'Auch der Mond leuchtet nicht jeden Tag voll. Ein bisschen reicht auch ✨' },
       { mood: 'wink', text: 'Luna, ich hab beschlossen: Heute wird ein guter Tag. Keine Widerrede 😌' },
+      { mood: 'question', text: 'Kurzer Check: Wie sieht die Bildschirmzeit heute aus? 📱' },
+      { mood: 'wink', text: 'Psst … ich bin die einzige App, bei der du gern Zeit verbringen darfst. Kurz. 😏' },
+      { mood: 'calm', text: 'Handy mal in einen anderen Raum legen? Ich warte hier, versprochen 🌙' },
+      { mood: 'cheer', text: 'Jede Stunde weniger am Handy ist eine Stunde mehr für dich ✨' },
+    ],
+    tasks: [
+      { id: 'luna-unterziel', cat: 'leben', name: 'Unter meinem Bildschirmzeit-Ziel', icon: '📉', note: 'Etappen-Ziel aus der Main Quest', daily: true,
+        variants: [{ label: 'Geschafft', points: 20 }] },
+      { id: 'luna-offline', cat: 'leben', name: 'Handyfreie Stunde', icon: '📵', note: 'Handy weg, was anderes machen', limit: 2,
+        variants: [{ label: 'Geschafft', points: 15, decay: 5, min: 10 }] },
     ],
     quests: [
-      { id: 'luna-mond', cat: 'leben', icon: '🌕', title: 'Vollmond-Spaziergang', points: 35, after: 2,
-        text: 'Geh bei Vollmond (oder einfach abends) eine Runde raus und schau mal hoch.' },
-      { id: 'luna-ziel', cat: 'struktur', icon: '🎯', title: 'Drei Wünsche', points: 30, after: 5,
-        text: 'Schreib drei Dinge auf, die du dieses Jahr noch schaffen willst.' },
+      { id: 'luna-limit', cat: 'struktur', icon: '⏳', title: 'App-Limit', points: 30,
+        text: 'Richte für deinen größten Zeitfresser ein App-Limit ein (Einstellungen → Bildschirmzeit → App-Limits).' },
+      { id: 'luna-homescreen', cat: 'struktur', icon: '📲', title: 'Weg vom Homescreen', points: 25, after: 1,
+        text: 'Schieb die Zeitfresser-Apps in einen Ordner auf die letzte Seite. Was man nicht sieht, öffnet man seltener.' },
+      { id: 'luna-pushes', cat: 'struktur', icon: '🔕', title: 'Benachrichtigungen ausmisten', points: 30, after: 2,
+        text: 'Schalte alle Mitteilungen aus, die nicht von echten Menschen kommen. Likes und „Das könnte dir gefallen“ zählen nicht.' },
+      { id: 'luna-schlafzimmer', cat: 'leben', icon: '🛏️', title: 'Handy schläft draußen', points: 40, after: 3,
+        text: 'Lass das Handy eine Nacht außerhalb vom Schlafzimmer laden. Wecker gibt’s auch analog ⏰' },
+      { id: 'luna-graustufen', cat: 'leben', icon: '🩶', title: 'Graustufen-Tag', points: 35, after: 5,
+        text: 'Stell einen Tag lang den Bildschirm auf Graustufen (Bedienungshilfen → Anzeige → Farbfilter). Plötzlich ist alles viel weniger spannend.' },
+      { id: 'luna-morgen', cat: 'leben', icon: '🌅', title: 'Handyfreier Morgen', points: 40, after: 7,
+        text: 'Die erste Stunde nach dem Aufwachen kein Handy. Erst Kaffee, Licht, Gedanken – dann die Welt.' },
+      { id: 'luna-hobby', cat: 'leben', icon: '📖', title: 'Was mit der Zeit anfangen', points: 45, after: 10,
+        text: 'Such dir eine Offline-Sache für die gewonnene Zeit: Buch, Zeichnen, Spaziergang, Instrument. Und mach sie einmal richtig.' },
+      { id: 'luna-mond', cat: 'leben', icon: '🌕', title: 'Vollmond-Spaziergang', points: 35, after: 12,
+        text: 'Geh bei Vollmond (oder einfach abends) eine Runde raus und schau mal hoch – ohne Foto davon zu machen 🌙' },
+      { id: 'luna-nachmittag', cat: 'leben', icon: '🌳', title: 'Ein handyfreier Nachmittag', points: 50, after: 18,
+        text: 'Einen ganzen Nachmittag offline. Handy aus oder zu Hause lassen. Du wirst überrascht sein, wie lang ein Nachmittag ist.' },
+    ],
+    main: (s) => {
+      const p = screenPlan(s);
+      return [
+        {
+          id: 'screen',
+          cat: 'leben',
+          icon: '📱',
+          title: 'Weniger Bildschirmzeit',
+          text: p
+            ? `Von ${fmtH(p.start)} runter auf ${fmtH(p.goal)} am Tag – Schritt für Schritt.`
+            : 'Erst mal ehrlich hinschauen: Tipp Kora an → „📱 Meine Bildschirmzeit“ und sag ihr deinen Startwert. Dann rechnet sie dir die Etappen aus.',
+          note: 'Gezählt wird der Tagesschnitt aus Einstellungen → Bildschirmzeit.',
+          steps: [
+            { label: p ? `Startwert steht: ${fmtH(p.start)} am Tag 📊` : 'Bildschirmzeit nachgeschaut & Kora verraten 📊', points: 40 },
+            { label: p ? `Eine Woche im Schnitt unter ${fmtH(p.a)}` : 'Eine Woche unter Etappe 1', points: 80 },
+            { label: p ? `Eine Woche im Schnitt unter ${fmtH(p.b)}` : 'Eine Woche unter Etappe 2', points: 120 },
+            { label: p ? `Eine Woche unter ${fmtH(p.goal)} 🎯` : 'Eine Woche unter dem Ziel 🎯', points: 180 },
+            { label: p ? `Einen ganzen Monat unter ${fmtH(p.goal)} 🌙` : 'Einen ganzen Monat unter dem Ziel 🌙', points: 330 },
+          ],
+        },
+      ];
+    },
+  },
+
+  // ---------------------------------------------------------------- Elli
+  // Gerade auch in Amerika, schon sehr strukturiert – erst mal schlicht, später mehr.
+  elli: {
+    tone: 'normal',
+    intro: 'elliIntro1',
+    dialogs: {
+      elliIntro1: {
+        mood: 'wink',
+        text: 'Hi Elli! Ich bin Kora 👋 Mir wurde gesagt, du bist so organisiert, dass ich hier eigentlich gar nichts zu tun hab 😅',
+        options: [{ label: 'Kann schon sein 😌', next: 'elliIntro2' }],
+      },
+      elliIntro2: {
+        mood: 'calm',
+        text: 'Dann mach ich’s anders: Ich sorg dafür, dass du zwischen all den Plänen auch mal was Ungeplantes machst. Und Grüße nach Amerika schick ich natürlich auch 🇺🇸',
+        options: [{ label: 'Deal!', close: true }],
+      },
+    },
+    lines: [
+      { mood: 'wink', text: 'Lass mich raten: Deine To-do-Liste hat eine eigene To-do-Liste? 😄' },
+      { mood: 'calm', text: 'Heute mal was machen, das in keinem Plan steht?' },
+      { mood: 'starry', text: 'Grüße über den Atlantik! Wie ist das Wetter drüben? 🇺🇸' },
+      { mood: 'cheer', text: 'So strukturiert wie du bist, ist der Kreis bestimmt gleich voll ⭕' },
+    ],
+    quests: [
+      { id: 'elli-spontan', cat: 'leben', icon: '🎲', title: 'Ganz spontan', points: 30,
+        text: 'Mach heute eine Sache, die auf keiner Liste steht. Einfach, weil du Lust hast.' },
+      { id: 'elli-heimat', cat: 'soziales', icon: '📞', title: 'Anruf nach Hause', points: 25, after: 3,
+        text: 'Ruf jemanden in Deutschland an. Zeitverschiebung im Blick behalten 😉' },
+      { id: 'elli-usa', cat: 'leben', icon: '📸', title: 'Amerika-Moment', points: 35, after: 7,
+        text: 'Mach ein Foto von etwas, das du in Deutschland vermissen wirst – und schick es in die Gruppe.' },
     ],
   },
 };
@@ -983,7 +1142,8 @@ export function lockedQuestCount(state) {
 }
 
 export function mainQuests(state) {
-  return profileFor(state)?.main || [];
+  const m = profileFor(state)?.main;
+  return (typeof m === 'function' ? m(state) : m) || [];
 }
 
 // Alle Dialog-Schritte aller Profile (für dialogs.js)

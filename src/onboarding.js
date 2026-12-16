@@ -5,7 +5,7 @@ import { esc } from './util.js';
 import { INTERESTS } from './offers.js';
 import { presetAvatar } from './profiles.js';
 
-export const PRESET_NAMES = ['Jesse', 'Hanna', 'Laurin', 'Uli', 'Alina', 'Charly', 'Rebecca', 'Henna', 'Maggie', 'Luna'];
+export const PRESET_NAMES = ['Jesse', 'Hanna', 'Laurin', 'Uli', 'Alina', 'Charly', 'Rebecca', 'Henna', 'Maggie', 'Luna', 'Elli'];
 
 export const GOALS = [
   { points: 60, title: 'Entspannt', text: 'Ein paar kleine Quests am Tag' },

@@ -13,6 +13,10 @@ export function hash(s) {
   return h >>> 0;
 }
 
+// 🛠️ Wer Debug-Menü & Simulationen sehen darf (Admin-Seite bleibt nur bei Jesse)
+export const DEV_NAMES = ['jesse', 'laurin'];
+export const isDevName = (name) => DEV_NAMES.includes(String(name || '').trim().toLowerCase());
+
 export function newId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }

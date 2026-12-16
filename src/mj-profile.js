@@ -1,11 +1,12 @@
 // 🧑 Mini-Jesse in Hannas Profil (für die anderen) – wie Garfungle bei Uli.
 // Ganz simpel: sitzt immer in derselben Pose, antippen → sagt Hallo.
+import { isDevName } from './util.js';
 import { loadState } from './store.js';
 
 const BASE = import.meta.env.BASE_URL;
 const lower = (s) => String(s || '').trim().toLowerCase();
 // 🛠️ Jesses „Hanna simulieren“: eigenes Profil so zeigen, wie die anderen Hannas sehen
-const simHanna = (state) => lower(state?.name) === 'jesse' && !!state?.simHanna;
+const simHanna = (state) => isDevName(state?.name) && !!state?.simHanna;
 
 // In einem Profil zeigen? Bei Hanna, sobald sie Mini-Jesse kennengelernt hat (kein Spoiler vorher)
 export const showMjInProfile = (m, state) => (!!m?.mj && lower(m?.name) === 'hanna') || (!!m?.me && simHanna(state));

@@ -8,11 +8,12 @@ import { dayPoints, todayPoints, recentPoints } from './store.js';
 import { levelInfo } from './level.js';
 import { rankInfo, RANK_DAYS } from './rank.js';
 import { avatarHtml } from './profiles.js';
+import { isDevName } from './util.js';
 
 const isJesse = (state) => String(state?.name || '').trim().toLowerCase() === 'jesse';
-export const tdAllowed = (state) => isJesse(state);
+export const tdAllowed = (state) => isJesse(state) || isDevName(state?.name);
 // tdMode: 'hell' (Standard) | 'dunkel' | 'aus'
-export const tdMode = (state) => (tdAllowed(state) ? state?.tdMode || 'hell' : 'aus');
+export const tdMode = (state) => (tdAllowed(state) ? state?.tdMode || (isJesse(state) ? 'hell' : 'aus') : 'aus');
 export const tdOn = (state) => tdMode(state) !== 'aus';
 export const TD_NEXT = { hell: 'dunkel', dunkel: 'aus', aus: 'hell' };
 

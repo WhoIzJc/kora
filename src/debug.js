@@ -2,12 +2,12 @@
 // Öffnen: Profil → „🛠️ Debug“ (bei den Simulieren-Knöpfen) · beim Imitieren auch oben im Banner.
 // (Alter Weg geht weiter: Einstellungen → 5× schnell auf „Interessen“.)
 // "Imitieren" legt Jesses echte Daten beiseite und lädt ein Test-Profil einer anderen Person,
-// das schon eine Weile existiert. "Zurück zu Jesse" stellt alles exakt wieder her.
-import { PROFILES, presetAvatar, activeDays, availableQuests, lockedQuestCount, oneTimeQuests } from './profiles.js';
+// das schon eine Weile existiert. "Zurück zu <dir>" stellt alles exakt wieder her.
+import { PROFILES, presetAvatar, mainQuests, activeDays, availableQuests, lockedQuestCount, oneTimeQuests } from './profiles.js';
 import { dayKey, addEntry, saveState } from './store.js';
 import { levelInfo } from './level.js';
 import { categories } from './categories.js';
-import { esc } from './util.js';
+import { esc, isDevName } from './util.js';
 
 const STATE_KEY = 'level-notizen-v1';
 const REAL_KEY = 'kora-debug-real';
@@ -43,8 +43,13 @@ function realName(state) {
 }
 
 export function debugAllowed(state) {
-  return realName(state).trim().toLowerCase() === 'jesse';
+  return isDevName(realName(state));
 }
+// 👑 Admin (Kora-Nachrichten & Punkte verschicken) – nur Jesse
+export function adminAllowed(state) {
+  return !isImitating() && realName(state).trim().toLowerCase() === 'jesse';
+}
+const realCap = (state) => cap(realName(state).trim().toLowerCase() || 'dir');
 
 let taps = [];
 // true, wenn das Menü jetzt aufgehen soll
@@ -99,7 +104,7 @@ export function debugBanner(state) {
     <div class="debug-banner">
       <span>🛠️ Du bist gerade <strong>${esc(state.name)}</strong></span>
       <a href="#/debug">Menü</a>
-      <button data-action="debug-stop">Zurück zu Jesse</button>
+      <button data-action="debug-stop">Zurück zu ${esc(realCap(state))}</button>
     </div>`;
 }
 
@@ -171,7 +176,7 @@ export function simNextQuest(state) {
 
 // Eine Main Quest (oder die erste offene) eine Etappe weiter
 export function simMainStep(state, id) {
-  const list = PROFILES[state.name.trim().toLowerCase()]?.main || [];
+  const list = mainQuests(state);
   const m = list.find((x) => (id ? x.id === id : (state.mainDone[x.id] || 0) < x.steps.length));
   if (!m) return null;
   const i = state.mainDone[m.id] || 0;
@@ -196,7 +201,7 @@ export function simReset(name) {
 
 function statusHtml(state) {
   const lv = levelInfo(state.totalPoints);
-  const mains = (PROFILES[state.name.trim().toLowerCase()]?.main || [])
+  const mains = mainQuests(state)
     .map((m) => {
       const done = state.mainDone[m.id] || 0;
       return `<li><span>${m.icon} ${esc(m.title)}</span><b>${done}/${m.steps.length}</b>
@@ -219,7 +224,7 @@ function statusHtml(state) {
 export function debugView(state, { autoOn = false } = {}) {
   const imit = isImitating();
   const people = Object.keys(PROFILES)
-    .filter((n) => n !== 'jesse')
+    .filter((n) => n !== realName(state).trim().toLowerCase())
     .map(
       (n) => `
       <button class="debug-person ${state.name.toLowerCase() === n ? 'is-on' : ''}" data-action="debug-as" data-name="${n}">
@@ -237,8 +242,8 @@ export function debugView(state, { autoOn = false } = {}) {
       <h1 class="page-title">🛠️ Debug</h1>
       ${
         imit
-          ? '<p class="debug-warn admin-link">👑 Die Admin-Seite gibt’s nur als du selbst – erst unten auf „↩ Zurück zu Jesse“ tippen.</p>'
-          : '<a class="set-btn admin-link" href="#/admin">👑 Admin – Kora Nachrichten &amp; Punkte verschicken lassen</a>'
+          ? ''
+          : adminAllowed(state) ? '<a class="set-btn admin-link" href="#/admin">👑 Admin – Kora Nachrichten &amp; Punkte verschicken lassen</a>' : ''
       }
       ${
         imit
@@ -265,7 +270,7 @@ export function debugView(state, { autoOn = false } = {}) {
         <div class="set-chips debug-days">${dayChips}</div>
         <p>Deine echten Daten bleiben sicher beiseitegelegt.</p>
         <div class="debug-people">${people}</div>
-        ${imit ? '<button class="set-btn debug-back" data-action="debug-stop">↩ Zurück zu Jesse</button>' : ''}
+        ${imit ? `<button class="set-btn debug-back" data-action="debug-stop">↩ Zurück zu ${esc(realCap(state))}</button>` : ''}
       </section>
       <section class="set-card">
         <h3>Werkzeuge</h3>

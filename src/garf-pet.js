@@ -3,7 +3,7 @@
 // schnurrt beim Streicheln und sagt manchmal was.
 // In Ulis Profil (für die anderen): schläft immer, schnurrt beim Streicheln, redet nicht.
 import { loadState } from './store.js';
-import { toastLift, onToastChange } from './util.js';
+import { toastLift, onToastChange, isDevName } from './util.js';
 
 const BASE = import.meta.env.BASE_URL;
 const pic = (p) => `${BASE}space/garf-pet-${p}.webp`;
@@ -15,7 +15,7 @@ export const hasGarf = (state) => !!state?.garfPet;
 export const showGarfInProfile = (m, state) =>
   (!!m?.garf && String(m?.name || '').trim().toLowerCase() === 'uli') || (!!m?.me && simUli(state));
 // 🛠️ Test (nur Jesse): das eigene Profil so zeigen, wie die anderen später Ulis Profil sehen – nur lokal
-export const simAllowed = (state) => String(state?.name || '').trim().toLowerCase() === 'jesse';
+export const simAllowed = (state) => isDevName(state?.name);
 export const simUli = (state) => simAllowed(state) && !!state?.simUli;
 export function simUliButton(state) {
   if (!simAllowed(state)) return '';
