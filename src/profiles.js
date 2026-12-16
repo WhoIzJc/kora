@@ -70,6 +70,19 @@ const TIKTOK_HYPE = [
   'Real talk: Du bist cooler als jedes Video auf deiner For You Page.',
 ];
 
+// 🐉 Maggies Idol: der Drachenlord. Fan-Humor mit seinen eigenen Sprüchen (Meddl, Etzala, Haider)
+const DRACHE_JOKES = [
+  'Meddl Loide! 🤘 Heute wird nicht rumgehaidert, heute werden Quests gemacht.',
+  'Etzala geht’s los, Maggie. Quest Nummer eins. 🐉',
+  'Was ist der Lieblings-Gruß von Quokkas? Meddl Loide natürlich. Wir sind Fans 🤘🐾',
+  'Ein echter Drachenlord gibt nicht auf. Eine echte Maggie auch nicht. 🐉💅',
+  'Ich bin zwar kein Drache, aber ein Quokka mit Metal im Herzen 🤘',
+  'Haider gibt’s immer. Du machst trotzdem dein Ding – ganz im Sinne des Meisters 🐉',
+  'Warum ist der Drache nie müde? Weil er immer Meddl on ist 🤘',
+  'Rainer hätte für deine Quest-Serie heute ein ganzes Video gemacht. Mindestens drei Stunden lang 🎥🐉',
+  'Etzala mal ehrlich: Du hast mehr Ausstrahlung als ein Drache mit Feueratem 🔥',
+];
+
 // Für Schüler:innen (Abi 2027, Sachsen-Anhalt) – Alina & Charly
 const ABI_TASKS = [
   { id: 'abi-lernen', cat: 'wissen', name: 'Fürs Abi gelernt', icon: '📚', note: 'Timer = Punkte nach Zeit', limit: 3,
@@ -730,7 +743,15 @@ export const PROFILES = {
     dialogs: {
       rebeccaIntro1: {
         mood: 'wink',
-        text: 'Rebecca. Endlich. Ich hab schon gehört, dass du die Frau bist, die früher live gegangen ist, als wär’s nichts 😏',
+        text: 'Ohh, bist du Rebecca? Die, von der alle reden? Ich hab’s sofort erkannt: blaue Haare, dicke Titten 😏💙',
+        options: [
+          { label: 'Hahaha, erwischt 💅', next: 'rebeccaIntro1b' },
+          { label: 'Wer hat dir das erzählt?! 😂', next: 'rebeccaIntro1b' },
+        ],
+      },
+      rebeccaIntro1b: {
+        mood: 'wink',
+        text: 'Ich hab meine Quellen 🤫 Und angeblich bist du auch die Frau, die früher live gegangen ist, als wär’s nichts.',
         options: [
           { label: 'Früher, ja …', next: 'rebeccaIntro2' },
           { label: 'Gerüchte stimmen 💅', next: 'rebeccaIntro2' },
@@ -846,7 +867,7 @@ export const PROFILES = {
     dialogs: {
       maggieIntro1: {
         mood: 'wink',
-        text: 'Maggie. Okay, wow. Du bist also die, über die alle reden 😏 Ich bin Kora.',
+        text: 'Maggie. Okay, wow. Die Ausstrahlung merk ich bis hierher 😏 Ich bin Kora.',
         options: [
           { label: 'Hoffentlich nur Gutes', next: 'maggieIntro2' },
           { label: 'Natürlich bin ich das 💅', next: 'maggieIntro2' },
@@ -855,7 +876,20 @@ export const PROFILES = {
       maggieIntro2: {
         mood: 'calm',
         text: 'Hier läuft’s so: Du machst ein paar Dinge für dich, ich zähl mit und erinner dich dran, wie gut du bist. Kein Kindergarten, versprochen.',
-        options: [{ label: 'Deal.', close: true }],
+        options: [{ label: 'Deal.', next: 'maggieIntro3' }],
+      },
+      maggieIntro3: {
+        mood: 'starry',
+        text: 'Ach, und ich weiß Bescheid, wer dein Idol ist … Meddl Loide! 🤘🐉',
+        options: [{ label: 'Meddl on! 🤘', close: true }],
+      },
+      maggieDrache: {
+        mood: 'wink',
+        text: () => pickRandom(DRACHE_JOKES),
+        options: [
+          { label: '🐉 Noch einer', next: 'maggieDrache' },
+          { label: 'Meddl on 🤘', close: true },
+        ],
       },
       maggieHype: {
         mood: 'wink',
@@ -866,9 +900,13 @@ export const PROFILES = {
         ],
       },
     },
-    menu: [{ label: '💅 Hype mich mal', next: 'maggieHype' }],
+    menu: [
+      { label: '💅 Hype mich mal', next: 'maggieHype' },
+      { label: '🐉 Meddl-Moment', next: 'maggieDrache' },
+    ],
     lines: [
       ...BADDIE_LINES,
+      ...DRACHE_JOKES.slice(0, 6).map((text, i) => ({ mood: ['cheer', 'wink', 'starry'][i % 3], text })),
       { mood: 'wink', text: 'Maggie-Regel: Erst die Quests, dann die Ausreden. Meistens braucht man die Ausreden dann gar nicht mehr 😏' },
     ],
     quests: [
@@ -881,6 +919,8 @@ export const PROFILES = {
       { id: 'maggie-ziel', cat: 'struktur', icon: '🎯', title: 'Ein Ziel für dich', points: 35, after: 10,
         text: 'Schreib ein Ziel für die nächsten drei Monate auf. Nur für dich, nicht für Instagram.',
         input: { label: 'Dein Ziel für die nächsten drei Monate:', placeholder: 'Bleibt unter uns 🤫', rows: 2 } },
+      { id: 'maggie-meddl', cat: 'leben', icon: '🤘', title: 'Meddl-Stunde', points: 25, after: 5,
+        text: 'Eine Stunde Metal aufdrehen und laut mitsingen. Meddl on! 🐉' },
     ],
   },
 
