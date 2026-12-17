@@ -22,6 +22,7 @@ export const CHANGELOG = [
       ['☁️', 'Fotos sind sicher', 'Deine Fotos des Tages werden verschlüsselt in der Cloud gesichert und kommen auf einem neuen Handy automatisch zurück. Geteilte Fotos werden nicht mehr gelöscht', '#/einstellungen'],
       ['🚭', 'Detox Tag für Tag', 'Vape-Detox jetzt mit echter Serie am Stück bis 180 Tage. Maggie: Rauchfrei durch 2027 mit Jahres-Kalender, Comeback-Bonus und Craving-SOS bei Kora', '#/quests'],
       ['💕', 'Paar-Quests', 'Quests für dich und deinen Schatz – Hanna & Jesse, Maggie & Karli, Charly & Jannik, Alina & Theo', '#/quests'],
+      ['📚', 'Hanna: Jesses Bücher', 'Neue Main Quest – 11 Bände Chainsaw Man und vier Bücher aus Jesses Regal', '#/quests'],
       ['💎', 'Maggie: Ab nach Platin', 'TFT-Main-Quest jetzt bis Platin, neue Main Quest Examen-Notizen, Skincare, Abspülen, Yoga und Sparen als tägliche Quests – und Kora ist lieb zu dir 💛', '#/quests'],
       ['🥇', 'Stimme & Gitarre (Maggie)', 'Stimmübungen, Gitarre und kurz zur Ruhe kommen – mit TFT-Tipps bei Kora', '#/quests'],
       ['🏋️‍♀️', 'Gym-Queen (Maggie)', 'Wochenziel fürs Gym, Wochen-Serie und Etappen bis 150 Besuche', '#/quests'],

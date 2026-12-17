@@ -488,6 +488,25 @@ export const PROFILES = {
       { id: 'hanna-picknick', cat: 'soziales', icon: '🧺', title: 'Picknick', points: 50, after: 30,
         text: 'Mach ein Picknick – mit Decke, Snacks und ganz viel guter Laune.' },
     ],
+    // Main Quest: Jesses Bücher. Punkte nach Lesezeit: Manga-Band ≈ 1 h → 25 P, Buch ≈ 8 h → 120 P, Abschluss mit Bonus.
+    main: [
+      {
+        id: 'hanna-buecher',
+        cat: 'wissen',
+        icon: '📚',
+        title: 'Jesses Bücher',
+        text: 'Lies dich einmal durch Jesses Regal: 11 Bände Chainsaw Man, dann Lichter unter London, Verlorene Städte, Vergessene Sterne und Schlammlerche.',
+        note: 'Ein Häkchen pro fertigem Band. Danach darfst du Jesse alles erzählen – auch was doof war 😄',
+        steps: [
+          ...Array.from({ length: 10 }, (_, i) => ({ label: `Chainsaw Man Band ${i + 1} 🪚`, points: 25 })),
+          { label: 'Chainsaw Man Band 11 – alle Mangas durch! 🪚🔥', points: 40 },
+          { label: 'Lichter unter London 🌃', points: 120 },
+          { label: 'Verlorene Städte 🏚️', points: 120 },
+          { label: 'Vergessene Sterne ✨', points: 120 },
+          { label: 'Schlammlerche – Regal komplett! 🐦🏆', points: 150 },
+        ],
+      },
+    ],
   },
 
   // ---------------------------------------------------------------- Laurin
