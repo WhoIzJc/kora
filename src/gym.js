@@ -22,7 +22,7 @@ function gym(state) {
   const g = state.gym;
   g.days = g.days || {};
   g.paid = g.paid || {};
-  g.goal = g.goal || 2;
+  g.goal = g.goal || 3; // Maggie: 3× die Woche Fitti, sonst Yoga
   return g;
 }
 const monday = (d) => addDays(d, -((new Date(`${d}T12:00`).getDay() + 6) % 7));
