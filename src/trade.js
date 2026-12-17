@@ -14,6 +14,7 @@ import { receiveKora } from './admin.js';
 import { isFromAdmin } from './account.js';
 import { receiveRelay } from './relay.js';
 import { receiveShopGift } from './shop.js';
+import { receiveMissions } from './missions.js';
 
 const ID = /^[a-f0-9]{10}$/;
 let flow = null; // { mode: 'gift' | 'trade', give, to?: { id, name }, want? }
@@ -242,6 +243,8 @@ export async function syncInbox(render, showToast, force = false) {
     else if (g.reason === 'trade') msgs.push(`<strong>🔁 Tausch geklappt!</strong> ${t} ist jetzt bei dir.`);
     else msgs.push(`${esc(g.fromName)} hat abgelehnt – ${t} ist zurück bei dir.`);
   }
+  // 📨 Missionen (missions.js)
+  msgs.push(...(await receiveMissions().catch(() => [])));
   if (msgs.length) showToast(msgs.join('<br />'), { mood: 'love' });
   render();
 }

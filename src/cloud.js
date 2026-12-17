@@ -22,7 +22,7 @@ const SESSION_KEY = 'kora-cloud-session';
 const PASS_KEY = 'kora-capsule-pass';
 const SALT = new TextEncoder().encode('kora-cloud-v1'); // anders als beim Automaten → eigener Schlüssel
 const ITER = 250000;
-export const PHOTO_DAYS = 14; // so lange bleiben geteilte Fotos online
+export const PHOTO_DAYS = 14; // so lange stehen geteilte Fotos im Feed (gelöscht wird nichts mehr)
 const PHOTO_SIDE = 720;
 
 export const hasPass = () => {
@@ -94,6 +94,63 @@ async function api(path, { method = 'GET', body, prefer, json = false } = {}) {
 }
 
 export { api };
+
+// ---------- Speicher (Supabase Storage, supabase/update-6-sicher.sql) ----------
+// Liefert true; 'missing' wenn der Bucket/die Regeln noch fehlen (Update 6 nicht ausgeführt)
+export async function storagePut(bucket, path, text) {
+  const s = await token();
+  const r = await fetch(`${URL_BASE}/storage/v1/object/${bucket}/${path}`, {
+    method: 'POST',
+    headers: { apikey: API_KEY, Authorization: `Bearer ${s.access_token}`, 'Content-Type': 'text/plain', 'x-upsert': 'true' },
+    body: text,
+  });
+  if (r.ok) return true;
+  if (r.status === 400 || r.status === 403 || r.status === 404) return 'missing';
+  throw new Error(`storage ${r.status}`);
+}
+export async function storageGet(bucket, path) {
+  const s = await token();
+  const r = await fetch(`${URL_BASE}/storage/v1/object/authenticated/${bucket}/${path}`, {
+    headers: { apikey: API_KEY, Authorization: `Bearer ${s.access_token}` },
+  });
+  if (r.ok) return r.text();
+  if (r.status === 400 || r.status === 404) return null;
+  throw new Error(`storage ${r.status}`);
+}
+export async function storageDelete(bucket, path) {
+  const s = await token();
+  await fetch(`${URL_BASE}/storage/v1/object/${bucket}/${path}`, {
+    method: 'DELETE',
+    headers: { apikey: API_KEY, Authorization: `Bearer ${s.access_token}` },
+  }).catch(() => {});
+}
+
+// ---------- Tresor (Zeitkapsel 2030, Rot-Jagd) ----------
+// Eine Zeile pro Gerät und Art; beim Lesen nach Name zusammengeführt (neueste gewinnt)
+export async function vaultPut(kind, payload) {
+  const s = await token();
+  try {
+    await api('vault?on_conflict=owner,kind', {
+      method: 'POST',
+      body: { owner: s.uid, kind, data: await seal(payload), updated_at: new Date().toISOString() },
+      prefer: 'resolution=merge-duplicates,return=minimal',
+    });
+    return true;
+  } catch (e) {
+    if (/api 40[0-4]/.test(e.message)) return 'missing';
+    throw e;
+  }
+}
+export async function vaultAll(kind) {
+  const rows = await api(`vault?select=owner,data,updated_at&kind=eq.${encodeURIComponent(kind)}&order=updated_at.asc`);
+  const byName = new Map();
+  for (const r of rows) {
+    const d = await open(r.data).catch(() => null);
+    if (!d?.name) continue;
+    byName.set(String(d.name).trim().toLowerCase(), { ...d, owner: r.owner, at: r.updated_at });
+  }
+  return [...byName.values()];
+}
 
 // Datenbank-Funktion aufrufen (supabase/update-4-profile.sql)
 export const rpc = (fn, args) => api(`rpc/${fn}`, { method: 'POST', body: args, json: true });
@@ -280,9 +337,7 @@ export async function sharePhoto(state, day, blob) {
     prefer: 'resolution=merge-duplicates,return=minimal',
   });
   images.clear(); // eigenes Bild könnte sich geändert haben
-  // Eigene alte Fotos aufräumen
-  const cutoff = dayKey(new Date(Date.now() - PHOTO_DAYS * 864e5));
-  await api(`photos?owner=eq.${s.uid}&day=lt.${cutoff}`, { method: 'DELETE' }).catch(() => {});
+  // Alte Fotos bleiben online (seit Update 6 – vorher wurden sie nach 14 Tagen gelöscht)
   cache.photos = null;
 }
 

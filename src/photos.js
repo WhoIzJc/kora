@@ -43,13 +43,17 @@ export async function shrinkImage(file) {
   );
 }
 
+// Fehlt ein Bild hier, kann die Cloud-Sicherung es zurückholen (backup.js trägt sich hier ein)
+let restore = null;
+export const setPhotoRestore = (fn) => (restore = fn);
+
 // Bilder nach dem Zeichnen einsetzen: <img data-photo-day="JJJJ-MM-TT">
 const urls = new Map();
 export async function hydratePhotos(root) {
   for (const img of root.querySelectorAll('img[data-photo-day]')) {
     const day = img.dataset.photoDay;
     if (!urls.has(day)) {
-      const blob = await loadPhoto(day).catch(() => null);
+      const blob = (await loadPhoto(day).catch(() => null)) || (await restore?.(day).catch(() => null));
       if (!blob) continue;
       urls.set(day, URL.createObjectURL(blob));
     }

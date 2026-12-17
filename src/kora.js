@@ -4,6 +4,7 @@ import { todayPoints, entriesToday, dayKey } from './store.js';
 import { esc } from './util.js';
 import { profileFor, activeDays, toneOf } from './profiles.js';
 import { specialToday, adventLine, flavorLine, memoryLine, qotdToday, freshChats } from './content.js';
+import { weatherLine } from './weather.js';
 import { eventKora } from './events.js';
 
 // Einmalige Nachricht, die gerade fällig ist (z. B. Gruß von Jesse an Hanna)
@@ -144,6 +145,9 @@ export function koraHome(state) {
   if (!qotdToday(state)) {
     return { mood: 'question', text: pick(['Ich hab eine Frage des Tages für dich 🎲', 'Darf ich dich was fragen? Heute will ich was über dich wissen 🤔', 'Frage des Tages! Ich bin so neugierig 👀'], seed), button: '❓ Frage beantworten', dialog: 'qotd' };
   }
+  // 🌦️ Einmal am Tag: Wetter in Magdeburg + Wetter-Quest
+  const wxLine = weatherLine(state);
+  if (wxLine) return wxLine;
   const advent = pick([true, false], seed + 'adv') ? adventLine() : null;
   if (advent) return advent;
   if (stoned) return stonedLine(state, seed);

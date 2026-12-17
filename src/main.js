@@ -8,6 +8,10 @@ import { openSpace, thanksTime } from './game.js';
 import { tabBar, questsView, profileView, TABS, setInstallEvent, runInstall } from './views.js';
 import { journalTab, cal, shiftMonth } from './journal.js';
 import { savePhoto, loadPhoto, deletePhoto, shrinkImage, hydratePhotos, forgetPhotoUrl } from './photos.js';
+import { backupPhoto, backupSweep, deleteBackup } from './backup.js';
+import { missionAction } from './missions.js';
+import { capsuleCard, openCapsule } from './zeitkapsel.js';
+import { rotCard, openRot } from './rotjagd.js';
 import { taskById, timerPoints, taskFull, variantState } from './tasks.js';
 import {
   loadState,
@@ -63,6 +67,7 @@ import { newYearCard, openNewYearShow, nyGiftReady, NEWYEAR_GIFT, resAskDue, res
 import { grantKoraBadge } from './shop.js';
 import { tiktokAction } from './tiktok.js';
 import { detoxAction } from './detox.js';
+import { loadWeather, WX_POINTS, WX_TASK, wxDone } from './weather.js';
 import { gymAction } from './gym.js';
 import { confetti } from './fx.js';
 
@@ -85,6 +90,8 @@ function homeView(state) {
     ${tdHome(state, renderRing(state))}
     ${koraBubble(koraHome(state))}
     ${koraNotesCard(state)}
+    ${capsuleCard(state)}
+    ${rotCard(state)}
     ${xmasGiftCard(state)}
     ${newYearCard(state)}
     ${recapCard(state)}
@@ -99,6 +106,8 @@ function homeView(state) {
     ${timerBanner(state)}
     ${koraBubble(koraHome(state))}
     ${koraNotesCard(state)}
+    ${capsuleCard(state)}
+    ${rotCard(state)}
     ${xmasGiftCard(state)}
     ${newYearCard(state)}
     ${recapCard(state)}
@@ -355,6 +364,9 @@ async function addPhoto(input) {
     forgetPhotoUrl(day);
     const state = loadState();
     if (!state.photoDays.includes(day)) state.photoDays.push(day);
+    if (state.photoSafe?.[day]) delete state.photoSafe[day]; // neues Bild → neu sichern
+    saveState(state);
+    if (!isImitating()) backupPhoto(day, blob).then((ok) => ok && render());
     if (state.sharePhotos && !isImitating()) sharePhoto(state, day, blob).catch(() => showToast('Foto gespeichert – Teilen klappt gerade nicht (offline?)', { mood: 'sad' }));
     const task = taskById('foto');
     if (!taskFull(task, entriesToday(state))) {
@@ -373,7 +385,10 @@ async function removePhoto() {
   const day = dayKey();
   await deletePhoto(day).catch(() => {});
   forgetPhotoUrl(day);
-  if (!isImitating()) unsharePhoto(day).catch(() => {});
+  if (!isImitating()) {
+    unsharePhoto(day).catch(() => {});
+    deleteBackup(day).catch(() => {});
+  }
   const state = loadState();
   state.photoDays = state.photoDays.filter((d) => d !== day);
   const entry = entriesToday(state).find((e) => e.task === 'foto');
@@ -579,6 +594,14 @@ const DIALOG_ACTIONS = {
   rain: () => strawberryRain(),
   mjArrive: () => mjArrive(), // 🧑 Mini-Jesse kommt in den Bildschirm
   breathe: () => breatheNow(),
+  // 🌦️ Wetter-Quest erledigt (einmal am Tag)
+  wxQuest: () => {
+    if (isImitating()) return;
+    const s = loadState();
+    if (wxDone(s)) return;
+    s.wxDone = dayKey();
+    award(s, { task: WX_TASK, cat: 'leben', variant: 0, label: '🌦️ Wetter-Quest', points: WX_POINTS });
+  },
   nyShow: () => nyShowNow(),
   'edit-interests': () => {
     resetOnboarding(loadState(), 2);
@@ -1405,6 +1428,25 @@ app.addEventListener('click', (e) => {
     if (btn.dataset.action === 'tt-edit') app.querySelector('[data-tt-input]')?.focus();
     return;
   }
+  // 📦 Zeitkapsel 2030 · 🔴 Rot-Jagd
+  if (btn.dataset.action === 'cap30-open' || btn.dataset.action === 'rot-open') {
+    if (isImitating()) return showToast('Beim Imitieren nicht 🛠️', { mood: 'wink' });
+    (btn.dataset.action === 'cap30-open' ? openCapsule : openRot)({ render, award });
+    return;
+  }
+  // 📨 Missionen für Freunde
+  if (btn.dataset.action.startsWith('mission-')) {
+    if (isImitating()) return;
+    missionAction(btn).then((res) => {
+      if (!res) return;
+      if (res.dialog) return openDialog(res.dialog);
+      if (res.award) award(res.state, res.award);
+      else render();
+      if (res.confetti) confetti({ count: 160 });
+      if (res.toast) showToast(res.toast, { mood: 'love' });
+    });
+    return;
+  }
   if (btn.dataset.action.startsWith('trade-')) {
     if (isImitating()) return;
     tradeAction(btn, { render, showToast });
@@ -1815,6 +1857,8 @@ app.addEventListener('change', (e) => {
 });
 
 requestPersistentStorage();
+if (!isImitating()) setTimeout(() => backupSweep().then((n) => n && render()), 6000); // ☁️ Fotos nachsichern
+loadWeather(() => !document.activeElement?.matches('input, textarea') && !dialogEl.classList.contains('is-open') && render());
 
 // ---------- Timer-Anzeige jede Sekunde aktualisieren ----------
 
@@ -1841,6 +1885,8 @@ window.addEventListener('hashchange', () => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) flushBackup();
   else if (!isImitating()) syncNow(); // zurück in der App → gucken, ob das andere Gerät was Neues hat
+  if (!document.hidden && !isImitating()) setTimeout(() => backupSweep().then((n) => n && render()), 4000);
+  if (!document.hidden) loadWeather(() => !document.activeElement?.matches('input, textarea') && render());
   const typing = document.activeElement?.matches('input, textarea');
   if (!document.hidden && !typing) render();
 });

@@ -16,6 +16,10 @@ export const CHANGELOG = [
     when: 'Dezember 2026',
     title: 'Neue Leute, Eingabefelder & genauere Interessen',
     items: [
+      ['📦', 'Zeitkapsel 2030', 'Leg eine Nachricht und bis zu 3 Bilder hinein – bis 31.12. kannst du immer weiterschreiben. Am 1.1.2030 öffnet sie sich für alle'],
+      ['📨', 'Missionen für Freunde', 'Schick jemandem eine eigene Quest und zahl die Belohnung aus deinen Tokens', '#/quests'],
+      ['🌦️', 'Wetter-Kora', 'Kora kennt das Wetter in Magdeburg und hat jeden Tag eine passende Wetter-Quest'],
+      ['☁️', 'Fotos sind sicher', 'Deine Fotos des Tages werden verschlüsselt in der Cloud gesichert und kommen auf einem neuen Handy automatisch zurück. Geteilte Fotos werden nicht mehr gelöscht', '#/einstellungen'],
       ['🚭', 'Detox Tag für Tag', 'Vape-Detox jetzt mit echter Serie am Stück bis 180 Tage. Maggie: Rauchfrei durch 2027 mit Jahres-Kalender, Comeback-Bonus und Craving-SOS bei Kora', '#/quests'],
       ['💕', 'Paar-Quests', 'Quests für dich und deinen Schatz – Hanna & Jesse, Maggie & Karli, Charly & Jannik, Alina & Theo', '#/quests'],
       ['🏋️‍♀️', 'Gym-Queen (Maggie)', 'Wochenziel fürs Gym, Wochen-Serie und Etappen bis 150 Besuche', '#/quests'],

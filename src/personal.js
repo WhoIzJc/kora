@@ -10,6 +10,8 @@ import { tiktokCard } from './tiktok.js';
 import { accountCard } from './account.js';
 import { detoxCards } from './detox.js';
 import { gymCard } from './gym.js';
+import { backupInfo } from './backup.js';
+import { missionsSection } from './missions.js';
 
 const fmt = (n) => n.toLocaleString('de-DE');
 const catOf = (id) => categories.find((c) => c.id === id) || categories[0];
@@ -105,11 +107,24 @@ export function personalSection(state) {
     <h2 class="section-title">🎯 Für dich</h2>
     <p class="pq-hint">Bleiben, bis du sie geschafft hast – und bringen extra viele Punkte.</p>
     ${list}
+    ${missionsSection(state)}
     ${locked ? `<p class="pq-locked">🔒 ${locked} weitere ${locked === 1 ? 'Quest schaltet' : 'Quests schalten'} sich frei, je öfter du spielst</p>` : ''}
     <h2 class="section-title section-gap">Täglich</h2>`;
 }
 
 // ---------- Einstellungen ----------
+
+// ☁️ Foto-Sicherung (backup.js)
+function photoSafeHtml(state) {
+  const b = backupInfo(state);
+  if (!b.all) return '<p class="acc-safe">☁️ Fotos des Tages werden automatisch verschlüsselt in der Cloud gesichert, sobald du welche machst.</p>';
+  let msg;
+  if (!b.linked) msg = 'Fotos werden gesichert, sobald dein Profil gesichert ist (oben).';
+  else if (b.missing) msg = 'Die Foto-Sicherung ist auf dem Server noch nicht eingerichtet (Jesse muss Update 6 ausführen). Deine Fotos sind bis dahin nur auf diesem Handy.';
+  else if (b.safe >= b.all) msg = `Alle ${b.all} Fotos sind sicher in der Cloud ✅ Auf einem neuen Handy kommen sie automatisch zurück.`;
+  else msg = `${b.safe} von ${b.all} Fotos gesichert – der Rest wird gerade nachgeladen${b.error ? ' (gerade offline?)' : ''}.`;
+  return `<p class="acc-safe">☁️ <strong>Foto-Sicherung:</strong> ${msg}</p>`;
+}
 
 function pushCard(state) {
   const p = state.push || {};
@@ -205,6 +220,7 @@ export function settingsView(state) {
       <section class="set-card">
         <h3>Profil & Sicherung</h3>
         ${accountCard(state)}
+        ${photoSafeHtml(state)}
         <div class="data-actions">
           <button class="opt" data-action="backup-export"><span class="opt-label">💾 Sicherung erstellen</span></button>
           <label class="opt data-import">
