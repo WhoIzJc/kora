@@ -676,21 +676,6 @@ export const PROFILES = {
           { label: 'Abgegeben!!! 🎓🦖', points: 600 },
         ],
       },
-      {
-        id: 'fahrstil',
-        cat: 'struktur',
-        icon: '🚗',
-        title: 'Fahrstil-Upgrade',
-        text: 'Uli am Steuer – bisher eher ein Abenteuer. Zeit, daraus eine entspannte Fahrt zu machen.',
-        note: 'Sicherheit geht vor: Üben am besten auf leeren Parkplätzen oder mit jemandem daneben 🚦',
-        steps: [
-          { label: 'Zugegeben: Mein Fahrstil ist … speziell 🫣', points: 20 },
-          { label: 'Eine Fahrt ganz ohne Gemecker vom Beifahrer', points: 50 },
-          { label: 'In einem Zug eingeparkt', points: 80 },
-          { label: 'Eine Woche nur entspannt & vorausschauend gefahren', points: 100 },
-          { label: 'Jemand sagt freiwillig: „Du fährst echt gut“ 🏆', points: 150 },
-        ],
-      },
     ],
   },
 
@@ -1049,8 +1034,8 @@ export const PROFILES = {
         mood: 'wink',
         text: 'Maggie. Okay, wow. Goth-Queen-Ausstrahlung bis hierher 🖤 Und dieser Lidstrich? Illegal gut. Ich bin Kora.',
         options: [
-          { label: 'Hoffentlich nur Gutes', next: 'maggieIntro2' },
-          { label: 'Natürlich bin ich das 💅', next: 'maggieIntro2' },
+          { label: 'Danke, ich weiß 💅', next: 'maggieIntro2' },
+          { label: 'Stopp, ich werd rot 🖤', next: 'maggieIntro2' },
         ],
       },
       maggieIntro2: {

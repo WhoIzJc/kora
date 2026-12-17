@@ -18,7 +18,7 @@ export const CHANGELOG = [
     items: [
       ['🔐', 'Dein Profil gehört nur dir', 'Jedes Profil gibt es nur einmal, und Kora sichert deinen Stand automatisch. Mit deinem Code holst du alles auf ein neues Handy', '#/einstellungen'],
       ['👋', 'Fünf Neue in der Crew', 'Rebecca, Maggie, Henna, Luna und Elli sind dabei – mit eigenen Quests und eigener Kora', '#/freunde'],
-      ['🏁', 'Neue Main Quests', 'Vape-Detox (Maggie & Charly), Fahrstil-Upgrade (Uli), Sportlicher werden (Henna), Kreativ dranbleiben (Elli) – alle sanft, ohne Druck', '#/quests'],
+      ['🏁', 'Neue Main Quests', 'Vape-Detox (Maggie & Charly), Sportlicher werden (Henna), Kreativ dranbleiben (Elli) – alle sanft, ohne Druck', '#/quests'],
       ['🎯', 'Genauere Interessen', 'Unter jedem Bereich gibt’s jetzt Unterkategorien – z. B. Kunst → Zeichnen, Basteln, Fotografie. Deine Angebote passen dadurch besser', 'interests'],
       ['💪', 'So viele du schaffst', 'Bei Muskelversagen trägst du ein, wie viele es waren. Neuer Rekord = +5 P extra, dein Rekord steht auf der Karte', '#/sport'],
       ['📅', 'Monatsziel in zwei Schritten', 'Erst Ziel festlegen (Tag X von 28 auf der Karte), am Ende bei Kora bestätigen', '#/quests'],
