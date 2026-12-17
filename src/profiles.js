@@ -1128,7 +1128,7 @@ export const PROFILES = {
   maggie: {
     avatar: 'maggie',
     tone: 'baddie',
-    interests: ['kreativ', 'kreativ.malen'],
+    interests: ['kreativ', 'kreativ.malen', 'musik', 'musik.singen', 'musik.gitarre', 'gaming', 'gaming.games', 'achtsam', 'achtsam.atmen'],
     intro: 'maggieIntro1',
     dialogs: {
       maggieIntro1: {
@@ -1210,6 +1210,34 @@ export const PROFILES = {
           { label: 'Meddl on 🤘', close: true },
         ],
       },
+      maggieRuhe: {
+        mood: 'calm',
+        text: () => pickRandom([
+          'Kurz runterkommen? Gute Idee. Eine Minute atmen, ich zähl mit 🖤',
+          'Alles zu laut gerade? Handy weg nach der Übung. Nur du und dein Atem 🌙',
+          'Auch Goth-Queens brauchen mal Ruhe. Komm, eine Minute 🦇',
+        ]),
+        options: [
+          { label: '🧘 Los geht’s', action: 'breathe' },
+          { label: 'Später 🖤', close: true },
+        ],
+      },
+      maggieTft: {
+        mood: 'wink',
+        text: () => pickRandom([
+          'Silber ist nur eine Phase. Gold ist ein Lifestyle 🥇',
+          'TFT-Regel Nr. 1: Nicht jeden Comp forcen. Lies die Lobby, Queen 👀',
+          'Zwei Comps richtig können schlägt zehn Comps halb können. Lern deine Lieblinge auswendig 📚',
+          'Econ, Baby: Über 50 Gold sparen, Zinsen kassieren. Wer immer nur rerollt, bleibt in Silber 💸',
+          'Drei Niederlagen hintereinander? Pause. Tilt-Games kosten mehr LP als jeder schlechte Augment 🧊',
+          'Nach jedem Game kurz fragen: Warum bin ich rausgeflogen? Das ist der ganze Trick 🧠',
+          'Platz 4 ist kein Verlust, Platz 4 ist LP. Top 4 ist das Ziel, nicht nur der Sieg 🎯',
+        ]),
+        options: [
+          { label: '🥇 Noch ein Tipp', next: 'maggieTft' },
+          { label: 'Gold, ich komme 😤', close: true },
+        ],
+      },
       maggieHype: {
         mood: 'wink',
         text: () => pickRandom(BADDIE_HYPE),
@@ -1225,10 +1253,14 @@ export const PROFILES = {
       { label: '👑 Erzähl mir was über König Söder', next: 'maggieSoeder' },
       { label: '🚨 Craving-SOS', next: 'cravingSos' },
       { label: '🧢 Erzähl mir von Karli', next: 'maggieKarli1' },
+      { label: '🥇 TFT-Tipp für Gold', next: 'maggieTft' },
+      { label: '🧘 Kurz zur Ruhe kommen', next: 'maggieRuhe' },
     ],
     specials: [
       { id: 'maggie-2027', after: 0, mood: 'starry', button: 'Ich bin dabei 🖤',
         text: 'Maggie, ich hab gehört: 2027 wird dein Jahr. Rauchfrei durch das ganze Jahr – und öfter ins Gym, die Mitgliedschaft hast du ja schon 😏 Ich hab dir beides als Main Quest gebaut. Und falls mal was schiefgeht: Ich lass dich den Faden nicht verlieren 💛' },
+      { id: 'maggie-stimme-gold', after: 0, mood: 'wink', button: 'Gold, ich komme 🥇',
+        text: 'Psst, Maggie: Mir wurde was geflüstert 👀 Du willst an deiner Stimme arbeiten, mehr Gitarre spielen und ab und zu einfach mal runterkommen. Hab ich alles eingebaut. Und dann ist da noch dieses Silber in TFT … Das ist ab jetzt eine Main Quest. Wir holen Gold 🥇🖤' },
     ],
     lines: [
       { mood: 'calm', text: 'Henna und Laurin haben dich reingeholt. Beste Entscheidung, die die zwei je zusammen getroffen haben 🖤' },
@@ -1242,6 +1274,10 @@ export const PROFILES = {
       ...MAGGIE_SMOKE_LINES,
       { mood: 'starry', text: 'Make-up-Skills auf Profi-Level. Ehrlich, wer hat dir das beigebracht – Pinterest persönlich? 💄🖤' },
       { mood: 'wink', text: 'Schwarz ist keine Farbe, es ist ein Lifestyle 🖤' },
+      { mood: 'wink', text: 'Silber in TFT? Nicht mehr lange. Ich hab dich in Gold schon gesehen 🥇' },
+      { mood: 'starry', text: 'Fünf Minuten Einsingen am Tag. Klingt nach wenig, ist aber genau das, was Stimmen besser macht 🎤' },
+      { mood: 'calm', text: 'Gitarre in die Hand, zehn Minuten, fertig. Die Finger gewöhnen sich, versprochen 🎸' },
+      { mood: 'calm', text: 'Kurz mal nichts tun ist auch was. Eine Minute atmen zählt 🧘🖤' },
       { mood: 'wink', text: 'Maggie-Regel: Erst die Quests, dann die Ausreden. Meistens braucht man die Ausreden dann gar nicht mehr 😏' },
     ],
     quests: [
@@ -1267,6 +1303,21 @@ export const PROFILES = {
       { id: 'maggie-soeder', cat: 'soziales', icon: '👑', title: 'Ein Brief an den König', points: 30, after: 18,
         text: 'Schreib (oder entwirf) eine Fan-Nachricht an König Söder. Abschicken optional 😏',
         input: { label: 'Dein Brief an den König:', placeholder: 'Lieber Markus, …', rows: 3 } },
+      { id: 'maggie-aufnahme', cat: 'leben', icon: '🎙️', title: 'Hör dich selbst', points: 30, after: 1,
+        text: 'Nimm dich auf, wie du einen Song singst, den du liebst. Nur für dich. In ein paar Wochen nochmal – dann hörst du den Unterschied.' },
+      { id: 'maggie-akkorde', cat: 'leben', icon: '🎼', title: 'Drei neue Akkorde', points: 35, after: 4,
+        text: 'Lern drei Gitarren-Akkorde, die du noch nicht sicher kannst, bis der Wechsel ohne Hinschauen klappt.' },
+      { id: 'maggie-song', cat: 'leben', icon: '🎶', title: 'Ein Song, ganz durch', points: 40, after: 6,
+        text: 'Such dir einen Song aus und üb ihn, bis du ihn komplett durchsingen kannst – ohne Text vom Handy.',
+        input: { label: 'Welcher Song?', placeholder: 'Titel & Band', rows: 1 } },
+      { id: 'maggie-singen-gitarre', cat: 'leben', icon: '🎸', title: 'Singen + Gitarre', points: 50, after: 15,
+        text: 'Begleite dich selbst: ein Song, den du gleichzeitig spielst und singst. Muss nicht perfekt sein – nur einmal durch.' },
+      { id: 'maggie-tft-comp', cat: 'wissen', icon: '📚', title: 'Zwei Comps im Schlaf', points: 35, after: 2,
+        text: 'Such dir zwei Comps aus dem aktuellen Meta aus (z. B. auf MetaTFT) und lern sie richtig: Items, Positionierung, wann rollen.',
+        input: { label: 'Deine zwei Comps:', placeholder: 'z. B. …', rows: 1 } },
+      { id: 'maggie-tft-review', cat: 'wissen', icon: '🧠', title: 'Game-Analyse', points: 30, after: 8,
+        text: 'Schau dir nach einem schlechten Game an, warum du rausgeflogen bist. Ein Satz reicht.',
+        input: { label: 'Warum bin ich rausgeflogen?', placeholder: 'z. B. zu spät gelevelt', rows: 2 } },
       ...SMOKE_QUESTS,
       ...GYM_QUESTS,
       ...VAPE_QUESTS,
@@ -1274,9 +1325,32 @@ export const PROFILES = {
     tasks: [
       { id: 'maggie-makeup', cat: 'leben', name: 'Make-up-Look kreiert', icon: '💄', note: 'ein Look, der sitzt', limit: 1,
         variants: [{ label: 'Gemacht', points: 10 }] },
+      { id: 'maggie-stimme', cat: 'leben', name: 'Stimmübungen', icon: '🎤', note: '5–10 min einsingen', limit: 1,
+        variants: [{ label: 'Eingesungen', points: 10 }] },
+      { id: 'maggie-gitarre', cat: 'leben', name: 'Gitarre geübt', icon: '🎸', note: 'mind. 10 min', limit: 1,
+        variants: [{ label: 'Geübt', points: 10 }] },
+      { id: 'maggie-ruhe', cat: 'leben', name: 'Zur Ruhe gekommen', icon: '🧘', note: '5 min meditieren oder atmen', limit: 1,
+        variants: [{ label: 'Gemacht', points: 10 }] },
       ...VAPE_TASKS,
     ],
-    // Main Quests: Rauchfrei 2027 + Vape-Detox (detox.js) und Gym-Queen (gym.js) – eigene Karten
+    // Main Quests: Rauchfrei 2027 + Vape-Detox (detox.js) und Gym-Queen (gym.js) – eigene Karten. Dazu TFT-Gold:
+    main: [
+      {
+        id: 'tft-gold',
+        cat: 'wissen',
+        icon: '🥇',
+        title: 'Raus aus Silber',
+        text: 'Gold in TFT. Kein Rumtümpeln mehr – du spielst eh jeden Tag, jetzt zählt’s.',
+        note: 'Top 4 ist das Ziel, nicht nur Platz 1. Nach 3 Niederlagen am Stück: Pause 🧊',
+        steps: [
+          { label: 'Rang angeschaut & zwei Comps ausgesucht 📊', points: 40 },
+          { label: 'Silber II (oder besser)', points: 90 },
+          { label: 'Silber I', points: 130 },
+          { label: 'Gold IV erreicht 🥇', points: 300 },
+          { label: 'Gold zwei Wochen gehalten 👑', points: 180 },
+        ],
+      },
+    ],
   },
 
   // ---------------------------------------------------------------- Henna
