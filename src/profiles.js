@@ -8,7 +8,7 @@
 // lines:     zusätzliche Sprüche auf der Startseite
 // specials:  einmalige Nachrichten, die nach X aktiven Tagen kommen
 // tasks:     eigene wiederholbare Quests (sind sofort aktiv)
-// quests:    persönliche Einmal-Quests (bleiben, bis sie erledigt sind) · after = ab X aktiven Tagen
+// quests:    persönliche Einmal-Quests (bleiben, bis sie erledigt sind) · after = ab X aktiven Tagen · requires = erst nach Quest-ID
 // main:      Main Quests – nur, wenn hier welche eingetragen sind. Mit Etappen. (Darf auch eine Funktion (state) => [...] sein.)
 //
 // Eingaben bei Einmal-Quests:
@@ -487,6 +487,10 @@ export const PROFILES = {
         text: 'Schreib jemandem, den du lieb hast, einen Brief. Auf Papier! ✉️' },
       { id: 'hanna-picknick', cat: 'soziales', icon: '🧺', title: 'Picknick', points: 50, after: 30,
         text: 'Mach ein Picknick – mit Decke, Snacks und ganz viel guter Laune.' },
+      { id: 'hanna-cyberpunk1', cat: 'soziales', icon: '🌆', title: 'Cyberpunk für Jesse – Staffel 1', points: 150,
+        text: 'Guck Cyberpunk, Staffel 1. Jesse wünscht sich das sooo sehr 🥺' },
+      { id: 'hanna-cyberpunk2', cat: 'soziales', icon: '🌃', title: 'Cyberpunk für Jesse – Staffel 2', points: 150, requires: 'hanna-cyberpunk1',
+        text: 'Staffel 1 geschafft – jetzt kommt Staffel 2!' },
     ],
     // Main Quest: Jesses Bücher. Punkte nach Lesezeit: Manga-Band ≈ 1 h → 25 P, Buch ≈ 8 h → 120 P, Abschluss mit Bonus.
     main: [
@@ -1971,14 +1975,17 @@ export function oneTimeQuests(state) {
   return [...(profileFor(state)?.quests || []), ...groupQuestsFor(state?.name), ...COMMON_QUESTS];
 }
 
+// requires = ID einer anderen Einmal-Quest, die vorher erledigt sein muss
+const unlocked = (q, state) => !q.requires || Boolean(state.questDone?.[q.requires]);
+
 export function availableQuests(state) {
   const days = activeDays(state);
-  return oneTimeQuests(state).filter((q) => !state.questDone?.[q.id] && (q.after || 0) <= days);
+  return oneTimeQuests(state).filter((q) => !state.questDone?.[q.id] && (q.after || 0) <= days && unlocked(q, state));
 }
 
 export function lockedQuestCount(state) {
   const days = activeDays(state);
-  return oneTimeQuests(state).filter((q) => !state.questDone?.[q.id] && (q.after || 0) > days).length;
+  return oneTimeQuests(state).filter((q) => !state.questDone?.[q.id] && ((q.after || 0) > days || !unlocked(q, state))).length;
 }
 
 export function mainQuests(state) {
