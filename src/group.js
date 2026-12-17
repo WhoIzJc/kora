@@ -66,6 +66,8 @@ export function bridgeFor(me) {
 
 // ---------------------------------------------------------------- Duo-Quests
 // Erscheinen bei beiden. title/text dürfen Funktionen sein: (ich, partner) => String
+// ⏸️ Duo-Quests sind erstmal ausgeschaltet (Dezember 2026) – DUO_ON = true holt sie zurück.
+const DUO_ON = false;
 const DUO = [
   // Elli & Charly – Besties, Elli gerade in Amerika
   { pair: ['elli', 'charly'], id: 'duo-ec-call', cat: 'soziales', icon: '📹', points: 35, after: 1,
@@ -104,9 +106,6 @@ const DUO = [
     text: (me, p) => `Überrasch ${p} mit einer Kleinigkeit. Kein Anlass nötig. Teuer verboten, kreativ erwünscht.` },
 
   // Henna & Laurin – beste Freunde mit Beef
-  { pair: ['henna', 'laurin'], id: 'duo-hl-frieden', cat: 'soziales', icon: '🕊️', points: 30, after: 1,
-    title: '24 Stunden Waffenstillstand',
-    text: (me, p) => `Ein ganzer Tag ohne unnötigen Beef mit ${p}. Kleine Sticheleien zählen. Ja, auch die.` },
   { pair: ['henna', 'laurin'], id: 'duo-hl-kaffee', cat: 'soziales', icon: '☕', points: 25, after: 5,
     title: 'Friedenskaffee',
     text: (me, p) => `Gib ${p} einen Kaffee (oder Energy) aus. Ohne Hintergedanken. Okay, mit ein bisschen.` },
@@ -260,10 +259,8 @@ function coupleQuests(me) {
   const raw = PARTNERS[me];
   if (!raw) return [];
   const p = partnerOf(me);
-  const inApp = NAMES[raw] ? raw : null;
   return [...COUPLE, ...(COUPLE_ONLY[me] || [])].map((q) => ({
     ...q,
-    ...(inApp ? { with: inApp } : {}),
     couple: p,
     title: resolve(q.title, me, p),
     text: resolve(q.text, me, p),
@@ -316,7 +313,7 @@ const resolve = (v, me, p) => (typeof v === 'function' ? v(me, p) : v);
 export function groupQuestsFor(name) {
   const me = norm(name);
   if (!NAMES[me]) return coupleQuests(me);
-  const duo = DUO.filter((d) => d.pair.includes(me)).map((d) => {
+  const duo = (DUO_ON ? DUO : []).filter((d) => d.pair.includes(me)).map((d) => {
     const partner = d.pair.find((x) => x !== me);
     const p = nameOf(partner);
     return { ...d, with: partner, title: resolve(d.title, me, p), text: resolve(d.text, me, p) };
