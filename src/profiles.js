@@ -1536,6 +1536,7 @@ export const PROFILES = {
   // ---------------------------------------------------------------- Elli
   // Gerade auch in Amerika, schon sehr strukturiert – erst mal schlicht, später mehr.
   elli: {
+    avatar: 'elli',
     tone: 'baddie',
     interests: ['kreativ', 'musik', 'musik.hoeren'],
     intro: 'elliIntro1',
