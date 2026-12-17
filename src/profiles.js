@@ -475,6 +475,8 @@ export const PROFILES = {
     specials: [
       { id: 'jesse-gruss', after: 3, mood: 'love', button: '🥹 Awww',
         text: 'Psst … ich soll dir was von Jesse ausrichten: Er hat dich gaaanz dolle lieb – und du bist ein kleiner Stinker 🙈💛' },
+      { id: 'hanna-pups', after: 0, mood: 'wink', button: 'Hey! 😤💨',
+        text: 'Hanna, ich muss dir was sagen … und es ist wissenschaftlich bewiesen: Du bist ein Pups 💨🙈 Ein ganz süßer, aber ein Pups. Sorry, Quokka-Ehrenwort 🐾💛' },
     ],
     quests: [
       { id: 'hanna-selfie', cat: 'soziales', icon: '😁', title: 'Quokka-Selfie', points: 30,
