@@ -105,12 +105,12 @@ function claimStep() {
   return frame({
     mood: 'question',
     title: `Bist du ${n}?`,
-    text: `🔒 Das Profil „${n}“ gibt es schon auf einem anderen Handy. Gib deinen Wiederherstellungs-Code ein, dann hole ich alles hierher.`,
+    text: `🔗 „${n}“ ist schon auf einem anderen Gerät. Gib deinen Code ein – dann ist dieses Gerät verbunden und du hast überall denselben Stand.`,
     body: `<input class="ob-input" data-ob-secret type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="wort-wort-wort-wort" value="${esc(ob.secret)}" />
       ${err}
       <p class="ob-small">Code verloren? Jesse kann dein Profil freigeben – danach einfach nochmal auswählen.</p>
       <button class="ob-alt" data-ob="claim-back">‹ Anderen Namen wählen</button>`,
-    primary: ob.busy ? 'Moment …' : 'Profil holen',
+    primary: ob.busy ? 'Moment …' : '🔗 Verbinden',
     primaryDisabled: ob.busy,
   });
 }
@@ -136,7 +136,7 @@ function nameStep() {
                placeholder="Dein Name" value="${esc(ob.name)}" />`
           : ''
       }`,
-    text: taken.size ? 'Damit ich weiß, wen ich anfeuere 😊 <small class="ob-small">🔒 = schon auf einem Handy</small>' : 'Damit ich weiß, wen ich anfeuere 😊',
+    text: taken.size ? 'Damit ich weiß, wen ich anfeuere 😊 <small class="ob-small">🔒 = schon auf einem Gerät – deins? Dann mit Code verbinden</small>' : 'Damit ich weiß, wen ich anfeuere 😊',
     primary: ob.busy ? 'Moment …' : ob.name.trim() ? `Weiter als ${esc(ob.name.trim())}` : 'Weiter',
     primaryDisabled: !ob.name.trim() || ob.busy,
   });

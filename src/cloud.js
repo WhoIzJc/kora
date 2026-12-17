@@ -305,6 +305,9 @@ export async function loadProfiles() {
     cache.profiles = new Map(rows.map((r) => [r.name, r.owner]));
     cache.profilesAt = Date.now();
     cache.profileRows = rows;
+    // Mehrere Geräte pro Profil (update-5) – fehlt die Tabelle, zählt nur der Besitzer
+    const devs = await api('profile_devices?select=name,uid').catch(() => null);
+    cache.profileDevices = devs ? devs.reduce((m, d) => m.set(d.name, (m.get(d.name) || new Set()).add(d.uid)), new Map()) : null;
   } catch (err) {
     if (/api 404/.test(err.message)) cache.profiles = false; // SQL-Update noch nicht eingespielt
   }
@@ -333,12 +336,13 @@ export async function refresh() {
       nameOf.set(r.id, m.name);
       const k = m.name.toLowerCase();
       if (byName.has(k)) continue;
-      // Vergebenes Profil: nur das Handy, dem es gehört, zählt im Scoreboard
-      if (profiles && profiles.get(k) && profiles.get(k) !== r.id) continue;
+      // Vergebenes Profil: nur Geräte, die dazugehören, zählen im Scoreboard (das zuletzt aktive gewinnt)
+      const devs = cache.profileDevices?.get(k);
+      if (profiles && profiles.get(k) && profiles.get(k) !== r.id && !devs?.has(r.id)) continue;
       // Woche/Heute nur zählen, wenn der Stand aus dieser Woche / von heute ist
       if (m.weekStart !== summaryWeekStart()) m.week = 0;
       if (m.todayDay !== dayKey()) m.today = 0;
-      byName.set(k, { ...m, id: r.id, me: r.id === s.uid, updated: r.updated_at });
+      byName.set(k, { ...m, id: r.id, me: r.id === s.uid || Boolean(devs?.has(s.uid)), updated: r.updated_at });
     }
     cache.members = [...byName.values()];
     cache.nameOf = nameOf;
@@ -439,11 +443,14 @@ export async function pollInbox(force = false) {
       if (REACTIONS.includes(d?.emoji)) list.push({ emoji: d.emoji, name: d.name, at: r.created_at, photo: r.photo_id, owner: r.owner, day: mine.find((p) => p.id === r.photo_id)?.day });
     }
     inbox.reactions = list;
+    // Geschenke an meine anderen Geräte (Handy ↔ PC) zählen auch als „an mich“
+    const myDevs = new Set([s.uid]);
+    for (const set of cache.profileDevices?.values() || []) if (set.has(s.uid)) set.forEach((u) => myDevs.add(u));
     const g = [];
     for (const row of gifts) {
       const d = await open(row.data);
       if (!d?.kind) continue;
-      g.push({ ...d, id: row.id, incoming: row.recipient === s.uid, sender: row.sender, recipient: row.recipient, at: row.created_at });
+      g.push({ ...d, id: row.id, incoming: myDevs.has(row.recipient), sender: row.sender, recipient: row.recipient, at: row.created_at });
     }
     inbox.gifts = g;
     inbox.at = Date.now();

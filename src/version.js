@@ -16,6 +16,7 @@ export const CHANGELOG = [
     when: 'Dezember 2026',
     title: 'Neue Leute, Eingabefelder & genauere Interessen',
     items: [
+      ['🔗', 'Handy + PC verbinden', 'Dein Profil auf mehreren Geräten: am PC deinen Namen wählen, Code eingeben – fertig. Kora gleicht alles automatisch ab', '#/einstellungen'],
       ['🔐', 'Dein Profil gehört nur dir', 'Jedes Profil gibt es nur einmal, und Kora sichert deinen Stand automatisch. Mit deinem Code holst du alles auf ein neues Handy', '#/einstellungen'],
       ['👯', 'Duo-Quests & Crew', 'Quests zu zweit mit deinen Leuten, JugendFEIER-Quests und Gruppen-Challenges. Im Freunde-Profil siehst du, was ihr zusammen offen habt', '#/quests'],
       ['💜', 'Kora kennt die Gruppe', 'Frag sie „Erzähl was über die Crew“ – und Henna & Laurin können ihren Beef jetzt vors Kora-Gericht bringen ⚖️'],

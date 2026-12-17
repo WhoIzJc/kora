@@ -45,7 +45,7 @@ import { debugAllowed, adminAllowed, debugTap, debugView, debugBanner, isImitati
 import { capsulesView, capsuleAction, capsuleSubmit, hydrateCapsules } from './capsules.js';
 import { PROFILES, profileFor, mainQuests, oneTimeQuests } from './profiles.js';
 import { schedulePush, sharePhoto, unsharePhoto, removeMe, loadProfiles, cache as cloudCache } from './cloud.js';
-import { ensureClaim, claimOnStart, recoverWithCode, restoreReleased, recoverError, scheduleBackup, flushBackup, getClaim, openCodeSheet, openTakenSheet, renewCode, releaseProfile, acct, profileKey } from './account.js';
+import { ensureClaim, claimOnStart, recoverWithCode, restoreReleased, recoverError, scheduleBackup, flushBackup, getClaim, openCodeSheet, openTakenSheet, renewCode, releaseProfile, acct, profileKey, syncNow, onRemoteState, unlinkDevice } from './account.js';
 import { friendsView, hydrateFriends, friendsAction, claimTeam } from './friends.js';
 import { tradeAction, homeInbox, syncInbox } from './trade.js';
 import { adminView, hydrateAdmin, adminChange, adminSubmit, koraNotesCard, koraNoteDone, resetAdminProfiles } from './admin.js';
@@ -1040,18 +1040,40 @@ async function accountCheck(state) {
     openCodeSheet({ name: s.name, code: getClaim().code, onClose: render });
     return;
   }
-  if (r === 'taken' && !accTakenAsked) {
+  if ((r === 'taken' || r === 'stale') && !accTakenAsked) {
     accTakenAsked = true;
-    openTakenSheet({ name: s.name, onRestored: accRestored });
+    openTakenSheet({ name: s.name, stale: r === 'stale', onRestored: accRestored });
     return;
   }
+  syncNow(); // 🔄 gleich beim Start mit den anderen Geräten abgleichen
   // Admin/Debug hängen am Profil → neu zeichnen, wenn sich was geändert hat
   if (before !== JSON.stringify([getClaim()?.ok, getClaim()?.name, acct.supported])) render();
 }
-function accRestored() {
+function accRestored(res) {
+  // Verbunden → Stand aus der Cloud übernehmen (gleicher Stand auf allen Geräten)
+  if (res?.state) restoreState({ ...res.state, tutorial: res.state.tutorial === 'pending' ? undefined : res.state.tutorial });
   render();
-  showToast('<strong>🔓 Profil zurückgeholt!</strong> Ich sichere deinen Stand wieder automatisch.', { mood: 'cheer' });
+  showToast('<strong>🔗 Verbunden!</strong> Dieses Gerät hat jetzt denselben Stand wie deine anderen – und bleibt automatisch abgeglichen.', { mood: 'cheer' });
 }
+
+// 🔄 Ein anderes Gerät hat was geändert → neu zeichnen (nicht mitten im Tippen)
+let syncToastAt = 0;
+onRemoteState((st, info = {}) => {
+  if (info.stale) {
+    accTakenAsked = false;
+    accountCheck(loadState());
+    return;
+  }
+  const typing = document.activeElement?.matches('input, textarea');
+  if (!typing && !document.querySelector('.wn') && !dialogEl.classList.contains('is-open')) render();
+  if (info.fromRemote && Date.now() - syncToastAt > 10 * 60e3) {
+    syncToastAt = Date.now();
+    showToast('<strong>🔄 Abgeglichen</strong> mit deinem anderen Gerät', { mood: 'wink' });
+  }
+});
+setInterval(() => {
+  if (!document.hidden && !isImitating()) syncNow();
+}, 30000);
 
 // Name-Schritt beim Start: Profil auf dem Server beanspruchen (oder zurückholen)
 async function obClaim() {
@@ -1657,7 +1679,7 @@ app.addEventListener('click', (e) => {
       break;
     }
     case 'acc-renew': {
-      if (!confirm('Neuen Code erstellen? Der alte funktioniert dann nicht mehr.')) break;
+      if (!confirm('Neuen Code erstellen? Der alte funktioniert dann nicht mehr – auf deinen anderen Geräten gibst du den neuen einmal ein.')) break;
       renewCode(state).then((code) => {
         if (code) openCodeSheet({ name: state.name, code, onClose: render });
         else showToast('Hat nicht geklappt – bist du online?', { mood: 'sad' });
@@ -1665,8 +1687,19 @@ app.addEventListener('click', (e) => {
       break;
     }
     case 'acc-taken':
-      openTakenSheet({ name: state.name, onRestored: accRestored });
+      openTakenSheet({ name: state.name, stale: Boolean(getClaim()?.stale), onRestored: accRestored });
       break;
+    case 'acc-unlink': {
+      const label = btn.dataset.label || 'Gerät';
+      if (!confirm(`„${label}“ entfernen? Es gleicht sich dann nicht mehr ab. Zum Wiederverbinden brauchst du deinen Code.`)) break;
+      unlinkDevice(state.name, btn.dataset.uid)
+        .then((r) => {
+          showToast(r === 'ok' ? `<strong>${esc(label)} entfernt.</strong>` : 'Hat nicht geklappt 😕', { mood: r === 'ok' ? 'wink' : 'sad' });
+          render();
+        })
+        .catch(() => showToast('Keine Verbindung 😕', { mood: 'sad' }));
+      break;
+    }
     case 'acc-release': {
       const n = btn.dataset.name;
       if (!confirm(`Profil „${n}“ freigeben? Das Handy, auf dem es gerade ist, verliert es. Wer es danach auswählt, bekommt den alten Stand (mit Gruppen-Passwort).`)) break;
@@ -1803,6 +1836,7 @@ window.addEventListener('hashchange', () => {
 // aber nicht, während du gerade tippst
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) flushBackup();
+  else if (!isImitating()) syncNow(); // zurück in der App → gucken, ob das andere Gerät was Neues hat
   const typing = document.activeElement?.matches('input, textarea');
   if (!document.hidden && !typing) render();
 });
