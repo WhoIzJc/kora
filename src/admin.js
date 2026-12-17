@@ -2,6 +2,7 @@
 // Kora richtet Leuten Nachrichten aus und verschenkt Punkte/Tokens – beim Empfänger steht nur „Kora“,
 // nie Jesses Name. Läuft über das verschlüsselte Postfach (gifts-Tabelle) mit kind: 'kora'.
 import { cache, refresh, sendGift, hasPass, loadProfiles } from './cloud.js';
+import { adminReady } from './account.js';
 import { categories } from './categories.js';
 import { addEntry, loadState, saveState } from './store.js';
 import { koraImg } from './kora.js';
@@ -119,6 +120,16 @@ export async function adminSubmit(form, { render, showToast }) {
   if (!to.length) return showToast('Wähl erst aus, an wen 😉', { mood: 'question' });
   if (!text && !points) return showToast('Schreib was oder gib Punkte mit.', { mood: 'question' });
   sending = true;
+  const ready = await adminReady().catch(() => null);
+  if (ready !== true) {
+    sending = false;
+    return showToast(
+      ready === null
+        ? 'Gerade keine Verbindung – versuch’s gleich nochmal.'
+        : 'Dieses Handy ist beim Server gerade nicht als Jesse eingetragen – die anderen würden die Nachricht nicht bekommen. Einstellungen → Profil/Code prüfen.',
+      { mood: 'sad' }
+    );
+  }
   let ok = 0;
   for (const p of to) {
     try {

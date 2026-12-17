@@ -481,11 +481,40 @@ export async function releaseProfile(name) {
 }
 
 // Kommt eine „Nachricht von Kora“ wirklich von Jesses Handy?
+const isJesseDevice = (uid) => cache.profiles.get('jesse') === uid || Boolean(cache.profileDevices?.get('jesse')?.has(uid));
 export async function isFromAdmin(sender) {
   if (!cache.profiles || Date.now() - (cache.profilesAt || 0) > 600e3) await loadProfiles();
   if (cache.profiles === false) return true; // Server kennt noch keine Profile → wie früher
   if (!cache.profiles) return null; // offline → später nochmal
-  return cache.profiles.get('jesse') === sender || Boolean(cache.profileDevices?.get('jesse')?.has(sender));
+  if (isJesseDevice(sender)) return true;
+  // Unbekannt? Vielleicht hat sich Jesses Handy gerade neu angemeldet → frisch nachladen
+  if (Date.now() - (cache.profilesAt || 0) > 5000) {
+    await loadProfiles();
+    if (!cache.profiles) return null;
+    if (isJesseDevice(sender)) return true;
+  }
+  return false;
+}
+
+// Vor dem Senden (Admin): Ist dieses Handy beim Server als Jesse-Gerät eingetragen?
+// Sonst würden die anderen Handys die Nachricht als gefälscht verwerfen.
+// true = ok · false = nicht eingetragen (auch nach erneutem Anmelden) · null = offline
+export async function adminReady() {
+  let me;
+  try {
+    me = await myId();
+  } catch {
+    return null;
+  }
+  await loadProfiles();
+  if (cache.profiles === false) return true;
+  if (!cache.profiles) return null;
+  if (isJesseDevice(me)) return true;
+  // Anmeldung beim Server war abgelaufen → mit dem gemerkten Code wieder als Jesse eintragen
+  await ensureClaim({ name: 'jesse' }, { force: true });
+  await loadProfiles();
+  if (!cache.profiles) return null;
+  return isJesseDevice(me);
 }
 
 export { myId };
