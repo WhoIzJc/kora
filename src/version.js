@@ -16,6 +16,7 @@ export const CHANGELOG = [
     when: 'Dezember 2026',
     title: 'Neue Leute, Eingabefelder & genauere Interessen',
     items: [
+      ['🔐', 'Dein Profil gehört nur dir', 'Jedes Profil gibt es nur einmal, und Kora sichert deinen Stand automatisch. Mit deinem Code holst du alles auf ein neues Handy', '#/einstellungen'],
       ['👋', 'Fünf Neue in der Crew', 'Rebecca, Maggie, Henna, Luna und Elli sind dabei – mit eigenen Quests und eigener Kora', '#/freunde'],
       ['🏁', 'Neue Main Quests', 'Vape-Detox (Maggie & Charly), Fahrstil-Upgrade (Uli), Sportlicher werden (Henna), Kreativ dranbleiben (Elli) – alle sanft, ohne Druck', '#/quests'],
       ['🎯', 'Genauere Interessen', 'Unter jedem Bereich gibt’s jetzt Unterkategorien – z. B. Kunst → Zeichnen, Basteln, Fotografie. Deine Angebote passen dadurch besser', 'interests'],

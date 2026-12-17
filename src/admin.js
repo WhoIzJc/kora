@@ -1,7 +1,7 @@
 // 👑 Admin – nur für Jesse.
 // Kora richtet Leuten Nachrichten aus und verschenkt Punkte/Tokens – beim Empfänger steht nur „Kora“,
 // nie Jesses Name. Läuft über das verschlüsselte Postfach (gifts-Tabelle) mit kind: 'kora'.
-import { cache, refresh, sendGift, hasPass } from './cloud.js';
+import { cache, refresh, sendGift, hasPass, loadProfiles } from './cloud.js';
 import { categories } from './categories.js';
 import { addEntry, loadState, saveState } from './store.js';
 import { koraImg } from './kora.js';
@@ -54,6 +54,7 @@ export function adminView(state) {
         <small class="admin-hint">Höchstens ${MAX_GIFT} pro Person und Nachricht. Kommt an, sobald die Person Kora das nächste Mal öffnet.</small>
         <button class="set-btn" type="submit" ${sending ? 'disabled' : ''}>💌 Von Kora schicken</button>
       </form>
+      ${profilesCard()}
       ${
         log.length
           ? `<section class="set-card"><h3>Zuletzt geschickt</h3><ul class="admin-log">${log
@@ -66,7 +67,41 @@ export function adminView(state) {
 
 export function hydrateAdmin(root, render) {
   if (root.querySelector('[data-admin-boot]') && !cache.loading && !cache.error) refresh().then(render);
+  if (root.querySelector('[data-admin-profiles]') && !profilesLoading) {
+    profilesLoading = true;
+    loadProfiles().finally(() => {
+      profilesLoading = false;
+      profilesLoaded = true;
+      render();
+    });
+  }
 }
+
+// 🔒 Wer hat welches Profil? Freigeben = Person kann es auf einem neuen Handy neu wählen
+let profilesLoading = false;
+let profilesLoaded = false;
+function profilesCard() {
+  const rows = cache.profileRows;
+  let body;
+  if (cache.profiles === false) body = '<p class="debug-warn">Erst <code>supabase/update-4-profile.sql</code> im Supabase-Dashboard ausführen.</p>';
+  else if (!rows || !profilesLoaded) body = '<p class="tab-sub" data-admin-profiles>Lade Profile …</p>';
+  else
+    body = `<ul class="admin-profiles">${[...rows]
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map(
+        (r) => `<li>
+          <span><strong>${esc(cap(r.name))}</strong> <small>${r.owner ? (r.claimed_at ? 'seit ' + new Date(r.claimed_at).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }) : 'vergeben') : 'frei'}</small></span>
+          ${r.owner && r.name !== 'jesse' ? `<button class="set-btn is-quiet" data-action="acc-release" data-name="${esc(r.name)}">Freigeben</button>` : r.owner ? '<small>👑</small>' : '<small>🔓</small>'}
+        </li>`
+      )
+      .join('')}</ul>`;
+  return `<section class="set-card">
+    <h3>🔒 Profile</h3>
+    <p class="tab-sub">Handy verloren und Code weg? Freigeben – dann kann die Person ihr Profil auf dem neuen Handy einfach wieder auswählen. Mit dem Gruppen-Passwort holt sie ihren alten Stand zurück.</p>
+    ${body}
+  </section>`;
+}
+export const resetAdminProfiles = () => (profilesLoaded = false);
 
 export function adminChange(e) {
   if (!e.target.matches('[data-admin-all]')) return false;

@@ -44,10 +44,11 @@ import { gatePassed, gateView, gateInput, gateCheck } from './gate.js';
 import { debugAllowed, adminAllowed, debugTap, debugView, debugBanner, isImitating, startImitation, stopImitation, setFakeDays, simDays, simFillToday, simNextQuest, simMainStep, simAutoStep, simReset } from './debug.js';
 import { capsulesView, capsuleAction, capsuleSubmit, hydrateCapsules } from './capsules.js';
 import { PROFILES, profileFor, mainQuests, oneTimeQuests } from './profiles.js';
-import { schedulePush, sharePhoto, unsharePhoto, removeMe } from './cloud.js';
+import { schedulePush, sharePhoto, unsharePhoto, removeMe, loadProfiles, cache as cloudCache } from './cloud.js';
+import { ensureClaim, claimOnStart, recoverWithCode, restoreReleased, recoverError, scheduleBackup, flushBackup, getClaim, openCodeSheet, openTakenSheet, renewCode, releaseProfile, acct, profileKey } from './account.js';
 import { friendsView, hydrateFriends, friendsAction, claimTeam } from './friends.js';
 import { tradeAction, homeInbox, syncInbox } from './trade.js';
-import { adminView, hydrateAdmin, adminChange, adminSubmit, koraNotesCard, koraNoteDone } from './admin.js';
+import { adminView, hydrateAdmin, adminChange, adminSubmit, koraNotesCard, koraNoteDone, resetAdminProfiles } from './admin.js';
 import { rescueCard, streakAction } from './streak.js';
 import { enablePush, disablePush, syncPush } from './push.js';
 import { gameCard, openGame, GAME_POINTS } from './game.js';
@@ -167,6 +168,10 @@ function render() {
     return;
   }
   if (!state.name || editingProfile) {
+    if (ob.step === 1 && cloudCache.profiles == null && !profilesAsked) {
+      profilesAsked = true;
+      loadProfiles().then(() => ob.step === 1 && !ob.claim && render());
+    }
     app.innerHTML = onboardingView();
     nav.innerHTML = '';
     mountGarf(null);
@@ -216,6 +221,7 @@ function render() {
   hydrateAdmin(app, render);
   // Eigenen Stand fürs Scoreboard hochladen (nur wenn sich was geändert hat; beim Imitieren nie)
   if (!isImitating()) {
+    scheduleBackup(state); // ☁️ kompletter Stand → Cloud (nur eigenes, beanspruchtes Profil)
     schedulePush(state);
     syncPush(state); // Erinnerungs-Einstellungen + Tagesziel geschafft?
     // Geschenke abholen, Tauschangebote + Reaktionen prüfen (höchstens 1× pro Minute)
@@ -223,6 +229,7 @@ function render() {
   }
   // Allererster Start → erst das Tutorial (Geschenk + Begrüßung kommen danach)
   if (tutorialOpen()) return;
+  if (!isImitating()) accountCheck(state);
   // 🍓 Wer die Mission schon vor dem Dankeschön geschafft hat, bekommt es auch (irgendwann später)
   if (state.spaceStory?.l3 && !state.spaceThanksAt && !isImitating()) {
     state.spaceThanksAt = thanksTime();
@@ -1016,6 +1023,84 @@ function debugAction(btn) {
   }
 }
 
+// ---------- 🔒 Profil: beanspruchen, sichern, zurückholen ----------
+
+let profilesAsked = false;
+let accBusy = false;
+let accTakenAsked = false;
+async function accountCheck(state) {
+  if (accBusy || document.querySelector('.wn') || dialogEl.classList.contains('is-open')) return;
+  accBusy = true;
+  const before = JSON.stringify([getClaim()?.ok, getClaim()?.name, acct.supported]);
+  const r = await ensureClaim(state).catch(() => null);
+  accBusy = false;
+  const s = loadState();
+  if (profileKey(s.name) !== profileKey(state.name) || isImitating() || document.querySelector('.wn')) return;
+  if (r === 'code') {
+    openCodeSheet({ name: s.name, code: getClaim().code, onClose: render });
+    return;
+  }
+  if (r === 'taken' && !accTakenAsked) {
+    accTakenAsked = true;
+    openTakenSheet({ name: s.name, onRestored: accRestored, onRename: accRename });
+    return;
+  }
+  // Admin/Debug hängen am Profil → neu zeichnen, wenn sich was geändert hat
+  if (before !== JSON.stringify([getClaim()?.ok, getClaim()?.name, acct.supported])) render();
+}
+function accRestored() {
+  render();
+  showToast('<strong>🔓 Profil zurückgeholt!</strong> Ich sichere deinen Stand wieder automatisch.', { mood: 'cheer' });
+}
+function accRename() {
+  resetOnboarding(loadState(), 1);
+  editingProfile = true;
+  render();
+  window.scrollTo(0, 0);
+}
+
+// Name-Schritt beim Start: Profil auf dem Server beanspruchen (oder zurückholen)
+async function obClaim() {
+  if (ob.busy) return;
+  const name = ob.name.trim().slice(0, 20);
+  ob.secret = app.querySelector('[data-ob-secret]')?.value ?? ob.secret;
+  ob.busy = true;
+  ob.err = '';
+  render();
+  let res;
+  if (ob.claim?.status === 'taken') res = await recoverWithCode(name, ob.secret);
+  else if (ob.claim?.status === 'needpass') res = await restoreReleased(profileKey(name), ob.secret);
+  else res = await claimOnStart(name);
+  ob.busy = false;
+  const st = res.status;
+  if (st === 'restored') return finishRestore(res.state);
+  if (st === 'taken') ob.claim = { status: 'taken' };
+  else if (st === 'needpass' || st === 'wrongpass') {
+    if (st === 'wrongpass') ob.err = 'Das Passwort stimmt nicht 🙈';
+    ob.claim = { status: 'needpass' };
+  } else if (st === 'wrong' || st === 'locked' || (st === 'offline' && ob.claim)) ob.err = recoverError(st);
+  else {
+    // ok / offline beim ersten Versuch → ganz normal weiter (offline: wird beim nächsten Start nachgeholt)
+    ob.claim = null;
+    ob.secret = '';
+    ob.step += 1;
+    window.scrollTo(0, 0);
+  }
+  render();
+}
+
+// Alter Stand ist zurück → direkt in die App
+function finishRestore(saved) {
+  restoreState({ ...saved, tutorial: saved.tutorial === 'pending' ? undefined : saved.tutorial });
+  ob.claim = null;
+  ob.secret = '';
+  editingProfile = false;
+  location.hash = '#/';
+  render();
+  window.scrollTo(0, 0);
+  showToast(`<strong>Willkommen zurück, ${esc(saved.name || '')}!</strong> Alles wieder da 💛`, { mood: 'love' });
+}
+
 // ---------- Erster Start ----------
 
 function onboardingClick(btn) {
@@ -1058,8 +1143,23 @@ function onboardingClick(btn) {
         ob.step = Math.max(0, ob.step - 1);
       }
       break;
+    case 'claim-back':
+      ob.claim = null;
+      ob.err = '';
+      ob.secret = '';
+      break;
+    case 'claim-skip':
+      ob.claim = null;
+      ob.err = '';
+      ob.secret = '';
+      ob.step += 1;
+      break;
     case 'next': {
       if (ob.step === 1 && !ob.name.trim()) return;
+      if (ob.step === 1) {
+        obClaim();
+        return;
+      }
       // Beim Ändern: nach dem Ziel direkt speichern
       const finish = ob.step === ONBOARDING_LAST || (editingProfile && ob.step === EDIT_LAST);
       if (!finish) {
@@ -1573,6 +1673,35 @@ app.addEventListener('click', (e) => {
       exportBackup();
       break;
     }
+    case 'acc-code': {
+      const c = getClaim();
+      if (c?.ok && c.code) openCodeSheet({ name: state.name, code: c.code, again: true });
+      break;
+    }
+    case 'acc-renew': {
+      if (!confirm('Neuen Code erstellen? Der alte funktioniert dann nicht mehr.')) break;
+      renewCode(state).then((code) => {
+        if (code) openCodeSheet({ name: state.name, code, onClose: render });
+        else showToast('Hat nicht geklappt – bist du online?', { mood: 'sad' });
+      });
+      break;
+    }
+    case 'acc-taken':
+      openTakenSheet({ name: state.name, onRestored: accRestored, onRename: accRename });
+      break;
+    case 'acc-release': {
+      const n = btn.dataset.name;
+      if (!confirm(`Profil „${n}“ freigeben? Das Handy, auf dem es gerade ist, verliert es. Wer es danach auswählt, bekommt den alten Stand (mit Gruppen-Passwort).`)) break;
+      releaseProfile(n)
+        .then((r) => {
+          showToast(r === 'ok' ? `<strong>🔓 ${esc(n)} ist frei.</strong> Jetzt auf dem neuen Handy auswählen.` : 'Das darf nur Jesses Handy.', { mood: r === 'ok' ? 'wink' : 'sad' });
+          resetAdminProfiles();
+          cloudCache.members = null;
+          render();
+        })
+        .catch(() => showToast('Keine Verbindung 😕', { mood: 'sad' }));
+      break;
+    }
     case 'kora-hello': {
       state.koraMet = true;
       saveState(state);
@@ -1640,6 +1769,7 @@ app.addEventListener('submit', async (e) => {
 app.addEventListener('input', (e) => {
   if (e.target.matches('[data-journal-draft]')) saveDraft(e.target.value);
   if (e.target.matches('[data-gate]')) gateInput(e.target);
+  if (e.target.matches('[data-ob-secret]')) ob.secret = e.target.value;
   // Eigener Name: Knopf live anpassen, ohne das Tippen zu unterbrechen
   if (e.target.matches('[data-ob-name]')) {
     ob.name = e.target.value;
@@ -1652,7 +1782,7 @@ app.addEventListener('input', (e) => {
 
 // Enter im Namensfeld = Weiter
 app.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && e.target.matches('[data-ob-name]')) {
+  if (e.key === 'Enter' && e.target.matches('[data-ob-name], [data-ob-secret]')) {
     e.preventDefault();
     app.querySelector('.ob-next')?.click();
   }
@@ -1694,6 +1824,7 @@ window.addEventListener('hashchange', () => {
 // Beim Zurückkehren in die App (z. B. Handy entsperrt) neu zeichnen –
 // aber nicht, während du gerade tippst
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden) flushBackup();
   const typing = document.activeElement?.matches('input, textarea');
   if (!document.hidden && !typing) render();
 });

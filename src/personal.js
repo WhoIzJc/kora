@@ -6,6 +6,7 @@ import { esc } from './util.js';
 import { pushStatus, REMIND_HOURS } from './push.js';
 import { VERSION, logUnseen } from './version.js';
 import { tiktokCard } from './tiktok.js';
+import { accountCard } from './account.js';
 
 const fmt = (n) => n.toLocaleString('de-DE');
 const catOf = (id) => categories.find((c) => c.id === id) || categories[0];
@@ -207,8 +208,8 @@ export function settingsView(state) {
       </section>
 
       <section class="set-card">
-        <h3>Datensicherung</h3>
-        <p>Alles ist nur auf diesem Gerät gespeichert. Mach ab und zu eine Sicherung – z. B. in „Dateien“ oder per AirDrop. So nimmst du Kora auch auf den PC mit: Sicherung erstellen, rüberschicken, dort laden. (Fotos sind nicht enthalten.)</p>
+        <h3>Profil & Sicherung</h3>
+        ${accountCard(state)}
         <div class="data-actions">
           <button class="opt" data-action="backup-export"><span class="opt-label">💾 Sicherung erstellen</span></button>
           <label class="opt data-import">

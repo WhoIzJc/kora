@@ -4,6 +4,7 @@ import { koraImg } from './kora.js';
 import { esc } from './util.js';
 import { INTERESTS } from './offers.js';
 import { presetAvatar } from './profiles.js';
+import { takenNames } from './account.js';
 
 export const PRESET_NAMES = ['Jesse', 'Hanna', 'Laurin', 'Uli', 'Alina', 'Charly', 'Rebecca', 'Henna', 'Maggie', 'Luna', 'Elli'];
 
@@ -16,7 +17,7 @@ export const GOALS = [
 const STEPS = 6;
 
 // Zwischenstand, bis alles bestätigt ist
-export const ob = { step: 0, name: '', custom: false, goal: 100, interests: [], editing: false };
+export const ob = { step: 0, name: '', custom: false, goal: 100, interests: [], editing: false, claim: null, busy: false, err: '', secret: '' };
 
 export function resetOnboarding(state, startStep = 0) {
   shownStep = -1;
@@ -26,6 +27,10 @@ export function resetOnboarding(state, startStep = 0) {
   ob.name = state.name || '';
   ob.custom = Boolean(state.name && !PRESET_NAMES.includes(state.name));
   ob.goal = state.dailyGoal || 100;
+  ob.claim = null;
+  ob.busy = false;
+  ob.err = '';
+  ob.secret = '';
 }
 
 function isStandalone() {
@@ -83,15 +88,43 @@ function welcome() {
   });
 }
 
+// 🔒 Profil gehört schon einem anderen Handy → Code eingeben
+function claimStep() {
+  const n = esc(ob.name.trim());
+  const err = ob.err ? `<p class="acc-err">${esc(ob.err)}</p>` : '';
+  if (ob.claim.status === 'needpass')
+    return frame({
+      mood: 'love',
+      title: `Willkommen zurück, ${n}!`,
+      text: 'Dein Profil wurde für dich freigegeben. Gib das Gruppen-Passwort ein (das vom Kapselautomaten), dann hole ich deinen alten Stand.',
+      body: `<input class="ob-input" data-ob-secret type="password" autocomplete="off" placeholder="Gruppen-Passwort" value="${esc(ob.secret)}" />
+        ${err}<button class="ob-alt" data-ob="claim-skip">Ohne alten Stand weiter</button>`,
+      primary: ob.busy ? 'Moment …' : 'Stand holen',
+      primaryDisabled: ob.busy,
+    });
+  return frame({
+    mood: 'question',
+    title: `Bist du ${n}?`,
+    text: `🔒 Das Profil „${n}“ gibt es schon auf einem anderen Handy. Gib deinen Wiederherstellungs-Code ein, dann hole ich alles hierher.`,
+    body: `<input class="ob-input" data-ob-secret type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="wort-wort-wort-wort" value="${esc(ob.secret)}" />
+      ${err}
+      <p class="ob-small">Code verloren? Jesse kann dein Profil freigeben – danach einfach nochmal auswählen.</p>
+      <button class="ob-alt" data-ob="claim-back">‹ Anderen Namen wählen</button>`,
+    primary: ob.busy ? 'Moment …' : 'Profil holen',
+    primaryDisabled: ob.busy,
+  });
+}
+
 function nameStep() {
+  if (ob.claim) return claimStep();
+  const taken = takenNames();
   const chips = PRESET_NAMES.map(
     (n) =>
-      `<button class="ob-chip ${!ob.custom && ob.name === n ? 'is-on' : ''}" data-ob="name" data-name="${n}">${presetAvatar(n) ? `<img class="ob-chip-img" src="${presetAvatar(n)}" alt="" />` : ''}${n}</button>`
+      `<button class="ob-chip ${!ob.custom && ob.name === n ? 'is-on' : ''}${taken.has(n.toLowerCase()) ? ' is-taken' : ''}" data-ob="name" data-name="${n}">${presetAvatar(n) ? `<img class="ob-chip-img" src="${presetAvatar(n)}" alt="" />` : ''}${n}${taken.has(n.toLowerCase()) ? ' <span class="ob-lock">🔒</span>' : ''}</button>`
   ).join('');
   return frame({
     mood: 'question',
     title: 'Wie heißt du?',
-    text: 'Damit ich weiß, wen ich anfeuere 😊',
     body: `
       <div class="ob-chips">
         ${chips}
@@ -103,8 +136,9 @@ function nameStep() {
                placeholder="Dein Name" value="${esc(ob.name)}" />`
           : ''
       }`,
-    primary: ob.name.trim() ? `Weiter als ${esc(ob.name.trim())}` : 'Weiter',
-    primaryDisabled: !ob.name.trim(),
+    text: taken.size ? 'Damit ich weiß, wen ich anfeuere 😊 <small class="ob-small">🔒 = schon auf einem Handy</small>' : 'Damit ich weiß, wen ich anfeuere 😊',
+    primary: ob.busy ? 'Moment …' : ob.name.trim() ? `Weiter als ${esc(ob.name.trim())}` : 'Weiter',
+    primaryDisabled: !ob.name.trim() || ob.busy,
   });
 }
 

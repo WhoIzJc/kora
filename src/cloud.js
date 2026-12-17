@@ -82,7 +82,7 @@ async function token() {
   return signingIn;
 }
 
-async function api(path, { method = 'GET', body, prefer } = {}) {
+async function api(path, { method = 'GET', body, prefer, json = false } = {}) {
   const s = await token();
   const headers = { apikey: API_KEY, Authorization: `Bearer ${s.access_token}` };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -90,10 +90,17 @@ async function api(path, { method = 'GET', body, prefer } = {}) {
   const r = await fetch(`${URL_BASE}/rest/v1/${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
   if (!r.ok) throw new Error(`api ${r.status}`);
   if (r.status === 204) return method === 'GET' ? [] : null;
-  return method === 'GET' || prefer?.includes('return=representation') ? r.json() : null;
+  return method === 'GET' || json || prefer?.includes('return=representation') ? r.json() : null;
 }
 
 export { api };
+
+// Datenbank-Funktion aufrufen (supabase/update-4-profile.sql)
+export const rpc = (fn, args) => api(`rpc/${fn}`, { method: 'POST', body: args, json: true });
+
+// 🔒 Profil-Status für den Rest der App (account.js füllt das)
+// lost = dieses Handy besitzt sein Profil nicht mehr → nichts mehr hochladen
+export const claimInfo = { lost: false };
 
 // Supabase-Funktion aufrufen (angemeldet)
 export async function callFunction(name, body) {
@@ -113,6 +120,22 @@ export async function myId() {
 
 // ---------- Verschlüsselung ----------
 
+export function deriveKey(secret, salt = SALT) {
+  return crypto.subtle
+    .importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveKey'])
+    .then((base) =>
+      crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: typeof salt === 'string' ? new TextEncoder().encode(salt) : salt, iterations: ITER, hash: 'SHA-256' },
+        base,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      )
+    );
+}
+// Schlüssel fürs Gruppen-Passwort (ohne es zu speichern – zum Prüfen)
+export const groupKey = (pass) => deriveKey(pass);
+
 let keyPromise = null;
 let keyFor = null;
 function cryptoKey() {
@@ -120,14 +143,7 @@ function cryptoKey() {
   if (!pass) throw new Error('nopass');
   if (keyFor !== pass) {
     keyFor = pass;
-    keyPromise = crypto.subtle
-      .importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey'])
-      .then((base) =>
-        crypto.subtle.deriveKey({ name: 'PBKDF2', salt: SALT, iterations: ITER, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, [
-          'encrypt',
-          'decrypt',
-        ])
-      );
+    keyPromise = deriveKey(pass);
   }
   return keyPromise;
 }
@@ -140,17 +156,17 @@ const toB64 = (buf) => {
 };
 const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
-async function seal(obj) {
+export async function seal(obj, key = null) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await cryptoKey(), new TextEncoder().encode(JSON.stringify(obj)));
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key || (await cryptoKey()), new TextEncoder().encode(JSON.stringify(obj)));
   return `v1.${toB64(iv)}.${toB64(data)}`;
 }
 
-async function open(text) {
+export async function open(text, key = null) {
   const [v, iv, data] = String(text).split('.');
   if (v !== 'v1') return null;
   try {
-    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(iv) }, await cryptoKey(), fromB64(data));
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(iv) }, key || (await cryptoKey()), fromB64(data));
     return JSON.parse(new TextDecoder().decode(plain));
   } catch {
     return null; // anderes Passwort / kaputt → ignorieren
@@ -212,7 +228,7 @@ export function summary(state) {
 let lastPushed = '';
 let pushTimer = null;
 export function schedulePush(state) {
-  if (!hasPass() || state.shareScore === false || !state.name) return;
+  if (!hasPass() || state.shareScore === false || !state.name || claimInfo.lost) return;
   const sum = summary(state);
   const sig = JSON.stringify(sum);
   if (sig === lastPushed) return;
@@ -280,7 +296,20 @@ export async function unsharePhoto(day) {
 
 // ---------- Lesen (mit kurzem Zwischenspeicher) ----------
 
-export const cache = { members: null, photos: null, nameOf: new Map(), at: 0, loading: false, error: '' };
+export const cache = { members: null, photos: null, nameOf: new Map(), at: 0, loading: false, error: '', profiles: null };
+
+// 🔒 Wer besitzt welches Profil? (Map name → uid | null). null = Tabelle gibt's (noch) nicht / offline
+export async function loadProfiles() {
+  try {
+    const rows = await api('profiles?select=name,owner,claimed_at');
+    cache.profiles = new Map(rows.map((r) => [r.name, r.owner]));
+    cache.profilesAt = Date.now();
+    cache.profileRows = rows;
+  } catch (err) {
+    if (/api 404/.test(err.message)) cache.profiles = false; // SQL-Update noch nicht eingespielt
+  }
+  return cache.profiles;
+}
 
 export async function refresh() {
   if (cache.loading) return;
@@ -290,9 +319,10 @@ export async function refresh() {
     const s = await token();
     const cutoff = dayKey(new Date(Date.now() - PHOTO_DAYS * 864e5));
     // Fotos erst ohne Bild laden (klein) – die Bilder kommen einzeln, wenn sie zu sehen sind
-    const [rows, pics] = await Promise.all([
+    const [rows, pics, profiles] = await Promise.all([
       api('members?select=id,data,updated_at&order=updated_at.desc'),
       api(`photos?select=id,owner,day&day=gte.${cutoff}&order=day.desc,created_at.desc&limit=200`),
+      loadProfiles(),
     ]);
     // Nach Name zusammenführen (gleiche Person auf neuem Handy) – neuester Stand gewinnt
     const byName = new Map();
@@ -303,6 +333,8 @@ export async function refresh() {
       nameOf.set(r.id, m.name);
       const k = m.name.toLowerCase();
       if (byName.has(k)) continue;
+      // Vergebenes Profil: nur das Handy, dem es gehört, zählt im Scoreboard
+      if (profiles && profiles.get(k) && profiles.get(k) !== r.id) continue;
       // Woche/Heute nur zählen, wenn der Stand aus dieser Woche / von heute ist
       if (m.weekStart !== summaryWeekStart()) m.week = 0;
       if (m.todayDay !== dayKey()) m.today = 0;

@@ -8,6 +8,7 @@ import { dayKey, addEntry, saveState } from './store.js';
 import { levelInfo } from './level.js';
 import { categories } from './categories.js';
 import { esc, isDevName } from './util.js';
+import { ownsProfile } from './account.js';
 
 const STATE_KEY = 'level-notizen-v1';
 const REAL_KEY = 'kora-debug-real';
@@ -43,11 +44,12 @@ function realName(state) {
 }
 
 export function debugAllowed(state) {
-  return isDevName(realName(state));
+  const n = realName(state);
+  return isDevName(n) && ownsProfile(n);
 }
 // 👑 Admin (Kora-Nachrichten & Punkte verschicken) – nur Jesse
 export function adminAllowed(state) {
-  return !isImitating() && realName(state).trim().toLowerCase() === 'jesse';
+  return !isImitating() && realName(state).trim().toLowerCase() === 'jesse' && ownsProfile('jesse');
 }
 const realCap = (state) => cap(realName(state).trim().toLowerCase() || 'dir');
 

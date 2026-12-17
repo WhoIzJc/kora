@@ -11,6 +11,7 @@ import { capsuleItems, capCell } from './capsules.js';
 import { presetAvatar } from './profiles.js';
 import { esc } from './util.js';
 import { receiveKora } from './admin.js';
+import { isFromAdmin } from './account.js';
 import { receiveRelay } from './relay.js';
 import { receiveShopGift } from './shop.js';
 
@@ -193,7 +194,10 @@ export async function syncInbox(render, showToast, force = false) {
   }
   // Nachrichten & Geschenke „von Kora“ (Admin-Seite)
   for (const g of inbox.gifts.filter((x) => x.incoming && x.kind === 'kora')) {
+    const real = await isFromAdmin(g.sender).catch(() => null);
+    if (real === null) continue; // offline → später prüfen
     if (!(await takeGift(g.id).catch(() => false))) continue;
+    if (!real) continue; // gefälscht → wegwerfen
     if (receiveKora(g)) msgs.push('<strong>💌 Kora hat dir was auszurichten!</strong> Schau mal auf die Startseite.');
   }
   // Nachrichten von Freunden, die Kora überbringt (relay.js)
