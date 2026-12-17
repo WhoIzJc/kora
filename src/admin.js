@@ -38,14 +38,14 @@ export function adminView(state) {
       <a class="back" href="#/debug">‹ Debug</a>
       <h1 class="page-title">👑 Admin</h1>
       <p class="tab-sub">Alles hier kommt bei den anderen <strong>von Kora</strong> an – dein Name taucht nirgends auf.</p>
-      <form class="set-card admin-form" data-admin-form>
+      <form class="set-card admin-form" data-admin-form novalidate>
         <h3>An wen?</h3>
         ${people}
         <h3>Kora soll ausrichten …</h3>
         <textarea name="text" maxlength="${MAX_TEXT}" rows="4" placeholder="z. B. Ich hab gehört, du hattest heute einen harten Tag – ich bin stolz auf dich 💛"></textarea>
         <h3>Geschenk (optional)</h3>
         <div class="admin-gift">
-          <input type="number" name="points" min="0" max="${MAX_GIFT}" step="5" placeholder="0" inputmode="numeric" />
+          <input type="number" name="points" min="0" step="1" placeholder="0" inputmode="numeric" />
           <select name="mode">
             <option value="tokens">🪙 Tokens (nur zum Ausgeben)</option>
             ${categories.map((c) => `<option value="${c.id}">${c.icon} Punkte in ${esc(c.name)} (zählt fürs Level)</option>`).join('')}
