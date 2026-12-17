@@ -202,6 +202,12 @@ export function removeEntry(state, id) {
     const [, mid, step] = e.task.split(':');
     state.mainDone[mid] = Math.min(state.mainDone[mid] || 0, Number(step));
   }
+  // 🚭 Detox / 🏋️‍♀️ Gym: e.undo = Pfad im Spielstand, der wieder gelöscht wird
+  if (Array.isArray(e.undo)) {
+    let o = state;
+    for (const k of e.undo.slice(0, -1)) o = o?.[k];
+    if (o && typeof o === 'object') delete o[e.undo.at(-1)];
+  }
   // 📱 TikTok-Main-Quest (tiktok.js)
   const [kind, sub, tid] = String(e.task || '').split(':');
   if (kind === 'tt' && state.tt) {

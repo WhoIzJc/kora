@@ -11,7 +11,7 @@ const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const same = (x, y) => x === y || JSON.stringify(x) === JSON.stringify(y);
 
 // Felder, bei denen Addieren keinen Sinn ergibt
-const MAX_KEYS = new Set(['mainDone', 'offerCount', 'dailyGoal', 'level', 'best', 'record', 'max']);
+const MAX_KEYS = new Set(['mainDone', 'offerCount', 'dailyGoal', 'level', 'best', 'record', 'max', 'goal', 'perDay']);
 const looksLikeTime = (n) => n > 1e11; // Zeitstempel in ms
 
 function itemKey(it) {

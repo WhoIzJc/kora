@@ -62,6 +62,8 @@ import { whatsNewDue, openWhatsNew, whatsNewOpen, MAJOR, LOG_V, logUnseen } from
 import { newYearCard, openNewYearShow, nyGiftReady, NEWYEAR_GIFT, resAskDue, resYear, resItems, resCheckDue, resCheckClaim } from './newyear.js';
 import { grantKoraBadge } from './shop.js';
 import { tiktokAction } from './tiktok.js';
+import { detoxAction } from './detox.js';
+import { gymAction } from './gym.js';
 import { confetti } from './fx.js';
 
 const START_GIFT = 200; // Tokens zum Start – zwei Kapseln
@@ -1383,11 +1385,12 @@ app.addEventListener('click', (e) => {
     return;
   }
   if (friendsAction(btn, { render })) return;
-  // 📱 TikTok-Main-Quest (Jesse, Laurin, Hanna)
-  if (/^ttm?-/.test(btn.dataset.action)) {
+  // 📱 TikTok-Main-Quest (Jesse, Laurin, Hanna) · 🚭 Detox · 🏋️‍♀️ Gym
+  if (/^(ttm?|dx|gym)-/.test(btn.dataset.action)) {
     if (isImitating()) return;
     const s = loadState();
-    const res = tiktokAction(btn, s);
+    const a = btn.dataset.action;
+    const res = a.startsWith('dx-') ? detoxAction(btn, s) : a.startsWith('gym-') ? gymAction(btn, s) : tiktokAction(btn, s);
     if (!res) return;
     const last = res.awards.pop();
     res.awards.forEach((e) => addEntry(s, e));
@@ -1397,6 +1400,7 @@ app.addEventListener('click', (e) => {
       render();
     }
     if (res.confetti) confetti({ count: 220 });
+    if (res.dialog) setTimeout(() => openDialog(res.dialog), 450);
     if (res.toast) setTimeout(() => showToast(res.toast.html, { mood: res.toast.mood }), last ? 2600 : 0);
     if (btn.dataset.action === 'tt-edit') app.querySelector('[data-tt-input]')?.focus();
     return;

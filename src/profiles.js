@@ -84,9 +84,8 @@ const DRACHE_JOKES = [
 ];
 
 // 🚭 Vape-Detox (Maggie & Charly): ohne Druck, Rückfall = kein Drama, einfach weiter
+// Der Tages-Haken „vape-frei“ sitzt jetzt in der Main-Quest-Karte (detox.js) – mit Serie am Stück.
 const VAPE_TASKS = [
-  { id: 'vape-frei', cat: 'leben', name: 'Vape-frei heute', icon: '🚭', note: 'den ganzen Tag keinen Zug', limit: 1,
-    variants: [{ label: 'Geschafft', points: 15 }] },
   { id: 'vape-craving', cat: 'leben', name: 'Craving überstanden', icon: '🌊', note: 'Lust kam – du hast nicht gezogen', limit: 3,
     variants: [{ label: 'Überstanden', points: 5 }] },
 ];
@@ -104,27 +103,88 @@ const VAPE_QUESTS = [
   { id: 'vape-geld', cat: 'leben', icon: '💸', title: 'Was du sparst', points: 30, after: 10,
     text: 'Rechne aus, wie viel Geld du im Monat ohne Vape sparst – und gönn dir davon was Schönes.',
     input: { label: 'So viel sparst du – und das gönnst du dir:', placeholder: 'ca. … € im Monat → …', rows: 2 } },
+  { id: 'vape-trigger', cat: 'leben', icon: '🔎', title: 'Deine Vape-Momente', points: 30, after: 5,
+    text: 'Wann greifst du automatisch zur Vape? Nach dem Essen, beim Zocken, auf dem Weg …? Schreib deine drei Momente auf – und was du stattdessen machst.',
+    input: { label: 'Deine Momente und dein Ersatz:', placeholder: 'Nach dem Essen → Zähne putzen\n…', rows: 3 } },
+  { id: 'vape-party', cat: 'soziales', icon: '🎉', title: 'Feiern ohne Zug', points: 45, after: 14,
+    text: 'Geh einmal feiern oder zu einem Treffen, bei dem andere vapen – und bleib dabei. Der härteste Test von allen.' },
+  { id: 'vape-brief', cat: 'leben', icon: '✉️', title: 'Brief an dein altes Ich', points: 40, after: 30,
+    text: 'Schreib deinem Ich von vor einem Monat, wie es jetzt ist. Was war leichter als gedacht, was schwerer?',
+    input: { label: 'Liebes altes Ich, …', placeholder: 'Ich hätte nicht gedacht, dass …', rows: 4 } },
 ];
-const VAPE_MAIN = {
-  id: 'vape',
-  cat: 'leben',
-  icon: '🚭',
-  title: 'Vape-Detox',
-  text: 'Weg von der Vape – Schritt für Schritt, ohne dich fertigzumachen.',
-  note: 'Die ersten drei Tage sind die härtesten, danach wird’s leichter. Rückfall? Kein Drama, einfach weitermachen. Hilfe gibt’s auch bei rauchfrei-info.de 💛',
-  steps: [
-    { label: 'Entschieden & dein Warum aufgeschrieben', points: 25 },
-    { label: 'Erster ganzer Tag ohne Vape', points: 40 },
-    { label: 'Drei Tage am Stück vape-frei', points: 60 },
-    { label: 'Eine Woche vape-frei', points: 90 },
-    { label: 'Zwei Wochen vape-frei', points: 120 },
-    { label: 'Einen Monat vape-frei 🌬️', points: 180 },
-  ],
-};
+
+// 🚬 Maggie: Rauchfrei durch 2027 (Karte in detox.js) – Vorbereitung jetzt, Start am 1. Januar
+const SMOKE_QUESTS = [
+  { id: 'rauch-warum', cat: 'leben', icon: '📝', title: 'Warum rauchfrei?', points: 30,
+    text: 'Schreib auf, warum du 2027 rauchfrei schaffen willst. Wenn’s im Februar hart wird, liest du das hier.',
+    input: { label: 'Warum willst du rauchfrei werden?', placeholder: 'Für mich, weil …', rows: 3 } },
+  { id: 'rauch-momente', cat: 'leben', icon: '🔎', title: 'Deine Rauch-Momente', points: 30,
+    text: 'Wann rauchst du eigentlich? Kaffee, nach dem Essen, Party, Stress …? Schreib deine Top 3 auf – das sind die Momente, für die du einen Plan brauchst.',
+    input: { label: 'Deine drei Rauch-Momente:', placeholder: '1. Morgens zum Kaffee\n2. …\n3. …', rows: 3 } },
+  { id: 'rauch-planb', cat: 'leben', icon: '🧠', title: 'Plan B für jeden Moment', points: 35,
+    text: 'Für jeden deiner Rauch-Momente eine Sache, die du stattdessen machst. Kaugummi, Wasser, kurz raus, Kora fragen …',
+    input: { label: 'Moment → stattdessen:', placeholder: 'Kaffee → mit Strohhalm, andere Ecke\n…', rows: 3 } },
+  { id: 'rauch-buddy', cat: 'soziales', icon: '🤝', title: 'Sag’s deinen Leuten', points: 30,
+    text: 'Erzähl mindestens zwei Leuten, dass du ab Januar rauchfrei bist. Wer’s weiß, bietet dir keine an – und feuert dich an.' },
+  { id: 'rauch-silvester', cat: 'struktur', icon: '🧨', title: 'Silvester-Aufräumen', points: 40,
+    text: 'Bis Neujahr: Kippen, Feuerzeuge, Aschenbecher raus aus Tasche, Zimmer und Jacke. Ins neue Jahr ohne Vorrat.' },
+  { id: 'rauch-belohnung', cat: 'leben', icon: '🎁', title: 'Deine Belohnung', points: 30, after: 10,
+    text: 'Was gönnst du dir vom gesparten Geld, wenn der erste rauchfreie Monat geschafft ist? Konkret aufschreiben.',
+    input: { label: 'Das gönn ich mir:', placeholder: 'Nach Monat 1: …', rows: 2 } },
+  { id: 'rauch-bewegung', cat: 'sport', icon: '🫁', title: 'Spür die Lunge', points: 40, after: 25,
+    text: 'Geh eine Runde laufen oder Treppen steigen und achte drauf: Wie fühlt sich das Atmen inzwischen an?' },
+  { id: 'rauch-party', cat: 'soziales', icon: '🖤', title: 'Goth Night, rauchfrei', points: 50, after: 35,
+    text: 'Ein Abend draußen mit deinen Leuten – und keine einzige. Wer das schafft, schafft alles.' },
+];
+
+// 🏋️‍♀️ Maggie: Gym (Karte in gym.js)
+const GYM_QUESTS = [
+  { id: 'gym-tage', cat: 'struktur', icon: '📅', title: 'Feste Gym-Tage', points: 25,
+    text: 'Leg dir feste Tage fürs Gym fest und trag sie in den Kalender ein – wie einen Termin, den man nicht absagt.',
+    input: { label: 'Deine Gym-Tage:', placeholder: 'z. B. Montag & Donnerstag nach der Arbeit', rows: 1 } },
+  { id: 'gym-tasche', cat: 'struktur', icon: '🎒', title: 'Gepackte Tasche', points: 20, after: 1,
+    text: 'Pack eine Gym-Tasche, die immer fertig an der Tür steht. Keine Ausreden mehr wegen „muss erst noch packen“.' },
+  { id: 'gym-playlist', cat: 'leben', icon: '🤘', title: 'Metal-Workout-Playlist', points: 25, after: 2,
+    text: 'Bau dir eine Gym-Playlist, die so hart ist, dass du gar nicht anders kannst als durchzuziehen. Meddl on 🐉' },
+  { id: 'gym-plan', cat: 'sport', icon: '📋', title: 'Dein Trainingsplan', points: 35, after: 4,
+    text: 'Schreib dir einen einfachen Plan: welche Übungen, wie viele Sätze. Oder frag im Gym nach einer Einweisung.',
+    input: { label: 'Dein Plan:', placeholder: 'Tag A: Beine …\nTag B: Oberkörper …', rows: 3 } },
+  { id: 'gym-kurs', cat: 'sport', icon: '🧘‍♀️', title: 'Mal einen Kurs', points: 35, after: 8,
+    text: 'Probier einen Kurs in deinem Gym aus, den du noch nie gemacht hast. Ist in der Mitgliedschaft ja eh drin.' },
+  { id: 'gym-buddy', cat: 'soziales', icon: '👯', title: 'Gym-Date', points: 40, after: 12,
+    text: 'Nimm jemanden mit ins Gym – Henna will eh sportlicher werden 😏' },
+  { id: 'gym-pr', cat: 'sport', icon: '🏆', title: 'Neuer Rekord', points: 40, after: 20,
+    text: 'Schaff bei einer Übung mehr Gewicht oder mehr Wiederholungen als je zuvor.',
+    input: { label: 'Welche Übung, wie viel?', placeholder: 'z. B. Hip Thrust 60 kg × 8', rows: 1 } },
+  { id: 'gym-foto', cat: 'leben', icon: '📸', title: 'Vorher / Nachher', points: 45, after: 40,
+    text: 'Mach ein Foto im gleichen Spiegel wie in deiner ersten Gym-Woche. Nur für dich – aber du wirst es sehen.' },
+];
+const vapeOf = (st) => detoxInfo(st, 'vape');
 const VAPE_LINES = [
   { mood: 'calm', text: 'Craving? Zehn tiefe Atemzüge, ein Glas Wasser – meistens ist es nach drei Minuten wieder weg 🌊' },
-  { mood: 'cheer', text: 'Jeder Tag ohne Vape zählt. Auch die, an denen es schwer war 🚭💪' },
-  { mood: 'love', text: 'Falls du heute doch gezogen hast: kein Drama. Morgen ist ein neuer Tag 💛' },
+  { mood: 'love', text: 'Falls du heute doch gezogen hast: kein Drama. Trag’s ehrlich ein – morgen ist ein neuer Tag 💛' },
+  { mood: 'cheer', if: (st) => vapeOf(st)?.streak >= 3, text: (st) => `${vapeOf(st).streak} Tage am Stück vape-frei. Die Serie willst du doch nicht wegwerfen, oder? 🚭🔥` },
+  { mood: 'starry', if: (st) => vapeOf(st)?.streak >= 14, text: 'Zwei Wochen plus ohne Vape. Du bist ehrlich gesagt ein bisschen krass 😮‍💨✨' },
+  { mood: 'question', if: (st) => { const v = vapeOf(st); return v && !v.loggedToday && new Date().getHours() >= 18; }, text: 'Heute schon den Vape-Haken gesetzt? Unten bei den Main Quests 🚭' },
+  { mood: 'love', if: (st) => vapeOf(st)?.slipYesterday, text: 'Gestern war ein Ausrutscher. Heute zählt doppelt – nie zweimal hintereinander 💪' },
+];
+
+// 🚬🏋️‍♀️ Maggie: Rauchfrei 2027 & Gym
+const smokeOf = (st) => detoxInfo(st, 'smoke');
+const MAGGIE_SMOKE_LINES = [
+  { mood: 'starry', if: (st) => smokeOf(st) && !smokeOf(st).started, text: (st) => `Noch ${smokeOf(st).daysToStart} ${smokeOf(st).daysToStart === 1 ? 'Tag' : 'Tage'} bis „Rauchfrei durch 2027“. Schon deine Vorbereitungs-Quests gemacht? 🚭🖤` },
+  { mood: 'calm', if: (st) => smokeOf(st) && !smokeOf(st).started, text: 'Tipp für Silvester: Die letzte Schachtel nicht „noch aufrauchen“. Einfach weg damit 🧨' },
+  { mood: 'cheer', if: (st) => smokeOf(st)?.started && smokeOf(st).free >= 1, text: (st) => `${smokeOf(st).free} rauchfreie Tage dieses Jahr. Jeder einzelne gehört dir – den nimmt dir keiner mehr weg 🖤` },
+  { mood: 'love', if: (st) => smokeOf(st)?.slipYesterday, text: 'Gestern eine geraucht? Okay. Heute ist der wichtigste Tag: nie zweimal hintereinander. Ich glaub an dich 💪' },
+  { mood: 'question', if: (st) => { const s = smokeOf(st); return s?.started && s.gap != null && s.gap >= 3; }, text: 'Hey, du hast ein paar Tage nichts bei Rauchfrei eingetragen. Kein Urteil – egal was war, trag einfach heute wieder ein 💛' },
+  { mood: 'question', if: (st) => { const s = smokeOf(st); return s?.started && !s.loggedToday && new Date().getHours() >= 19; }, text: 'Abend-Check: Heute rauchfrei? Haken setzen nicht vergessen 🚭' },
+  { mood: 'wink', if: (st) => smokeOf(st)?.started, text: 'Rauchen ist so 2026. Du bist 2027 😏🖤' },
+  { mood: 'calm', if: (st) => smokeOf(st)?.started, text: 'Craving? Drück auf mich und dann „🚨 Craving-SOS“. Drei Minuten, dann ist es meistens vorbei 🌊' },
+  { mood: 'wink', text: 'Die Gym-Mitgliedschaft bezahlt sich nicht von allein, Queen 😏🏋️‍♀️' },
+  { mood: 'cheer', if: (st) => { const g = gymInfo(st); return g && g.week < g.goal; }, text: (st) => { const g = gymInfo(st); return `Gym diese Woche: ${g.week}/${g.goal}. Da geht noch was 💪🖤`; } },
+  { mood: 'starry', if: (st) => { const g = gymInfo(st); return g && g.week >= g.goal; }, text: 'Wochenziel im Gym geschafft. Goth-Girl mit Glutes of Steel 🦇💪' },
+  { mood: 'love', if: (st) => gymInfo(st)?.gap >= 10, text: 'Lange nicht im Gym gewesen? Kein Drama. Heute nur 20 Minuten – hingehen ist der ganze Trick 🖤' },
+  { mood: 'wink', text: 'Metal auf die Ohren, Gewichte in die Hand. Der Drachenlord wäre stolz 🤘🏋️‍♀️' },
 ];
 
 // 👑 Maggies zweite große Liebe: König Söder (harmlos, kein Politik-Kram)
@@ -261,6 +321,8 @@ const fmtH = (h) => {
 };
 
 import { groupQuestsFor } from './group.js';
+import { DETOX_DIALOGS, detoxInfo } from './detox.js';
+import { gymInfo } from './gym.js';
 
 // 💜 Elli & Enhypen
 const ENHYPEN = {
@@ -830,8 +892,8 @@ export const PROFILES = {
         ],
       },
       ABI_MAIN,
-      VAPE_MAIN,
     ],
+    menu: [{ label: '🚨 Craving-SOS', next: 'cravingSos' }],
   },
 
   // ---------------------------------------------------------------- Alina
@@ -1161,6 +1223,11 @@ export const PROFILES = {
       { label: '💅 Hype mich mal', next: 'maggieHype' },
       { label: '🐉 Meddl-Moment', next: 'maggieDrache' },
       { label: '👑 Erzähl mir was über König Söder', next: 'maggieSoeder' },
+      { label: '🚨 Craving-SOS', next: 'cravingSos' },
+    ],
+    specials: [
+      { id: 'maggie-2027', after: 0, mood: 'starry', button: 'Ich bin dabei 🖤',
+        text: 'Maggie, ich hab gehört: 2027 wird dein Jahr. Rauchfrei durch das ganze Jahr – und öfter ins Gym, die Mitgliedschaft hast du ja schon 😏 Ich hab dir beides als Main Quest gebaut. Und falls mal was schiefgeht: Ich lass dich den Faden nicht verlieren 💛' },
     ],
     lines: [
       { mood: 'calm', text: 'Henna und Laurin haben dich reingeholt. Beste Entscheidung, die die zwei je zusammen getroffen haben 🖤' },
@@ -1168,6 +1235,7 @@ export const PROFILES = {
       ...DRACHE_JOKES.slice(0, 6).map((text, i) => ({ mood: ['cheer', 'wink', 'starry'][i % 3], text })),
       ...SOEDER_JOKES.slice(0, 4).map((text) => ({ mood: 'love', text })),
       ...VAPE_LINES,
+      ...MAGGIE_SMOKE_LINES,
       { mood: 'starry', text: 'Make-up-Skills auf Profi-Level. Ehrlich, wer hat dir das beigebracht – Pinterest persönlich? 💄🖤' },
       { mood: 'wink', text: 'Schwarz ist keine Farbe, es ist ein Lifestyle 🖤' },
       { mood: 'wink', text: 'Maggie-Regel: Erst die Quests, dann die Ausreden. Meistens braucht man die Ausreden dann gar nicht mehr 😏' },
@@ -1195,6 +1263,8 @@ export const PROFILES = {
       { id: 'maggie-soeder', cat: 'soziales', icon: '👑', title: 'Ein Brief an den König', points: 30, after: 18,
         text: 'Schreib (oder entwirf) eine Fan-Nachricht an König Söder. Abschicken optional 😏',
         input: { label: 'Dein Brief an den König:', placeholder: 'Lieber Markus, …', rows: 3 } },
+      ...SMOKE_QUESTS,
+      ...GYM_QUESTS,
       ...VAPE_QUESTS,
     ],
     tasks: [
@@ -1202,7 +1272,7 @@ export const PROFILES = {
         variants: [{ label: 'Gemacht', points: 10 }] },
       ...VAPE_TASKS,
     ],
-    main: [VAPE_MAIN],
+    // Main Quests: Rauchfrei 2027 + Vape-Detox (detox.js) und Gym-Queen (gym.js) – eigene Karten
   },
 
   // ---------------------------------------------------------------- Henna
@@ -1731,7 +1801,7 @@ export function mainQuests(state) {
 }
 
 // Alle Dialog-Schritte aller Profile (für dialogs.js)
-export const PROFILE_DIALOGS = Object.assign({}, BEEF_DIALOGS, ...Object.values(PROFILES).map((p) => p.dialogs || {}));
+export const PROFILE_DIALOGS = Object.assign({}, BEEF_DIALOGS, DETOX_DIALOGS, ...Object.values(PROFILES).map((p) => p.dialogs || {}));
 
 // ---------- Profilbild ----------
 
