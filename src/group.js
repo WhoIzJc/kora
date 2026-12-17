@@ -6,7 +6,7 @@
 //   • Rebecca kam über Laurin, Maggie über Laurin und Henna. Beide sind etwas für sich und
 //     connecten am ehesten noch mit Uli, Jesse und Henna.
 //   • Elli & Charly: beste Freundinnen · Hanna & Jesse: ein Paar · Henna & Laurin: beste Freunde
-//     mit gelegentlichem unnötigem Beef · Uli & Jesse: beste Freunde
+//     (Beef-Witze & Kora-Gericht auf Wunsch raus) · Uli & Jesse: beste Freunde
 //   • Luna ist die Jüngste und hat am wenigsten mit Rebecca und Maggie zu tun.
 //   • Beziehungen: Hanna & Jesse, Maggie & Karli (trägt Caps, ganz chill – sonst weiß Kora wenig),
 //     Charly & Jannik, Alina & Theo. Karli, Jannik und Theo sind nicht in der App.
@@ -30,7 +30,7 @@ export const nameOf = (id) => NAMES[id] || id;
 const BONDS = {
   [key('elli', 'charly')]: { icon: '💜', label: 'Besties' },
   [key('hanna', 'jesse')]: { icon: '💕', label: 'Ein Paar' },
-  [key('henna', 'laurin')]: { icon: '🥩', label: 'Beste Freunde (mit Beef)' },
+  [key('henna', 'laurin')]: { icon: '🤜🤛', label: 'Beste Freunde' },
   [key('uli', 'jesse')]: { icon: '🤜🤛', label: 'Beste Freunde' },
   [key('rebecca', 'laurin')]: { icon: '🤝', label: 'Kam über Laurin' },
   [key('maggie', 'laurin')]: { icon: '🤝', label: 'Kam über Laurin' },
@@ -105,7 +105,7 @@ const DUO = [
     title: 'Kleine Überraschung',
     text: (me, p) => `Überrasch ${p} mit einer Kleinigkeit. Kein Anlass nötig. Teuer verboten, kreativ erwünscht.` },
 
-  // Henna & Laurin – beste Freunde mit Beef
+  // Henna & Laurin – beste Freunde
   { pair: ['henna', 'laurin'], id: 'duo-hl-kaffee', cat: 'soziales', icon: '☕', points: 25, after: 5,
     title: 'Friedenskaffee',
     text: (me, p) => `Gib ${p} einen Kaffee (oder Energy) aus. Ohne Hintergedanken. Okay, mit ein bisschen.` },
@@ -114,10 +114,6 @@ const DUO = [
     text: (me) => (me === 'henna'
       ? 'Es ist SEIN altes Auto. Hol dir von Laurin drei richtig gute Verkaufsfotos und einen Anzeigentext. Er schuldet dir das.'
       : 'Henna verkauft dein altes Auto. Mach ihr drei richtig gute Verkaufsfotos und einen Anzeigentext. Du schuldest ihr das.') },
-  { pair: ['henna', 'laurin'], id: 'duo-hl-gericht', cat: 'soziales', icon: '⚖️', points: 35, after: 9,
-    title: 'Der Beef vor Gericht',
-    text: (me, p) => `Nächster Beef mit ${p}? Lasst jemand Unbeteiligten aus der Gruppe als Richter entscheiden. Das Urteil gilt. Kein Einspruch.`,
-    input: { label: 'Worum ging’s – und wer hat gewonnen?', placeholder: 'Der Fall …', rows: 2 } },
   { pair: ['henna', 'laurin'], id: 'duo-hl-danke', cat: 'soziales', icon: '💬', points: 30, after: 20,
     title: 'Ehrlich jetzt',
     text: (me, p) => `Sag ${p} einmal ganz ohne Ironie, was du an der Freundschaft magst. Danach dürft ihr euch sofort wieder streiten.` },
@@ -338,14 +334,14 @@ export function questTag(q) {
 
 // ---------------------------------------------------------------- Kora erzählt über die Crew
 const FACTS = {
-  laurin: ['Du bist so halb der Chef von allen. Inoffiziell. Aber alle wissen es 🎪', 'Henna und du: beste Freunde. Mit Beef. Täglich. Ich hab aufgehört zu zählen 🥩', 'Rebecca und Maggie kennen die Gruppe wegen dir. Du bist quasi das Portal 🌀'],
+  laurin: ['Du bist so halb der Chef von allen. Inoffiziell. Aber alle wissen es 🎪', 'Henna und du: beste Freunde seit Ewigkeiten. Unzertrennlich – auch wenn ihr das nie zugeben würdet 🤜🤛', 'Rebecca und Maggie kennen die Gruppe wegen dir. Du bist quasi das Portal 🌀'],
   jesse: ['Uli ist dein bester Freund. Das ist offiziell, ich hab’s in den Chroniken nachgelesen 🤜🤛', 'Hanna und du – Kora shippt das sehr 💕', 'Uli hat einen Bass, du hast Gitarre und Klavier. Ich sag ja nur: Band? 🎸'],
   hanna: ['Jesse und du – Kora shippt das sehr 💕', 'Es gibt genau eine Person in der Gruppe, die du noch nicht kennst: Maggie. Goth-Queen, Make-up-Profi, Söder-Fan. Spannend, oder? 🖤', 'Fast alle hier arbeiten bei der JugendFEIER. Du warst auch schon mal dabei, oder? 🎪'],
-  henna: ['Laurin und du: beste Freunde, die sich gern mal unnötig zoffen. Klassiker 🥩', 'Maggie ist wegen dir und Laurin in der Gruppe. Gute Wahl übrigens 🖤', 'Maggie kann Make-up. Du suchst deinen Style. Ich sag ja nur … 💄'],
+  henna: ['Laurin und du: beste Freunde. Er ist der Gruppenleiter – du bist die, die ihn auf dem Boden hält 😏', 'Maggie ist wegen dir und Laurin in der Gruppe. Gute Wahl übrigens 🖤', 'Maggie kann Make-up. Du suchst deinen Style. Ich sag ja nur … 💄'],
   uli: ['Jesse ist dein bester Freund. Hat er mir selbst erzählt. Mehrfach 🤜🤛', 'Rebecca ist Lehrerin. Lass sie bloß nie bei dir mitfahren. Oder doch – für die Wissenschaft 📝🚗', 'Jesse hat Gitarre, du hast den Bass vom Dad. Das schreit nach Jam-Session 🎸'],
   luna: ['Du bist die Jüngste in der Gruppe. Heißt auch: Du hast die meiste Zeit, alle zu überholen 😏', 'Charly ist auch noch in der Schule – Lern-Buddy-Alarm 📚', 'Rebecca und Maggie kennst du noch nicht so gut. Beide sind witziger, als sie aussehen. Versprochen.'],
   elli: ['Charly ist deine Bestie – auch über den Atlantik 💜', 'Die halbe Gruppe arbeitet bei der JugendFEIER. Die vermissen dich da, glaub mir 🎪', 'Hat Charly eigentlich schon einen Enhypen-Bias? Das muss geklärt werden 💜'],
-  maggie: ['Karli: Caps, ganz chill. Mehr weiß ich nicht. Erzähl mir mehr, ich bin neugierig 🧢👀', 'Du bist über Laurin und Henna reingekommen. Gute Leute, die zwei. Meistens 🥩', 'Hanna ist die Einzige, die du noch nicht kennst. Sie ist mit Jesse zusammen – sag mal Hallo 👋', 'Henna sucht gerade ihren Style. Du kannst Make-up. Ich sag ja nur 💄'],
+  maggie: ['Karli: Caps, ganz chill. Mehr weiß ich nicht. Erzähl mir mehr, ich bin neugierig 🧢👀', 'Du bist über Laurin und Henna reingekommen. Gute Leute, die zwei 🖤', 'Hanna ist die Einzige, die du noch nicht kennst. Sie ist mit Jesse zusammen – sag mal Hallo 👋', 'Henna sucht gerade ihren Style. Du kannst Make-up. Ich sag ja nur 💄'],
   rebecca: ['Du bist über Laurin in die Gruppe gekommen. Seine beste Entscheidung bisher, ehrlich 🤝', 'Uli fährt Auto. Du bist Lehrerin. Du weißt, was zu tun ist 📝', 'Fast alle arbeiten bei der JugendFEIER – Laurin ist da so halb der Chef 🎪'],
   charly: ['Jannik und du – süß. Ich sag nichts weiter 🙈💕', 'Elli ist deine Bestie – auch wenn gerade ein Ozean dazwischen ist 💜', 'Luna ist auch noch in der Schule. Lern-Date? 📚', 'Elli hört Enhypen. Viel. Frag sie mal nach ihrem Bias – aber nimm dir Zeit 💜'],
 };

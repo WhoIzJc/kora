@@ -22,7 +22,7 @@ export const CHANGELOG = [
       ['🔗', 'Handy + PC verbinden', 'Dein Profil auf mehreren Geräten: am PC deinen Namen wählen, Code eingeben – fertig. Kora gleicht alles automatisch ab', '#/einstellungen'],
       ['🔐', 'Dein Profil gehört nur dir', 'Jedes Profil gibt es nur einmal, und Kora sichert deinen Stand automatisch. Mit deinem Code holst du alles auf ein neues Handy', '#/einstellungen'],
       ['🎪', 'Crew-Quests', 'JugendFEIER-Quests und Gruppen-Challenges mit deinen Leuten', '#/quests'],
-      ['💜', 'Kora kennt die Gruppe', 'Frag sie „Erzähl was über die Crew“ – und Henna & Laurin können ihren Beef jetzt vors Kora-Gericht bringen ⚖️'],
+      ['💜', 'Kora kennt die Gruppe', 'Frag sie „Erzähl was über die Crew“ – sie kennt alle 👥'],
       ['👋', 'Fünf Neue in der Crew', 'Rebecca, Maggie, Henna, Luna und Elli sind dabei – mit eigenen Quests und eigener Kora', '#/freunde'],
       ['🏁', 'Neue Main Quests', 'Vape-Detox (Maggie & Charly), Sportlicher werden (Henna), Kreativ dranbleiben (Elli)', '#/quests'],
       ['🎯', 'Genauere Interessen', 'Unter jedem Bereich gibt’s jetzt Unterkategorien – z. B. Kunst → Zeichnen, Basteln, Fotografie. Deine Angebote passen dadurch besser', 'interests'],

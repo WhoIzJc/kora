@@ -350,45 +350,6 @@ const KPOP_TALK = [
 
 
 
-// ⚖️ Kora-Gericht: Henna & Laurin und ihr unnötiger Beef
-const beefOther = (st) => ((st.name || '').trim().toLowerCase() === 'henna' ? 'Laurin' : 'Henna');
-const BEEF_DIALOGS = {
-  beef1: {
-    mood: 'question',
-    text: (st) => `Das Kora-Gericht tagt ⚖️ Thema: Beef mit ${beefOther(st)}. Erste Frage: Wer hat angefangen?`,
-    options: (st) => [
-      { label: `${beefOther(st)}! Eindeutig.`, next: 'beefThem' },
-      { label: 'Ich … vielleicht 🙈', next: 'beefMe' },
-      { label: 'Weiß keiner mehr', next: 'beefNone' },
-    ],
-  },
-  beefThem: {
-    mood: 'wink',
-    text: (st) => `Interessant. ${beefOther(st)} hat mir exakt dasselbe über dich erzählt 😏 Urteil: Beide schuldig. Strafe: einer gibt einen Kaffee aus.`,
-    options: [{ label: 'Unfair! 😤', next: 'beefAppeal' }, { label: 'Okay, Kaffee 🙄', close: true }],
-  },
-  beefMe: {
-    mood: 'love',
-    text: 'Ehrlichkeit vor Gericht! Das mildert die Strafe enorm. Urteil: Eine Sprachnachricht mit „Sorry, du Idiot ❤️“. Mehr nicht.',
-    options: [{ label: 'Na gut 😅', close: true }],
-  },
-  beefNone: {
-    mood: 'calm',
-    text: 'Klassiker. Der Beef ist älter als der Grund dafür. Urteil: Verfahren eingestellt – geht zusammen was essen 🍔',
-    options: [{ label: 'Klingt fair', close: true }],
-  },
-  beefAppeal: {
-    mood: 'grumpy',
-    text: 'Einspruch abgelehnt. Das Kora-Gericht ist unbestechlich. Außer mit Erdbeeren. Hast du Erdbeeren? 🍓',
-    options: [{ label: 'Nein 😭', close: true }, { label: 'Hier, nimm 🍓', next: 'beefBribe' }],
-  },
-  beefBribe: {
-    mood: 'starry',
-    text: 'Mmmh … 🍓 Neues Urteil: Du hast komplett recht. Erzähl’s aber niemandem.',
-    options: [{ label: 'Gerechtigkeit! ⚖️', close: true }],
-  },
-};
-
 export const PROFILES = {
   // ---------------------------------------------------------------- Jesse
   jesse: {
@@ -534,7 +495,6 @@ export const PROFILES = {
     stoned: true, // Kora ist bei Laurin manchmal ganz entspannt unterwegs 🌿 (siehe kora.js)
     interests: ['kreativ'],
     intro: 'laurinIntro1',
-    menu: [{ label: '⚖️ Beef mit Henna – Kora soll richten', next: 'beef1' }],
     dialogs: {
       laurinIntro1: {
         mood: 'neutral',
@@ -549,7 +509,6 @@ export const PROFILES = {
     },
     lines: [
       { mood: 'wink', text: 'Chef-Update: Ist die Crew heute brav? 🎪' },
-      { mood: 'question', text: 'Henna-Beef-Barometer heute: 🥩🥩⚪ – geht noch.' },
       { mood: 'neutral', text: 'Zehn Minuten Skizzieren? Der Stift wartet. ✏️' },
       { mood: 'calm', text: 'Gute Gestaltung fängt mit einer schlechten ersten Skizze an.' },
       { mood: 'wink', text: 'Heute schon philosophiert?' },
@@ -1403,13 +1362,11 @@ export const PROFILES = {
       },
     },
     menu: [
-      { label: '⚖️ Beef mit Laurin – Kora soll richten', next: 'beef1' },
       { label: '🚗 Lass uns übers Auto reden', next: 'hennaAuto' },
       { label: '👗 Ich hab ’ne Style-Krise', next: 'hennaStyle' },
       { label: '🤥 Kann ich Laurin anlügen?', next: 'hennaLaurin' },
     ],
     lines: [
-      { mood: 'wink', text: 'Heute schon mit Laurin gestritten? Nein? Der Tag ist ja noch jung 🥩' },
       { mood: 'starry', text: 'Maggie und du gegen den Rest der Welt – und gegen Laurin, wenn nötig 🖤' },
       { mood: 'wink', text: 'Berliner Schnauze trifft American Dream. Gefährliche Mischung 😏' },
       { mood: 'question', text: 'Kurzer Auto-Check: Hat sich schon jemand gemeldet? 🚗' },
@@ -1846,7 +1803,7 @@ export function mainQuests(state) {
 }
 
 // Alle Dialog-Schritte aller Profile (für dialogs.js)
-export const PROFILE_DIALOGS = Object.assign({}, BEEF_DIALOGS, DETOX_DIALOGS, ...Object.values(PROFILES).map((p) => p.dialogs || {}));
+export const PROFILE_DIALOGS = Object.assign({}, DETOX_DIALOGS, ...Object.values(PROFILES).map((p) => p.dialogs || {}));
 
 // ---------- Profilbild ----------
 
