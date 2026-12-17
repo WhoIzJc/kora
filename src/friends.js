@@ -68,11 +68,18 @@ function board(state) {
 }
 
 // ---------- 🤝 Team-Wochenziel ----------
-// Alle Punkte dieser Woche zusammen (Mo–So). Balancing: vier gute Tage (à 100 P) pro aktiver Person –
-// bei 6 Leuten also 2.400 P. Aktiv = in den letzten 14 Tagen in der App. Mindestens 2 Personen.
-// Geschafft → jeder holt sich einmal pro Woche TEAM_REWARD Tokens ab (außerhalb vom Tages-Limit, wie Geschenke).
-export const TEAM_DAYS = 4;
-export const TEAM_REWARD = 50;
+// Alle Punkte dieser Woche zusammen (Mo–So). Aktiv = in den letzten 14 Tagen in der App, mindestens 2 Personen.
+// Wird mit jeder Person schwerer (nicht nur mehr Punkte insgesamt, sondern auch mehr pro Kopf):
+//   pro Person = 100 P × (4 + 0,25 × (Personen − 2)) gute Tage
+//   2 Leute → 800 P · 6 Leute → 3.000 P · 10 Leute → 6.000 P
+// Und: Mindestens die Hälfte muss mitmachen (je ≥ TEAM_MIN P) – eine Person allein kann’s nicht tragen.
+// Geschafft → jeder holt sich einmal pro Woche den Bonus ab (außerhalb vom Tages-Limit, wie Geschenke).
+// Bonus wächst mit: 30 + 5 pro Person (6 Leute → 60 🪙).
+const TEAM_DAYS = 4;
+const TEAM_STEP = 0.25; // zusätzliche gute Tage pro Kopf je weitere Person
+const TEAM_MIN = 100; // so viel muss jemand diese Woche haben, um als „dabei“ zu zählen
+export const teamGoal = (n) => Math.round((n * 100 * (TEAM_DAYS + TEAM_STEP * (n - 2))) / 50) * 50;
+export const teamReward = (n) => 30 + 5 * n;
 const TEAM_COLORS = ['#f08c3a', '#4dabf7', '#51cf66', '#f06595', '#9775fa', '#fcc419', '#20c997', '#ff8787'];
 
 export function teamWeek(state) {
@@ -80,8 +87,20 @@ export function teamWeek(state) {
   const others = (cache.members || []).filter((m) => !m.me && fresh(m));
   const parts = [{ name: state.name.trim() || 'Du', me: true, week: weekPoints(state) }, ...others.map((m) => ({ name: m.name, week: num(m.week, 1e6) }))];
   const sum = parts.reduce((a, p) => a + p.week, 0);
-  const goal = Math.max(2, parts.length) * TEAM_DAYS * 100;
-  return { parts: parts.sort((a, b) => b.week - a.week), sum, goal, done: sum >= goal, claimed: state.teamClaim === summaryWeekStart() };
+  const n = Math.max(2, parts.length);
+  const goal = teamGoal(n);
+  const active = parts.filter((p) => p.week >= TEAM_MIN).length;
+  const need = Math.ceil(n / 2);
+  return {
+    parts: parts.sort((a, b) => b.week - a.week),
+    sum,
+    goal,
+    active,
+    need,
+    reward: teamReward(n),
+    done: sum >= goal && active >= need,
+    claimed: state.teamClaim === summaryWeekStart(),
+  };
 }
 
 export function teamCard(state) {
@@ -99,13 +118,13 @@ export function teamCard(state) {
   const foot = t.done
     ? t.claimed
       ? '<p class="team-note">✅ Bonus abgeholt – starkes Team! 💪</p>'
-      : `<button class="set-btn team-claim" data-action="team-claim">🎁 ${TEAM_REWARD} Tokens Team-Bonus abholen</button>`
-    : `<p class="team-note">Noch ${fmt(t.goal - t.sum)} P ${left > 1 ? `in ${left} Tagen` : 'bis heute Nacht'} – dann bekommt jeder ${TEAM_REWARD} 🪙</p>`;
+      : `<button class="set-btn team-claim" data-action="team-claim">🎁 ${t.reward} Tokens Team-Bonus abholen</button>`
+    : `<p class="team-note">${t.sum < t.goal ? `Noch ${fmt(t.goal - t.sum)} P` : 'Punkte reichen!'}${t.active < t.need ? ` · noch ${t.need - t.active} ${t.need - t.active === 1 ? 'Person muss' : 'Leute müssen'} mitmachen (je ${TEAM_MIN} P)` : ''} ${left > 1 ? `– ${left} Tage Zeit` : '– bis heute Nacht'}. Dann bekommt jeder ${t.reward} 🪙</p>`;
   return `
     <section class="set-card team-card${t.done ? ' is-done' : ''}">
       <div class="team-head">
         <span class="team-icon">${t.done ? '🏆' : '🤝'}</span>
-        <span><strong>Team-Wochenziel</strong><small>Alle zusammen · ${fmt(t.sum)} / ${fmt(t.goal)} P</small></span>
+        <span><strong>Team-Wochenziel</strong><small>Alle zusammen · ${fmt(t.sum)} / ${fmt(t.goal)} P · ${t.active}/${t.need} dabei</small></span>
         <span class="team-pct">${pct} %</span>
       </div>
       <div class="team-bar">${segs}</div>
@@ -120,10 +139,10 @@ export function claimTeam() {
   if (!t.done || t.claimed) return 0;
   s.teamClaim = summaryWeekStart();
   s.teamClaims = (s.teamClaims || 0) + 1;
-  s.tokens = (s.tokens || 0) + TEAM_REWARD;
+  s.tokens = (s.tokens || 0) + t.reward;
   saveState(s);
   confetti({ count: 160 });
-  return TEAM_REWARD;
+  return t.reward;
 }
 
 // ---------- Profil eines Mitglieds (Daten kommen aus der Gruppe → alles prüfen) ----------
