@@ -17,6 +17,7 @@ export const CHANGELOG = [
     title: 'Neue Leute, Eingabefelder & genauere Interessen',
     items: [
       ['🚭', 'Detox Tag für Tag', 'Vape-Detox jetzt mit echter Serie am Stück bis 180 Tage. Maggie: Rauchfrei durch 2027 mit Jahres-Kalender, Comeback-Bonus und Craving-SOS bei Kora', '#/quests'],
+      ['💕', 'Paar-Quests', 'Quests für dich und deinen Schatz – Hanna & Jesse, Maggie & Karli, Charly & Jannik, Alina & Theo', '#/quests'],
       ['🏋️‍♀️', 'Gym-Queen (Maggie)', 'Wochenziel fürs Gym, Wochen-Serie und Etappen bis 150 Besuche', '#/quests'],
       ['🔗', 'Handy + PC verbinden', 'Dein Profil auf mehreren Geräten: am PC deinen Namen wählen, Code eingeben – fertig. Kora gleicht alles automatisch ab', '#/einstellungen'],
       ['🔐', 'Dein Profil gehört nur dir', 'Jedes Profil gibt es nur einmal, und Kora sichert deinen Stand automatisch. Mit deinem Code holst du alles auf ein neues Handy', '#/einstellungen'],

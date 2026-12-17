@@ -844,6 +844,8 @@ export const PROFILES = {
     },
     lines: [
       { mood: 'love', text: 'Schon Elli geschrieben heute? Über den Ozean geht’s nur mit Nachrichten 💜' },
+      { mood: 'love', text: 'Grüß Jannik von mir! Und sag ihm, er soll dich beim Abi-Lernen nicht ablenken 😏💕' },
+      { mood: 'wink', text: 'Jannik darf beim Backflip zuschauen. Aber nur, wenn er klatscht 🤸💕' },
       { mood: 'cheer', text: 'Kleine Bastel-Pause gefällig? ✂️✨' },
       { mood: 'starry', text: 'Bald heißt es: „Ich flippe!“ 🤸💕' },
       { mood: 'love', text: 'Wir zwei Kleinen rocken das heute 💪✨' },
@@ -917,6 +919,8 @@ export const PROFILES = {
     },
     lines: [
       { mood: 'love', text: 'Schon was Leckeres gegessen heute? 🍝💕' },
+      { mood: 'love', text: 'Grüß Theo von mir! Hat er schon mal was von dir gekocht bekommen? 👩‍🍳💕' },
+      { mood: 'wink', text: 'Theo weiß hoffentlich, dass dein Teller immer leer wird. Und seiner manchmal auch 😏🍝' },
       { mood: 'wink', text: 'Kleine Quest, großer Snack danach? 😋' },
       { mood: 'cheer', text: 'Du schaffst das, Süße! 🌸' },
       { mood: 'starry', text: 'Heute Training? Bagger, Pritsche, Schmetterball – und danach Snacks! 🏐' },
@@ -1194,6 +1198,43 @@ export const PROFILES = {
           { label: 'Schauen wir mal 😅', close: true },
         ],
       },
+      maggieKarli1: {
+        mood: 'starry',
+        text: 'Karli! Ich weiß nur zwei Dinge: Er trägt Caps und er ist ganz chill. Das ist alles. Hilf mir – was ist er für ein Typ? 👀',
+        options: [
+          { label: 'Der Ruhepol 🧘', set: (st) => { st.karliVibe = 'ruhe'; }, next: 'maggieKarli2' },
+          { label: 'Lustig, ohne es zu merken 😂', set: (st) => { st.karliVibe = 'lustig'; }, next: 'maggieKarli2' },
+          { label: 'Gamer / Zocker 🎮', set: (st) => { st.karliVibe = 'gamer'; }, next: 'maggieKarli2' },
+          { label: 'Sag ich nicht 🤫', set: (st) => { st.karliVibe = 'geheim'; }, next: 'maggieKarli2' },
+        ],
+      },
+      maggieKarli2: {
+        mood: (st) => (st.karliVibe === 'geheim' ? 'wink' : 'love'),
+        text: (st) => ({
+          ruhe: 'Goth-Queen mit Feuer und ein chiller Ruhepol. Perfekte Balance – du bringst das Drama, er die Ruhe 🖤🧢',
+          lustig: 'Die Besten sind die, die gar nicht merken, wie witzig sie sind. Karli hat Kora-Approval 😂🧢',
+          gamer: 'Ein Zocker mit Cap. Klassiker. Fordere ihn mal raus – und mach ihn fertig 😈🎮',
+          geheim: 'Mysteriös. Respektiere ich. Ich finde es trotzdem raus 🕵️‍♀️🧢',
+        })[st.karliVibe] || 'Chill und mit Cap. Ich mag ihn jetzt schon 🧢',
+        options: [
+          { label: 'Er ist schon cool 🖤', close: true },
+          { label: '🧢 Noch was zu Karli', next: 'maggieKarli3' },
+        ],
+      },
+      maggieKarli3: {
+        mood: 'wink',
+        text: () => pickRandom([
+          'Frage an Karli: Hat er ein Cap für jeden Wochentag? Ich muss das wissen 🧢📅',
+          'Wenn Karli so chill ist – kann er dich beim Rauchfrei-Projekt runterbringen, wenn das Craving kommt? Ruhepol-Job 🚭',
+          'Ich hab Karli noch nie gesehen, aber ich wette, er sieht mit schwarzem Cap besser aus. Nur so ein Gefühl 🖤🧢',
+          'Nimm ihn mal mit ins Gym. Er chillt auf der Bank, du machst Hip Thrusts. Teamwork 🏋️‍♀️',
+          'Bring ihn mal zur Gruppe mit. Laurin will ihn bestimmt auch kennenlernen. Henna sowieso 👀',
+        ]),
+        options: [
+          { label: '🧢 Noch einer', next: 'maggieKarli3' },
+          { label: 'Okay, okay 😅', close: true },
+        ],
+      },
       maggieSoeder: {
         mood: 'love',
         text: () => pickRandom(SOEDER_JOKES),
@@ -1224,6 +1265,7 @@ export const PROFILES = {
       { label: '🐉 Meddl-Moment', next: 'maggieDrache' },
       { label: '👑 Erzähl mir was über König Söder', next: 'maggieSoeder' },
       { label: '🚨 Craving-SOS', next: 'cravingSos' },
+      { label: '🧢 Erzähl mir von Karli', next: 'maggieKarli1' },
     ],
     specials: [
       { id: 'maggie-2027', after: 0, mood: 'starry', button: 'Ich bin dabei 🖤',
@@ -1231,6 +1273,9 @@ export const PROFILES = {
     ],
     lines: [
       { mood: 'calm', text: 'Henna und Laurin haben dich reingeholt. Beste Entscheidung, die die zwei je zusammen getroffen haben 🖤' },
+      { mood: 'wink', text: 'Grüß Karli von mir. Sag ihm, seine Caps sind approved 🧢🖤' },
+      { mood: 'love', text: 'Goth-Queen und der chillste Mann mit Cap. Das ist ein Duo, das funktioniert 🖤🧢' },
+      { mood: 'cheer', if: (st) => detoxInfo(st, 'smoke')?.started, text: 'Weiß Karli, dass du rauchfrei bist? Dann darf er dich heute extra feiern 🚭💕' },
       ...BADDIE_LINES,
       ...DRACHE_JOKES.slice(0, 6).map((text, i) => ({ mood: ['cheer', 'wink', 'starry'][i % 3], text })),
       ...SOEDER_JOKES.slice(0, 4).map((text) => ({ mood: 'love', text })),
