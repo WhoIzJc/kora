@@ -7,7 +7,7 @@
 //   Wer eine Zeile zuerst löscht, "gewinnt" – so kann nichts doppelt eingelöst werden.
 import { loadState, saveState } from './store.js';
 import { cache, refresh, inbox, pollInbox, sendGift, takeGift, hasPass } from './cloud.js';
-import { capsuleItems, capCell } from './capsules.js';
+import { capsuleItems, capCell, capsuleMini } from './capsules.js';
 import { presetAvatar } from './profiles.js';
 import { esc } from './util.js';
 import { receiveKora } from './admin.js';
@@ -128,6 +128,22 @@ export function tradePanel(state) {
 
 // ---------- Postfach auf der Kapsel-Seite ----------
 
+// Eine Seite des Tauschs: kleines Bild, Titel, wie oft du die Kapsel schon hast
+function tradeSide(state, id, fallback, label) {
+  const n = Math.max(0, Number(state.capsules?.[id]) || 0);
+  return `<span class="trade-side">
+      ${capsuleMini(id)}
+      <span class="trade-side-t"><small>${label}</small><strong>${titleOf(id, fallback)}</strong><em class="${n ? '' : 'is-new'}">${n ? `Hast du ×${n}` : 'Hast du noch nicht ✨'}</em></span>
+    </span>`;
+}
+function tradePair(state, g, incoming) {
+  return `<div class="trade-pair">
+      ${tradeSide(state, g.give, g.giveTitle, incoming ? 'Du bekommst' : 'Du gibst')}
+      <span class="trade-arrow" aria-hidden="true">⇄</span>
+      ${tradeSide(state, g.want, g.wantTitle, incoming ? 'Du gibst' : 'Du bekommst')}
+    </div>`;
+}
+
 export function tradeInbox(state) {
   const offers = inbox.gifts.filter((g) => g.kind === 'trade');
   if (!offers.length) return '';
@@ -135,7 +151,8 @@ export function tradeInbox(state) {
     .map((g) =>
       g.incoming
         ? `<li class="trade-offer">
-            <span><strong>${esc(g.fromName)}</strong> bietet <strong>${q(g.give, g.giveTitle)}</strong> für deine <strong>${q(g.want, g.wantTitle)}</strong></span>
+            <span><strong>${esc(g.fromName)}</strong> will mit dir tauschen:</span>
+            ${tradePair(state, g, true)}
             <span class="trade-actions">
               <button class="set-btn" data-action="trade-accept" data-gift="${g.id}" ${state.capsules?.[g.want] ? '' : 'disabled'}>Annehmen</button>
               <button class="set-btn is-quiet" data-action="trade-decline" data-gift="${g.id}">Nein</button>
@@ -143,12 +160,13 @@ export function tradeInbox(state) {
             ${state.capsules?.[g.want] ? '' : '<small>Du hast diese Kapsel gerade nicht.</small>'}
           </li>`
         : `<li class="trade-offer is-out">
-            <span>Wartet auf <strong>${esc(g.toName)}</strong>: deine <strong>${q(g.give, g.giveTitle)}</strong> gegen <strong>${q(g.want, g.wantTitle)}</strong></span>
+            <span>Wartet auf <strong>${esc(g.toName)}</strong>:</span>
+            ${tradePair(state, g, false)}
             <span class="trade-actions"><button class="set-btn is-quiet" data-action="trade-withdraw" data-gift="${g.id}">Zurückziehen</button></span>
           </li>`
     )
     .join('');
-  return `<h2 class="section-title section-gap">📬 Tauschangebote</h2><ul class="trade-list">${rows}</ul>`;
+  return `<h2 class="section-title section-gap">📬 Tauschangebote</h2><ul class="trade-list" data-capsule-need>${rows}</ul>`;
 }
 
 // ---------- Hinweise auf der Startseite ----------

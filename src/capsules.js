@@ -180,6 +180,13 @@ function favButton(id) {
   return `<button class="set-btn cap-fav-btn ${on ? 'is-on' : ''}" data-action="capsule-fav" data-capsule="${id}">${on ? '★ Favorit – antippen zum Entfernen' : '☆ Als Favorit fürs Profil'}</button>`;
 }
 
+// Kleines Bild einer Kapsel (z. B. bei Tauschangeboten) – ohne Klick
+export function capsuleMini(id) {
+  const item = session.items?.find((i) => i.id === id);
+  if (!item) return '<span class="cap-cell is-empty cap-mini">?</span>';
+  return `<span class="cap-cell is-${rarityOf(item)} cap-mini"><img data-capsule-img="${item.id}" alt=""${focusStyle(item)} /></span>`;
+}
+
 export function capCell(i, owned, action = 'capsule-show') {
   return owned[i.id]
     ? `<button class="cap-cell is-${rarityOf(i)}" data-action="${action}" data-capsule="${i.id}">
