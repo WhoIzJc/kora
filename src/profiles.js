@@ -260,6 +260,73 @@ const fmtH = (h) => {
   return `${whole || ''}${frac || (whole ? '' : '0')} Std.`;
 };
 
+import { groupQuestsFor } from './group.js';
+
+// 💜 Elli & Enhypen
+const ENHYPEN = {
+  Jungwon: 'Der Leader! Und offiziell eine Katze 🐱 Gute Wahl – Verantwortung steht dir.',
+  Heeseung: 'Der Älteste und das Ass: singt, tanzt, kann einfach alles 🎤 Geschmack hast du.',
+  Jay: 'In Seattle geboren – Amerika-Connection! 🇺🇸 Du bist gerade quasi in seinem Revier.',
+  Jake: 'In Australien aufgewachsen. Wie ich! Golden-Retriever-Energie trifft Quokka-Energie 🐶🌿',
+  Sunghoon: 'Früher Eiskunstläufer, der Ice Prince ⛸️ Elegant. So wie deine Wahl.',
+  Sunoo: 'Pure Sonnenschein-Energie ☀️ Passt zu dir – auch wenn du das jetzt abstreitest.',
+  'Ni-ki': 'Der Jüngste, der Tanz-Gott – und größer als alle anderen 🕺 Respekt.',
+};
+const ENHYPEN_NAMES = Object.keys(ENHYPEN);
+const biasOf = (st) => (st.elliBias && st.elliBias !== 'OT7' ? st.elliBias : null);
+const KPOP_TALK = [
+  () => 'Was hörst du gerade rauf und runter? Ich wette, es ist Enhypen 🎧',
+  () => 'Ehrliche Frage: Hast du schon mal eine Choreo nachgetanzt? Ein Refrain zählt! 💃',
+  () => 'Polaroid Love, Bite Me oder Sweet Venom – wenn du nur einen für immer hören dürftest? 💜',
+  () => 'Fun Fact: Enhypen-Fans heißen ENGENE. Du bist also offiziell eine ENGENE 💜',
+  () => 'Fun Fact: Enhypen kommt aus der Castingshow I-LAND, Debüt 2020. Und du warst von Anfang an dabei, oder? 👀',
+  () => 'Vampir-Konzept, Drama, Choreos zum Niederknien – ich versteh’s langsam 🧛',
+  () => 'Konzert-Traum: Enhypen live. Wenn das jemals in deiner Nähe passiert – das wird deine nächste Main Quest 🎟️',
+  (st) => (biasOf(st) ? `${biasOf(st)} würde wollen, dass du heute was Kreatives machst. Ich hab nachgefragt 💜` : 'OT7 – du liebst sie alle gleich. Diplomatisch. Sehr erwachsen 💜'),
+  (st) => (st.elliWrecker ? `Und? Hat ${st.elliWrecker} heute wieder am Bias gerüttelt? 👀` : 'Gibt’s eigentlich einen Bias-Wrecker? Du kannst es mir sagen. Ich bin ein Quokka, ich erzähl nichts weiter 🤫'),
+];
+
+
+
+// ⚖️ Kora-Gericht: Henna & Laurin und ihr unnötiger Beef
+const beefOther = (st) => ((st.name || '').trim().toLowerCase() === 'henna' ? 'Laurin' : 'Henna');
+const BEEF_DIALOGS = {
+  beef1: {
+    mood: 'question',
+    text: (st) => `Das Kora-Gericht tagt ⚖️ Thema: Beef mit ${beefOther(st)}. Erste Frage: Wer hat angefangen?`,
+    options: (st) => [
+      { label: `${beefOther(st)}! Eindeutig.`, next: 'beefThem' },
+      { label: 'Ich … vielleicht 🙈', next: 'beefMe' },
+      { label: 'Weiß keiner mehr', next: 'beefNone' },
+    ],
+  },
+  beefThem: {
+    mood: 'wink',
+    text: (st) => `Interessant. ${beefOther(st)} hat mir exakt dasselbe über dich erzählt 😏 Urteil: Beide schuldig. Strafe: einer gibt einen Kaffee aus.`,
+    options: [{ label: 'Unfair! 😤', next: 'beefAppeal' }, { label: 'Okay, Kaffee 🙄', close: true }],
+  },
+  beefMe: {
+    mood: 'love',
+    text: 'Ehrlichkeit vor Gericht! Das mildert die Strafe enorm. Urteil: Eine Sprachnachricht mit „Sorry, du Idiot ❤️“. Mehr nicht.',
+    options: [{ label: 'Na gut 😅', close: true }],
+  },
+  beefNone: {
+    mood: 'calm',
+    text: 'Klassiker. Der Beef ist älter als der Grund dafür. Urteil: Verfahren eingestellt – geht zusammen was essen 🍔',
+    options: [{ label: 'Klingt fair', close: true }],
+  },
+  beefAppeal: {
+    mood: 'grumpy',
+    text: 'Einspruch abgelehnt. Das Kora-Gericht ist unbestechlich. Außer mit Erdbeeren. Hast du Erdbeeren? 🍓',
+    options: [{ label: 'Nein 😭', close: true }, { label: 'Hier, nimm 🍓', next: 'beefBribe' }],
+  },
+  beefBribe: {
+    mood: 'starry',
+    text: 'Mmmh … 🍓 Neues Urteil: Du hast komplett recht. Erzähl’s aber niemandem.',
+    options: [{ label: 'Gerechtigkeit! ⚖️', close: true }],
+  },
+};
+
 export const PROFILES = {
   // ---------------------------------------------------------------- Jesse
   jesse: {
@@ -300,6 +367,8 @@ export const PROFILES = {
     },
     menu: [{ label: '🛠️ Wie fühlst du dich so, Kora?', next: 'jesseKora' }],
     lines: [
+      { mood: 'love', text: 'Grüß Hanna von mir 💕' },
+      { mood: 'wink', text: 'Uli hat heute bestimmt wieder was Wildes gemacht. Frag ihn mal 🤜🤛' },
       { mood: 'wink', text: 'Na, heute mal nur zum Spielen hier und nicht zum Basteln? 😉' },
       { mood: 'neutral', text: 'Falls dir was auffällt, das du anders machen würdest – du weißt ja, wie das läuft.' },
       { mood: 'cheer', text: 'Zehn Minuten Gitarre, dann darfst du wieder an deinen Projekten sitzen 🎸' },
@@ -373,6 +442,7 @@ export const PROFILES = {
     },
     menu: [{ label: '💌 Verrat mir ein Geheimnis', next: 'hannaJesse' }],
     lines: [
+      { mood: 'love', text: 'Grüß Jesse von mir! Und sag ihm, er soll seine Quests machen 💕' },
       { mood: 'love', text: 'Meine liebste Quokka-Freundin ist da! 🌸💕' },
       { mood: 'cheer', text: 'Du strahlst heute wieder wie ein kleines Quokka ☀️' },
       { mood: 'starry', text: 'Kleine Quests, großes Lächeln – das ist unser Ding 💕' },
@@ -402,6 +472,7 @@ export const PROFILES = {
     stoned: true, // Kora ist bei Laurin manchmal ganz entspannt unterwegs 🌿 (siehe kora.js)
     interests: ['kreativ'],
     intro: 'laurinIntro1',
+    menu: [{ label: '⚖️ Beef mit Henna – Kora soll richten', next: 'beef1' }],
     dialogs: {
       laurinIntro1: {
         mood: 'neutral',
@@ -415,6 +486,8 @@ export const PROFILES = {
       },
     },
     lines: [
+      { mood: 'wink', text: 'Chef-Update: Ist die Crew heute brav? 🎪' },
+      { mood: 'question', text: 'Henna-Beef-Barometer heute: 🥩🥩⚪ – geht noch.' },
       { mood: 'neutral', text: 'Zehn Minuten Skizzieren? Der Stift wartet. ✏️' },
       { mood: 'calm', text: 'Gute Gestaltung fängt mit einer schlechten ersten Skizze an.' },
       { mood: 'wink', text: 'Heute schon philosophiert?' },
@@ -575,6 +648,7 @@ export const PROFILES = {
       { label: '🚗 Wie war die Fahrt heute?', next: 'uliAuto' },
     ],
     lines: [
+      { mood: 'love', text: 'Jesse vermisst dich. Hat er nicht gesagt, aber ich spür so was 🤜🤛' },
       { mood: 'wink', text: 'Uli! Schon die Füße hochgelegt heute? 🦶 … rein entspannungstechnisch natürlich.' },
       { mood: 'surprised', text: 'Ich hab gehört, Zehen sind dein Lieblings-Körperteil. Nur ein Gerücht! 👀' },
       { mood: 'question', text: 'Barfuß oder Socken heute? Frag für einen Freund 🧦' },
@@ -707,6 +781,7 @@ export const PROFILES = {
       },
     },
     lines: [
+      { mood: 'love', text: 'Schon Elli geschrieben heute? Über den Ozean geht’s nur mit Nachrichten 💜' },
       { mood: 'cheer', text: 'Kleine Bastel-Pause gefällig? ✂️✨' },
       { mood: 'starry', text: 'Bald heißt es: „Ich flippe!“ 🤸💕' },
       { mood: 'love', text: 'Wir zwei Kleinen rocken das heute 💪✨' },
@@ -947,6 +1022,7 @@ export const PROFILES = {
       { label: '💔 Tinder-Update', next: 'rebeccaTinder' },
     ],
     lines: [
+      { mood: 'wink', text: 'Laurin sagt, du hast die Gruppe im Griff. Ich glaub ihm ausnahmsweise 📝' },
       ...BADDIE_LINES,
       { mood: 'wink', text: 'Dein Chat vermisst dich. Ich hab nachgefragt. (Hab ich nicht, aber es stimmt bestimmt.) 🎙️' },
       { mood: 'calm', text: 'Ein Stream diese Woche. Mehr verlang ich gar nicht.' },
@@ -1087,6 +1163,7 @@ export const PROFILES = {
       { label: '👑 Erzähl mir was über König Söder', next: 'maggieSoeder' },
     ],
     lines: [
+      { mood: 'calm', text: 'Henna und Laurin haben dich reingeholt. Beste Entscheidung, die die zwei je zusammen getroffen haben 🖤' },
       ...BADDIE_LINES,
       ...DRACHE_JOKES.slice(0, 6).map((text, i) => ({ mood: ['cheer', 'wink', 'starry'][i % 3], text })),
       ...SOEDER_JOKES.slice(0, 4).map((text) => ({ mood: 'love', text })),
@@ -1211,11 +1288,14 @@ export const PROFILES = {
       },
     },
     menu: [
+      { label: '⚖️ Beef mit Laurin – Kora soll richten', next: 'beef1' },
       { label: '🚗 Lass uns übers Auto reden', next: 'hennaAuto' },
       { label: '👗 Ich hab ’ne Style-Krise', next: 'hennaStyle' },
       { label: '🤥 Kann ich Laurin anlügen?', next: 'hennaLaurin' },
     ],
     lines: [
+      { mood: 'wink', text: 'Heute schon mit Laurin gestritten? Nein? Der Tag ist ja noch jung 🥩' },
+      { mood: 'starry', text: 'Maggie und du gegen den Rest der Welt – und gegen Laurin, wenn nötig 🖤' },
       { mood: 'wink', text: 'Berliner Schnauze trifft American Dream. Gefährliche Mischung 😏' },
       { mood: 'question', text: 'Kurzer Auto-Check: Hat sich schon jemand gemeldet? 🚗' },
       { mood: 'calm', text: 'Zehn Minuten skizzieren, egal was gerade vor dir steht. Der Stift freut sich ✏️' },
@@ -1379,6 +1459,7 @@ export const PROFILES = {
       { label: '💅 Hype mich mal', next: 'lunaHype' },
     ],
     lines: [
+      { mood: 'starry', text: 'Die Jüngste in der Gruppe – und trotzdem die mit dem meisten Drive 😏' },
       { mood: 'wink', text: 'Hey bestie 🌙 Kurzer Vibe-Check: Wie viel Bildschirmzeit heute? Ehrlich sein 👀' },
       { mood: 'starry', text: 'Mondphase heute: main character 🌕✨' },
       { mood: 'wink', text: 'Ich bin die einzige App, bei der du bleiben darfst. Kurz. Dann ab, leben 😏' },
@@ -1456,7 +1537,7 @@ export const PROFILES = {
   // Gerade auch in Amerika, schon sehr strukturiert – erst mal schlicht, später mehr.
   elli: {
     tone: 'baddie',
-    interests: ['kreativ'],
+    interests: ['kreativ', 'musik', 'musik.hoeren'],
     intro: 'elliIntro1',
     dialogs: {
       elliIntro1: {
@@ -1477,6 +1558,44 @@ export const PROFILES = {
         text: 'Eine Sache aber schon: Du bist kreativ, und da bleibst du dran. Dafür gibt’s eine Main Quest. Und Grüße nach Amerika natürlich 🇺🇸🎨',
         options: [{ label: 'Deal!', close: true }],
       },
+      elliBias: {
+        mood: 'starry',
+        text: 'Okay, wichtigste Frage überhaupt: Wer ist dein Enhypen-Bias? 👀💜',
+        options: [
+          ...ENHYPEN_NAMES.map((n) => ({ label: n, set: (st) => { st.elliBias = n; }, next: 'elliBias2' })),
+          { label: 'Kann mich nicht entscheiden (OT7)', set: (st) => { st.elliBias = 'OT7'; }, next: 'elliBias2' },
+        ],
+      },
+      elliBias2: {
+        mood: (st) => (biasOf(st) ? 'love' : 'wink'),
+        text: (st) => (biasOf(st) ? `${biasOf(st)}! ${ENHYPEN[biasOf(st)]}` : 'Alle sieben? Okay, OT7-Queen. Niemand wird zurückgelassen 💜'),
+        options: [
+          { label: 'Es gibt da auch einen Bias-Wrecker … 🙈', next: 'elliWrecker' },
+          { label: 'Genau so 💜', close: true },
+        ],
+      },
+      elliWrecker: {
+        mood: 'surprised',
+        text: 'UIII. Wer bringt dich ins Wanken? 👀',
+        options: (st) => [
+          ...ENHYPEN_NAMES.filter((n) => n !== st.elliBias).map((n) => ({ label: n, set: (x) => { x.elliWrecker = n; }, next: 'elliWrecker2' })),
+          { label: 'Sag ich nicht 🤐', close: true },
+        ],
+      },
+      elliWrecker2: {
+        mood: 'wink',
+        text: (st) => `${st.elliWrecker}. Verstehe. Das bleibt unter uns 🤫💜`,
+        options: [{ label: 'Psst!', close: true }],
+      },
+      elliKpop: {
+        mood: () => pickRandom(['starry', 'love', 'wink']),
+        text: (st) => pickRandom(KPOP_TALK)(st),
+        options: [
+          { label: '🎧 Noch was!', next: 'elliKpop' },
+          { label: '🔄 Mein Bias hat sich geändert', next: 'elliBias' },
+          { label: 'Zurück', next: 'menu' },
+        ],
+      },
       elliHype: {
         mood: 'wink',
         text: () => pickRandom(BADDIE_HYPE),
@@ -1486,7 +1605,14 @@ export const PROFILES = {
         ],
       },
     },
-    menu: [{ label: '💅 Hype mich mal', next: 'elliHype' }],
+    menu: [
+      { label: '💜 K-Pop-Talk', next: (st) => (st.elliBias ? 'elliKpop' : 'elliBias') },
+      { label: '💅 Hype mich mal', next: 'elliHype' },
+    ],
+    specials: [
+      { id: 'elli-bias', after: 1, mood: 'starry', button: '💜 Sag ich dir!', next: 'elliBias',
+        text: 'Elli, mir wurde gesteckt, dass K-Pop bei dir gaaanz groß ist. Vor allem Enhypen 👀 Ich muss das wissen …' },
+    ],
     lines: [
       { mood: 'wink', text: 'Leise sein und trotzdem die Geilste im Raum? Geht. Du bist der Beweis 😏' },
       { mood: 'starry', text: 'Grüße über den Atlantik! Was hast du heute Kreatives gemacht? 🇺🇸🎨' },
@@ -1494,10 +1620,17 @@ export const PROFILES = {
       { mood: 'love', text: 'Du musst niemandem was zeigen. Aber wenn du willst: Die Gruppe würde es lieben 💛' },
       { mood: 'cheer', text: 'Baddie, aber schüchtern. Die gefährlichste Kombi überhaupt 💅' },
       { mood: 'wink', text: 'Lass mich raten: Deine To-do-Liste hat eine eigene To-do-Liste? 😄' },
+      { mood: 'starry', text: 'ENGENE-Check: Schon Enhypen gehört heute? 🎧💜' },
+      { mood: 'cheer', text: 'Kopfhörer rein, Welt aus, Stift in die Hand. Beste Kombi 🎧✏️' },
+      { mood: 'love', text: 'Charly hat bestimmt schon wieder an dich gedacht. Schreib ihr doch mal 💜' },
+      { mood: 'love', if: (st) => !!biasOf(st), text: (st) => `Ich hab ${biasOf(st)} von dir gegrüßt. Er hat zurückgegrüßt. Glaub ich. 💜` },
+      { mood: 'wink', if: (st) => !!st.elliWrecker, text: (st) => `Psst … ${st.elliWrecker} hat nach dir gefragt 👀 (Nein. Aber stell’s dir vor.)` },
     ],
     tasks: [
       { id: 'elli-kreativ', cat: 'leben', name: 'Kreativ gewesen', icon: '🎨', note: 'zeichnen, malen, gestalten – 10+ min', limit: 2,
         variants: [{ label: 'Gemacht', points: 15, decay: 5, min: 10 }] },
+      { id: 'elli-song', cat: 'leben', name: 'Neuen Song entdeckt', icon: '🎧', note: 'K-Pop oder was ganz anderes', limit: 1,
+        variants: [{ label: 'Entdeckt', points: 5 }] },
     ],
     main: [
       {
@@ -1532,6 +1665,17 @@ export const PROFILES = {
         text: 'Wenn dir heute jemand ein Kompliment macht: nicht abwinken. Einfach „Danke“ sagen. Mehr nicht 😌' },
       { id: 'elli-zeigen', cat: 'soziales', icon: '🖼️', title: 'Zeig’s uns', points: 40, after: 14,
         text: 'Schick eine Sache, die du gemacht hast, in die Gruppe. Ohne „ist nicht so gut geworden“ davor 💅' },
+      { id: 'elli-fanart', cat: 'leben', icon: '🖌️', title: 'Fan-Art', points: 40, after: 2,
+        text: 'Zeichne deinen Bias (oder alle sieben, wenn du dich traust). Zählt auch für deine Kreativ-Kette 💜' },
+      { id: 'elli-top10', cat: 'leben', icon: '🎶', title: 'Deine Top 10', points: 30, after: 4,
+        text: 'Schreib deine zehn Lieblingssongs gerade auf – K-Pop und alles andere. Die Reihenfolge ist das Schwierige.',
+        input: { label: 'Deine Top 10:', placeholder: '1. …\n2. …', rows: 5 } },
+      { id: 'elli-choreo', cat: 'sport', icon: '💃', title: 'Refrain-Choreo', points: 35, after: 8,
+        text: 'Lern die Choreo vom Refrain eines Enhypen-Songs. Allein im Zimmer zählt voll. Video ist freiwillig 🙈' },
+      { id: 'elli-lyrics', cat: 'wissen', icon: '🇰🇷', title: 'Mitsingen auf Koreanisch', points: 35, after: 12,
+        text: 'Lern eine Strophe auf Koreanisch so, dass du sie ohne Lyrics mitsingen kannst. Hangul-Bonus, wenn du sie lesen kannst.' },
+      { id: 'elli-playlist', cat: 'soziales', icon: '📀', title: 'Playlist für die Gruppe', points: 35, after: 18,
+        text: 'Mach eine Playlist, mit der du die Gruppe zum K-Pop bekehrst. Zehn Songs, Einsteiger-freundlich. Dann teilen 💜' },
     ],
   },
 };
@@ -1567,7 +1711,7 @@ export function activeDays(state) {
 
 // Alle Einmal-Quests dieser Person (persönliche + allgemeine)
 export function oneTimeQuests(state) {
-  return [...(profileFor(state)?.quests || []), ...COMMON_QUESTS];
+  return [...(profileFor(state)?.quests || []), ...groupQuestsFor(state?.name), ...COMMON_QUESTS];
 }
 
 export function availableQuests(state) {
@@ -1586,7 +1730,7 @@ export function mainQuests(state) {
 }
 
 // Alle Dialog-Schritte aller Profile (für dialogs.js)
-export const PROFILE_DIALOGS = Object.assign({}, ...Object.values(PROFILES).map((p) => p.dialogs || {}));
+export const PROFILE_DIALOGS = Object.assign({}, BEEF_DIALOGS, ...Object.values(PROFILES).map((p) => p.dialogs || {}));
 
 // ---------- Profilbild ----------
 

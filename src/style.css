@@ -3149,6 +3149,18 @@ body.is-onboarding .app {
   color: var(--color);
 }
 
+/* 👯 Duo- und Crew-Quests */
+.pq-with {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  background: color-mix(in srgb, var(--color) 18%, transparent);
+}
+
 .pq-done {
   flex: none;
   display: flex;
@@ -5194,6 +5206,10 @@ body.dlg-open .toast { z-index: 70; top: calc(env(safe-area-inset-top) + 10px); 
 .prof-head h2 em { font-size: 14px; font-weight: 500; opacity: 0.6; }
 .prof-rank { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--rank); }
 .prof-rank .shield { width: 22px; height: 24px; }
+.prof-bond { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.prof-bond-tag, .prof-duos { padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 700; text-decoration: none; }
+.prof-bond-tag { color: var(--text); background: color-mix(in srgb, var(--rank) 16%, var(--card)); }
+.prof-duos { color: #fff; background: var(--rank); }
 .prof-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .prof-tiles span { display: grid; gap: 2px; padding: 10px 8px; border-radius: 14px; background: var(--raise); text-align: center; }
 .prof-tiles small { font-size: 11px; opacity: 0.7; }

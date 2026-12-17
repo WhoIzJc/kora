@@ -14,6 +14,7 @@ import { esc, hash } from './util.js';
 import { WYR, FORTUNES, COMPLIMENTS, STORIES } from './content-fun.js';
 import { profileFor, PROFILE_DIALOGS } from './profiles.js';
 import { pendingSpecial } from './kora.js';
+import { NAMES, crewFact } from './group.js';
 import { RELAY_DIALOGS } from './relay.js';
 import { grantKoraBadge } from './shop.js';
 import { MJ_DIALOGS, mjActive } from './minijesse.js';
@@ -132,7 +133,8 @@ export const DIALOGS = {
         set: (s) => {
           if (ctx.s) s.seenSpecials.push(ctx.s.id);
         },
-        close: true,
+        // Spezial-Nachricht kann direkt in einen Dialog weiterführen (z. B. Ellis Bias-Frage)
+        ...(ctx.s?.next ? { next: ctx.s.next } : { close: true }),
       },
     ],
   },
@@ -275,6 +277,7 @@ export const DIALOGS = {
       { label: 'Wie geht’s dir, Kora?', next: () => (nightOwl() ? 'nightFeel' : 'koraFeel') },
       ...(mjActive(state) ? [{ label: '🧑 Mit Jesse reden', next: 'mj' }] : []),
       ...(profileFor(state)?.menu || []),
+      ...(NAMES[(state.name || '').trim().toLowerCase()] ? [{ label: '👥 Erzähl was über die Crew', next: 'crewFact' }] : []),
       { label: '💌 Jemandem was ausrichten', set: (s) => { s.relayIntro = true; }, next: 'relay' },
       ...(qotdToday(state) ? [] : [{ label: '❓ Frage des Tages', next: 'qotd' }]),
       { label: `💬 Erzähl mir was${freshChats(state) ? ' ✨' : ''}`, set: () => { chatRun = null; }, next: 'chat' },
@@ -289,6 +292,14 @@ export const DIALOGS = {
       { label: 'Wie funktionieren Punkte & Rang?', next: 'explain1' },
       { label: '🧭 Zeig mir nochmal die App', action: 'tutorial' },
       { label: 'Tschüss!', next: 'bye' },
+    ],
+  },
+  crewFact: {
+    mood: () => rnd(['wink', 'starry', 'cheer']),
+    text: (state) => crewFact(state.name),
+    options: [
+      { label: '👥 Noch was!', next: 'crewFact' },
+      { label: 'Zurück', next: 'menu' },
     ],
   },
   koraFeel: {

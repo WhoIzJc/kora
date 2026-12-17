@@ -3,6 +3,7 @@ import { categories } from './categories.js';
 import { mainQuests, availableQuests, lockedQuestCount, avatarHtml, profileFor } from './profiles.js';
 import { GOALS } from './onboarding.js';
 import { esc } from './util.js';
+import { questTag } from './group.js';
 import { pushStatus, REMIND_HOURS } from './push.js';
 import { VERSION, logUnseen } from './version.js';
 import { tiktokCard } from './tiktok.js';
@@ -83,7 +84,7 @@ function questRow(q, state) {
       <span class="pq-txt">
         <strong>${esc(q.title)}</strong>
         <span>${esc(q.text)}</span>
-        <em>${c.icon} ${c.short}</em>
+        ${questTag(q)}<em>${c.icon} ${c.short}</em>
       </span>
       <button class="pq-done" data-action="quest-done" data-quest="${q.id}">${q.input ? '✍️' : '✓'}<span>+${q.points}</span></button>
     </li>`;

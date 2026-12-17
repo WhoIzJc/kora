@@ -8,7 +8,8 @@ import { loadState, saveState } from './store.js';
 import { confetti } from './fx.js';
 import { notifyReaction } from './push.js';
 import { koraBubble } from './kora.js';
-import { presetAvatar } from './profiles.js';
+import { presetAvatar, availableQuests } from './profiles.js';
+import { bond } from './group.js';
 import { dayKey } from './store.js';
 import { esc } from './util.js';
 import { categories } from './categories.js';
@@ -128,6 +129,17 @@ export function claimTeam() {
 // ---------- Profil eines Mitglieds (Daten kommen aus der Gruppe → alles prüfen) ----------
 const num = (n, max = 1e9) => Math.max(0, Math.min(max, Math.floor(Number(n) || 0)));
 
+// Wie stehst du zu dieser Person? + offene Duo-Quests mit ihr
+function bondHtml(state, m) {
+  const b = bond(state.name, m.name);
+  const duos = availableQuests(state).filter((q) => q.with && q.with === String(m.name || '').trim().toLowerCase());
+  if (!b && !duos.length) return '';
+  return `<div class="prof-bond">
+      ${b ? `<span class="prof-bond-tag">${b.icon} ${esc(b.label)}</span>` : ''}
+      ${duos.length ? `<a class="prof-duos" href="#/quests" data-action="sb-profile-close">👯 ${duos.length === 1 ? 'Eine Duo-Quest' : `${duos.length} Duo-Quests`} mit ${esc(m.name)} offen ›</a>` : ''}
+    </div>`;
+}
+
 function profileOverlay(state) {
   const m = openProfile != null && cache.members?.find((x) => String(x.id) === openProfile);
   if (!m) return '';
@@ -156,6 +168,7 @@ function profileOverlay(state) {
             ${m.rank ? `<span class="prof-rank">${shield(rank)} Rang ${rank.id} · ${esc(rank.name)}</span>` : `<span class="prof-rank">Level ${num(m.level, 999)}</span>`}
           </div>
         </div>
+        ${m.me ? '' : bondHtml(state, m)}
         ${showGarfInProfile(m, state) ? profileGarfHtml() : ''}
         ${showMjInProfile(m, state) ? profileMjHtml() : ''}
         <div class="prof-tiles">${tiles.map(([i, l, v]) => `<span><small>${i} ${l}</small><strong>${v}</strong></span>`).join('')}</div>

@@ -94,8 +94,10 @@ export function koraHome(state) {
   };
   if (TIMES[clock]) return TIMES[clock];
   // Persönliche Sprüche – an etwa jedem zweiten Tag/Punktestand
-  const lines = profileFor(state)?.lines;
-  const personal = lines?.length && pick([true, false], seed + 'p') ? pick(lines, seed) : null;
+  // Sprüche dürfen an Bedingungen hängen (if) und ihren Text aus dem Spielstand bauen
+  const lines = (profileFor(state)?.lines || []).filter((l) => !l.if || l.if(state));
+  const line = lines.length && pick([true, false], seed + 'p') ? pick(lines, seed) : null;
+  const personal = line && typeof line.text === 'function' ? { ...line, text: line.text(state) } : line;
   const stoned = isStoned(state) && !(hour >= 23 || hour < 5);
   if (pts >= goal) {
     if (stoned) return { mood: 'stoned', text: pick(['Kreis voll … Zeit für ’nen Bubatz zur Belohnung 😮‍💨', 'Tagesziel geschafft, Bro. Ich bin so stolz … und so entspannt 🌿'], seed) };
