@@ -353,25 +353,20 @@ export function openCodeSheet({ name, code, again = false, onClose } = {}) {
   );
 }
 
-export function openTakenSheet({ name, onRestored, onRename }) {
+export function openTakenSheet({ name, onRestored }) {
   let busy = false;
   sheet(
     `<div class="acc-icon">🔒</div>
      <h2>„${esc(name)}“ ist auf einem anderen Handy</h2>
-     <p class="wn-sub">Jedes Profil gibt es nur einmal. Bist du das? Dann gib deinen Wiederherstellungs-Code ein. Bis dahin wird hier nichts hochgeladen, dein Stand auf diesem Handy bleibt aber erhalten.</p>
+     <p class="wn-sub">Jedes Profil gibt es nur einmal. Bist du das? Dann gib deinen Wiederherstellungs-Code ein – oder bitte Jesse, es freizugeben. Bis dahin wird hier nichts hochgeladen, dein Stand auf diesem Handy bleibt aber erhalten.</p>
      <input class="ob-input acc-input" data-acc-code type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="wort-wort-wort-wort" />
      <p class="acc-err" data-acc-err></p>
      <div class="acc-btns">
-       <button class="set-btn is-quiet" data-acc="rename">Anderen Namen</button>
        <button class="set-btn" data-acc="recover">Profil holen</button>
      </div>
      <button class="acc-later" data-acc="close">Später</button>`,
     async (act) => {
       if (act === 'close') return closeSheet();
-      if (act === 'rename') {
-        closeSheet();
-        return onRename?.();
-      }
       if (act !== 'recover' || busy) return;
       const err = el.querySelector('[data-acc-err]');
       busy = true;

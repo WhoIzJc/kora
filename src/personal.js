@@ -175,14 +175,6 @@ export function settingsView(state) {
       </section>
 
       <section class="set-card">
-        <h3>Name</h3>
-        <div class="set-row">
-          <input class="ob-input set-input" data-settings-name maxlength="20" value="${esc(state.name)}" autocomplete="given-name" />
-          <button class="set-btn" data-action="settings-name">Speichern</button>
-        </div>
-      </section>
-
-      <section class="set-card">
         <h3>Tagesziel</h3>
         <div class="set-chips is-goals">${goals}</div>
       </section>

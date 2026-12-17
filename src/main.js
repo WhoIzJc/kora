@@ -1042,7 +1042,7 @@ async function accountCheck(state) {
   }
   if (r === 'taken' && !accTakenAsked) {
     accTakenAsked = true;
-    openTakenSheet({ name: s.name, onRestored: accRestored, onRename: accRename });
+    openTakenSheet({ name: s.name, onRestored: accRestored });
     return;
   }
   // Admin/Debug hängen am Profil → neu zeichnen, wenn sich was geändert hat
@@ -1051,12 +1051,6 @@ async function accountCheck(state) {
 function accRestored() {
   render();
   showToast('<strong>🔓 Profil zurückgeholt!</strong> Ich sichere deinen Stand wieder automatisch.', { mood: 'cheer' });
-}
-function accRename() {
-  resetOnboarding(loadState(), 1);
-  editingProfile = true;
-  render();
-  window.scrollTo(0, 0);
 }
 
 // Name-Schritt beim Start: Profil auf dem Server beanspruchen (oder zurückholen)
@@ -1137,7 +1131,7 @@ function onboardingClick(btn) {
       break;
     }
     case 'back':
-      if (editingProfile && ob.step <= 1) {
+      if (editingProfile && ob.step <= 2) {
         editingProfile = false;
       } else {
         ob.step = Math.max(0, ob.step - 1);
@@ -1628,16 +1622,6 @@ app.addEventListener('click', (e) => {
       award(state, { task: `main:${m.id}:${i}`, cat: m.cat, variant: 0, label: `${m.title} · ${step.label}`, points: step.points });
       break;
     }
-    case 'settings-name': {
-      const input = app.querySelector('[data-settings-name]');
-      const name = (input?.value || '').trim().slice(0, 20);
-      if (!name) return input?.focus();
-      state.name = name;
-      saveState(state);
-      render();
-      showToast(`<strong>Gespeichert!</strong> Hallo ${esc(name)} 👋`, { mood: 'wink' });
-      break;
-    }
     case 'settings-goal':
       state.dailyGoal = Number(btn.dataset.goal);
       saveState(state);
@@ -1662,13 +1646,7 @@ app.addEventListener('click', (e) => {
       break;
     case 'edit-interests':
       DIALOG_ACTIONS['edit-interests']();
-      break;    case 'edit-profile': {
-      resetOnboarding(state, 1);
-      editingProfile = true;
-      render();
-      window.scrollTo(0, 0);
       break;
-    }
     case 'backup-export': {
       exportBackup();
       break;
@@ -1687,7 +1665,7 @@ app.addEventListener('click', (e) => {
       break;
     }
     case 'acc-taken':
-      openTakenSheet({ name: state.name, onRestored: accRestored, onRename: accRename });
+      openTakenSheet({ name: state.name, onRestored: accRestored });
       break;
     case 'acc-release': {
       const n = btn.dataset.name;
