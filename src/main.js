@@ -3,6 +3,7 @@ import { checkAchievements, achievementToast, setTitle } from './achievements.js
 import { mountGarf, hydrateProfileGarf } from './garf-pet.js';
 import { hydrateProfileMj } from './mj-profile.js';
 import { applyTd, afterTdRender, tdOn, tdHome, tdLabel, tdMode, TD_NEXT, tdToast, hyToast, hyOn, hyTop } from './td.js';
+import { p3On, p3Top, p3Dock, p3Toast } from './persona.js';
 import { mountMiniJesse, setMjHooks, mjInterject, mjInterjectHtml, mjDialogHead, mjAction, mjEvent, faceSrc, mjArrive, mjRevealDue, mjRevealClaim } from './minijesse.js';
 import { openSpace, thanksTime } from './game.js';
 import { tabBar, questsView, profileView, TABS, setInstallEvent, runInstall } from './views.js';
@@ -164,8 +165,9 @@ let editingProfile = false; // Name/Ziel nachträglich ändern
 
 function render() {
   const state = loadState();
-  // 🗡️ Zelda-Design: gekaufte Farbschemata, Hintergründe & Kategorie-Farben gelten dort nicht
-  const plain = isImitating() || hyOn(state);
+  // 🗡️ Zelda- & 🌙 Persona-Design: gekaufte Farbschemata, Hintergründe & Kategorie-Farben gelten dort nicht
+  const p3 = !isImitating() && p3On(state);
+  const plain = isImitating() || hyOn(state) || p3;
   applyTheme(plain ? null : state);
   applyBackground(plain ? null : state);
   applyPalette(plain ? null : state);
@@ -221,9 +223,10 @@ function render() {
     app.innerHTML = homeView(state);
   }
   if (!isImitating() && hyOn(state)) app.insertAdjacentHTML('afterbegin', hyTop(state, tab));
+  if (p3) app.insertAdjacentHTML('afterbegin', p3Top(state)); // 🌙 Guthaben + Datum mit Mondphase
   if (isImitating()) app.insertAdjacentHTML('afterbegin', debugBanner(state));
-  nav.innerHTML = tabBar(tab, state);
-  afterTdRender(id || 'home');
+  nav.innerHTML = tabBar(tab, state) + (p3 ? p3Dock(category ? category.id : id || 'home') : '');
+  afterTdRender(id || 'home', state);
   mountGarf(state, { off: isImitating() }); // 🐱 Ulis Garfungle liegt auf der Leiste
   revealing = false;
   hydratePhotos(app);
@@ -1338,9 +1341,20 @@ app.addEventListener('click', (e) => {
     if (isImitating()) return;
     const s = loadState();
     s.hyrule = !s.hyrule;
+    if (s.hyrule) s.p3 = false;
     saveState(s);
     render();
     showToast(hyToast(s), { mood: 'wink' });
+    return;
+  }
+  if (btn.dataset.action === 'p3-toggle') {
+    if (isImitating()) return;
+    const s = loadState();
+    s.p3 = !s.p3;
+    if (s.p3) s.hyrule = false;
+    saveState(s);
+    render();
+    showToast(p3Toast(s), { mood: 'wink' });
     return;
   }
   if (btn.dataset.action === 'td-toggle') {
