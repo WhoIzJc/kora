@@ -22,6 +22,14 @@ export const GROUP = Object.keys(NAMES);
 export const CREW = ['laurin', 'jesse', 'henna', 'uli', 'luna', 'elli', 'charly'];
 export const LEADER = 'laurin';
 
+// 🌎 Gerade im Ausland (Florida, Eastern Time – 6 Std. hinter Deutschland). Für sie gibt es kein
+// Magdeburg-Wetter; Tage und Uhrzeiten laufen in der App sowieso nach der Uhr ihres Handys.
+export const ABROAD = {
+  henna: { place: 'Florida', tz: 'America/New_York' },
+  elli: { place: 'Florida', tz: 'America/New_York' },
+};
+export const abroadOf = (state) => ABROAD[(state?.name || '').trim().toLowerCase()] || null;
+
 const key = (a, b) => [a, b].sort().join('+');
 const norm = (n) => String(n || '').trim().toLowerCase();
 export const nameOf = (id) => NAMES[id] || id;

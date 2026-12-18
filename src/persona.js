@@ -6,7 +6,7 @@
 //              Tageszeit, echte Mondphase + Tage bis Vollmond)
 // · Unten:     statt der Leiste eine Hinweiszeile („Guide“) + MENÜ-Knopf
 // · Menü:      Pausenmenü wie im Spiel – schräge, gestaffelte Punkte, Auswahl rot mit Lichtschnitt,
-//              dein Bild groß links, rechts dein Lebens-/Level-Balken und Kora als Navi
+//              dein Foto (freigestellt) groß im Hintergrund, rechts dein Lebens-/Level-Balken und Kora als Navi
 // · Start:     Status-Band mit riesiger Zahl (Punkte heute), HP = Tagesziel, SP = Level,
 //              Kategorien als Liste mit römischen Ziffern und „Rang“ (wie die Social Links)
 // · Tageswechsel: einmal pro Tag die Kalender-Animation mit den Mondphasen
@@ -17,10 +17,13 @@ import { dayPoints, todayPoints, entriesToday, recentPoints } from './store.js';
 import { allTasks, taskActive } from './tasks.js';
 import { levelInfo } from './level.js';
 import { rankInfo, RANK_DAYS } from './rank.js';
-import { avatarHtml } from './profiles.js';
 import { koraImg } from './kora.js';
 import { esc } from './util.js';
 import { tdAllowed } from './td.js';
+// Jesses Fotos fürs Design (freigestellt) – nur hier, das normale Profilbild bleibt unverändert
+import artLean from './p3/jesse-lean.webp';
+import artPose from './p3/jesse-pose.webp';
+import artFace from './p3/jesse-face.webp';
 
 export const p3On = (state) => tdAllowed(state) && state?.p3 === true && state?.hyrule !== true;
 export const p3Toast = (state) => (p3On(state) ? '🌙 Persona-Design „Reload“ – nur du siehst das' : '🌙 Persona-Design aus');
@@ -156,7 +159,7 @@ export function p3Home(state) {
   return `
     <section class="p3-status" aria-label="Heute: ${pts} von ${goal} Punkten">
       <span class="p3-st-num" data-len="${String(pts).length}" aria-hidden="true">${pts}</span>
-      <a class="p3-st-face" href="#/profil" aria-label="Profil">${avatarHtml(state, 96)}</a>
+      <a class="p3-st-face" href="#/profil" aria-label="Profil"><img src="${artLean}" alt="" /></a>
       <div class="p3-st-band">
         <div class="p3-st-name">
           <strong>${esc(state.name)}</strong>
@@ -279,11 +282,11 @@ function openMenu() {
   menuEl.innerHTML = `
     <div class="p3-mm-bg" aria-hidden="true"><div class="p3-rays"></div><div class="p3-caustic"></div><div class="p3-bubbles">${bubbles()}</div></div>
     <div class="p3-mm-word" aria-hidden="true"><span>MENÜ</span></div>
-    <div class="p3-mm-face" aria-hidden="true">${avatarHtml(state, 220)}</div>
+    <div class="p3-mm-face" aria-hidden="true"><img src="${artPose}" alt="" /></div>
     <a class="p3-wallet is-menu" href="#/kapseln"><b>🪙 ${fmt(state.tokens)}</b><small>aktuelles Guthaben</small></a>
     <div class="p3-party">
       <div class="p3-pm">
-        <span class="p3-pm-face">${avatarHtml(state, 40)}</span>
+        <span class="p3-pm-face"><img src="${artFace}" alt="" /></span>
         <span class="p3-pm-bars">
           <span class="p3-pm-lv">Lv ${lv.level}</span>
           <span class="p3-bar is-hp"><i style="width:${hpPct}%"></i></span>

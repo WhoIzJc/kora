@@ -2,6 +2,10 @@
 // die Stadt ist fest eingestellt, es wird nichts über dich verschickt).
 // Einmal am Tag sagt sie was dazu und schlägt eine kleine Wetter-Quest vor (+10 P, einmal am Tag).
 import { dayKey } from './store.js';
+import { abroadOf } from './group.js';
+
+// Wer gerade im Ausland ist (Henna, Elli), bekommt gar kein Wetter – Magdeburg wäre da sinnlos
+export const weatherOff = (state) => !!abroadOf(state);
 
 const URL =
   'https://api.open-meteo.com/v1/forecast?latitude=52.13&longitude=11.62' +
@@ -94,6 +98,7 @@ const wxDone = (state) => state.wxDone === dayKey();
 
 // Für Koras Startseite: einmal am Tag, bis man es gesehen hat
 export function weatherLine(state) {
+  if (weatherOff(state)) return null;
   const w = weatherNow();
   if (!w || state.wxSeen === dayKey()) return null;
   return {

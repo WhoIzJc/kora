@@ -16,7 +16,7 @@ import { profileFor, PROFILE_DIALOGS } from './profiles.js';
 import { pendingSpecial } from './kora.js';
 import { NAMES, crewFact } from './group.js';
 import { RELAY_DIALOGS } from './relay.js';
-import { WEATHER_DIALOGS } from './weather.js';
+import { WEATHER_DIALOGS, weatherOff } from './weather.js';
 import { MISSION_DIALOGS } from './missions.js';
 import { grantKoraBadge } from './shop.js';
 import { MJ_DIALOGS, mjActive } from './minijesse.js';
@@ -286,7 +286,7 @@ export const DIALOGS = {
       { label: '📨 Jemandem eine Mission geben', next: 'mission' },
       ...(qotdToday(state) ? [] : [{ label: '❓ Frage des Tages', next: 'qotd' }]),
       { label: `💬 Erzähl mir was${freshChats(state) ? ' ✨' : ''}`, set: () => { chatRun = null; }, next: 'chat' },
-      { label: '🌦️ Wie ist das Wetter?', next: 'weather' },
+      ...(weatherOff(state) ? [] : [{ label: '🌦️ Wie ist das Wetter?', next: 'weather' }]),
       { label: '💡 Gib mir eine Quest-Idee', next: 'idea' },
       { label: '🔥 Motivier mich!', next: 'motivate' },
       ...(state.moodLog[dayKey()] ? [] : [{ label: 'Ich erzähl dir, wie’s mir geht', next: 'checkin' }]),

@@ -11,7 +11,7 @@ import { categories } from './categories.js';
 
 export const MISSION_MAX = 200;
 export const MISSION_POINTS = 15; // für die Person, die sie erledigt
-const REWARDS = [0, 10, 25, 50, 100];
+const QUICK = [10, 50, 100, 500]; // Schnellwahl – frei eintippen geht immer (bis zu allen eigenen Tokens)
 const MAX_OPEN = 5; // so viele offene Missionen darf man gleichzeitig verschickt haben
 const cap = (s) => String(s || '').charAt(0).toUpperCase() + String(s || '').slice(1);
 const others = () => (cache.members || []).filter((m) => !m.me);
@@ -48,15 +48,18 @@ export const MISSION_DIALOGS = {
   },
   missionReward: {
     mood: 'wink',
-    text: (state) => `Was zahlst du ${esc(cap(draft?.name))}, wenn die Mission erledigt ist? Du hast ${Math.floor(state.tokens || 0)} 🪙. Die Tokens lege ich solange beiseite.`,
-    options: (state) => [
-      ...REWARDS.filter((r) => r <= (state.tokens || 0)).map((r) => ({
-        label: r ? `${r} 🪙` : 'Nur Ruhm & Ehre (0 🪙)',
-        set: () => { if (draft) draft.reward = r; },
-        next: 'missionWrite',
-      })),
-      { label: 'Andere Person', next: 'mission' },
-    ],
+    text: (state) => `Was zahlst du ${esc(cap(draft?.name))}, wenn die Mission erledigt ist? Du hast ${Math.floor(state.tokens || 0).toLocaleString('de-DE')} 🪙 – du kannst bis zu allem geben. Die Tokens lege ich solange beiseite.
+      <span class="dlg-num"><input class="dlg-input" data-dlg-input type="text" inputmode="numeric" autocomplete="off" placeholder="0" /><em>🪙</em></span>
+      <small class="dlg-hint">Leer lassen = nur Ruhm &amp; Ehre (0 🪙)</small>`,
+    options: (state) => {
+      const have = Math.floor(state.tokens || 0);
+      return [
+        { label: '✓ Weiter', run: (raw) => setReward(raw, have) },
+        ...QUICK.filter((r) => r < have).map((r) => ({ label: `${r} 🪙`, set: () => { if (draft) draft.reward = r; }, next: 'missionWrite' })),
+        ...(have > 0 ? [{ label: `Alles (${have.toLocaleString('de-DE')} 🪙)`, set: () => { if (draft) draft.reward = have; }, next: 'missionWrite' }] : []),
+        { label: 'Andere Person', next: 'mission' },
+      ];
+    },
   },
   missionWrite: {
     mood: 'love',
@@ -79,6 +82,15 @@ export const MISSION_DIALOGS = {
     options: [{ label: 'Nochmal', next: 'missionWrite' }, { label: 'Später', close: true }],
   },
 };
+
+// Freier Betrag: ganze Zahl von 0 bis zu allen Tokens, die man hat
+function setReward(raw, have) {
+  const t = String(raw || '').trim().replace(/[.\s]/g, '');
+  const n = t === '' ? 0 : Number(t);
+  if (!draft || !Number.isInteger(n) || n < 0 || n > have) return null; // Feld wackelt
+  draft.reward = n;
+  return 'missionWrite';
+}
 
 async function sendMission(text) {
   const msg = String(text || '').trim().slice(0, MISSION_MAX);
@@ -112,7 +124,7 @@ export async function receiveMissions() {
     if (g.kind === 'mission') {
       const text = String(g.text || '').trim().slice(0, MISSION_MAX);
       if (!text || (s.missions || []).some((m) => m.id === mid)) continue;
-      const reward = Math.max(0, Math.min(1000, Math.floor(Number(g.reward) || 0)));
+      const reward = Math.max(0, Math.floor(Number(g.reward) || 0));
       s.missions = [...(s.missions || []), { id: mid, from, fromId: g.sender, text, reward, at: Date.now(), status: 'new' }];
       msgs.push(`<strong>📨 ${esc(cap(from))} hat dir eine Mission geschickt!</strong> Schau bei den Quests.`);
     } else {

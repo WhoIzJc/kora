@@ -68,7 +68,7 @@ import { newYearCard, openNewYearShow, nyGiftReady, NEWYEAR_GIFT, resAskDue, res
 import { grantKoraBadge } from './shop.js';
 import { tiktokAction } from './tiktok.js';
 import { detoxAction } from './detox.js';
-import { loadWeather, WX_POINTS, WX_TASK, wxDone } from './weather.js';
+import { loadWeather, WX_POINTS, WX_TASK, wxDone, weatherOff } from './weather.js';
 import { gymAction } from './gym.js';
 import { confetti } from './fx.js';
 
@@ -604,7 +604,7 @@ const DIALOG_ACTIONS = {
   wxQuest: () => {
     if (isImitating()) return;
     const s = loadState();
-    if (wxDone(s)) return;
+    if (wxDone(s) || weatherOff(s)) return;
     s.wxDone = dayKey();
     award(s, { task: WX_TASK, cat: 'leben', variant: 0, label: '🌦️ Wetter-Quest', points: WX_POINTS });
   },
@@ -1884,7 +1884,7 @@ app.addEventListener('change', (e) => {
 
 requestPersistentStorage();
 if (!isImitating()) setTimeout(() => backupSweep().then((n) => n && render()), 6000); // ☁️ Fotos nachsichern
-loadWeather(() => !document.activeElement?.matches('input, textarea') && !dialogEl.classList.contains('is-open') && render());
+if (!weatherOff(loadState())) loadWeather(() => !document.activeElement?.matches('input, textarea') && !dialogEl.classList.contains('is-open') && render());
 
 // ---------- Timer-Anzeige jede Sekunde aktualisieren ----------
 
@@ -1912,7 +1912,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) flushBackup();
   else if (!isImitating()) syncNow(); // zurück in der App → gucken, ob das andere Gerät was Neues hat
   if (!document.hidden && !isImitating()) setTimeout(() => backupSweep().then((n) => n && render()), 4000);
-  if (!document.hidden) loadWeather(() => !document.activeElement?.matches('input, textarea') && render());
+  if (!document.hidden && !weatherOff(loadState())) loadWeather(() => !document.activeElement?.matches('input, textarea') && render());
   const typing = document.activeElement?.matches('input, textarea');
   if (!document.hidden && !typing) render();
 });
