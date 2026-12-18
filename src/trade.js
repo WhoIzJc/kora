@@ -15,6 +15,7 @@ import { isFromAdmin } from './account.js';
 import { receiveRelay } from './relay.js';
 import { receiveShopGift } from './shop.js';
 import { receiveMissions } from './missions.js';
+import { recordFeet } from './achievements.js';
 
 const ID = /^[a-f0-9]{10}$/;
 let flow = null; // { mode: 'gift' | 'trade', give, to?: { id, name }, want? }
