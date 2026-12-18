@@ -3,19 +3,23 @@
 // Hier: ein-/ausschalten, eigene Farbpalette (hell oder dunkel), Marker in der Leiste,
 // sanftes Einblenden beim Seitenwechsel und der Kopf der Startseite.
 import './td.css';
+import './hyrule.css';
 import { categories } from './categories.js';
 import { dayPoints, todayPoints, recentPoints } from './store.js';
 import { levelInfo } from './level.js';
 import { rankInfo, RANK_DAYS } from './rank.js';
 import { avatarHtml } from './profiles.js';
-import { isDevName } from './util.js';
+import { isDevName, esc } from './util.js';
 
 const isJesse = (state) => String(state?.name || '').trim().toLowerCase() === 'jesse';
 export const tdAllowed = (state) => isJesse(state) || isDevName(state?.name);
 // tdMode: 'hell' (Standard) | 'dunkel' | 'aus'
-export const tdMode = (state) => (tdAllowed(state) ? state?.tdMode || (isJesse(state) ? 'hell' : 'aus') : 'aus');
+// 🗡️ Zelda-Test-Design „Hyrule“: eigener An/Aus-Schalter, liegt über „Klar“ (aus → wieder wie vorher)
+export const hyOn = (state) => tdAllowed(state) && state?.hyrule === true;
+const baseMode = (state) => (tdAllowed(state) ? state?.tdMode || (isJesse(state) ? 'hell' : 'aus') : 'aus');
+export const tdMode = (state) => (hyOn(state) ? 'hyrule' : baseMode(state));
 export const tdOn = (state) => tdMode(state) !== 'aus';
-export const TD_NEXT = { hell: 'dunkel', dunkel: 'aus', aus: 'hell' };
+export const TD_NEXT = { hell: 'dunkel', dunkel: 'aus', aus: 'hell', hyrule: 'hell' };
 
 // Warmes Papier & Tinte, ein einziger Akzent (Koras Orange)
 const PALETTE = {
@@ -29,6 +33,12 @@ const PALETTE = {
     line: '#2c2926', 'line-strong': '#423d38', text: '#f6f2ed', muted: '#9d958c',
     accent: '#f2774a', 'accent-2': '#ffad8a', 'accent-bg': '#3b2419', 'accent-bg-2': '#4b2d1f', 'accent-line': '#6d3c27',
   },
+  // 🗡️ Hyrule: dunkles Leder, Pergament-Schrift, Gold
+  hyrule: {
+    bg: '#17110b', card: '#3a2c1b', raise: '#46361f', deep: '#241a10', track: '#2a1f13',
+    line: '#5a4527', 'line-strong': '#8a6c3a', text: '#f4e8c8', muted: '#b9a37a',
+    accent: '#d9b257', 'accent-2': '#f1d58a', 'accent-bg': '#5a4424', 'accent-bg-2': '#6b522b', 'accent-line': '#a8853f',
+  },
 };
 
 export function applyTd(state, { imitating = false } = {}) {
@@ -36,7 +46,8 @@ export function applyTd(state, { imitating = false } = {}) {
   const mode = imitating ? 'aus' : tdMode(state);
   const on = mode !== 'aus';
   root.classList.toggle('td', on);
-  root.classList.toggle('td-dark', mode === 'dunkel');
+  root.classList.toggle('td-dark', mode === 'dunkel' || mode === 'hyrule');
+  root.classList.toggle('td-hy', mode === 'hyrule');
   if (!on) return;
   const p = PALETTE[mode];
   for (const [k, v] of Object.entries(p)) root.style.setProperty(`--${k}`, v);
@@ -111,8 +122,11 @@ const MODE_LABEL = { hell: 'Hell', dunkel: 'Dunkel', aus: 'Aus' };
 export function tdButton(state) {
   if (!tdAllowed(state)) return '';
   const m = tdMode(state);
-  return `<button class="set-btn is-quiet garf-sim-btn${m !== 'aus' ? ' is-on' : ''}" data-action="td-toggle">🎨 Test-Design: ${MODE_LABEL[m]}</button>`;
+  const hy = hyOn(state);
+  const td = hy ? '' : `<button class="set-btn is-quiet garf-sim-btn${m !== 'aus' ? ' is-on' : ''}" data-action="td-toggle">🎨 Test-Design: ${MODE_LABEL[m]}</button>`;
+  return `${td}<button class="set-btn is-quiet garf-sim-btn${hy ? ' is-on' : ''}" data-action="hy-toggle">🗡️ Zelda-Design: ${hy ? 'An' : 'Aus'}</button>`;
 }
+export const hyToast = (state) => (hyOn(state) ? '🗡️ Zelda-Design „Hyrule“ – nur du siehst das' : '🗡️ Zelda-Design aus');
 export const tdToast = (state) =>
   ({
     hell: '🎨 Test-Design „Klar“ – hell. Nur du siehst das',
@@ -126,6 +140,7 @@ const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'A
 const fmt = (n) => Number(n || 0).toLocaleString('de-DE');
 
 export function tdHome(state, ringHtml) {
+  if (hyOn(state)) return hyHome(state);
   const now = new Date();
   const today = dayPoints(state);
   const pts = todayPoints(state);
@@ -178,3 +193,72 @@ export function tdHome(state, ringHtml) {
 
 // Abschnitts-Überschrift im gleichen Stil wie überall
 export const tdLabel = (text) => `<h2 class="section-title td-label">${text}</h2>`;
+
+// ---------- 🗡️ Hyrule: Startseite wie ein Zelda-Menü ----------
+// Herzen = Tagesziel (10 Herzen, in Vierteln gefüllt wie im Spiel) · grüner Balken = Level-Fortschritt
+// Rubine = Tokens · ovales Porträt mit Namensbanner · Kategorien als Ausrüstungs-Slots
+const HEART = 'M12 21.3 3.6 13.2A5.3 5.3 0 0 1 12 5.6a5.3 5.3 0 0 1 8.4 7.6Z';
+function heart(fill) {
+  const cut = Math.round((1 - fill) * 100);
+  return `<svg class="hy-heart${fill === 1 ? ' is-full' : ''}" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="${HEART}" class="hy-heart-bg"/>${fill ? `<path d="${HEART}" class="hy-heart-fg" style="clip-path:inset(0 ${cut}% 0 0)"/>` : ''}
+  </svg>`;
+}
+export const rupee = (cls = '') =>
+  `<svg class="hy-rupee ${cls}" viewBox="0 0 16 24" aria-hidden="true"><path d="M8 0 16 6v12l-8 6-8-6V6Z" class="r1"/><path d="M8 4l4 3.5v9L8 20l-4-3.5v-9Z" class="r2"/><path d="M8 4v16l-4-3.5v-9Z" class="r3"/></svg>`;
+
+function hyHud(state) {
+  const goal = state.dailyGoal || 100;
+  const pts = todayPoints(state);
+  const quarters = Math.min(40, Math.floor((pts / goal) * 40));
+  const hearts = Array.from({ length: 10 }, (_, i) => heart(Math.max(0, Math.min(4, quarters - i * 4)) / 4)).join('');
+  const lv = levelInfo(state.totalPoints || 0);
+  const xpPct = lv.isMax ? 100 : Math.round((lv.xpIntoLevel / lv.xpNeeded) * 100);
+  return `
+    <div class="hy-hud">
+      <div class="hy-life">
+        <div class="hy-hearts" role="img" aria-label="${pts} von ${goal} Punkten">${hearts}</div>
+        <div class="hy-stamina" role="img" aria-label="Level ${lv.level}: ${xpPct} %"><i style="width:${xpPct}%"></i></div>
+      </div>
+      <a class="hy-wallet" href="#/kapseln" aria-label="${fmt(state.tokens)} Tokens">${rupee()}<b>${fmt(state.tokens)}</b></a>
+    </div>`;
+}
+
+function hyHome(state) {
+  const now = new Date();
+  const today = dayPoints(state);
+  const pts = todayPoints(state);
+  const goal = state.dailyGoal || 100;
+  const left = Math.max(0, goal - pts);
+  const lv = levelInfo(state.totalPoints || 0);
+  const rk = rankInfo(Object.values(recentPoints(state, RANK_DAYS)).reduce((a, b) => a + b, 0)).rank;
+  const slots = categories
+    .map((c) => {
+      const p = today[c.id] || 0;
+      return `<a class="hy-slot${p ? ' is-set' : ''}" href="#/${c.id}" style="--c:${c.color}" aria-label="${c.name}: ${p} Punkte">
+        <span class="hy-slot-ico">${c.icon}</span>
+        <b>x${p}</b>
+      </a>`;
+    })
+    .join('');
+  return `
+    ${hyHud(state)}
+    <header class="tab-head hy-head">
+      <span class="hy-kicker">${DAYS[now.getDay()]}, ${now.getDate()}. ${MONTHS[now.getMonth()]}</span>
+      <h1 class="page-title">Heute</h1>
+    </header>
+    <section class="hy-equip">
+      <a class="hy-oval" href="#/profil" aria-label="Profil">${avatarHtml(state, 104)}</a>
+      <div class="hy-name">
+        <strong>${esc(state.name)}</strong>
+        <span class="hy-flourish" aria-hidden="true"></span>
+        <p>${left ? `Noch <b>${left} P</b> bis zum Tagesziel von ${goal}.` : `Tagesziel von ${goal} erreicht – alle Herzen voll! ❤️`}</p>
+      </div>
+      <div class="hy-slots">${slots}</div>
+      <div class="hy-tags">
+        <a href="#/profil"><small>Level</small><b>${lv.level}</b></a>
+        <a href="#/profil" style="--rc:${rk.color}"><small>Rang</small><b class="td-rank">${rk.id}</b></a>
+        <a href="#/kapseln"><small>Rubine</small><b>${fmt(state.tokens)}</b></a>
+      </div>
+    </section>`;
+}

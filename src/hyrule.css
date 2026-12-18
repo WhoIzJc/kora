@@ -1,0 +1,275 @@
+/* =====================================================================
+   🗡️ Test-Design „Hyrule“ (nur Jesse, im Profil: Zelda-Design An/Aus)
+
+   Liegt über „Klar“ (html.td.td-dark) und ändert nur das Aussehen:
+   · Flächen:  dunkles Leder mit feinem Goldrand + kleinen Goldecken (wie die Spielstand-Leisten)
+   · Auswahl:  weißer Leuchtrahmen beim Antippen (wie der Cursor im Menü)
+   · Schrift:  Serifen für Titel, Zahlen & Knöpfe – Text bleibt gut lesbar
+   · Start:    Herzen (Tagesziel), grüner Ausdauerbalken (Level), Rubine (Tokens),
+               ovales Porträt mit Namensbanner, Kategorien als Ausrüstungs-Slots
+   · Leiste:   Holzleiste, aktiver Reiter als erhabenes Leder-Schild
+   Alles unter html.td-hy – ausgeschaltet bleibt „Klar“ unberührt.
+   ===================================================================== */
+
+html.td-hy {
+  --f-round: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --gold: #d9b257;
+  --gold-hi: #f1d58a;
+  --gold-lo: #8a6c3a;
+  --ink: #0d0905;
+  --hy-glow: 0 0 0 2px #fffbe8, 0 0 16px 3px rgba(255, 246, 210, 0.55);
+  --r-card: 8px;
+  --r-in: 6px;
+  --hair: rgba(217, 178, 87, 0.16);
+  --soft: rgba(0, 0, 0, 0.22);
+  --soft-2: rgba(0, 0, 0, 0.35);
+  /* Goldecken: vier kleine Winkel */
+  --hy-c: rgba(241, 213, 138, 0.55);
+  --hy-corners:
+    linear-gradient(var(--hy-c), var(--hy-c)) left 5px top 5px / 9px 1.5px no-repeat,
+    linear-gradient(var(--hy-c), var(--hy-c)) left 5px top 5px / 1.5px 9px no-repeat,
+    linear-gradient(var(--hy-c), var(--hy-c)) right 5px top 5px / 9px 1.5px no-repeat,
+    linear-gradient(var(--hy-c), var(--hy-c)) right 5px top 5px / 1.5px 9px no-repeat,
+    linear-gradient(var(--hy-c), var(--hy-c)) left 5px bottom 5px / 9px 1.5px no-repeat,
+    linear-gradient(var(--hy-c), var(--hy-c)) left 5px bottom 5px / 1.5px 9px no-repeat,
+    linear-gradient(var(--hy-c), var(--hy-c)) right 5px bottom 5px / 9px 1.5px no-repeat,
+    linear-gradient(var(--hy-c), var(--hy-c)) right 5px bottom 5px / 1.5px 9px no-repeat;
+  --hy-leather: linear-gradient(180deg, #4b3a22 0%, #3a2c1b 55%, #30241a 100%);
+  --sh: 0 0 0 1px var(--ink), inset 0 0 0 1px rgba(217, 178, 87, 0.42), inset 0 0 0 4px rgba(0, 0, 0, 0.18), 0 8px 18px -10px rgba(0, 0, 0, 0.9);
+  --sh-up: 0 0 0 1px var(--ink), inset 0 1px 0 rgba(241, 213, 138, 0.35), 0 -10px 30px -8px rgba(0, 0, 0, 0.8);
+}
+
+/* Hintergrund: dunkel mit feinen Wirbeln (wie hinter den Menüs) und Vignette */
+html.td-hy body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(120, 85, 40, 0.28), transparent 60%),
+    radial-gradient(ellipse at 50% 120%, rgba(0, 0, 0, 0.7), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23d9b257' stroke-opacity='.07' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M30 34c0-6 8-8 11-3s-1 12-9 12-14-7-13-15 9-15 19-14 18 9 17 20'/%3E%3Cpath d='M92 96c0-6 8-8 11-3s-1 12-9 12-14-7-13-15 9-15 19-14 18 9 17 20'/%3E%3Cpath d='M70 20c10 4 22 2 28-6M8 86c8 6 22 6 28-2'/%3E%3C/g%3E%3C/svg%3E");
+  background-attachment: fixed, fixed, scroll;
+}
+
+/* ---------- Schrift ---------- */
+html.td-hy :is(.page-title, .section-title, .cd-head h3) { font-weight: 600; letter-spacing: 0.01em; color: #fbf1d6; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55); }
+html.td-hy .page-title { font-size: 34px; }
+html.td-hy :is(.set-btn, .kora-btn, .offer-reveal, .dlg-opt, .main-go, .add-submit, .tab-label) { font-weight: 600; letter-spacing: 0.01em; }
+html.td-hy :is(.eyebrow, .kora-name, .offer-eyebrow, .hy-kicker) { font-family: var(--f-round); color: var(--gold); letter-spacing: 0.12em; font-weight: 600; }
+
+/* Abschnitts-Überschriften: mittig, mit Goldlinien und Raute (wie „Basic Controls“) */
+html.td-hy h2.section-title {
+  display: flex; align-items: center; justify-content: center; gap: 12px; text-align: center; font-size: 19px;
+}
+html.td-hy h2.section-title::before,
+html.td-hy h2.section-title::after {
+  content: ''; flex: 1; max-width: 90px; height: 7px;
+  background:
+    linear-gradient(45deg, transparent 35%, var(--gold) 36% 64%, transparent 65%) center / 7px 7px no-repeat,
+    linear-gradient(var(--gold-lo), var(--gold-lo)) center / 100% 1px no-repeat;
+}
+html.td-hy h2.section-title::before { transform: scaleX(-1); background-position: left center, center; }
+html.td-hy h2.section-title::after { background-position: left center, center; }
+
+/* ---------- Flächen: Leder + Goldrand + Goldecken ---------- */
+html.td-hy :is(.quest, .pqs, .set-card, .info-card, .cd-card, .token-card, .offer-card, .achv-card, .profile, .cal,
+  .main-quest, .theme-card, .season-outfit, .deal-banner, .kora-note, .inbox-card, .rescue-card, .recap-card, .ny-card,
+  .xmas-gift-card, .timer-banner, .game-card, .td-stat, .data-card, .feed-card, .j-entry, .sb-row,
+  .settings-link, .j-photo-add, .skill-lock, .capsule-lock, .add-quest[open], .qcat, .hy-equip, .td-group) {
+  background: var(--hy-corners), var(--hy-leather);
+  box-shadow: var(--sh);
+  border-radius: var(--r-card);
+}
+html.td-hy :is(.offer, .offer-back, .main-note, .opt, .cd-add, .toast button, .pq-locked) {
+  border-radius: var(--r-in);
+  background: rgba(0, 0, 0, 0.24);
+  box-shadow: inset 0 0 0 1px rgba(217, 178, 87, 0.22);
+}
+html.td-hy :is(input[type='text'], input[type='number'], input[type='password'], input[type='date'], input[type='time'], input:not([type]), textarea, select) {
+  background: rgba(0, 0, 0, 0.3); box-shadow: inset 0 0 0 1px rgba(217, 178, 87, 0.25);
+}
+html.td-hy :is(input, textarea, select):focus { box-shadow: inset 0 0 0 1px var(--gold), 0 0 10px rgba(241, 213, 138, 0.25); }
+
+/* Auswahl-Cursor: weißer Leuchtrahmen beim Antippen */
+html.td-hy :is(.qcat, .cd-card, .game-card, .settings-link, .td-stat, .theme-card, .j-photo-add, .opt:not(:disabled), .hy-slot,
+  .hy-tags a, .set-btn, .kora-btn, .offer-reveal, .dlg-opt, .main-go, .add-submit, .pq-done, .offer):active {
+  box-shadow: var(--hy-glow);
+  transform: scale(0.98);
+}
+@media (hover: hover) {
+  html.td-hy :is(.qcat, .cd-card, .game-card, .settings-link, .hy-slot, .dlg-opt):hover { box-shadow: var(--hy-glow); }
+}
+
+/* Symbol-Kacheln = Inventar-Slots */
+html.td-hy :is(.q-icon, .qcat-icon, .cat-icon, .main-icon, .achv-icon) {
+  border-radius: 6px;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--color, var(--gold)) 22%, #2a1f13), #1c150d 80%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 0 0 2px rgba(217, 178, 87, 0.28);
+}
+
+/* Balken: dunkle Rille mit Rand */
+html.td-hy :is(.qcat-bar, .cat-bar, .xp-bar, .main-bar, .achv-bar, .td-stat-bar, .td-cat-bar) {
+  border-radius: 2px; background: rgba(0, 0, 0, 0.45); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+html.td-hy :is(.qcat-bar i, .cat-bar span, .main-bar i, .achv-bar i, .td-stat-bar i, .td-cat-bar i) { border-radius: 2px; }
+
+/* ---------- Knöpfe: wie „Speichern“ im Systemmenü ---------- */
+html.td-hy :is(.set-btn, .kora-btn, .offer-reveal, .add-submit, .main-go) {
+  border-radius: 6px;
+  background: var(--hy-corners), linear-gradient(180deg, #6b522b, #4a3820);
+  color: #fbf1d6;
+  box-shadow: 0 0 0 1px var(--ink), inset 0 0 0 1px var(--gold), inset 0 0 0 3px rgba(0, 0, 0, 0.25);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+html.td-hy :is(.set-btn, .kora-btn).is-quiet {
+  background: rgba(0, 0, 0, 0.25); color: var(--text); box-shadow: inset 0 0 0 1px rgba(217, 178, 87, 0.3);
+}
+html.td-hy .garf-sim-btn.is-on { box-shadow: inset 0 0 0 1px var(--gold), 0 0 10px rgba(241, 213, 138, 0.3); color: var(--gold-hi); }
+html.td-hy .back { border-radius: 6px; background: rgba(0, 0, 0, 0.3); box-shadow: inset 0 0 0 1px rgba(217, 178, 87, 0.3); }
+
+/* Punkte-Schildchen: Gold */
+html.td-hy .opt-pts, html.td-hy .pq-done {
+  background: linear-gradient(180deg, #e2bf68, #b08a3a); color: #2a1d0c; border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--ink); text-shadow: none;
+}
+
+/* Main Quest: goldener als alles andere */
+html.td-hy .main-quest { --hy-c: var(--gold-hi); box-shadow: var(--sh), inset 0 0 22px rgba(217, 178, 87, 0.12); }
+html.td-hy .main-badge { border-radius: 3px; background: linear-gradient(180deg, #e2bf68, #b08a3a); color: #2a1d0c; }
+
+/* Kategorien: einzelne Spielstand-Leisten statt einer Liste */
+html.td-hy .qcats { display: flex; flex-direction: column; gap: 10px; padding: 0; background: none; box-shadow: none; overflow: visible; }
+html.td-hy .qcats > li + li::before { display: none; }
+html.td-hy .qcat { padding: 14px 16px; }
+html.td-hy .qcat-name { font-family: var(--f-round); font-size: 19px; font-weight: 600; color: #fbf1d6; }
+
+/* Gruppen (Shop & Co.) */
+html.td-hy .td-group { background: var(--hy-corners), linear-gradient(180deg, rgba(58, 44, 27, 0.55), rgba(36, 26, 16, 0.55)); }
+
+/* ---------- Kora: Textbox wie im Spiel ---------- */
+html.td-hy .kora-bubble {
+  border-radius: 18px; background: rgba(12, 9, 5, 0.86);
+  box-shadow: 0 0 0 1px rgba(217, 178, 87, 0.45), 0 10px 24px -10px rgba(0, 0, 0, 0.9);
+}
+html.td-hy .kora-bubble p { color: #fbf1d6; }
+
+/* Dialog: dunkle Textbox, Antworten als Menüpunkte mit Pfeil */
+html.td-hy .dlg-backdrop { background: rgba(0, 0, 0, 0.66); }
+html.td-hy .dlg-sheet {
+  border-radius: 22px 22px 0 0; background: var(--hy-corners), linear-gradient(180deg, #2a1f13, #17110b);
+  box-shadow: inset 0 1px 0 var(--gold-lo), 0 -18px 50px rgba(0, 0, 0, 0.7);
+}
+html.td-hy .dlg-text { font-family: var(--f-round); font-weight: 500; color: #fbf1d6; }
+html.td-hy .dlg-opt { border-radius: 6px; background: rgba(0, 0, 0, 0.3); box-shadow: inset 0 0 0 1px rgba(217, 178, 87, 0.25); color: var(--text); text-align: left; }
+html.td-hy .dlg-opt:first-child { background: rgba(0, 0, 0, 0.3); color: #fff; box-shadow: var(--hy-glow); }
+html.td-hy .dlg-opt::before { content: '▸ '; color: var(--gold); }
+html.td-hy .dlg-x { border-radius: 50%; background: rgba(0, 0, 0, 0.35); box-shadow: inset 0 0 0 1px rgba(217, 178, 87, 0.3); }
+
+html.td-hy .toast {
+  border-radius: 16px; background: rgba(12, 9, 5, 0.92); color: #fbf1d6;
+  box-shadow: 0 0 0 1px rgba(217, 178, 87, 0.5), 0 14px 30px -10px rgba(0, 0, 0, 0.9);
+}
+
+/* =====================================================================
+   🏠 Startseite: HUD, Porträt, Ausrüstungs-Slots
+   ===================================================================== */
+html.td-hy .hy-hud { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 2px 0 14px; }
+html.td-hy .hy-life { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+html.td-hy .hy-hearts { display: grid; grid-template-columns: repeat(10, 1fr); gap: 1px; width: min(230px, 62vw); }
+html.td-hy .hy-heart { width: 100%; height: auto; display: block; overflow: visible; }
+html.td-hy .hy-heart-bg { fill: #2b1a10; stroke: #0d0905; stroke-width: 1.4; }
+html.td-hy .hy-heart-fg { fill: #f0643c; stroke: #0d0905; stroke-width: 1.4; }
+html.td-hy .hy-heart.is-full .hy-heart-fg { fill: #f36a3e; filter: drop-shadow(0 0 2px rgba(255, 120, 70, 0.45)); }
+html.td-hy .hy-stamina {
+  width: min(150px, 42vw); height: 7px; border-radius: 2px; background: #10250f;
+  box-shadow: 0 0 0 1px var(--ink), inset 0 1px 0 rgba(0, 0, 0, 0.5); overflow: hidden;
+}
+html.td-hy .hy-stamina i { display: block; height: 100%; background: linear-gradient(180deg, #7be06a, #3fae3a); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+html.td-hy .hy-wallet {
+  display: flex; align-items: center; gap: 7px; flex: none; padding: 5px 12px 5px 9px; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45); box-shadow: inset 0 0 0 1px rgba(217, 178, 87, 0.3);
+  color: #fff; text-decoration: none;
+}
+html.td-hy .hy-wallet b { font-family: var(--f-round); font-size: 20px; font-weight: 600; text-shadow: 0 2px 0 #000; font-variant-numeric: tabular-nums; }
+html.td-hy .hy-rupee { width: 15px; height: 22px; filter: drop-shadow(0 1px 1px #000); }
+html.td-hy .hy-rupee .r1 { fill: #17702a; }
+html.td-hy .hy-rupee .r2 { fill: #4fd85a; }
+html.td-hy .hy-rupee .r3 { fill: #2fae3d; }
+
+html.td-hy .hy-head { display: flex; flex-direction: column; gap: 2px; padding: 4px 2px 16px; }
+html.td-hy .hy-kicker { font-size: 12px; text-transform: uppercase; }
+
+html.td-hy .hy-equip {
+  display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 22px 16px 16px; text-align: center;
+  background:
+    var(--hy-corners),
+    radial-gradient(ellipse 60% 45% at 50% 28%, rgba(217, 178, 87, 0.14), transparent 70%),
+    var(--hy-leather);
+}
+html.td-hy .hy-oval {
+  display: grid; place-items: center; width: 150px; height: 184px; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 40%, #2c2117, #120d08 75%);
+  box-shadow: 0 0 0 2px #120d08, 0 0 0 3px var(--gold-lo), inset 0 0 0 2px rgba(217, 178, 87, 0.35), inset 0 0 26px rgba(0, 0, 0, 0.9);
+  text-decoration: none;
+}
+html.td-hy .hy-oval .avatar { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.7); }
+html.td-hy .hy-oval:active { box-shadow: var(--hy-glow); }
+html.td-hy .hy-name { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+html.td-hy .hy-name strong { font-family: var(--f-round); font-size: 26px; font-weight: 600; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7); }
+html.td-hy .hy-flourish {
+  width: 78%; height: 9px;
+  background:
+    radial-gradient(circle, var(--gold) 0 2px, transparent 2.5px) left center / 9px 9px no-repeat,
+    radial-gradient(circle, var(--gold) 0 2px, transparent 2.5px) right center / 9px 9px no-repeat,
+    linear-gradient(90deg, transparent, var(--gold) 15% 85%, transparent) center / calc(100% - 14px) 1px no-repeat;
+}
+html.td-hy .hy-name p { margin: 0; max-width: 30ch; font-size: 15px; line-height: 1.4; color: #e9dbb8; }
+html.td-hy .hy-name p b { color: var(--gold-hi); }
+
+html.td-hy .hy-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; margin-top: 4px; }
+html.td-hy .hy-slot {
+  position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 6px; text-decoration: none;
+  background: linear-gradient(180deg, #241a10, #17110b);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), inset 0 0 0 2px rgba(138, 108, 58, 0.55);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+html.td-hy .hy-slot.is-set {
+  background: radial-gradient(circle at 50% 40%, #f0cf78, #c39a44 70%, #9c7a32);
+  box-shadow: 0 0 0 1px var(--ink), inset 0 0 0 1px rgba(255, 240, 200, 0.6);
+}
+html.td-hy .hy-slot-ico { font-size: 26px; line-height: 1; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6)); }
+html.td-hy .hy-slot:not(.is-set) .hy-slot-ico { opacity: 0.55; filter: grayscale(0.5) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6)); }
+html.td-hy .hy-slot b {
+  position: absolute; left: 5px; bottom: 2px; font-family: var(--f-text); font-size: 12px; font-weight: 800; color: #fff;
+  text-shadow: 0 1px 0 #000, 0 0 3px #000; font-variant-numeric: tabular-nums;
+}
+html.td-hy .hy-tags { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+html.td-hy .hy-tags a {
+  display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 4px; border-radius: 6px; text-decoration: none;
+  background: rgba(0, 0, 0, 0.28); box-shadow: inset 0 0 0 1px rgba(217, 178, 87, 0.22); color: var(--text);
+}
+html.td-hy .hy-tags small { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+html.td-hy .hy-tags b { font-family: var(--f-round); font-size: 20px; font-weight: 600; color: #fbf1d6; }
+html.td-hy .hy-tags .td-rank { color: var(--rc); }
+
+/* =====================================================================
+   🧭 Leiste: Holzleiste, aktiver Reiter als erhabenes Schild
+   ===================================================================== */
+html.td-hy .tab-icon:has(.tab-svg) { color: #9c8862; --tab-gap: #2a1f13; }
+html.td-hy .tab.is-active .tab-icon:has(.tab-svg) { color: var(--gold-hi); --tab-gap: #5a4424; }
+html.td-hy .tab.is-active .tab-avatar { box-shadow: 0 0 0 2px var(--gold-hi); }
+@media (max-width: 899px) {
+  html.td-hy .tabbar {
+    border-radius: 12px;
+    background:
+      var(--hy-corners),
+      linear-gradient(180deg, #3d2d1a, #241a10 70%, #1b140c);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    box-shadow: 0 0 0 1px var(--ink), inset 0 0 0 1px rgba(217, 178, 87, 0.45), inset 0 0 0 4px rgba(0, 0, 0, 0.25), 0 14px 34px -8px rgba(0, 0, 0, 0.9);
+  }
+  html.td-hy .tabbar::before {
+    border-radius: 7px;
+    background: linear-gradient(180deg, #6b522b, #46341d);
+    box-shadow: 0 0 0 1px var(--ink), inset 0 0 0 1px var(--gold), 0 0 12px rgba(241, 213, 138, 0.22);
+  }
+  html.td-hy .tab-label { font-family: var(--f-round); font-size: 11px; color: #9c8862; }
+  html.td-hy .tab.is-active .tab-label { color: #fbf1d6; text-shadow: 0 1px 0 #000; }
+}

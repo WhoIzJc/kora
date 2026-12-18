@@ -2,7 +2,7 @@ import { categories, activeCategories } from './categories.js';
 import { checkAchievements, achievementToast, setTitle } from './achievements.js';
 import { mountGarf, hydrateProfileGarf } from './garf-pet.js';
 import { hydrateProfileMj } from './mj-profile.js';
-import { applyTd, afterTdRender, tdOn, tdHome, tdLabel, tdMode, TD_NEXT, tdToast } from './td.js';
+import { applyTd, afterTdRender, tdOn, tdHome, tdLabel, tdMode, TD_NEXT, tdToast, hyToast } from './td.js';
 import { mountMiniJesse, setMjHooks, mjInterject, mjInterjectHtml, mjDialogHead, mjAction, mjEvent, faceSrc, mjArrive, mjRevealDue, mjRevealClaim } from './minijesse.js';
 import { openSpace, thanksTime } from './game.js';
 import { tabBar, questsView, profileView, TABS, setInstallEvent, runInstall } from './views.js';
@@ -1329,6 +1329,15 @@ app.addEventListener('click', (e) => {
   }
   if (btn.dataset.action.startsWith('mj-')) {
     if (!isImitating()) mjAction(btn, { render, openDialog });
+    return;
+  }
+  if (btn.dataset.action === 'hy-toggle') {
+    if (isImitating()) return;
+    const s = loadState();
+    s.hyrule = !s.hyrule;
+    saveState(s);
+    render();
+    showToast(hyToast(s), { mood: 'wink' });
     return;
   }
   if (btn.dataset.action === 'td-toggle') {
