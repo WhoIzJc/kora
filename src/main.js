@@ -2,7 +2,7 @@ import { categories, activeCategories } from './categories.js';
 import { checkAchievements, achievementToast, setTitle } from './achievements.js';
 import { mountGarf, hydrateProfileGarf } from './garf-pet.js';
 import { hydrateProfileMj } from './mj-profile.js';
-import { applyTd, afterTdRender, tdOn, tdHome, tdLabel, tdMode, TD_NEXT, tdToast, hyToast } from './td.js';
+import { applyTd, afterTdRender, tdOn, tdHome, tdLabel, tdMode, TD_NEXT, tdToast, hyToast, hyOn, hyTop } from './td.js';
 import { mountMiniJesse, setMjHooks, mjInterject, mjInterjectHtml, mjDialogHead, mjAction, mjEvent, faceSrc, mjArrive, mjRevealDue, mjRevealClaim } from './minijesse.js';
 import { openSpace, thanksTime } from './game.js';
 import { tabBar, questsView, profileView, TABS, setInstallEvent, runInstall } from './views.js';
@@ -164,9 +164,11 @@ let editingProfile = false; // Name/Ziel nachträglich ändern
 
 function render() {
   const state = loadState();
-  applyTheme(isImitating() ? null : state);
-  applyBackground(isImitating() ? null : state);
-  applyPalette(isImitating() ? null : state);
+  // 🗡️ Zelda-Design: gekaufte Farbschemata, Hintergründe & Kategorie-Farben gelten dort nicht
+  const plain = isImitating() || hyOn(state);
+  applyTheme(plain ? null : state);
+  applyBackground(plain ? null : state);
+  applyPalette(plain ? null : state);
   applyTd(state, { imitating: isImitating() }); // 🎨 Test-Design „Klar“ (nur Jesse)
   activeTimer = state.timer;
   // Türsteher-Fragen vor allem anderen (nur beim allerersten Mal)
@@ -218,6 +220,7 @@ function render() {
   } else {
     app.innerHTML = homeView(state);
   }
+  if (!isImitating() && hyOn(state)) app.insertAdjacentHTML('afterbegin', hyTop(state, tab));
   if (isImitating()) app.insertAdjacentHTML('afterbegin', debugBanner(state));
   nav.innerHTML = tabBar(tab, state);
   afterTdRender(id || 'home');

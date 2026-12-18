@@ -45,7 +45,7 @@ html.td-hy body {
   background-image:
     radial-gradient(ellipse at 50% 0%, rgba(120, 85, 40, 0.28), transparent 60%),
     radial-gradient(ellipse at 50% 120%, rgba(0, 0, 0, 0.7), transparent 60%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23d9b257' stroke-opacity='.07' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M30 34c0-6 8-8 11-3s-1 12-9 12-14-7-13-15 9-15 19-14 18 9 17 20'/%3E%3Cpath d='M92 96c0-6 8-8 11-3s-1 12-9 12-14-7-13-15 9-15 19-14 18 9 17 20'/%3E%3Cpath d='M70 20c10 4 22 2 28-6M8 86c8 6 22 6 28-2'/%3E%3C/g%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23d9b257' stroke-opacity='.11' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M30 34c0-6 8-8 11-3s-1 12-9 12-14-7-13-15 9-15 19-14 18 9 17 20'/%3E%3Cpath d='M92 96c0-6 8-8 11-3s-1 12-9 12-14-7-13-15 9-15 19-14 18 9 17 20'/%3E%3Cpath d='M70 20c10 4 22 2 28-6M8 86c8 6 22 6 28-2'/%3E%3C/g%3E%3C/svg%3E");
   background-attachment: fixed, fixed, scroll;
 }
 
@@ -251,25 +251,152 @@ html.td-hy .hy-tags b { font-family: var(--f-round); font-size: 20px; font-weigh
 html.td-hy .hy-tags .td-rank { color: var(--rc); }
 
 /* =====================================================================
-   🧭 Leiste: Holzleiste, aktiver Reiter als erhabenes Schild
+   🎨 Gekaufte Farben gelten hier nicht: Quests & Kategorien einheitlich in Gold,
+   Fortschritt immer im grünen Ausdauer-Grün
    ===================================================================== */
-html.td-hy .tab-icon:has(.tab-svg) { color: #9c8862; --tab-gap: #2a1f13; }
-html.td-hy .tab.is-active .tab-icon:has(.tab-svg) { color: var(--gold-hi); --tab-gap: #5a4424; }
-html.td-hy .tab.is-active .tab-avatar { box-shadow: 0 0 0 2px var(--gold-hi); }
+html.td-hy :is(.qcats li, .qcat, .quest, .pq, .pqs li, .cat-page, .cat-hero, .opt, .pq-done, .main-quest, .td-cat) {
+  --color: #d9b257 !important;
+  --c: #d9b257 !important;
+}
+html.td-hy :is(.qcat-bar i, .cat-bar span, .main-bar i, .achv-bar i, .td-stat-bar i, .xp-bar span, .xp-bar i) {
+  background: linear-gradient(180deg, #7be06a, #3fae3a) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+html.td-hy .qcat-pts strong, html.td-hy .cat-today strong { color: #fbf1d6; }
+
+/* =====================================================================
+   👑 Menüleiste oben (jede Seite): Herzen · Rubine · L ‹ Reiter › R
+   ===================================================================== */
+html.td-hy .hy-top { margin: 0 -4px 18px; }
+html.td-hy .hy-top .hy-hud { margin: 0 4px 10px; }
+html.td-hy .hy-menu {
+  position: relative; display: grid; grid-template-columns: auto 1fr auto 1fr auto; align-items: stretch; gap: 0;
+  height: 44px; padding: 0 6px; border-radius: 4px;
+  background:
+    linear-gradient(90deg, transparent, rgba(241, 213, 138, 0.5) 20% 80%, transparent) bottom 3px center / 92% 1px no-repeat,
+    linear-gradient(180deg, #5a4426, #3a2b18 55%, #2a1f12);
+  box-shadow: 0 0 0 1px var(--ink), inset 0 1px 0 rgba(241, 213, 138, 0.35), 0 10px 20px -10px rgba(0, 0, 0, 0.9);
+}
+/* Schnörkel an den Enden */
+html.td-hy .hy-menu::before,
+html.td-hy .hy-menu::after {
+  content: ''; position: absolute; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%;
+  border: 1.5px solid rgba(241, 213, 138, 0.55); border-right-color: transparent; border-bottom-color: transparent;
+  pointer-events: none;
+}
+html.td-hy .hy-menu::before { left: -10px; transform: rotate(-45deg); }
+html.td-hy .hy-menu::after { right: -10px; transform: rotate(135deg); }
+html.td-hy .hy-lr {
+  align-self: center; display: grid; place-items: center; width: 24px; height: 20px; border-radius: 4px;
+  background: #f4efe2; color: #17110b; font: 800 12px/1 var(--f-text); text-decoration: none;
+  box-shadow: 0 1px 0 #000, inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+}
+html.td-hy .hy-lr:active { box-shadow: var(--hy-glow); }
+html.td-hy .hy-mt {
+  display: grid; place-items: center; font-family: var(--f-round); font-size: 15px; text-decoration: none; white-space: nowrap;
+  color: rgba(244, 232, 200, 0.55); text-shadow: 0 1px 0 #000;
+}
+html.td-hy .hy-mt.is-cur {
+  margin: -1px 4px 0; padding: 0 16px; color: #fbf1d6; font-size: 17px; font-weight: 600;
+  background: linear-gradient(180deg, #3b2c18, #23190e);
+  box-shadow: inset 0 0 0 1px rgba(241, 213, 138, 0.45), 0 0 0 1px var(--ink);
+}
+
+/* Startseite: Titel kleiner, die Leiste oben sagt schon, wo man ist */
+html.td-hy .hy-head { align-items: center; text-align: center; padding: 0 0 14px; }
+html.td-hy .hy-head .page-title { font-size: 28px; }
+
+/* =====================================================================
+   🗺️ Ortsname beim Seitenwechsel (wie beim Betreten eines Gebiets)
+   ===================================================================== */
+.hy-area {
+  position: fixed; left: 0; right: 0; top: 30%; z-index: 90; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 20px;
+  background: radial-gradient(ellipse 75% 65% at 50% 50%, rgba(0, 0, 0, 0.82), transparent 78%);
+  animation: hy-area 2.3s ease both;
+}
+.hy-area small {
+  font-family: 'Iowan Old Style', Palatino, Georgia, serif; font-size: 13px; letter-spacing: 0.25em; text-transform: uppercase; color: #d9b257;
+}
+.hy-area strong {
+  font-family: 'Iowan Old Style', Palatino, Georgia, serif; font-size: 34px; font-weight: 600; color: #fff; text-align: center;
+  text-shadow: 0 2px 0 #000, 0 0 18px rgba(0, 0, 0, 0.9);
+}
+.hy-area .hy-flourish { width: 220px; max-width: 70vw; }
+@keyframes hy-area {
+  0% { opacity: 0; transform: translateY(6px); letter-spacing: 0.06em; }
+  18% { opacity: 1; transform: none; letter-spacing: 0; }
+  75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .hy-area { display: none; } }
+
+/* =====================================================================
+   ✨ „Item erhalten“: Toast als dunkles Band mit Goldlinien
+   ===================================================================== */
+html.td-hy .toast {
+  border-radius: 0; left: 0; right: 0; max-width: none; padding: 14px 20px;
+  background:
+    linear-gradient(90deg, transparent, var(--gold) 15% 85%, transparent) top / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, var(--gold) 15% 85%, transparent) bottom / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, rgba(8, 6, 3, 0.94) 12% 88%, transparent);
+  box-shadow: none; color: #fbf1d6; text-shadow: 0 1px 0 #000;
+}
+html.td-hy .toast strong { color: var(--gold-hi); font-family: var(--f-round); }
+
+/* =====================================================================
+   💬 Textbox: Namensschild + blinkendes ▼ + A-Taste an der ersten Antwort
+   ===================================================================== */
+html.td-hy .dlg-sheet > .kora-name {
+  align-self: flex-start; margin-left: 4px; padding: 3px 14px; border-radius: 4px;
+  background: linear-gradient(180deg, #e2bf68, #b08a3a); color: #2a1d0c; letter-spacing: 0.14em;
+  box-shadow: 0 0 0 1px var(--ink);
+}
+html.td-hy .dlg-text::after {
+  content: '▼'; display: inline-block; margin-left: 8px; font-size: 12px; color: var(--gold-hi);
+  animation: hy-blink 1s steps(2, start) infinite;
+}
+@keyframes hy-blink { to { visibility: hidden; } }
+html.td-hy .dlg-opt:first-child::before {
+  content: 'A'; display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 8px; border-radius: 50%;
+  background: #f4efe2; color: #17110b; font: 800 11px/1 var(--f-text); vertical-align: 1px;
+}
+
+/* =====================================================================
+   🧭 Leiste unten: wie das Item-Karussell – Symbole in Slots,
+   der aktive Slot mit weißem Leuchtrahmen, nur sein Name steht darunter
+   ===================================================================== */
+html.td-hy .tab-icon:has(.tab-svg) { color: #c9b48a; --tab-gap: #1c150d; }
+html.td-hy .tab.is-active .tab-icon:has(.tab-svg) { color: #fff; --tab-gap: #2a1f13; }
+html.td-hy .tab.is-active .tab-avatar { box-shadow: none; }
 @media (max-width: 899px) {
   html.td-hy .tabbar {
-    border-radius: 12px;
+    left: 0; right: 0; bottom: 0; max-width: none; border-radius: 0;
+    padding: 10px 10px calc(4px + env(safe-area-inset-bottom));
     background:
-      var(--hy-corners),
-      linear-gradient(180deg, #3d2d1a, #241a10 70%, #1b140c);
-    -webkit-backdrop-filter: none; backdrop-filter: none;
-    box-shadow: 0 0 0 1px var(--ink), inset 0 0 0 1px rgba(217, 178, 87, 0.45), inset 0 0 0 4px rgba(0, 0, 0, 0.25), 0 14px 34px -8px rgba(0, 0, 0, 0.9);
+      linear-gradient(90deg, transparent, rgba(241, 213, 138, 0.55) 10% 90%, transparent) top / 100% 1px no-repeat,
+      linear-gradient(180deg, rgba(20, 14, 8, 0.86), rgba(8, 6, 3, 0.97));
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    box-shadow: 0 -16px 30px -10px rgba(0, 0, 0, 0.8);
   }
-  html.td-hy .tabbar::before {
-    border-radius: 7px;
-    background: linear-gradient(180deg, #6b522b, #46341d);
-    box-shadow: 0 0 0 1px var(--ink), inset 0 0 0 1px var(--gold), 0 0 12px rgba(241, 213, 138, 0.22);
+  html.td-hy body:not(.is-onboarding) .app { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+  html.td-hy .tabbar::before { display: none; }
+  html.td-hy .tab { gap: 4px; padding: 0 0 2px; }
+  html.td-hy .tab-icon, html.td-hy .tab.is-active .tab-icon {
+    display: grid; place-items: center; width: 46px; height: 46px; border-radius: 6px;
+    background: linear-gradient(180deg, #2a1f13, #17110b);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.7), inset 0 0 0 2px rgba(138, 108, 58, 0.6);
+    transition: box-shadow 0.2s, transform 0.2s;
   }
-  html.td-hy .tab-label { font-family: var(--f-round); font-size: 11px; color: #9c8862; }
-  html.td-hy .tab.is-active .tab-label { color: #fbf1d6; text-shadow: 0 1px 0 #000; }
+  html.td-hy .tab.is-active .tab-icon {
+    background: radial-gradient(circle at 50% 40%, #5a4424, #2a1f13 80%);
+    box-shadow: var(--hy-glow);
+    transform: translateY(-3px) scale(1.06);
+  }
+  html.td-hy .tab-label { font-family: var(--f-round); font-size: 11.5px; color: transparent; text-shadow: none; }
+  html.td-hy .tab.is-active .tab-label { color: #fff; text-shadow: 0 1px 0 #000; }
+  html.td-hy body:not(.is-onboarding) .toast { bottom: calc(env(safe-area-inset-bottom) + 96px); }
+  html.td-hy .mj.is-onbar[data-slot='l'] { left: 8px !important; }
+  html.td-hy .mj.is-onbar[data-slot='r'] { right: 8px !important; }
+  html.td-hy .garf-home.is-onbar { right: 8px !important; }
 }

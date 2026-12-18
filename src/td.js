@@ -10,6 +10,7 @@ import { levelInfo } from './level.js';
 import { rankInfo, RANK_DAYS } from './rank.js';
 import { avatarHtml } from './profiles.js';
 import { isDevName, esc } from './util.js';
+import { TABS } from './views.js';
 
 const isJesse = (state) => String(state?.name || '').trim().toLowerCase() === 'jesse';
 export const tdAllowed = (state) => isJesse(state) || isDevName(state?.name);
@@ -76,6 +77,7 @@ export function afterTdRender(route) {
     lastTab = i;
   }
   tdGroup(document.getElementById('app'));
+  if (route !== lastRoute && document.documentElement.classList.contains('td-hy')) hyArea(route);
   if (route !== lastRoute) {
     const app = document.getElementById('app');
     app.classList.remove('td-enter');
@@ -242,7 +244,6 @@ function hyHome(state) {
     })
     .join('');
   return `
-    ${hyHud(state)}
     <header class="tab-head hy-head">
       <span class="hy-kicker">${DAYS[now.getDay()]}, ${now.getDate()}. ${MONTHS[now.getMonth()]}</span>
       <h1 class="page-title">Heute</h1>
@@ -261,4 +262,51 @@ function hyHome(state) {
         <a href="#/kapseln"><small>Rubine</small><b>${fmt(state.tokens)}</b></a>
       </div>
     </section>`;
+}
+
+// ---------- 🗡️ Hyrule: Menüleiste oben auf jeder Seite ----------
+// Herzen + Ausdauer links, Rubine rechts, darunter die Reiter-Leiste wie im Spielmenü:
+// L ‹ vorige · AKTUELLE · nächste › R  (L/R blättern durch die Seiten)
+export function hyTop(state, tab) {
+  const i = Math.max(0, TABS.findIndex((t) => t.id === tab));
+  const at = (k) => TABS[(i + k + TABS.length) % TABS.length];
+  const prev = at(-1);
+  const next = at(1);
+  return `
+    <div class="hy-top">
+      ${hyHud(state)}
+      <nav class="hy-menu" aria-label="Seiten blättern">
+        <a class="hy-lr" href="${prev.href}" aria-label="Zurück zu ${prev.label}">L</a>
+        <a class="hy-mt is-side" href="${prev.href}">${prev.label}</a>
+        <span class="hy-mt is-cur">${at(0).label}</span>
+        <a class="hy-mt is-side" href="${next.href}">${next.label}</a>
+        <a class="hy-lr" href="${next.href}" aria-label="Weiter zu ${next.label}">R</a>
+      </nav>
+    </div>`;
+}
+
+// Ortsname groß einblenden – wie beim Betreten eines neuen Gebiets
+const AREAS = {
+  home: ['Koras Lichtung', 'Start'],
+  quests: ['Die Quest-Tafel', 'Quests'],
+  journal: ['Die Chronik', 'Journal'],
+  kapseln: ['Kapsel-Basar', 'Shop'],
+  freunde: ['Halle der Gefährten', 'Freunde'],
+  profil: ['Das Heldenzimmer', 'Profil'],
+  einstellungen: ['Die Werkstatt', 'Einstellungen'],
+  statistik: ['Die Sternwarte', 'Statistik'],
+};
+let areaT = null;
+function hyArea(route) {
+  const cat = categories.find((c) => c.id === route);
+  const a = AREAS[route || 'home'] || (cat ? [cat.name, 'Kategorie'] : null);
+  if (!a) return;
+  document.querySelector('.hy-area')?.remove();
+  const el = document.createElement('div');
+  el.className = 'hy-area';
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<small>${esc(a[1])}</small><strong>${esc(a[0])}</strong><span class="hy-flourish"></span>`;
+  document.body.append(el);
+  clearTimeout(areaT);
+  areaT = setTimeout(() => el.remove(), 2300);
 }
