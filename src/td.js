@@ -12,17 +12,19 @@ import { avatarHtml } from './profiles.js';
 import { isDevName, esc } from './util.js';
 import { TABS } from './views.js';
 import { p3On, p3Home, p3After, p3Cleanup } from './persona.js';
+import { khOn, khHome, khAfter, khCleanup } from './kh.js';
 
 const isJesse = (state) => String(state?.name || '').trim().toLowerCase() === 'jesse';
 export const tdAllowed = (state) => isJesse(state) || isDevName(state?.name);
 // tdMode: 'hell' (Standard) | 'dunkel' | 'aus'
 // 🗡️ Zelda-Test-Design „Hyrule“: eigener An/Aus-Schalter, liegt über „Klar“ (aus → wieder wie vorher)
 // 🌙 Persona-Test-Design „Reload“ (persona.js): genauso, nie gleichzeitig mit Hyrule
+// 🗝️ Kingdom-Test-Design (kh.js): genauso, nie gleichzeitig mit den anderen beiden
 export const hyOn = (state) => tdAllowed(state) && state?.hyrule === true;
 const baseMode = (state) => (tdAllowed(state) ? state?.tdMode || (isJesse(state) ? 'hell' : 'aus') : 'aus');
-export const tdMode = (state) => (hyOn(state) ? 'hyrule' : p3On(state) ? 'p3' : baseMode(state));
+export const tdMode = (state) => (hyOn(state) ? 'hyrule' : p3On(state) ? 'p3' : khOn(state) ? 'kh' : baseMode(state));
 export const tdOn = (state) => tdMode(state) !== 'aus';
-export const TD_NEXT = { hell: 'dunkel', dunkel: 'aus', aus: 'hell', hyrule: 'hell', p3: 'hell' };
+export const TD_NEXT = { hell: 'dunkel', dunkel: 'aus', aus: 'hell', hyrule: 'hell', p3: 'hell', kh: 'hell' };
 
 // Warmes Papier & Tinte, ein einziger Akzent (Koras Orange)
 const PALETTE = {
@@ -48,6 +50,12 @@ const PALETTE = {
     line: '#1d3a9a', 'line-strong': '#3a64d8', text: '#f2fbff', muted: '#93c9ef',
     accent: '#53e3ff', 'accent-2': '#9ff4ff', 'accent-bg': '#123a8c', 'accent-bg-2': '#17499e', 'accent-line': '#2f8cff',
   },
+  // 🗝️ Kingdom: Nachtblau, Silber, Gold
+  kh: {
+    bg: '#06123d', card: '#10287a', raise: '#16328c', deep: '#081640', track: '#0b0b10',
+    line: '#2a4a9a', 'line-strong': '#6f95e0', text: '#f4f8ff', muted: '#a9c0e8',
+    accent: '#8fd0ff', 'accent-2': '#cfe8ff', 'accent-bg': '#173a8c', 'accent-bg-2': '#1d47a0', 'accent-line': '#3ea0ff',
+  },
 };
 
 export function applyTd(state, { imitating = false } = {}) {
@@ -55,9 +63,10 @@ export function applyTd(state, { imitating = false } = {}) {
   const mode = imitating ? 'aus' : tdMode(state);
   const on = mode !== 'aus';
   root.classList.toggle('td', on);
-  root.classList.toggle('td-dark', mode === 'dunkel' || mode === 'hyrule' || mode === 'p3');
+  root.classList.toggle('td-dark', mode === 'dunkel' || mode === 'hyrule' || mode === 'p3' || mode === 'kh');
   root.classList.toggle('td-hy', mode === 'hyrule');
   root.classList.toggle('td-p3', mode === 'p3');
+  root.classList.toggle('td-kh', mode === 'kh');
   if (!on) return;
   const p = PALETTE[mode];
   for (const [k, v] of Object.entries(p)) root.style.setProperty(`--${k}`, v);
@@ -74,6 +83,8 @@ export function afterTdRender(route, state) {
   const p3 = document.documentElement.classList.contains('td-p3');
   if (p3) p3After(route, state);
   else p3Cleanup();
+  if (document.documentElement.classList.contains('td-kh')) khAfter(route, state);
+  else khCleanup();
   if (!document.documentElement.classList.contains('td')) {
     lastTab = null;
     lastRoute = route;
@@ -138,8 +149,9 @@ export function tdButton(state) {
   const m = tdMode(state);
   const hy = hyOn(state);
   const p3 = p3On(state);
-  const td = hy || p3 ? '' : `<button class="set-btn is-quiet garf-sim-btn${m !== 'aus' ? ' is-on' : ''}" data-action="td-toggle">🎨 Test-Design: ${MODE_LABEL[m]}</button>`;
-  return `${td}<button class="set-btn is-quiet garf-sim-btn${hy ? ' is-on' : ''}" data-action="hy-toggle">🗡️ Zelda-Design: ${hy ? 'An' : 'Aus'}</button><button class="set-btn is-quiet garf-sim-btn${p3 ? ' is-on' : ''}" data-action="p3-toggle">🌙 Persona-Design: ${p3 ? 'An' : 'Aus'}</button>`;
+  const kh = khOn(state);
+  const td = hy || p3 || kh ? '' : `<button class="set-btn is-quiet garf-sim-btn${m !== 'aus' ? ' is-on' : ''}" data-action="td-toggle">🎨 Test-Design: ${MODE_LABEL[m]}</button>`;
+  return `${td}<button class="set-btn is-quiet garf-sim-btn${hy ? ' is-on' : ''}" data-action="hy-toggle">🗡️ Zelda-Design: ${hy ? 'An' : 'Aus'}</button><button class="set-btn is-quiet garf-sim-btn${p3 ? ' is-on' : ''}" data-action="p3-toggle">🌙 Persona-Design: ${p3 ? 'An' : 'Aus'}</button><button class="set-btn is-quiet garf-sim-btn${kh ? ' is-on' : ''}" data-action="kh-toggle">🗝️ Kingdom-Design: ${kh ? 'An' : 'Aus'}</button>`;
 }
 export const hyToast = (state) => (hyOn(state) ? '🗡️ Zelda-Design „Hyrule“ – nur du siehst das' : '🗡️ Zelda-Design aus');
 export const tdToast = (state) =>
@@ -157,6 +169,7 @@ const fmt = (n) => Number(n || 0).toLocaleString('de-DE');
 export function tdHome(state, ringHtml) {
   if (hyOn(state)) return hyHome(state);
   if (p3On(state)) return p3Home(state);
+  if (khOn(state)) return khHome(state);
   const now = new Date();
   const today = dayPoints(state);
   const pts = todayPoints(state);

@@ -464,12 +464,13 @@ html.td.td-p3 .p3-st-num {
 html.td.td-p3 .p3-st-num[data-len='3'] { font-size: 122px; top: 22px; }
 html.td.td-p3 .p3-st-num[data-len='4'] { font-size: 96px; top: 40px; }
 html.td.td-p3 .p3-st-face {
-  position: absolute; right: -16px; top: -2px; z-index: 1; width: 238px; height: 246px; display: block;
+  position: absolute; right: -30px; top: -8px; z-index: 1; width: 272px; height: 282px; display: block;
   -webkit-tap-highlight-color: transparent;
 }
 html.td.td-p3 .p3-st-face img {
   width: 100%; height: 100%; object-fit: contain; object-position: 50% 0;
   filter: drop-shadow(6px 4px 0 rgba(83, 227, 255, 0.75));
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 93%); mask-image: linear-gradient(180deg, #000 72%, transparent 93%);
   animation: p3-art 0.6s cubic-bezier(0.2, 0.9, 0.2, 1) both;
 }
 html.td.td-p3 .p3-st-face:active img { filter: drop-shadow(6px 4px 0 var(--p3-red)); }
@@ -586,7 +587,7 @@ html.td.td-p3 .td-today { display: none; }
   background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.4) 35%, rgba(168, 245, 255, 0.12));
   transform: rotate(-16deg);
 }
-.p3-mm-face img { position: relative; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(-9px 7px 0 rgba(5, 13, 61, 0.3)); }
+.p3-mm-face img { position: relative; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(-9px 7px 0 rgba(5, 13, 61, 0.3));; -webkit-mask-image: linear-gradient(180deg, #000 68%, transparent 97%); mask-image: linear-gradient(180deg, #000 68%, transparent 97%); }
 @keyframes p3-face { from { opacity: 0; transform: translateX(70px); } }
 .p3-wallet.is-menu {
   position: absolute; left: 76px; top: calc(env(safe-area-inset-top) + 16px); z-index: 2;
@@ -739,6 +740,237 @@ html.td.td-p3 .app.td-enter :is(.tab-page, .cat-page) { animation: none; }
 @keyframes p3-in { from { opacity: 0; transform: translateX(30px) skewX(-6deg); } }
 
 /* =====================================================================
+   🎮 Spiele: Auswahl als Karten mit römischen Ziffern, Einleitung als Textbox,
+   Ergebnis wie der „Result“-Bildschirm, Anzeige oben in schwarzen Kästchen.
+   Die Spielfelder selbst bleiben, wie sie sind (sonst wären sie schwer zu spielen).
+   ===================================================================== */
+html.td.td-p3 .game {
+  background:
+    radial-gradient(ellipse 120% 45% at 50% -8%, rgba(150, 240, 255, 0.55), transparent 62%),
+    radial-gradient(ellipse 90% 40% at 50% 112%, rgba(3, 8, 40, 0.8), transparent 70%),
+    linear-gradient(180deg, #2fb4ef 0%, #1d7be8 18%, #1650d8 42%, #0e2fae 68%, #091a78 100%);
+  color: #fff;
+}
+html.td.td-p3 .game-screen { position: relative; isolation: isolate; overflow: hidden; }
+html.td.td-p3 .game-screen h2 {
+  font: italic 900 32px/1 var(--p3-f); text-transform: uppercase; letter-spacing: -0.01em; color: #fff;
+  text-shadow: 3px 3px 0 #0a1f8f, 6px 6px 0 rgba(83, 227, 255, 0.45);
+  transform: rotate(-3deg);
+}
+html.td.td-p3 .game-screen > p { font: italic 700 16px/1.35 var(--p3-f); color: var(--p3-aqua); text-shadow: 1px 1px 0 #050d3d; opacity: 1; }
+html.td.td-p3 .game-hero { filter: drop-shadow(0 8px 12px rgba(2, 6, 30, 0.5)); }
+html.td.td-p3 :is(.game-x, .breathe-x, .prof-x) {
+  z-index: 2; width: 46px; border-radius: 0; background: #fff; color: #050d3d; font: 900 22px/1 system-ui, sans-serif;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+html.td.td-p3 .prof-x { font-size: 16px; }
+html.td.td-p3 :is(.game-x, .breathe-x, .prof-x):active { background: var(--p3-red); color: #fff; }
+html.td.td-p3 .game-back {
+  font: italic 800 15px/1.2 var(--p3-f); color: #fff; opacity: 1;
+  text-decoration: underline 1.5px rgba(255, 255, 255, 0.8); text-underline-offset: 5px;
+}
+html.td.td-p3 .game-note { font: italic 700 14px/1.3 var(--p3-f); color: var(--p3-aqua); opacity: 1 !important; }
+html.td.td-p3 .game-reward {
+  padding: 5px 20px 5px 14px; background: #02061c; color: var(--p3-yellow);
+  font: italic 900 24px/1.1 var(--p3-f); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+
+/* Auswahl: Karten mit abgeschnittenen Ecken, römische Ziffer, Antippen = weiß */
+html.td.td-p3 .game-pick { counter-reset: p3g; filter: var(--p3-drop); }
+html.td.td-p3 .game-pick-item {
+  position: relative; align-items: flex-start; gap: 3px; padding: 12px 12px 12px 14px; border: 0; border-radius: 0;
+  background: linear-gradient(160deg, #10258f, #0a1a6a); box-shadow: inset 3px 0 0 var(--p3-cyan);
+  text-align: left; clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  -webkit-tap-highlight-color: transparent;
+}
+html.td.td-p3 .game-pick-item:not(.is-space)::before {
+  counter-increment: p3g; content: counter(p3g, upper-roman);
+  position: absolute; right: 9px; top: 9px; padding: 3px 8px 2px 6px;
+  background: var(--p3-aqua); color: #050d3d; font: italic 900 12px/1 var(--p3-f);
+  clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%);
+}
+html.td.td-p3 .game-pick-icon { font-size: 30px; line-height: 1.1; }
+html.td.td-p3 .game-pick-item strong { font: italic 900 16px/1.05 var(--p3-f); text-transform: uppercase; }
+html.td.td-p3 .game-pick-item small { font: italic 700 11.5px/1.25 var(--p3-f); color: var(--p3-cyan); opacity: 1; }
+html.td.td-p3 .game-pick-item:hover { background: linear-gradient(160deg, #1638d6, #0c2290); }
+html.td.td-p3 .game-pick-item:active { background: #fff; box-shadow: inset 5px 0 0 var(--p3-red); }
+html.td.td-p3 .game-pick-item:active :is(strong, small) { color: #050d3d; }
+html.td.td-p3 .game-pick-item.is-space { align-items: center; text-align: center; background: linear-gradient(160deg, #2a1a6a, #0a0f40); box-shadow: inset 3px 0 0 var(--p3-pink); }
+html.td.td-p3 .game-new {
+  border-radius: 0; background: var(--p3-red); color: #fff; font: italic 900 11px/1 var(--p3-f); letter-spacing: 0.08em;
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+}
+/* Jesse schaut bei der Auswahl von links ins Bild */
+html.td.td-p3 .game-screen:has(> .game-pick)::after {
+  content: ''; position: absolute; z-index: -1; left: -26px; top: calc(env(safe-area-inset-top) + 6px);
+  width: 158px; height: 193px; background: url('./p3/jesse-bend.webp') left top / contain no-repeat;
+  filter: drop-shadow(5px 4px 0 rgba(83, 227, 255, 0.6));
+  animation: p3-art 0.6s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+
+/* Einleitung: Koras Erklärung als Textbox, Regeln als schwarze Kästchen wie Skill-Kosten */
+html.td.td-p3 .game-screen:has(> .game-legend) > p:not(.game-note) {
+  position: relative; max-width: 340px; padding: 28px 16px 16px; border-radius: 4px 18px 4px 18px;
+  background: rgba(10, 22, 96, 0.94); color: #fff; text-align: left; text-shadow: none;
+  font: 600 15.5px/1.45 var(--f-text);
+  box-shadow: 0 0 0 1px rgba(83, 227, 255, 0.35), 8px 7px 0 rgba(47, 140, 255, 0.55);
+}
+html.td.td-p3 .game-screen:has(> .game-legend) > p:not(.game-note)::before {
+  content: 'Kora'; position: absolute; left: 16px; top: 8px; font: italic 800 15px/1 var(--p3-f); color: var(--p3-cyan);
+}
+html.td.td-p3 .game-legend { gap: 6px; max-width: 360px; }
+html.td.td-p3 .game-legend span {
+  padding: 5px 13px 5px 9px; background: rgba(2, 6, 28, 0.82); color: var(--p3-yellow);
+  font: italic 800 14px/1.15 var(--p3-f); clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+}
+
+/* Ergebnis: riesiges „RESULT“, Punktzahl groß, Jesse rechts unten */
+html.td.td-p3 .game-screen:has(> .game-btns) { justify-content: flex-start; padding-top: calc(env(safe-area-inset-top) + 64px); }
+html.td.td-p3 .game-screen:has(> .game-btns)::before {
+  content: 'RESULT'; position: absolute; z-index: -1; left: -10px; top: calc(env(safe-area-inset-top) + 18px);
+  font: italic 900 clamp(90px, 30vw, 150px)/0.8 var(--p3-f); letter-spacing: -0.04em; white-space: nowrap;
+  color: rgba(200, 245, 255, 0.1); -webkit-text-stroke: 2px rgba(200, 245, 255, 0.22);
+  transform: rotate(-8deg); transform-origin: 0 0;
+}
+html.td.td-p3 .game-screen:has(> .game-btns)::after {
+  content: ''; position: absolute; z-index: -1; right: -24px; bottom: 0; width: 64vw; height: 46vh;
+  background: url('./p3/jesse-pose.webp') right bottom / contain no-repeat;
+  filter: drop-shadow(-7px 5px 0 rgba(83, 227, 255, 0.5));
+  animation: p3-art 0.7s cubic-bezier(0.2, 0.9, 0.2, 1) 0.1s both;
+}
+html.td.td-p3 .game-screen:has(> .game-btns) h2 { max-width: 340px; font-size: 36px; }
+html.td.td-p3 .game-screen:has(> .game-btns) .game-hero { width: 120px; height: 120px; }
+
+/* Im Spiel: Anzeige oben in schwarzen Kästchen, Verlassen als Kästchen, Rückfrage als Textbox */
+html.td.td-p3 .game-hud { padding: 0 10px; color: #fff; text-shadow: none; font: italic 900 19px/1 var(--p3-f); }
+html.td.td-p3 .game-hud > span:not(:empty) {
+  padding: 6px 14px 6px 10px; background: rgba(2, 6, 28, 0.8);
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+html.td.td-p3 .game-hud > span:first-child { color: var(--p3-yellow); }
+html.td.td-p3 .game-quit {
+  width: 46px; border-radius: 0; background: rgba(2, 6, 28, 0.8); color: #fff;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html.td.td-p3 .game-confirm { background: rgba(2, 6, 30, 0.62); }
+html.td.td-p3 .game-confirm-box {
+  border-radius: 4px 18px 4px 18px; background: rgba(10, 22, 96, 0.96);
+  box-shadow: 0 0 0 1px rgba(83, 227, 255, 0.35), 8px 7px 0 rgba(47, 140, 255, 0.55);
+}
+html.td.td-p3 .game-confirm-box strong { font: italic 900 21px/1.1 var(--p3-f); text-transform: uppercase; }
+html.td.td-p3 .game-confirm-box p { color: var(--p3-aqua); opacity: 1; }
+html.td.td-p3 .game-mj-say {
+  border-radius: 2px 12px 2px 12px; background: rgba(10, 22, 96, 0.95); color: #fff;
+  box-shadow: 4px 4px 0 rgba(47, 140, 255, 0.6);
+}
+
+/* Kora im All & Geschichten */
+html.td.td-p3 .story-box {
+  border: 0; border-radius: 4px 18px 4px 18px; background: rgba(10, 22, 96, 0.94);
+  box-shadow: 0 0 0 1px rgba(83, 227, 255, 0.35), 8px 7px 0 rgba(47, 140, 255, 0.55);
+}
+html.td.td-p3 .story-who { font: italic 800 16px/1 var(--p3-f); letter-spacing: 0.01em; text-transform: none; color: var(--p3-cyan); }
+html.td.td-p3 .story-who.is-garf { color: #ff9a2e; }
+html.td.td-p3 .space-mode {
+  border: 0; border-radius: 0; background: rgba(2, 6, 28, 0.6);
+  font-family: var(--p3-f); font-style: italic; clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+html.td.td-p3 .space-mode.is-open { background: linear-gradient(100deg, #0a1a6a, #10258f); color: #fff; box-shadow: inset 4px 0 0 var(--p3-cyan); font-size: 18px; font-weight: 900; text-transform: uppercase; }
+html.td.td-p3 .space-mode.is-done { box-shadow: inset 4px 0 0 var(--p3-yellow); }
+html.td.td-p3 .space-mode small { text-transform: none; font-weight: 700; color: var(--p3-aqua); opacity: 1; }
+html.td.td-p3 .space-mode.is-open:active { background: #fff; color: #050d3d; }
+html.td.td-p3 .ship-msg { border: 0; border-radius: 0; background: rgba(2, 6, 28, 0.7); box-shadow: inset 4px 0 0 #2ee88a; }
+
+/* =====================================================================
+   🎰 Kapsel-Automat: blau statt pink, „KORA“ in Spielschrift, Knopf wie ein Menüknopf.
+   Gezogene Kapsel = Arcana-Karte, die sich umdreht (Rand in der Farbe der Seltenheit)
+   ===================================================================== */
+html.td.td-p3 .gacha-dome {
+  border-color: #a8f5ff;
+  background:
+    radial-gradient(circle at 35% 30%, rgba(200, 250, 255, 0.22), rgba(83, 227, 255, 0.05) 60%),
+    linear-gradient(180deg, rgba(47, 140, 255, 0.22), rgba(5, 13, 61, 0.6));
+  box-shadow: inset 0 -14px 30px rgba(2, 6, 30, 0.6), 0 0 22px rgba(83, 227, 255, 0.25);
+}
+html.td.td-p3 .gacha-body {
+  border-radius: 0; background: linear-gradient(180deg, #1a4fe0, #0c1c66 85%);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%);
+  box-shadow: inset 0 4px 0 #fff, inset 4px 0 0 var(--p3-cyan);
+}
+html.td.td-p3 .gacha-label {
+  top: 12px; font: italic 900 28px/1 var(--p3-f); letter-spacing: 0.02em; color: #fff;
+  text-shadow: 2px 2px 0 #050d3d, 4px 4px 0 rgba(83, 227, 255, 0.55);
+}
+html.td.td-p3 .gacha-knob { background: radial-gradient(circle at 40% 35%, #fff, #e4f7ff 55%, #8fb8e0); box-shadow: 0 4px 0 #050d3d, 0 0 0 3px var(--p3-cyan); }
+html.td.td-p3 .gacha-knob::after { border-radius: 0; background: #0c1c66; transform: skewX(-20deg); }
+html.td.td-p3 .gacha-slot { border-radius: 0; background: #02061c; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+html.td.td-p3 .gacha-btn {
+  padding: 16px; border-radius: 0; background: #fff; color: #050d3d;
+  font: italic 900 19px/1 var(--p3-f); text-transform: uppercase;
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+html.td.td-p3 .gacha-btn:not(:disabled):active { background: var(--p3-red); color: #fff; }
+html.td.td-p3 .gacha-btn:disabled { opacity: 1; background: rgba(2, 6, 28, 0.6); color: rgba(255, 255, 255, 0.55); }
+
+html.td.td-p3 .capsule-reveal {
+  --rc: #c8d4ea;
+  gap: 12px; padding: 18px 18px 20px; border: 0; border-radius: 0;
+  background:
+    radial-gradient(circle at 50% 16%, color-mix(in srgb, var(--rc) 32%, transparent), transparent 58%),
+    linear-gradient(180deg, #10258f, #06103f);
+  box-shadow: inset 0 0 0 2px var(--rc), inset 0 0 0 7px #06103f, inset 0 0 0 8.5px color-mix(in srgb, var(--rc) 65%, transparent);
+  filter: drop-shadow(8px 8px 0 rgba(47, 140, 255, 0.5));
+  animation: p3-card 0.75s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+html.td.td-p3 .capsule-reveal.is-selten { --rc: #53e3ff; }
+html.td.td-p3 .capsule-reveal.is-episch { --rc: #c084fc; }
+html.td.td-p3 .capsule-reveal.is-legendaer { --rc: #ffe23d; animation: p3-card 0.75s cubic-bezier(0.2, 0.9, 0.2, 1) both, p3-legend 1.8s ease-in-out 0.75s infinite; }
+@keyframes p3-card {
+  0% { transform: perspective(900px) rotateY(-90deg) scale(0.86); }
+  60% { transform: perspective(900px) rotateY(10deg) scale(1.02); }
+  100% { transform: none; }
+}
+@keyframes p3-legend { 50% { filter: drop-shadow(8px 8px 0 rgba(47, 140, 255, 0.5)) drop-shadow(0 0 16px rgba(255, 226, 61, 0.75)); } }
+html.td.td-p3 .capsule-tag {
+  margin-top: 4px; padding: 5px 18px 5px 12px; border-radius: 0; background: var(--rc); color: #050d3d;
+  font: italic 900 14px/1.1 var(--p3-f); text-transform: uppercase; letter-spacing: 0.04em; animation: none;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+html.td.td-p3 .capsule-reveal img { border-radius: 0; background: #02061c; box-shadow: 0 0 0 2px var(--rc); }
+html.td.td-p3 .capsule-reveal h3 { font: italic 900 22px/1.1 var(--p3-f); text-transform: uppercase; color: #fff; text-shadow: 2px 2px 0 #050d3d; }
+
+html.td.td-p3 .cap-cell {
+  border-radius: 0; background: #06103f;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+html.td.td-p3 .cap-cell.is-selten { --rc: #53e3ff; }
+html.td.td-p3 .cap-cell.is-episch { --rc: #c084fc; }
+html.td.td-p3 .cap-cell.is-legendaer { --rc: #ffe23d; }
+html.td.td-p3 .cap-cell:not(.is-empty) { outline: 0; box-shadow: none; }
+html.td.td-p3 .cap-cell:not(.is-empty)::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  box-shadow: inset 0 0 0 2.5px var(--rc, rgba(168, 245, 255, 0.45));
+}
+html.td.td-p3 .cap-cell.is-empty { border: 0; background: rgba(2, 6, 28, 0.45); color: rgba(168, 245, 255, 0.4); font: italic 900 24px/1 var(--p3-f); }
+html.td.td-p3 .cap-cell.is-empty:not(.is-haeufig) { color: var(--rc); }
+html.td.td-p3 :is(.cap-count, .cap-star) { border-radius: 0; background: #02061c; color: var(--p3-yellow); font-family: var(--p3-f); font-style: italic; font-weight: 900; }
+
+/* Andere Ebenen: Atemübung, Freundes-Profil */
+html.td.td-p3 .breathe { background: linear-gradient(180deg, #1d7be8, #0e2fae 55%, #06103f); }
+html.td.td-p3 .breathe-screen h2 { font: italic 900 30px/1 var(--p3-f); text-transform: uppercase; text-shadow: 3px 3px 0 #0a1f8f; }
+html.td.td-p3 .breathe-opt {
+  border: 0; border-radius: 0; background: linear-gradient(100deg, #0a1a6a, #10258f); color: #fff;
+  box-shadow: inset 3px 0 0 var(--p3-cyan); clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+html.td.td-p3 .breathe-opt:active { background: #fff; color: #050d3d; }
+html.td.td-p3 .prof-card {
+  border-top: 0; border-radius: 0; background: linear-gradient(180deg, #0c1c66, #06103f);
+  box-shadow: inset 0 3px 0 var(--p3-cyan), 0 -18px 50px rgba(0, 0, 0, 0.6);
+}
+html.td.td-p3 .prof-head h2 { font: italic 900 26px/1.05 var(--p3-f); text-transform: uppercase; }
+
+/* =====================================================================
    🟢 Dunkle Stunde (0–1 Uhr): alles kippt ins Grüne
    ===================================================================== */
 html.p3-dh .p3-sea {
@@ -754,7 +986,8 @@ html.td.td-p3 .p3-date.is-dh .p3-date-bg { color: rgba(80, 200, 60, 0.55); }
 html.p3-dh .p3-moon .m-lit { fill: #e4ff7a; }
 
 @media (prefers-reduced-motion: reduce) {
-  .p3-caustic::before, .p3-rays, .p3-bubbles i, .p3-ghost.is-in, .p3-mi, .p3-mm-face, .p3-mm-word, .p3-party,
+  .p3-caustic::before, .p3-rays, .p3-bubbles i, .p3-ghost.is-in, .p3-mi, .p3-mm-face, .p3-mm-word, .p3-party, .p3-st-face img,
+  .capsule-reveal, .game-screen::after,
   .kora-bubble::after, .dlg-text::after { animation: none !important; }
   .p3-bubbles { display: none; }
   .p3-menu { animation: none; }

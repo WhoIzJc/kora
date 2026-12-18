@@ -4,6 +4,7 @@ import { mountGarf, hydrateProfileGarf } from './garf-pet.js';
 import { hydrateProfileMj } from './mj-profile.js';
 import { applyTd, afterTdRender, tdOn, tdHome, tdLabel, tdMode, TD_NEXT, tdToast, hyToast, hyOn, hyTop } from './td.js';
 import { p3On, p3Top, p3Dock, p3Toast } from './persona.js';
+import { khOn, khTop, khDock, khToast } from './kh.js';
 import { mountMiniJesse, setMjHooks, mjInterject, mjInterjectHtml, mjDialogHead, mjAction, mjEvent, faceSrc, mjArrive, mjRevealDue, mjRevealClaim } from './minijesse.js';
 import { openSpace, thanksTime } from './game.js';
 import { tabBar, questsView, profileView, TABS, setInstallEvent, runInstall } from './views.js';
@@ -165,9 +166,10 @@ let editingProfile = false; // Name/Ziel nachträglich ändern
 
 function render() {
   const state = loadState();
-  // 🗡️ Zelda- & 🌙 Persona-Design: gekaufte Farbschemata, Hintergründe & Kategorie-Farben gelten dort nicht
+  // 🗡️ Zelda-, 🌙 Persona- & 🗝️ Kingdom-Design: gekaufte Farbschemata, Hintergründe & Kategorie-Farben gelten dort nicht
   const p3 = !isImitating() && p3On(state);
-  const plain = isImitating() || hyOn(state) || p3;
+  const kh = !isImitating() && khOn(state);
+  const plain = isImitating() || hyOn(state) || p3 || kh;
   applyTheme(plain ? null : state);
   applyBackground(plain ? null : state);
   applyPalette(plain ? null : state);
@@ -224,8 +226,10 @@ function render() {
   }
   if (!isImitating() && hyOn(state)) app.insertAdjacentHTML('afterbegin', hyTop(state, tab));
   if (p3) app.insertAdjacentHTML('afterbegin', p3Top(state)); // 🌙 Guthaben + Datum mit Mondphase
+  const route = category ? category.id : id || 'home';
+  if (kh) app.insertAdjacentHTML('afterbegin', khTop(state, route)); // 🗝️ Welt & Ort + Tokens
   if (isImitating()) app.insertAdjacentHTML('afterbegin', debugBanner(state));
-  nav.innerHTML = tabBar(tab, state) + (p3 ? p3Dock(category ? category.id : id || 'home') : '');
+  nav.innerHTML = tabBar(tab, state) + (p3 ? p3Dock(route) : '') + (kh ? khDock(route, state) : '');
   afterTdRender(id || 'home', state);
   mountGarf(state, { off: isImitating() }); // 🐱 Ulis Garfungle liegt auf der Leiste
   revealing = false;
@@ -951,6 +955,8 @@ window.addEventListener('appinstalled', () => {
   showToast('Kora ist jetzt auf deinem PC installiert 💻🎉', { mood: 'love' });
 });
 nav.addEventListener('click', async (e) => {
+  // 🗝️ Reaktionsbefehl „Spielen“ im Kingdom-Design sitzt unten in der Leiste
+  if (e.target.closest('[data-action="game-open"]')) return openGame(loadState(), { onReward: gameReward });
   if (!e.target.closest('[data-action="pc-install"]')) return;
   await runInstall();
   render();
@@ -1341,7 +1347,7 @@ app.addEventListener('click', (e) => {
     if (isImitating()) return;
     const s = loadState();
     s.hyrule = !s.hyrule;
-    if (s.hyrule) s.p3 = false;
+    if (s.hyrule) s.p3 = s.kh = false;
     saveState(s);
     render();
     showToast(hyToast(s), { mood: 'wink' });
@@ -1351,10 +1357,20 @@ app.addEventListener('click', (e) => {
     if (isImitating()) return;
     const s = loadState();
     s.p3 = !s.p3;
-    if (s.p3) s.hyrule = false;
+    if (s.p3) s.hyrule = s.kh = false;
     saveState(s);
     render();
     showToast(p3Toast(s), { mood: 'wink' });
+    return;
+  }
+  if (btn.dataset.action === 'kh-toggle') {
+    if (isImitating()) return;
+    const s = loadState();
+    s.kh = !s.kh;
+    if (s.kh) s.hyrule = s.p3 = false;
+    saveState(s);
+    render();
+    showToast(khToast(s), { mood: 'wink' });
     return;
   }
   if (btn.dataset.action === 'td-toggle') {
