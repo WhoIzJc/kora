@@ -2,7 +2,35 @@
 import { taskById, taskFull } from './tasks.js';
 import { dayKey, entriesToday, loadDraft } from './store.js';
 import { koraBubble } from './kora.js';
-import { esc } from './util.js';
+import { esc, hash } from './util.js';
+
+// ✍️ Keine leere Seite: Kora schlägt jeden Tag drei andere Anfänge vor (antippen = steht im Textfeld)
+const PROMPTS = [
+  'Heute hat mich zum Lachen gebracht:',
+  'Wofür bin ich heute dankbar?',
+  'Was lief heute besser als gedacht?',
+  'Ein kleiner Moment, den ich behalten will:',
+  'Was hat mich heute Energie gekostet – und was hat sie zurückgegeben?',
+  'Worauf freue ich mich morgen?',
+  'Mit wem habe ich heute gern Zeit verbracht?',
+  'Was habe ich heute Neues gelernt?',
+  'Was würde ich meinem Ich von heute Morgen sagen?',
+  'Darauf bin ich heute ein bisschen stolz:',
+  'Was hat mich heute genervt – und ist es morgen noch wichtig?',
+  'Ein Song, der zu meinem Tag passt:',
+  'Was möchte ich morgen anders machen?',
+  'Wem könnte ich morgen eine Freude machen?',
+  'Drei Wörter für meinen Tag:',
+  'Was hat mich heute überrascht?',
+  'Wie geht es meinem Körper heute?',
+  'Was habe ich heute für mich getan?',
+];
+// Was man selbst geschrieben hat (ohne die eingefügten Anfänge) – nur das zählt für die Punkte
+export const ownWords = (text) => PROMPTS.reduce((t, q) => t.split(q).join(''), String(text || '')).trim();
+function todayPrompts(day) {
+  const start = hash(`p${day}`) % PROMPTS.length;
+  return [0, 6, 12].map((o) => PROMPTS[(start + o) % PROMPTS.length]);
+}
 
 const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 const timeOf = (t) => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
@@ -130,6 +158,12 @@ export function journalTab(state) {
   const writer = isToday
     ? `
       <div class="j-write">
+        <div class="j-prompts" aria-label="Schreibanstöße">
+          <span class="j-prompts-head">Kora fragt</span>
+          ${todayPrompts(today)
+            .map((q) => `<button class="j-prompt" data-action="journal-prompt" data-q="${esc(q)}">${esc(q)}</button>`)
+            .join('')}
+        </div>
         <textarea class="j-input" data-journal-draft rows="5"
           placeholder="Wie geht’s dir heute? Was lief gut, wofür bist du dankbar?">${esc(loadDraft())}</textarea>
         <button class="opt j-save" data-action="journal-save" data-task="journal">

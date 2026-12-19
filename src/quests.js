@@ -129,7 +129,18 @@ function questHead(task, meta, badge) {
     </div>`;
 }
 
+// ✏️ Anpassen-Modus: „Ausblenden“/„Entfernen“ stehen nur dann unter den Karten
+// (vorher unter JEDER Karte, direkt neben dem Abhaken – ein Fehltipp und die Quest war weg)
+let editCat = null;
+export function toggleQuestEdit(cat) {
+  editCat = editCat === cat ? null : cat;
+}
+const editing = (task) => editCat === task.cat;
+
 function cardFooter(task, canUndo) {
+  if (!editing(task)) {
+    return canUndo ? `<div class="card-foot"><button class="undo-btn" data-action="undo-last" data-task="${task.id}">↶ Zurücknehmen</button></div>` : '';
+  }
   const del = task.custom
     ? `<button class="undo-btn del-btn" data-action="custom-delete" data-task="${task.id}">Quest entfernen</button>`
     : `<button class="undo-btn hide-btn" data-action="task-hide" data-task="${task.id}">Ausblenden</button>`;
@@ -235,6 +246,7 @@ export function categoryView(state, category) {
     <div class="cat-page" style="--color:${category.color}">
       <header class="cat-hero">
         <a class="back" href="#/quests">‹ Quests</a>
+        <button class="cat-edit${editCat === category.id ? ' is-on' : ''}" data-action="cat-edit" data-cat="${category.id}">${editCat === category.id ? '✓ Fertig' : '✏️ Anpassen'}</button>
         <div class="cat-hero-main">
           <span class="cat-icon" aria-hidden="true">${category.icon}</span>
           <div class="cat-hero-text">
@@ -248,7 +260,7 @@ export function categoryView(state, category) {
         </div>
         <div class="cat-bar" aria-hidden="true"><span style="width:${share}%"></span></div>
       </header>
-      ${tip ? koraBubble(tip, true) : ''}
+      ${editCat === category.id ? '<p class="cat-edit-hint">Blende aus, was du nicht brauchst – unter „Mehr Quests“ holst du alles zurück.</p>' : tip ? koraBubble(tip, true) : ''}
       <ul class="quests">${list}</ul>
       ${list ? '' : '<p class="j-empty">Alle Quests ausgeblendet – füg unten welche hinzu.</p>'}
       ${catalog(state, category)}

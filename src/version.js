@@ -5,12 +5,25 @@
 // bekommt beides still mit – für die ist ja eh alles neu.
 import { confetti } from './fx.js';
 
-export const VERSION = '1.1.0';
+export const VERSION = '1.2.0';
 export const MAJOR = '1.0';
 const BASE = import.meta.env.BASE_URL;
 
 // Einträge: [Symbol, Titel, Beschreibung, optional: wohin „Ansehen ›“ führt]
 export const CHANGELOG = [
+  {
+    v: '1.2',
+    when: 'Dezember 2026',
+    title: 'Kora wird übersichtlicher',
+    items: [
+      ['🌅', 'Dein Tag', 'Ganz oben auf der Startseite: wie weit du heute bist und drei Quests, die Kora für dich aussucht – sie lernt, was du wann machst. Ein Tipp und abgehakt', '#/'],
+      ['🔥', 'Deine Serie', 'Du siehst jetzt jeden Tag, wie viele Tage du schon dran bist – nicht erst, wenn sie reißt', '#/'],
+      ['🎉', 'Tagesziel-Moment', 'Knackst du dein Tagesziel, feiert Kora mit dir – mit kleinem Rückblick auf deinen Tag'],
+      ['🎯', 'Fast geschafft', 'Im Profil stehen oben die drei Erfolge, denen du am nächsten bist. Einstellungen und Statistik sind direkt darüber', '#/profil'],
+      ['✏️', 'Aufgeräumte Quests', '„Ausblenden“ steht nicht mehr unter jeder Karte – tipp oben auf „Anpassen“, wenn du was aussortieren willst', '#/quests'],
+      ['✍️', 'Kora fragt', 'Im Journal gibt’s jeden Tag drei Fragen zum Losschreiben', '#/journal'],
+    ],
+  },
   {
     v: '1.1',
     when: 'Dezember 2026',

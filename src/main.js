@@ -8,7 +8,7 @@ import { khOn, khTop, khDock, khToast } from './kh.js';
 import { mountMiniJesse, setMjHooks, mjInterject, mjInterjectHtml, mjDialogHead, mjAction, mjEvent, faceSrc, mjArrive, mjRevealDue, mjRevealClaim } from './minijesse.js';
 import { openSpace, thanksTime } from './game.js';
 import { tabBar, questsView, profileView, TABS, setInstallEvent, runInstall } from './views.js';
-import { journalTab, cal, shiftMonth } from './journal.js';
+import { journalTab, cal, shiftMonth, ownWords } from './journal.js';
 import { savePhoto, loadPhoto, deletePhoto, shrinkImage, hydratePhotos, forgetPhotoUrl } from './photos.js';
 import { backupPhoto, backupSweep, deleteBackup } from './backup.js';
 import { missionAction } from './missions.js';
@@ -33,7 +33,7 @@ import {
   requestPersistentStorage,
 } from './store.js';
 import { renderRing } from './ring.js';
-import { categoryView, timerBanner } from './quests.js';
+import { categoryView, timerBanner, toggleQuestEdit } from './quests.js';
 import { koraHome, koraBubble, koraImg, koraReaction, FULL_BODY, isFullBody } from './kora.js';
 import { DIALOGS } from './dialogs.js';
 import { startTutorial, tutorialOpen } from './tutorial.js';
@@ -72,6 +72,7 @@ import { detoxAction } from './detox.js';
 import { loadWeather, WX_POINTS, WX_TASK, wxDone, weatherOff } from './weather.js';
 import { gymAction } from './gym.js';
 import { confetti } from './fx.js';
+import { todayCard, todayNext, goalRecap } from './today.js';
 
 const START_GIFT = 200; // Tokens zum Start – zwei Kapseln
 let revealing = false; // Aufdeck-Animation nur einmal abspielen
@@ -90,6 +91,7 @@ function homeView(state) {
     return `
     ${timerBanner(state)}
     ${tdHome(state, renderRing(state))}
+    ${['hell', 'dunkel'].includes(tdMode(state)) ? todayNext(state) : ''}
     ${koraBubble(koraHome(state))}
     ${koraNotesCard(state)}
     ${capsuleCard(state)}
@@ -104,19 +106,20 @@ function homeView(state) {
     ${gameCard(state)}
     ${countdownSection(state)}
   `;
+  // 🌅 Standard: zuerst „Dein Tag“ (Kreis, Serie, Als Nächstes) – dann Kora und alles andere
   return `
     ${timerBanner(state)}
+    ${todayCard(state, renderRing(state))}
     ${koraBubble(koraHome(state))}
     ${koraNotesCard(state)}
+    ${rescueCard(state)}
+    ${homeInbox(state)}
     ${capsuleCard(state)}
     ${rotCard(state)}
     ${xmasGiftCard(state)}
     ${newYearCard(state)}
     ${recapCard(state)}
-    ${rescueCard(state)}
-    ${homeInbox(state)}
     ${offerCard(state, { revealing })}
-    ${renderRing(state)}
     ${countdownSection(state)}
     ${gameCard(state)}
   `;
@@ -693,6 +696,12 @@ function award(state, data) {
   // 🧑 Mini-Jesse freut sich mit (Level-up > Tagesziel > normale Punkte)
   const goalNow = !goalBefore && todayPoints(state) >= state.dailyGoal;
   setTimeout(() => mjEvent(after > before ? 'level' : goalNow ? 'goal' : 'points', after > before ? after : entry.points), 400);
+  // 🎉 Tagesziel geknackt → einmal am Tag ein richtiger Moment statt nur einer Meldung
+  if (goalNow && !isImitating() && state.goalParty !== dayKey()) {
+    state.goalParty = dayKey();
+    saveState(state);
+    setTimeout(celebrateGoal, 1100);
+  }
   if (after > before) {
     showToast(`<strong>Level ${after} erreicht! 🎉</strong> +${entry.points} P · ${esc(entry.label)}`, {
       entryId: entry.id,
@@ -706,6 +715,27 @@ function award(state, data) {
       mood: r.mood,
     });
   }
+}
+
+// Tagesziel-Moment: Konfetti + Kora mit kleinem Tagesrückblick (wartet, bis kein Dialog/Spiel offen ist)
+function celebrateGoal(tries = 0) {
+  if (dialogEl.classList.contains('is-open') || document.querySelector('.game, .tour, .fw-show, .recap, .breathe') || tutorialOpen()) {
+    if (tries < 40) setTimeout(() => celebrateGoal(tries + 1), 1500);
+    return;
+  }
+  const s = loadState();
+  if (todayPoints(s) < s.dailyGoal) return; // inzwischen rückgängig gemacht
+  DIALOGS.__goal = {
+    mood: 'starry',
+    text: goalRecap(s),
+    options: [
+      { label: '🎉 Danke, Kora!', close: true },
+      { label: '📊 Meine Statistik', go: '#/statistik' },
+    ],
+  };
+  openDialog('__goal');
+  dialogEl.querySelector('.dlg-sheet')?.classList.add('is-goal');
+  confetti();
 }
 
 // ---------- Eingaben bei Quests (Zahl, Text, Ziel) ----------
@@ -1620,7 +1650,7 @@ app.addEventListener('click', (e) => {
     case 'journal-save': {
       const input = app.querySelector('[data-journal-draft]');
       const text = input ? input.value.trim() : '';
-      if (text.length < 10) {
+      if (ownWords(text).length < 10) {
         showToast('Schreib noch ein paar Worte mehr 🙂', { mood: 'question' });
         input?.focus();
         return;
@@ -1634,6 +1664,18 @@ app.addEventListener('click', (e) => {
         render();
         showToast('<strong>Gespeichert!</strong> Danke, dass du schreibst 📓', { mood: 'love' });
       }
+      break;
+    }
+    case 'journal-prompt': {
+      const input = app.querySelector('[data-journal-draft]');
+      if (!input) return;
+      const q = btn.dataset.q || '';
+      const cur = input.value.trimEnd();
+      input.value = `${cur ? `${cur}\n\n` : ''}${q} `;
+      saveDraft(input.value);
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+      btn.disabled = true;
       break;
     }
     case 'journal-delete': {
@@ -1663,6 +1705,10 @@ app.addEventListener('click', (e) => {
       break;
     case 'photo-delete':
       removePhoto();
+      break;
+    case 'cat-edit':
+      toggleQuestEdit(btn.dataset.cat);
+      render();
       break;
     case 'task-hide': {
       if (!task) return;

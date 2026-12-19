@@ -5979,3 +5979,81 @@ button.wn-row { width: 100%; font: inherit; color: inherit; text-align: left; cu
 .rot-pics figcaption { margin-top: 3px; font-size: 11px; color: var(--muted); line-height: 1.3; }
 .vault-sheet { background: var(--card); }
 .vault-sheet .wn-sub { color: var(--muted); }
+
+/* ---------- 🌅 Dein Tag (Startseite): Kreis + Serie + Als Nächstes ---------- */
+.today { margin: 0 0 18px; padding: 16px; border-radius: 24px; background: var(--card); }
+.today-top { display: flex; align-items: center; gap: 16px; }
+.today .ring-wrap { margin: 0; gap: 0; flex: none; }
+.today .ring { width: 128px; }
+.today .ring-label, .today .total { display: none; }
+.today .ring-value { font-size: 38px; }
+.today .ring-goal { font-size: 12px; }
+.today-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.today-txt strong { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; }
+.today-txt > span:not(.today-streak) { font-size: 14px; line-height: 1.35; color: var(--muted); }
+.today-streak { align-self: flex-start; margin-top: 8px; padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, #ff8a3d 16%, transparent); color: #ffb07a; font-size: 13px; font-weight: 700; line-height: 1.3; }
+.today-streak.is-open { background: color-mix(in srgb, #ff8a3d 26%, transparent); color: #ffd0ad; animation: streak-glow 2.4s ease-in-out infinite; }
+.today-streak.is-off { background: var(--raise); color: var(--muted); font-weight: 600; }
+@keyframes streak-glow { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, #ff8a3d 18%, transparent); } }
+.today-next { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.today-next-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.today-next-head span { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.today-next-head a { font-size: 14px; font-weight: 600; color: var(--accent-2); }
+.today-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.today-list > li { min-width: 0; }
+.tq { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px 10px 8px 8px; border: 0; border-radius: 16px; background: var(--raise); color: var(--text); font: inherit; text-align: left; cursor: pointer; box-shadow: inset 3px 0 0 var(--color); transition: transform 0.1s ease, background 0.15s ease; }
+.tq:active { transform: scale(0.97); background: color-mix(in srgb, var(--color) 22%, var(--raise)); }
+.tq-ico { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--color) 18%, transparent); font-size: 21px; }
+.tq-txt { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.tq-txt b { font-size: 15px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tq-txt small { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tq-pts { flex: none; padding: 6px 10px; border-radius: 999px; background: color-mix(in srgb, var(--color) 22%, transparent); color: var(--color); font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.today-empty { margin: 0; font-size: 14px; color: var(--muted); }
+.today-plain { padding: 14px 16px; }
+.today-plain .today-streak { margin-top: 0; }
+.today-plain .today-next { margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { .today-streak.is-open { animation: none; } }
+
+/* ---------- 🎉 Tagesziel-Moment (Kora-Dialog mit Tagesrückblick) ---------- */
+.dlg-sheet.is-goal .dlg-text { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.gr-title { font-size: 24px; font-weight: 800; }
+.gr-sub { font-size: 15px; color: var(--muted); }
+.gr-bars { display: grid; gap: 6px; width: 100%; max-width: 320px; margin: 8px 0 4px; }
+.gr-row { display: grid; grid-template-columns: 24px 1fr 36px; align-items: center; gap: 8px; font-size: 14px; }
+.gr-row i { font-style: normal; }
+.gr-row em { font-style: normal; font-weight: 800; color: var(--color); text-align: right; font-variant-numeric: tabular-nums; }
+.gr-bar { height: 10px; border-radius: 99px; background: var(--track); overflow: hidden; }
+.gr-bar b { display: block; height: 100%; border-radius: inherit; background: var(--color); animation: gr-grow 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: left; }
+@keyframes gr-grow { from { transform: scaleX(0); } }
+.gr-best { font-size: 14px; }
+.gr-note { font-size: 13px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .gr-bar b { animation: none; } }
+
+/* ---------- 👤 Profil: Schnellzugriff + „Fast geschafft“ statt Wand aus Schlössern ---------- */
+.prof-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 0; }
+.prof-link { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px; border: 0; border-radius: 16px; background: var(--card); color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.prof-link span { font-size: 22px; line-height: 1; }
+.prof-link .wn-new { position: absolute; top: 6px; right: 6px; }
+.prof-link:active { transform: scale(0.97); }
+.achv-near .achv-card { opacity: 1; border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.achv-near .achv-card .achv-icon { filter: none; opacity: 1; }
+.achv-all { margin-top: 18px; border-radius: 16px; background: var(--card); }
+.achv-all > summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 16px; list-style: none; cursor: pointer; font-weight: 700; }
+.achv-all > summary::-webkit-details-marker { display: none; }
+.achv-all > summary::after { content: '›'; font-size: 20px; color: var(--muted); transition: transform 0.2s ease; }
+.achv-all[open] > summary::after { transform: rotate(90deg); }
+.achv-all > summary span { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--muted); }
+.achv-all[open] { padding-bottom: 12px; background: transparent; }
+.achv-all[open] > summary { background: var(--card); border-radius: 16px; }
+
+/* ---------- ✏️ Kategorie-Seite: Anpassen-Modus ---------- */
+.cat-edit { float: right; margin-top: 4px; padding: 7px 12px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--color, var(--accent)) 14%, transparent); color: var(--text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.cat-edit.is-on { background: var(--color, var(--accent)); color: #fff; }
+.cat-edit-hint { margin: 0 0 14px; padding: 12px 14px; border-radius: 16px; background: var(--card); color: var(--muted); font-size: 14px; line-height: 1.4; }
+
+/* ---------- ✍️ Journal: Schreibanstöße von Kora ---------- */
+.j-prompts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.j-prompts-head { width: 100%; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.j-prompt { padding: 8px 12px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--color, #2ec27e) 14%, var(--card)); color: var(--text); font: inherit; font-size: 13.5px; line-height: 1.3; text-align: left; cursor: pointer; }
+.j-prompt:active { transform: scale(0.97); }
+.j-prompt:disabled { opacity: 0.45; cursor: default; transform: none; }

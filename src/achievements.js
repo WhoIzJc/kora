@@ -283,7 +283,8 @@ export function achievementsSection(state) {
   const got = unlocked(state);
   const list = ACHIEVEMENTS.filter((a) => visibleFor(state, a) || got[a.id]);
   const count = list.filter((a) => got[a.id]).length;
-  const card = (a) => {
+  // peek: bei „Fast geschafft“ schon das echte Symbol zeigen (Vorfreude statt Schloss)
+  const card = (a, peek = false) => {
     const done = !!got[a.id];
     let v = 0;
     try {
@@ -301,7 +302,7 @@ export function achievementsSection(state) {
         : '<small class="achv-num">Noch nicht geschafft</small>';
     return `
       <li class="achv-card is-${a.tier}${done ? ' is-done' : ''}${worn ? ' is-worn' : ''}">
-        <span class="achv-icon" aria-hidden="true">${done ? a.icon : '🔒'}</span>
+        <span class="achv-icon" aria-hidden="true">${done || peek ? a.icon : '🔒'}</span>
         <span class="achv-main">
           <strong>${esc(a.name)}</strong>
           <span class="achv-text">${esc(a.text)}</span>
@@ -310,8 +311,25 @@ export function achievementsSection(state) {
         </span>
       </li>`;
   };
-  const general = list.filter((a) => !PERSONAL(a)).map(card).join('');
-  const personal = list.filter(PERSONAL).map(card).join('');
+  // 🎯 Statt einer Wand aus Schlössern: oben die drei, die am nächsten dran sind – der Rest klappt auf
+  const share = (a) => {
+    try {
+      return Math.min(a.value(state), a.goal) / a.goal;
+    } catch {
+      return 0;
+    }
+  };
+  const tierRank = { leicht: 0, mittel: 1, schwer: 2 };
+  const open = list.filter((a) => !got[a.id]);
+  const near = open
+    .map((a) => ({ a, p: a.goal > 1 ? share(a) : 0 }))
+    .sort((x, y) => y.p - x.p || (tierRank[x.a.tier] ?? 9) - (tierRank[y.a.tier] ?? 9))
+    .slice(0, 3)
+    .map((x) => x.a);
+  // In der vollen Liste: Geschaffte zuerst (Titel tragen), dann nach Fortschritt
+  const order = (arr) => arr.slice().sort((x, y) => Number(!!got[y.id]) - Number(!!got[x.id]) || share(y) - share(x));
+  const general = order(list.filter((a) => !PERSONAL(a))).map((a) => card(a)).join('');
+  const personal = order(list.filter(PERSONAL)).map((a) => card(a)).join('');
   return `
     <section class="achv" id="erfolge">
       <div class="achv-head">
@@ -320,8 +338,24 @@ export function achievementsSection(state) {
       </div>
       <p class="tab-sub">Jeder Erfolg schaltet einen Titel frei. Deinen Titel sehen auch deine Freunde.</p>
       ${titleOf(state) ? '<button class="achv-off" data-action="title-set" data-id="">Titel ablegen</button>' : ''}
-      <ul class="achv-list">${general}</ul>
-      ${personal ? `<h3 class="achv-sub">⭐ Nur für euch</h3>
-      <ul class="achv-list">${personal}</ul>` : ''}
+      ${near.length ? `<h3 class="achv-sub">🎯 Fast geschafft</h3><ul class="achv-list achv-near">${near.map((a) => card(a, true)).join('')}</ul>` : ''}
+      <details class="achv-all"${achvAllOpen ? ' open' : ''}>
+        <summary>Alle Erfolge ansehen <span>${count} von ${list.length} geschafft</span></summary>
+        <ul class="achv-list">${general}</ul>
+        ${personal ? `<h3 class="achv-sub">⭐ Nur für euch</h3>
+        <ul class="achv-list">${personal}</ul>` : ''}
+      </details>
     </section>`;
+}
+
+// Aufgeklappt bleibt aufgeklappt, auch wenn die Seite neu gezeichnet wird (z. B. nach „Titel tragen“)
+let achvAllOpen = false;
+if (typeof document !== 'undefined') {
+  document.addEventListener(
+    'toggle',
+    (e) => {
+      if (e.target?.classList?.contains('achv-all')) achvAllOpen = e.target.open;
+    },
+    true
+  );
 }

@@ -461,3 +461,23 @@ html.td .td-group .theme-grid { margin-bottom: 0; }
 html.td .td-machine { margin-top: 12px; padding: 18px 14px 14px; }
 html.td .td-machine .gacha { margin: 0; }
 html.td .td-machine .capsule-lock { margin: 14px 0 0; padding: 14px 4px 0; border-radius: 0; background: none; box-shadow: none; border-top: 1px solid var(--hair); }
+
+/* 🌅 Serie + „Als Nächstes“ unter der Heute-Karte */
+html.td .today { margin: 14px 0 0; border: 0; border-radius: var(--r-card); background: var(--card); box-shadow: var(--sh); }
+html.td .today-next { border-top-color: var(--soft-2); }
+html.td .today-next-head span { font-family: var(--f-round); letter-spacing: 0.07em; color: var(--accent-2); }
+html.td .today-next-head a { color: var(--td-acc); }
+html.td .tq { border-radius: var(--r-in); background: var(--soft); box-shadow: none; }
+html.td .tq:active { background: color-mix(in srgb, var(--color) 16%, var(--soft)); }
+html.td .tq-txt b { font-family: var(--f-round); font-weight: 700; }
+html.td .today-streak { font-family: var(--f-round); }
+html.td:not(.td-dark) .today-streak { color: #b4541a; background: #fbe6d6; }
+html.td:not(.td-dark) .today-streak.is-off { color: var(--muted); background: var(--soft); }
+html.td .prof-link { border-radius: var(--r-in); background: var(--card); box-shadow: var(--sh); font-family: var(--f-round); }
+html.td .achv-all > summary { border-radius: var(--r-card); background: var(--card); box-shadow: var(--sh); font-family: var(--f-round); }
+html.td .achv-all { background: transparent; }
+html.td .cat-edit { margin-top: 0; font-family: var(--f-round); background: var(--soft); }
+html.td .cat-edit.is-on { background: var(--td-acc); }
+html.td .cat-edit-hint { border-radius: var(--r-card); box-shadow: var(--sh); }
+html.td .j-prompt { border-radius: var(--r-in); background: var(--card); box-shadow: var(--sh); font-family: var(--f-round); }
+html.td .j-prompts-head { font-family: var(--f-round); color: var(--accent-2); }

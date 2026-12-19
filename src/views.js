@@ -1,6 +1,6 @@
 // Tab-Seiten: Quests, Kapseln, Profil + die Leiste unten
 import { activeCategories } from './categories.js';
-import { LOG_V, logUnseen } from './version.js';
+import { logUnseen } from './version.js';
 import { allTasks, taskActive } from './tasks.js';
 import { dayPoints, entriesToday } from './store.js';
 import { renderProfile } from './profile.js';
@@ -133,22 +133,12 @@ export function profileView(state) {
       ${simUli(state) ? profileGarfHtml() : ''}
       ${showMjOnOwnProfile(state) ? profileMjHtml() : ''}
       ${renderProfile(state)}
-      ${achievementsSection(state)}
+      <nav class="prof-links" aria-label="Mehr">
+        <a class="prof-link" href="#/einstellungen"><span>⚙️</span>Einstellungen</a>
+        <a class="prof-link" href="#/statistik"><span>📊</span>Statistik</a>
+        <button class="prof-link" data-action="whats-new"><span>📋</span>Neu${logUnseen(state) ? '<em class="wn-new">NEU</em>' : ''}</button>
+      </nav>
       ${resolutionsCard(state)}
-      <a class="data-me settings-link st-link" href="#/statistik">
-        <span class="st-link-icon">📊</span>
-        <span class="data-me-txt"><strong>Statistik & Rückblick</strong>Deine Zahlen, Rekorde und dein Jahresrückblick</span>
-        <span class="data-me-edit">›</span>
-      </a>
-      <button class="data-me settings-link wn-row" data-action="whats-new">
-        <span class="st-link-icon">📋</span>
-        <span class="data-me-txt"><strong>Was ist neu? ${logUnseen(state) ? '<em class="wn-new">NEU</em>' : ''}</strong>Update-Log – Version ${LOG_V}</span>
-        <span class="data-me-edit">›</span>
-      </button>
-      <a class="data-me settings-link" href="#/einstellungen">
-        ${avatarHtml(state, 44)}
-        <span class="data-me-txt"><strong>Profil & Einstellungen</strong>Bild, Name, Tagesziel, Sicherung</span>
-        <span class="data-me-edit">›</span>
-      </a>
+      ${achievementsSection(state)}
     </div>`;
 }
