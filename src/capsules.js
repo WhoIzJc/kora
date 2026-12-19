@@ -4,7 +4,7 @@ import { tokensToday, TOKEN_DAY_CAP } from './store.js';
 import { seasonShop } from './events.js';
 import { themeShop } from './themes.js';
 import { cosShop } from './shop.js';
-// Zwei Kapselautomaten: Bilder liegen verschlüsselt in public/capsules/ bzw. public/capsules2/
+// Zwei Kapselautomaten: Bilder liegen verschlüsselt in public/capsules/ bzw. public/capsules-ss/
 // (siehe tools/capsules.mjs). Erst mit dem Gruppen-Passwort werden sie hier auf dem Handy entschlüsselt.
 // Die Kapsel-IDs sind über beide Automaten eindeutig → alles lässt sich untereinander tauschen.
 import { loadState, saveState } from './store.js';
@@ -20,9 +20,10 @@ export const capsuleItems = () => session.items;
 // open: false → Automat ist noch zu: nicht ziehbar, nicht in der Sammlung – nur die verpixelte Vorschau läuft.
 export const MACHINES = {
   1: { name: 'Super Kapselautomat', short: 'S', icon: '🎰', label: 'SUPER', dir: 'capsules/', cost: 75, open: true },
-  2: { name: 'Super Super Kapselautomat', short: 'SS', icon: '🌟', label: 'SUPER SUPER', dir: 'capsules2/', cost: 150, open: false },
+  2: { name: 'Super Super Kapselautomat', short: 'SS', icon: '🌟', label: 'SUPER SUPER', dir: 'capsules-ss/', cost: 150, open: false },
 };
-const isOpen = (m) => MACHINES[m]?.open !== false;
+// Ordner absichtlich NICHT mehr capsules2/: ältere App-Versionen kannten den Namen und hätten den Automaten sonst geöffnet.
+export const isOpen = (m) => MACHINES[m]?.open !== false;
 export const CAPSULE_COST = MACHINES[1].cost;
 // Seltenheit: erst wird die Stufe gewürfelt (chance bzw. chance2 am Super-Super-Automaten), dann ein Bild daraus.
 // So bleiben die Chancen gleich, egal wie viele Bilder pro Stufe drin sind.

@@ -7,7 +7,7 @@
 //   Wer eine Zeile zuerst löscht, "gewinnt" – so kann nichts doppelt eingelöst werden.
 import { loadState, saveState } from './store.js';
 import { cache, refresh, inbox, pollInbox, sendGift, takeGift, hasPass } from './cloud.js';
-import { capsuleItems, capCell, capCellPx, capsuleMini, rarityText, MACHINES } from './capsules.js';
+import { capsuleItems, capCell, capCellPx, capsuleMini, rarityText, MACHINES, isOpen } from './capsules.js';
 import { presetAvatar } from './profiles.js';
 import { esc } from './util.js';
 import { receiveKora } from './admin.js';
@@ -98,7 +98,7 @@ export function tradePanel(state) {
     const theirs = m?.owned && typeof m.owned === 'object' ? m.owned : {};
     const mine = state.capsules || {};
     const n = (id) => Math.max(0, Math.min(999, Math.floor(Number(theirs[id]) || 0)));
-    const list = (capsuleItems() || []).filter((i) => n(i.id) > 0 && i.id !== flow.give);
+    const list = (capsuleItems() || []).filter((i) => isOpen(i.m) && n(i.id) > 0 && i.id !== flow.give);
     // Oben die, die die Person am öftesten hat (dreifach, doppelt, …), unten die, die du schon hast.
     // Was du noch nicht hast, siehst du nur verpixelt – mit Seltenheit und Namen.
     const pick = (i, have) =>

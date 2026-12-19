@@ -3,7 +3,7 @@
 //   Super Super Kapselautomat:  $env:KORA_PASS = 'das-passwort'; node tools/capsules.mjs 2; Remove-Item Env:KORA_PASS
 //
 // Bilder kommen nach design/capsules/ bzw. design/capsules2/ (wird NICHT hochgeladen), Titel/Seltenheit siehe unten.
-// Ergebnis: public/capsules/ bzw. public/capsules2/ – nur verschlüsselte Daten mit zufälligen Namen.
+// Ergebnis: public/capsules/ bzw. public/capsules-ss/ – nur verschlüsselte Daten mit zufälligen Namen.
 // Die IDs des zweiten Automaten werden anders abgeleitet → nie gleich wie im ersten (Tauschen über beide hinweg).
 // Ohne Passwort kann niemand Bilder, Titel oder Anzahl sehen.
 import sharp from 'sharp';
@@ -19,7 +19,7 @@ if (!PASS) {
 
 const MACHINE = process.argv[2] === '2' ? 2 : 1;
 const SRC = MACHINE === 2 ? 'design/capsules2' : 'design/capsules';
-const OUT = MACHINE === 2 ? 'public/capsules2' : 'public/capsules';
+const OUT = MACHINE === 2 ? 'public/capsules-ss' : 'public/capsules';
 const SALT_ID = MACHINE === 2 ? 'id2' : 'id';
 const SALT_FILE = MACHINE === 2 ? 'file2' : 'file';
 const ITER = 250000;
