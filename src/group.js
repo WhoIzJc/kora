@@ -87,12 +87,12 @@ const DUO = [
   { pair: ['elli', 'charly'], id: 'duo-ec-post', cat: 'soziales', icon: '📮', points: 45, after: 10,
     title: 'Echte Post',
     text: (me, p) => `Schick ${p} was Echtes per Post: Karte, Zeichnung, Sticker. Über den Atlantik dauert’s – genau das macht es besonders.` },
-  { pair: ['elli', 'charly'], id: 'duo-ec-kpop', cat: 'soziales', icon: '💜', points: 30, after: 6,
+  { pair: ['elli', 'charly'], id: 'duo-ec-kpop', cat: 'soziales', icon: '🎧', points: 30, after: 6,
     title: (me) => (me === 'elli' ? 'Charly bekehren' : 'Elli zuliebe'),
     text: (me) => (me === 'elli'
-      ? 'Schick Charly deinen liebsten Enhypen-Song – mit einem Satz, warum genau der. Mal sehen, ob sie ENGENE wird 😏'
-      : 'Lass dir von Elli einen Enhypen-Song schicken, hör ihn komplett und schick ihr eine ehrliche Bewertung von 1–10 💜'),
-    input: { label: 'Welcher Song – und wie war’s?', placeholder: 'z. B. Polaroid Love, 8/10 …', rows: 2 } },
+      ? 'Schick Charly deinen liebsten Song von twenty-one pilots, Lorde oder Kraftklub – mit einem Satz, warum genau der 😏'
+      : 'Lass dir von Elli einen Song schicken (twenty-one pilots, Lorde oder Kraftklub), hör ihn komplett und schick ihr eine ehrliche Bewertung von 1–10 💜'),
+    input: { label: 'Welcher Song – und wie war’s?', placeholder: 'z. B. … 8/10', rows: 2 } },
   { pair: ['elli', 'charly'], id: 'duo-ec-plan', cat: 'soziales', icon: '🗓️', points: 35, after: 15,
     title: 'Wiedersehens-Plan',
     text: (me, p) => `Schreibt zusammen auf, was ihr als Allererstes macht, wenn Elli wieder da ist. Je konkreter, desto besser.`,
@@ -348,10 +348,10 @@ const FACTS = {
   henna: ['Laurin und du: beste Freunde. Er ist der Gruppenleiter – du bist die, die ihn auf dem Boden hält 😏', 'Maggie ist wegen dir und Laurin in der Gruppe. Gute Wahl übrigens 🖤', 'Maggie kann Make-up. Du suchst deinen Style. Ich sag ja nur … 💄'],
   uli: ['Jesse ist dein bester Freund. Hat er mir selbst erzählt. Mehrfach 🤜🤛', 'Rebecca ist Lehrerin. Lass sie bloß nie bei dir mitfahren. Oder doch – für die Wissenschaft 📝🚗', 'Jesse hat Gitarre, du hast den Bass vom Dad. Das schreit nach Jam-Session 🎸'],
   luna: ['Du bist die Jüngste in der Gruppe. Heißt auch: Du hast die meiste Zeit, alle zu überholen 😏', 'Charly ist auch noch in der Schule – Lern-Buddy-Alarm 📚', 'Rebecca und Maggie kennst du noch nicht so gut. Beide sind witziger, als sie aussehen. Versprochen.'],
-  elli: ['Charly ist deine Bestie – auch über den Atlantik 💜', 'Die halbe Gruppe arbeitet bei der JugendFEIER. Die vermissen dich da, glaub mir 🎪', 'Hat Charly eigentlich schon einen Enhypen-Bias? Das muss geklärt werden 💜'],
+  elli: ['Charly ist deine Bestie – auch über den Atlantik 💜', 'Die halbe Gruppe arbeitet bei der JugendFEIER. Die vermissen dich da, glaub mir 🎪', 'Hat Charly eigentlich schon mal Kraftklub gehört? Das muss geklärt werden 🎧'],
   maggie: ['Karli: Caps, ganz chill. Mehr weiß ich nicht. Erzähl mir mehr, ich bin neugierig 🧢👀', 'Du bist über Laurin und Henna reingekommen. Gute Leute, die zwei 🖤', 'Hanna ist die Einzige, die du noch nicht kennst. Sie ist mit Jesse zusammen – sag mal Hallo 👋', 'Henna sucht gerade ihren Style. Du kannst Make-up. Ich sag ja nur 💄'],
   rebecca: ['Du bist über Laurin in die Gruppe gekommen. Seine beste Entscheidung bisher, ehrlich 🤝', 'Uli fährt Auto. Du bist Lehrerin. Du weißt, was zu tun ist 📝', 'Fast alle arbeiten bei der JugendFEIER – Laurin ist da so halb der Chef 🎪'],
-  charly: ['Jannik und du – süß. Ich sag nichts weiter 🙈💕', 'Elli ist deine Bestie – auch wenn gerade ein Ozean dazwischen ist 💜', 'Luna ist auch noch in der Schule. Lern-Date? 📚', 'Elli hört Enhypen. Viel. Frag sie mal nach ihrem Bias – aber nimm dir Zeit 💜'],
+  charly: ['Jannik und du – süß. Ich sag nichts weiter 🙈💕', 'Elli ist deine Bestie – auch wenn gerade ein Ozean dazwischen ist 💜', 'Luna ist auch noch in der Schule. Lern-Date? 📚', 'Elli spielt Eishockey. In Florida. Frag sie mal, wie das läuft 🏒'],
 };
 
 let lastFact = null; // nicht zweimal hintereinander dasselbe

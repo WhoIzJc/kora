@@ -8,6 +8,7 @@
 // lines:     zusätzliche Sprüche auf der Startseite
 // specials:  einmalige Nachrichten, die nach X aktiven Tagen kommen
 // tasks:     eigene wiederholbare Quests (sind sofort aktiv)
+// extrasOn:  Extra-Quests aus tasks.js, die bei dieser Person von Anfang an aktiv sind (z. B. 'handyfrei')
 // quests:    persönliche Einmal-Quests (bleiben, bis sie erledigt sind) · after = ab X aktiven Tagen · requires = erst nach Quest-ID
 // main:      Main Quests – nur, wenn hier welche eingetragen sind. Mit Etappen. (Darf auch eine Funktion (state) => [...] sein.)
 //
@@ -324,31 +325,50 @@ import { groupQuestsFor } from './group.js';
 import { DETOX_DIALOGS, detoxInfo } from './detox.js';
 import { gymInfo } from './gym.js';
 
-// 💜 Elli & Enhypen
-const ENHYPEN = {
-  Jungwon: 'Der Leader! Und offiziell eine Katze 🐱 Gute Wahl – Verantwortung steht dir.',
-  Heeseung: 'Der Älteste und das Ass: singt, tanzt, kann einfach alles 🎤 Geschmack hast du.',
-  Jay: 'In Seattle geboren – Amerika-Connection! 🇺🇸 Du bist gerade quasi in seinem Revier.',
-  Jake: 'In Australien aufgewachsen. Wie ich! Golden-Retriever-Energie trifft Quokka-Energie 🐶🌿',
-  Sunghoon: 'Früher Eiskunstläufer, der Ice Prince ⛸️ Elegant. So wie deine Wahl.',
-  Sunoo: 'Pure Sonnenschein-Energie ☀️ Passt zu dir – auch wenn du das jetzt abstreitest.',
-  'Ni-ki': 'Der Jüngste, der Tanz-Gott – und größer als alle anderen 🕺 Respekt.',
-};
-const ENHYPEN_NAMES = Object.keys(ENHYPEN);
-const biasOf = (st) => (st.elliBias && st.elliBias !== 'OT7' ? st.elliBias : null);
-const KPOP_TALK = [
-  () => 'Was hörst du gerade rauf und runter? Ich wette, es ist Enhypen 🎧',
-  () => 'Ehrliche Frage: Hast du schon mal eine Choreo nachgetanzt? Ein Refrain zählt! 💃',
-  () => 'Polaroid Love, Bite Me oder Sweet Venom – wenn du nur einen für immer hören dürftest? 💜',
-  () => 'Fun Fact: Enhypen-Fans heißen ENGENE. Du bist also offiziell eine ENGENE 💜',
-  () => 'Fun Fact: Enhypen kommt aus der Castingshow I-LAND, Debüt 2020. Und du warst von Anfang an dabei, oder? 👀',
-  () => 'Vampir-Konzept, Drama, Choreos zum Niederknien – ich versteh’s langsam 🧛',
-  () => 'Konzert-Traum: Enhypen live. Wenn das jemals in deiner Nähe passiert – das wird deine nächste Main Quest 🎟️',
-  (st) => (biasOf(st) ? `${biasOf(st)} würde wollen, dass du heute was Kreatives machst. Ich hab nachgefragt 💜` : 'OT7 – du liebst sie alle gleich. Diplomatisch. Sehr erwachsen 💜'),
-  (st) => (st.elliWrecker ? `Und? Hat ${st.elliWrecker} heute wieder am Bias gerüttelt? 👀` : 'Gibt’s eigentlich einen Bias-Wrecker? Du kannst es mir sagen. Ich bin ein Quokka, ich erzähl nichts weiter 🤫'),
+// 🏒 Elli: Eishockey-Tipps & nette Sätze (Selbstliebe)
+const ELLI_HOCKEY = [
+  'Knie beugen! Je tiefer du stehst, desto stabiler bist du – stell dir vor, du sitzt auf einem unsichtbaren Stuhl 🪑',
+  'Kopf hoch beim Stickhandling. Den Puck spürst du über die Kelle – sehen musst du das Spiel 👀',
+  'Stickhandling geht auch zuhause: Tennisball, Schläger, zehn Minuten vorm Fernseher. Zählt als Off-Ice-Training 🎾',
+  'Beim Schuss kommt die Kraft aus dem Gewicht, nicht aus den Armen: vom hinteren aufs vordere Bein verlagern 🏒',
+  'Üb den Hockey-Stopp auf deiner schwachen Seite. Auf der Lieblingsseite stoppen kann jeder 😏',
+  'Rückwärts-Übersetzen: Schultern ruhig, Blick nach vorne, Druck über die Kanten ⛸️',
+  'Kanten sind alles. Fahr Kurven auf Innen- und Außenkante – einbeinig, wenn du dich traust 🔄',
+  'Passen: auf die Kelle zielen, nicht auf die Person. Und beim Annehmen mit dem Schläger nachgeben 🤲',
+  'Balance für zuhause: beim Zähneputzen auf einem Bein stehen. Klingt albern, hilft auf dem Eis 🪥',
+  'Nach dem Training: dehnen, trinken, essen. Recovery gehört zum Training – offiziell 😴',
+  'Ein Fokus pro Training. Wer alles gleichzeitig verbessern will, verbessert nichts 🎯',
+];
+const ELLI_SELF = [
+  'Du hörst Leuten richtig zu. Das können weniger, als du denkst 🤍',
+  'Du bist über einen Ozean gezogen und machst da einfach dein Ding. Das ist mutig, auch wenn’s sich nicht so anfühlt 🌊',
+  'Du machst aus Farbe, Papier und Kram was Schönes. Nicht jeder kann aus fast nichts was machen 🎨',
+  'Empathie ist eine Superkraft. Vergiss nur nicht, dass du selbst auch auf der Liste stehst 🤍',
+  'Zwei Sportarten, ein Regal voller Bastelkram und trotzdem Zeit für Freunde. Mehr Multitalent, als du zugibst 😌',
+  'Dein Musikgeschmack ist objektiv gut. Das ist keine Meinung, das ist Wissenschaft 🎧',
+  'Du darfst stolz auf dich sein, ohne vorher noch was leisten zu müssen. Einfach so 🤍',
+  'Du bist genug. Auch an Tagen, an denen du nur auf der Couch liegst 😴',
 ];
 
-
+// 🎁 Hanna: Mini-Main-Quest „Jesses Weihnachtsgeschenke“ – ein letzter Schritt, 350 P.
+// Sichtbar bis zum Jahresende 2026; ist sie bis dahin nicht abgehakt, bleibt sie, bis sie fertig ist.
+const HANNA_GIFTS_ID = 'hanna-geschenke';
+function hannaGiftsVisible(s) {
+  return new Date().toLocaleDateString('sv') <= '2026-12-31' || !((s.mainDone || {})[HANNA_GIFTS_ID] >= 1);
+}
+function hannaGifts() {
+  const days = Math.round((new Date('2026-12-24') - new Date(new Date().toLocaleDateString('sv'))) / 864e5);
+  const when = days > 1 ? `Noch ${days} Tage bis Heiligabend.` : days === 1 ? 'Morgen ist Heiligabend!' : days === 0 ? 'Heute ist Heiligabend!' : 'Weihnachten ist durch.';
+  return {
+    id: HANNA_GIFTS_ID,
+    cat: 'soziales',
+    icon: '🎁',
+    title: 'Jesses Weihnachtsgeschenke',
+    text: `Du bist fast durch – jetzt nur noch der Endspurt. ${when} 🎄`,
+    note: 'Fertig machen, einpacken, gut verstecken. Und nichts verraten 🤫',
+    steps: [{ label: 'Alle Geschenke für Jesse fertig 🎁', points: 350 }],
+  };
+}
 
 export const PROFILES = {
   // ---------------------------------------------------------------- Jesse
@@ -492,8 +512,10 @@ export const PROFILES = {
       { id: 'hanna-cyberpunk2', cat: 'soziales', icon: '🌃', title: 'Cyberpunk für Jesse – Staffel 2', points: 150, requires: 'hanna-cyberpunk1',
         text: 'Staffel 1 geschafft – jetzt kommt Staffel 2!' },
     ],
-    // Main Quest: Jesses Bücher. Punkte nach Lesezeit: Manga-Band ≈ 1 h → 25 P, Buch ≈ 8 h → 120 P, Abschluss mit Bonus.
-    main: [
+    // Main Quests: Mini-Quest Weihnachtsgeschenke (Dez. 2026, nur noch der Endspurt) + Jesses Bücher.
+    // Bücher-Punkte nach Lesezeit: Manga-Band ≈ 1 h → 25 P, Buch ≈ 8 h → 120 P, Abschluss mit Bonus.
+    main: (s) => [
+      ...(hannaGiftsVisible(s) ? [hannaGifts()] : []),
       {
         id: 'hanna-buecher',
         cat: 'wissen',
@@ -1794,112 +1816,228 @@ export const PROFILES = {
   },
 
   // ---------------------------------------------------------------- Elli
-  // Gerade auch in Amerika, schon sehr strukturiert – erst mal schlicht, später mehr.
+  // Offen, kreativ, empathisch · gerade in Florida · Kora: Mischung aus chill und fresh/selbstbewusst
+  // Malen, Basteln, Volleyball, Lesen, ab und zu Zelda · hört twenty-one pilots, Lorde, Kraftklub
+  // Main Quest: besser im Eishockey · will mehr Sport, Selbstliebe, Zeit zum Ausruhen, Handy weg vorm Schlafen
+  // Darf aufgezogen werden (Crush, Faulsein) – sagt sie „es reicht“, ist Schluss (Menü: Aufziehen an/aus)
   elli: {
     avatar: 'elli',
     tone: 'baddie',
-    interests: ['kreativ', 'musik', 'musik.hoeren'],
+    interests: ['kreativ', 'kreativ.malen', 'kreativ.basteln', 'musik', 'musik.hoeren', 'sport', 'sport.ballsport', 'lesen', 'lesen.buecher', 'gaming', 'gaming.games', 'natur', 'natur.spazieren', 'achtsam', 'achtsam.journal', 'achtsam.selfcare', 'achtsam.offline'],
+    extrasOn: ['handyfrei', 'spazieren'],
     intro: 'elliIntro1',
     dialogs: {
       elliIntro1: {
         mood: 'wink',
-        text: 'Elli. Hi. Ich bin Kora 👋 Mir wurde gesagt, du bist die Geilste überhaupt – und weißt es nur selbst noch nicht so richtig 😏',
+        text: 'Elli. Hi. Ich bin Kora 👋 Offen, kreativ, empathisch – hab ich gehört. Klingt nach jemandem, mit dem ich gut klarkomme 😌',
         options: [
-          { label: 'Ähm … 🙈', next: 'elliIntro2' },
-          { label: 'Wer sagt das?!', next: 'elliIntro2' },
+          { label: 'Stimmt 😌', next: 'elliIntro2' },
+          { label: 'Wer erzählt hier über mich?!', next: 'elliIntro2' },
         ],
       },
       elliIntro2: {
-        mood: 'love',
-        text: 'Alle. Und schüchtern sein ist komplett okay – ich bin einfach laut für uns beide 💅 Du musst gar nichts beweisen.',
-        options: [{ label: 'Okay 😌', next: 'elliIntro3' }],
+        mood: 'calm',
+        text: 'Hier läuft’s chill: Du machst Sachen für dich, ich zähl mit. Und ich darf dich ein bisschen aufziehen – Crush, Faulsein, das volle Programm. Sagst du „es reicht“, ist Ruhe. Versprochen 🤝',
+        options: [{ label: 'Deal 🤝', next: 'elliIntro3' }],
       },
       elliIntro3: {
         mood: 'starry',
-        text: 'Eine Sache aber schon: Du bist kreativ, und da bleibst du dran. Dafür gibt’s eine Main Quest. Und Grüße nach Amerika natürlich 🇺🇸🎨',
-        options: [{ label: 'Deal!', close: true }],
+        text: 'Dein großes Ding gerade: besser im Eishockey werden 🏒 Dafür gibt’s eine Main Quest. Das Kreative bleibt natürlich auch dein Ding – und Grüße nach Florida 🌴',
+        // Wer diese Begrüßung sieht, braucht die „Ich kenn dich jetzt besser“-Nachricht nicht mehr
+        options: [{ label: 'Los geht’s!', set: (st) => { if (!st.seenSpecials.includes('elli-kennenlernen')) st.seenSpecials.push('elli-kennenlernen'); }, close: true }],
       },
-      elliBias: {
-        mood: 'starry',
-        text: 'Okay, wichtigste Frage überhaupt: Wer ist dein Enhypen-Bias? 👀💜',
+      elliHockey: {
+        mood: () => pickRandom(['starry', 'wink', 'cheer']),
+        text: () => pickRandom(ELLI_HOCKEY),
         options: [
-          ...ENHYPEN_NAMES.map((n) => ({ label: n, set: (st) => { st.elliBias = n; }, next: 'elliBias2' })),
-          { label: 'Kann mich nicht entscheiden (OT7)', set: (st) => { st.elliBias = 'OT7'; }, next: 'elliBias2' },
+          { label: '🏒 Noch ein Tipp', next: 'elliHockey' },
+          { label: 'Merk ich mir 😌', close: true },
         ],
       },
-      elliBias2: {
-        mood: (st) => (biasOf(st) ? 'love' : 'wink'),
-        text: (st) => (biasOf(st) ? `${biasOf(st)}! ${ENHYPEN[biasOf(st)]}` : 'Alle sieben? Okay, OT7-Queen. Niemand wird zurückgelassen 💜'),
+      elliDoof: {
+        mood: 'calm',
+        text: () => pickRandom([
+          'Hey. Kurze Frage, ganz ehrlich: Wirst du darüber in 10 Jahren noch nachdenken? 🤍',
+          'Okay, schlechter Tag. Passiert. Geh kurz spazieren – Luft, Schritte, Kopf sortiert sich von allein 🚶‍♀️',
+          'Heute muss nichts mehr glänzen. Morgen ist ein neuer Tag – und der zählt komplett neu 🌅',
+          'Du musst den Tag nicht retten. Du musst ihn nur rumkriegen. Und das schaffst du locker 🤍',
+        ]),
         options: [
-          { label: 'Es gibt da auch einen Bias-Wrecker … 🙈', next: 'elliWrecker' },
-          { label: 'Genau so 💜', close: true },
+          { label: '🚶‍♀️ Okay, ich geh kurz raus', next: 'elliDoof2' },
+          { label: '🧘 Kurz mit mir atmen', action: 'breathe' },
+          { label: '😌 Was macht meinen Tag besser?', next: 'elliBesser' },
         ],
       },
-      elliWrecker: {
-        mood: 'surprised',
-        text: 'UIII. Wer bringt dich ins Wanken? 👀',
-        options: (st) => [
-          ...ENHYPEN_NAMES.filter((n) => n !== st.elliBias).map((n) => ({ label: n, set: (x) => { x.elliWrecker = n; }, next: 'elliWrecker2' })),
-          { label: 'Sag ich nicht 🤐', close: true },
+      elliDoof2: {
+        mood: 'love',
+        text: 'Gute Entscheidung. Und wenn du zurück bist: Schreib jemandem, den du magst – Charly freut sich immer 💜 Morgen ist ein neuer Tag.',
+        options: [{ label: 'Danke, Kora 🤍', close: true }],
+      },
+      elliBesser: {
+        mood: () => pickRandom(['calm', 'love', 'wink']),
+        text: () => pickRandom([
+          'Kurz nappen. Zwanzig Minuten, Wecker an, Welt aus. Danach bist du ein neuer Mensch 😴',
+          'Raus und spazieren. Keine Strecke, kein Ziel, einfach gehen 🚶‍♀️🌴',
+          'Schreib oder ruf jemanden an, mit dem Reden leicht ist. Charly? Jemand von zuhause? 📞',
+          'Eine kleine produktive Sache erledigen. Nur eine. Das Gefühl danach ist unbezahlbar ✅',
+        ]),
+        options: [
+          { label: '😌 Noch eine Idee', next: 'elliBesser' },
+          { label: 'Mach ich', close: true },
         ],
       },
-      elliWrecker2: {
+      elliSelbst: {
+        mood: () => pickRandom(['love', 'calm', 'wink']),
+        text: () => pickRandom(ELLI_SELF),
+        options: [
+          { label: '🤍 Noch einer', next: 'elliSelbst' },
+          { label: 'Okay, ich glaub’s dir 😌', close: true },
+        ],
+      },
+      elliTease: {
+        mood: (st) => (st.elliNoTease ? 'wink' : 'calm'),
+        text: (st) =>
+          st.elliNoTease
+            ? 'Gerade halte ich mich zurück – keine Sprüche über Crush und Faulsein. Soll ich wieder frech sein dürfen? 😏'
+            : 'Ich zieh dich gerade ab und zu auf – Crush, Faulsein und so. Wenn’s reicht, sag’s einfach. Dann ist Schluss, ohne Diskussion 🤝',
+        options: (st) =>
+          st.elliNoTease
+            ? [
+                { label: '😏 Ja, du darfst wieder', set: (x) => { x.elliNoTease = false; }, next: 'elliTeaseOn' },
+                { label: 'Lieber nicht', close: true },
+              ]
+            : [
+                { label: '🙅 Es reicht', set: (x) => { x.elliNoTease = true; }, next: 'elliTeaseOff' },
+                { label: 'Passt so 😌', close: true },
+              ],
+      },
+      elliTeaseOff: {
+        mood: 'calm',
+        text: 'Angekommen. Keine Sprüche mehr 🤝 Wenn du sie irgendwann zurückwillst: Menü, „Aufziehen an/aus“.',
+        options: [{ label: 'Danke 🤍', close: true }],
+      },
+      elliTeaseOn: {
         mood: 'wink',
-        text: (st) => `${st.elliWrecker}. Verstehe. Das bleibt unter uns 🤫💜`,
-        options: [{ label: 'Psst!', close: true }],
-      },
-      elliKpop: {
-        mood: () => pickRandom(['starry', 'love', 'wink']),
-        text: (st) => pickRandom(KPOP_TALK)(st),
+        text: 'Oh, ich hab’s vermisst 😏 Also: Gibt’s ein Crush-Update?',
         options: [
-          { label: '🎧 Noch was!', next: 'elliKpop' },
-          { label: '🔄 Mein Bias hat sich geändert', next: 'elliBias' },
-          { label: 'Zurück', next: 'menu' },
+          { label: 'Kein Kommentar 🙈', close: true },
+          { label: 'Vielleicht … 👀', close: true },
         ],
+      },
+      elliElement: {
+        mood: 'starry',
+        text: 'Wenn du bändigen könntest – welches Element wärst du? 🌊🪨🔥🌪️',
+        options: [
+          { label: '🌊 Wasser', set: (st) => { st.elliElement = 'Wasser'; }, next: 'elliElement2' },
+          { label: '🪨 Erde', set: (st) => { st.elliElement = 'Erde'; }, next: 'elliElement2' },
+          { label: '🔥 Feuer', set: (st) => { st.elliElement = 'Feuer'; }, next: 'elliElement2' },
+          { label: '🌪️ Luft', set: (st) => { st.elliElement = 'Luft'; }, next: 'elliElement2' },
+        ],
+      },
+      elliElement2: {
+        mood: 'wink',
+        text: (st) =>
+          ({
+            Wasser: 'Wasser. Passt: anpassungsfähig, empathisch – und wenn’s drauf ankommt, eiskalt. Perfekt fürs Eishockey 🧊',
+            Erde: 'Erde. Bodenständig, stabil, lässt sich nicht umschubsen. Auf dem Eis ein Albtraum für jeden Gegner 🪨',
+            Feuer: 'Feuer. Okay, du hast mehr Energie, als du zugibst. Gut zu wissen 🔥',
+            Luft: 'Luft. Frei, kreativ, ein bisschen verpeilt – im besten Sinne. Klingt nach dir 🌪️',
+          })[st.elliElement] || 'Spannend 👀',
+        options: [{ label: 'Genau so 😌', close: true }],
       },
       elliHype: {
         mood: 'wink',
         text: () => pickRandom(BADDIE_HYPE),
         options: [
           { label: '💅 Nochmal', next: 'elliHype' },
-          { label: 'Okay okay 🙈', close: true },
+          { label: 'Okay okay 😌', close: true },
         ],
       },
     },
     menu: [
-      { label: '💜 K-Pop-Talk', next: (st) => (st.elliBias ? 'elliKpop' : 'elliBias') },
+      { label: '🏒 Eishockey-Tipp', next: 'elliHockey' },
+      { label: '🌧️ Ich hab einen schlechten Tag', next: 'elliDoof' },
+      { label: '😌 Was macht meinen Tag besser?', next: 'elliBesser' },
+      { label: '🤍 Sag mir was Nettes über mich', next: 'elliSelbst' },
+      { label: '🌊 Welches Element bin ich?', next: 'elliElement' },
       { label: '💅 Hype mich mal', next: 'elliHype' },
+      { label: '🤐 Aufziehen an/aus', next: 'elliTease' },
     ],
     specials: [
-      { id: 'elli-bias', after: 1, mood: 'starry', button: '💜 Sag ich dir!', next: 'elliBias',
-        text: 'Elli, mir wurde gesteckt, dass K-Pop bei dir gaaanz groß ist. Vor allem Enhypen 👀 Ich muss das wissen …' },
+      { id: 'elli-kennenlernen', after: 0, mood: 'wink', button: 'Nice 😌',
+        text: 'Elli, ich kenn dich jetzt ein bisschen besser 😌 Das mit K-Pop hab ich wohl falsch verstanden – twenty-one pilots, Lorde und Kraftklub also. Notiert 🎧 Neu bei dir: Eishockey als Main Quest 🏒, Volleyball, Off-Ice-Training, bewusst ausruhen, Handy weg vorm Schlafen und ein Selbstliebe-Moment am Tag. Ich zieh dich ab und zu auf – sagst du „es reicht“, ist Schluss. Steht im Menü 🤝' },
     ],
     lines: [
-      { mood: 'wink', text: 'Leise sein und trotzdem die Geilste im Raum? Geht. Du bist der Beweis 😏' },
-      { mood: 'starry', text: 'Grüße über den Atlantik! Was hast du heute Kreatives gemacht? 🇺🇸🎨' },
-      { mood: 'calm', text: 'Zehn Minuten kreativ sein reicht. Hauptsache, die Kette reißt nicht ✏️' },
-      { mood: 'love', text: 'Du musst niemandem was zeigen. Aber wenn du willst: Die Gruppe würde es lieben 💛' },
-      { mood: 'cheer', text: 'Baddie, aber schüchtern. Die gefährlichste Kombi überhaupt 💅' },
-      { mood: 'wink', text: 'Lass mich raten: Deine To-do-Liste hat eine eigene To-do-Liste? 😄' },
-      { mood: 'starry', text: 'ENGENE-Check: Schon Enhypen gehört heute? 🎧💜' },
-      { mood: 'cheer', text: 'Kopfhörer rein, Welt aus, Stift in die Hand. Beste Kombi 🎧✏️' },
+      { mood: 'starry', text: 'Grüße nach Florida! Was hast du heute Kreatives gemacht? 🌴🎨' },
+      { mood: 'calm', text: 'Zehn Minuten malen oder basteln reichen. Hauptsache, die Kette reißt nicht 🖌️' },
+      { mood: 'cheer', text: 'Knie beugen, Kopf hoch, nicht auf den Puck starren. Gilt auf dem Eis und im Leben 🏒' },
+      { mood: 'wink', text: 'Quokkas auf Schlittschuhen wären ein Desaster. Deshalb fährst du für uns beide ⛸️' },
+      { mood: 'wink', text: 'Volleyball heute? Meine Arme sind zu kurz, ich feuer dich nur an 🏐' },
+      { mood: 'starry', text: 'twenty-one pilots, Lorde, Kraftklub. Das ist kein Musikgeschmack, das ist eine Persönlichkeit 🎧' },
+      { mood: 'wink', text: 'Kraftklub hören in Florida ist der deutscheste Move überhaupt. Respekt 🇩🇪🎧' },
+      { mood: 'cheer', text: 'Wenn du heute alles abhakst, sag ich „Noice“. Und danach „Toit“ 🕵️' },
+      { mood: 'wink', text: 'Klein, flauschig, Schwäche für Chaos – bin ich eigentlich ein Minion? 🍌' },
+      { mood: 'starry', text: 'Wasser, Erde, Feuer, Luft – und Elli. Ich zähl dich einfach mit 🌊🔥' },
+      { mood: 'calm', text: 'Ein Zelda-Schrein als Pause ist voll okay. Danach Konsole aus, Held:in 🗡️' },
+      { mood: 'wink', text: 'Ich wär auch gerne blau 💙 … du weißt Bescheid 😌' },
+      { mood: 'calm', text: 'Ausruhen ist kein Faulsein. Recovery ist Training – nur für den Kopf 😴' },
+      { mood: 'calm', text: 'Kurz nappen hilft. Ich halt solange Wache 😴🌿' },
+      { mood: 'love', text: 'Offen, kreativ, empathisch – vergiss nicht, die Empathie auch mal an dich selbst zu verteilen 🤍' },
+      { mood: 'calm', text: 'Wirst du darüber in 10 Jahren noch nachdenken? Nein? Dann weiter 😌' },
+      { mood: 'cheer', text: 'Führerschein und Job – zwei Bosse, ein Plan. Ein Schritt nach dem anderen 🚗💼' },
       { mood: 'love', text: 'Charly hat bestimmt schon wieder an dich gedacht. Schreib ihr doch mal 💜' },
-      { mood: 'love', if: (st) => !!biasOf(st), text: (st) => `Ich hab ${biasOf(st)} von dir gegrüßt. Er hat zurückgegrüßt. Glaub ich. 💜` },
-      { mood: 'wink', if: (st) => !!st.elliWrecker, text: (st) => `Psst … ${st.elliWrecker} hat nach dir gefragt 👀 (Nein. Aber stell’s dir vor.)` },
+      { mood: 'calm', if: (st) => new Date().getHours() >= 17 && !(st.journal || []).some((j) => j.day === new Date().toLocaleDateString('sv')), text: 'Journal-Zeit. Drei Sätze reichen – ich hab dir sogar Fragen hingelegt 📓😌' },
+      { mood: 'calm', if: () => new Date().getHours() >= 21, text: 'Es wird spät. Handy weg, Kopf aus – ich bin morgen auch noch da 📵🌙' },
+      { mood: 'wink', if: (st) => !st.elliNoTease, text: 'Und? Crush-Update? Ich frag ja nur 👀' },
+      { mood: 'wink', if: (st) => !st.elliNoTease, text: 'Faulmodus heute wieder an? Ich sag nichts. Ich guck nur 😏' },
+      { mood: 'wink', if: (st) => !st.elliNoTease, text: 'Wenn Faulsein ein Sport wäre, hättest du die Main Quest schon durch 😌 … Spaß. Halbwegs.' },
+      { mood: 'wink', if: (st) => !st.elliNoTease, text: 'Hat der Crush heute schon geschrieben oder müssen wir reden? 👀' },
+      ...BADDIE_LINES.slice(0, 3),
     ],
     tasks: [
-      { id: 'elli-kreativ', cat: 'leben', name: 'Kreativ gewesen', icon: '🎨', note: 'zeichnen, malen, gestalten – 10+ min', limit: 2,
+      { id: 'elli-hockey', cat: 'sport', name: 'Eishockey', icon: '🏒', limit: 1,
+        variants: [
+          { label: 'Training', points: 30 },
+          { label: 'Spiel', points: 40 },
+        ] },
+      { id: 'elli-office', cat: 'sport', name: 'Off-Ice-Training', icon: '🧊', note: 'Stickhandling, Balance, Beine – 15+ min', limit: 1,
+        variants: [{ label: 'Gemacht', points: 12 }] },
+      { id: 'elli-volleyball', cat: 'sport', name: 'Volleyball', icon: '🏐', limit: 1,
+        variants: [
+          { label: 'Training', points: 30 },
+          { label: 'Spiel / Turnier', points: 40 },
+        ] },
+      { id: 'elli-kreativ', cat: 'leben', name: 'Kreativ gewesen', icon: '🎨', note: 'malen, basteln, zeichnen – 10+ min', limit: 2,
         variants: [{ label: 'Gemacht', points: 15, decay: 5, min: 10 }] },
-      { id: 'elli-song', cat: 'leben', name: 'Neuen Song entdeckt', icon: '🎧', note: 'K-Pop oder was ganz anderes', limit: 1,
+      { id: 'elli-ausruhen', cat: 'leben', name: 'Bewusst ausgeruht', icon: '😴', note: 'Nap, Couch, nichts müssen – ohne schlechtes Gewissen', daily: true,
+        variants: [{ label: 'Recovery ✓', points: 8 }] },
+      { id: 'elli-selbstliebe', cat: 'leben', name: 'Selbstliebe-Moment', icon: '🤍', note: 'eine Sache, die du heute an dir magst', daily: true,
+        variants: [{ label: 'Gefunden', points: 8 }] },
+      { id: 'elli-song', cat: 'leben', name: 'Neuen Song entdeckt', icon: '🎧', note: 'oder einen alten neu verliebt', limit: 1,
         variants: [{ label: 'Entdeckt', points: 5 }] },
     ],
     main: [
+      {
+        id: 'elli-eishockey',
+        cat: 'sport',
+        icon: '🏒',
+        title: 'Besser im Eishockey',
+        text: 'Du willst auf dem Eis besser werden – also machen wir das sichtbar. Ein Fokus nach dem anderen, bis man’s im Spiel sieht.',
+        note: 'Such dir eine Sache aus, die besser werden soll (Rückwärtsfahren, Stoppen, Schuss, Passen …) und bleib dran, bis sie sitzt.',
+        steps: [
+          { label: 'Dein Fokus steht: eine Sache, die besser werden soll', points: 30 },
+          { label: '10 Trainings mitgemacht', points: 60 },
+          { label: '5 Extra-Sessions für deinen Fokus – auf dem Eis oder zuhause', points: 90 },
+          { label: 'Feedback vom Coach geholt – und umgesetzt', points: 110 },
+          { label: 'Der Fokus sitzt: im Spiel gezeigt 🏒', points: 150 },
+        ],
+      },
       {
         id: 'elli-kreativ',
         cat: 'leben',
         icon: '🎨',
         title: 'Kreativ dranbleiben',
-        text: 'Das Kreative ist dein Ding – und es bleibt dein Ding. Auch in Amerika, auch wenn viel los ist.',
+        text: 'Malen und Basteln sind dein Ding – und das bleibt so. Auch in Florida, auch wenn viel los ist.',
         note: 'Klein ist okay. Zehn Minuten am Tag schlagen einmal im Monat drei Stunden.',
         steps: [
           { label: 'Kreativ-Ecke & Material bereit', points: 30 },
@@ -1911,6 +2049,53 @@ export const PROFILES = {
       },
     ],
     quests: [
+      // 🏒 Eishockey & Sport
+      { id: 'elli-fokus', cat: 'sport', icon: '🎯', title: 'Dein Eishockey-Fokus', points: 25,
+        text: 'Schreib auf, was auf dem Eis als Erstes besser werden soll – und woran du merkst, dass es geklappt hat.',
+        input: { label: 'Mein Fokus:', placeholder: 'z. B. Rückwärts-Übersetzen ohne Wackeln …', rows: 2 } },
+      { id: 'elli-coach', cat: 'sport', icon: '🗣️', title: 'Coach fragen', points: 30, after: 4,
+        text: 'Frag nach dem Training deinen Coach: „Was ist das eine, woran ich arbeiten sollte?“ Dann zuhören, nicht verteidigen 😌',
+        input: { label: 'Was hat der Coach gesagt?', placeholder: '…', rows: 2 } },
+      { id: 'elli-profi', cat: 'sport', icon: '📺', title: 'Profi-Analyse', points: 30, after: 7,
+        text: 'Schau dir ein NHL-Spiel (oder Highlights) an und achte nur auf eine Spielerin oder einen Spieler auf deiner Position. Was machen die anders?' },
+      { id: 'elli-volley-neu', cat: 'soziales', icon: '🏖️', title: 'Volleyball mit Neuen', points: 40, after: 9,
+        text: 'Spiel einmal mit Leuten, die du noch nicht kennst – Beach, Halle, Park. Florida hat genug Sand 🏐' },
+      // 🧘 Ausruhen, Selbstliebe, Handy
+      { id: 'elli-handy-nacht', cat: 'leben', icon: '📵', title: 'Handy schläft woanders', points: 35, after: 2,
+        text: 'Leg dein Handy eine Nacht lang außer Reichweite vom Bett. Wecker? Ein echter Wecker kostet fünf Euro ⏰' },
+      { id: 'elli-drei-dinge', cat: 'leben', icon: '🤍', title: 'Drei Dinge an mir', points: 30, after: 5,
+        text: 'Schreib drei Dinge auf, die du an dir magst. Nicht, was andere an dir mögen – was DU magst.',
+        input: { label: 'Drei Dinge:', placeholder: '1. …\n2. …\n3. …', rows: 3 } },
+      { id: 'elli-journal7', cat: 'leben', icon: '📓', title: 'Sieben Tage Journal', points: 50, after: 4,
+        text: 'Schreib sieben Tage hintereinander ins Journal. Drei Sätze reichen – unter „Kora fragt“ liegen jeden Tag neue Anfänge 😌' },
+      { id: 'elli-recovery', cat: 'leben', icon: '🛋️', title: 'Recovery-Tag', points: 40, after: 12,
+        text: 'Plan einen halben Tag nur zum Ausruhen ein. Kein Programm, kein schlechtes Gewissen. Nap ausdrücklich erlaubt 😴' },
+      // ✨ Ausprobieren & Ziele
+      { id: 'elli-toepfern', cat: 'leben', icon: '🏺', title: 'Töpfern ausprobieren', points: 60, after: 2,
+        text: 'Such dir einen Töpferkurs oder ein Pottery-Studio in der Nähe und mach was aus Ton. Krumm ist erlaubt – krumm ist Charakter.' },
+      { id: 'elli-toepfern2', cat: 'leben', icon: '🎨', title: 'Fertig glasiert', points: 45, requires: 'elli-toepfern',
+        text: 'Mach ein Töpferstück richtig fertig – glasiert, gebrannt, benutzbar. Foto in die Gruppe? 👀' },
+      { id: 'elli-fuehrerschein', cat: 'struktur', icon: '🚗', title: 'Führerschein-Plan', points: 35, after: 3,
+        text: 'Finde raus, was du für den Führerschein brauchst: Fahrschule, Kosten, Erste-Hilfe-Kurs, Sehtest. Schreib dir die Schritte auf.',
+        input: { label: 'Deine Schritte:', placeholder: '1. Fahrschule raussuchen …', rows: 4 } },
+      { id: 'elli-erstehilfe', cat: 'struktur', icon: '🩹', title: 'Erste-Hilfe-Kurs', points: 50, requires: 'elli-fuehrerschein',
+        text: 'Mach den Erste-Hilfe-Kurs – brauchst du eh für den Führerschein. Und danach bist du die, die im Notfall weiß, was zu tun ist 💪' },
+      { id: 'elli-job', cat: 'struktur', icon: '💼', title: 'Job-Plan', points: 35, after: 6,
+        text: 'Schreib auf, was für ein Job es werden soll – und drei Orte, wo du dich bewerben könntest.',
+        input: { label: 'Job & drei Orte:', placeholder: 'Ich will … · 1. … 2. … 3. …', rows: 3 } },
+      { id: 'elli-bewerbung', cat: 'struktur', icon: '📨', title: 'Bewerbung raus', points: 50, requires: 'elli-job',
+        text: 'Schick eine Bewerbung ab. Eine reicht für heute – Hauptsache, sie ist draußen 💼' },
+      // 🎧 Musik, Serien, Zocken
+      { id: 'elli-zelda', cat: 'leben', icon: '🗡️', title: 'Zelda als Pause', points: 25, after: 3,
+        text: 'Zock eine Runde Zelda als bewusste Pause – ein Schrein oder Dungeon, dann Konsole aus. Recovery zählt.' },
+      { id: 'elli-b99', cat: 'soziales', icon: '🕵️', title: 'Brooklyn-99-Abend', points: 30, after: 6,
+        text: 'Schau eine Folge Brooklyn 99 mit jemandem – zusammen auf der Couch oder per Call mit Charly. Noice.' },
+      { id: 'elli-top10', cat: 'leben', icon: '🎶', title: 'Deine Top 10', points: 30, after: 4,
+        text: 'Schreib deine zehn Lieblingssongs gerade auf – twenty-one pilots, Lorde, Kraftklub und alles andere. Die Reihenfolge ist das Schwierige.',
+        input: { label: 'Deine Top 10:', placeholder: '1. …\n2. …', rows: 5 } },
+      { id: 'elli-playlist', cat: 'soziales', icon: '📀', title: 'Playlist für die Gruppe', points: 35, after: 18,
+        text: 'Mach eine Playlist mit zehn Songs, die nach dir klingen – und teil sie in der Gruppe 🎧' },
+      // 🎨 Kreativ & Florida
       { id: 'elli-spontan', cat: 'leben', icon: '🎲', title: 'Ganz spontan', points: 30,
         text: 'Mach heute eine Sache, die auf keiner Liste steht. Einfach, weil du Lust hast.',
         input: { label: 'Was war’s?', placeholder: 'Spontan, ohne Plan …', rows: 2 } },
@@ -1920,23 +2105,12 @@ export const PROFILES = {
         text: 'Mach ein Foto von etwas, das du in Deutschland vermissen wirst – und schick es in die Gruppe.' },
       { id: 'elli-ecke', cat: 'struktur', icon: '🖌️', title: 'Kreativ-Ecke', points: 30, after: 1,
         text: 'Richte dir einen kleinen Platz ein, an dem dein Material griffbereit liegt. Was rumliegt, wird benutzt.' },
-      { id: 'elli-skizzenbuch', cat: 'leben', icon: '📓', title: 'USA-Skizzenbuch', points: 40, after: 5,
+      { id: 'elli-skizzenbuch', cat: 'leben', icon: '📓', title: 'Florida-Skizzenbuch', points: 40, after: 5,
         text: 'Fang ein Skizzenbuch über deine Zeit drüben an – die ersten drei Seiten reichen.' },
       { id: 'elli-kompliment', cat: 'leben', icon: '💬', title: 'Kompliment annehmen', points: 25, after: 9,
         text: 'Wenn dir heute jemand ein Kompliment macht: nicht abwinken. Einfach „Danke“ sagen. Mehr nicht 😌' },
       { id: 'elli-zeigen', cat: 'soziales', icon: '🖼️', title: 'Zeig’s uns', points: 40, after: 14,
-        text: 'Schick eine Sache, die du gemacht hast, in die Gruppe. Ohne „ist nicht so gut geworden“ davor 💅' },
-      { id: 'elli-fanart', cat: 'leben', icon: '🖌️', title: 'Fan-Art', points: 40, after: 2,
-        text: 'Zeichne deinen Bias (oder alle sieben, wenn du dich traust). Zählt auch für deine Kreativ-Kette 💜' },
-      { id: 'elli-top10', cat: 'leben', icon: '🎶', title: 'Deine Top 10', points: 30, after: 4,
-        text: 'Schreib deine zehn Lieblingssongs gerade auf – K-Pop und alles andere. Die Reihenfolge ist das Schwierige.',
-        input: { label: 'Deine Top 10:', placeholder: '1. …\n2. …', rows: 5 } },
-      { id: 'elli-choreo', cat: 'sport', icon: '💃', title: 'Refrain-Choreo', points: 35, after: 8,
-        text: 'Lern die Choreo vom Refrain eines Enhypen-Songs. Allein im Zimmer zählt voll. Video ist freiwillig 🙈' },
-      { id: 'elli-lyrics', cat: 'wissen', icon: '🇰🇷', title: 'Mitsingen auf Koreanisch', points: 35, after: 12,
-        text: 'Lern eine Strophe auf Koreanisch so, dass du sie ohne Lyrics mitsingen kannst. Hangul-Bonus, wenn du sie lesen kannst.' },
-      { id: 'elli-playlist', cat: 'soziales', icon: '📀', title: 'Playlist für die Gruppe', points: 35, after: 18,
-        text: 'Mach eine Playlist, mit der du die Gruppe zum K-Pop bekehrst. Zehn Songs, Einsteiger-freundlich. Dann teilen 💜' },
+        text: 'Schick eine Sache, die du gemalt oder gebastelt hast, in die Gruppe. Ohne „ist nicht so gut geworden“ davor 💅' },
     ],
   },
 };

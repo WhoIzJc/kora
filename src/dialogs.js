@@ -137,7 +137,7 @@ export const DIALOGS = {
         set: (s) => {
           if (ctx.s) s.seenSpecials.push(ctx.s.id);
         },
-        // Spezial-Nachricht kann direkt in einen Dialog weiterführen (z. B. Ellis Bias-Frage)
+        // Spezial-Nachricht kann direkt in einen Dialog weiterführen (z. B. eine Frage, die Kora gleich stellt)
         ...(ctx.s?.next ? { next: ctx.s.next } : { close: true }),
       },
     ],

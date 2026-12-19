@@ -7,7 +7,7 @@
 // customTasks: eigene Quests
 // koraMet:     hat Kora sich schon vorgestellt?
 import { categories } from './categories.js';
-import { setCustomTasks, setProfileTasks } from './tasks.js';
+import { setCustomTasks, setProfileTasks, setProfileExtras } from './tasks.js';
 import { profileFor } from './profiles.js';
 
 const KEY = 'level-notizen-v1';
@@ -99,6 +99,7 @@ export function loadState() {
   }
   setCustomTasks(state.customTasks);
   setProfileTasks(profileFor(state)?.tasks);
+  setProfileExtras(profileFor(state)?.extrasOn);
   // Altes Format (nur ein Tag) übernehmen
   if (state.day) {
     state.history[state.day.date] = state.day.points;

@@ -22,6 +22,7 @@ export const CHANGELOG = [
       ['🎯', 'Fast geschafft', 'Im Profil stehen oben die drei Erfolge, denen du am nächsten bist. Einstellungen und Statistik sind direkt darüber', '#/profil'],
       ['✏️', 'Aufgeräumte Quests', '„Ausblenden“ steht nicht mehr unter jeder Karte – tipp oben auf „Anpassen“, wenn du was aussortieren willst', '#/quests'],
       ['✍️', 'Kora fragt', 'Im Journal gibt’s jeden Tag drei Fragen zum Losschreiben', '#/journal'],
+      ['🏒', 'Elli: Eishockey & mehr', 'Main Quest „Besser im Eishockey“, Volleyball, bewusst ausruhen, Selbstliebe, Töpfern, Führerschein & Job – und Kora kennt jetzt deine Musik', '#/quests'],
     ],
   },
   {

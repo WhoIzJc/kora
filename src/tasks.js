@@ -373,6 +373,7 @@ export function taskActive(state, task) {
   if (task.custom) return true;
   const pref = state.taskPrefs?.[task.id];
   if (pref) return pref === 'on';
+  if (task.extra && profileExtras.has(task.id)) return true; // Profil schaltet das Extra von Anfang an ein
   return !task.extra;
 }
 
@@ -387,6 +388,12 @@ export function catalogTasks(state, cat) {
 let customTasks = [];
 export function setCustomTasks(list) {
   customTasks = Array.isArray(list) ? list : [];
+}
+
+// Extras, die ein Profil von Anfang an aktiv hat (profiles.js: extrasOn) – ausblenden geht trotzdem
+let profileExtras = new Set();
+export function setProfileExtras(list) {
+  profileExtras = new Set(list || []);
 }
 
 // Persönliche Quests aus profiles.js (z. B. Gitarre für Jesse) – werden beim Laden gesetzt
