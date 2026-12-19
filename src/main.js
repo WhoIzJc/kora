@@ -953,7 +953,7 @@ document.addEventListener('click', (e) => {
     render,
     showToast,
     imitating: isImitating(),
-    capsuleDraw: () => capsuleAction({ dataset: { action: 'capsule-draw' } }, { render, showToast }),
+    capsuleDraw: (id) => capsuleAction({ dataset: { action: 'capsule-draw', machine: id === 'draw2' ? '2' : '1' } }, { render, showToast }),
   });
 });
 

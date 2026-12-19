@@ -8,7 +8,7 @@
 import { THEMES, ownsTheme, themeAction } from './themes.js';
 import { BACKGROUNDS, bgStatus, bgAction } from './events.js';
 import { priceOf, priceLabel, isDeal } from './deals.js';
-import { CAPSULE_COST } from './capsules.js';
+import { MACHINES } from './capsules.js';
 import { cache, refresh, sendGift, hasPass } from './cloud.js';
 import { loadState, saveState } from './store.js';
 import { esc } from './util.js';
@@ -154,7 +154,8 @@ export function itemOf(state, kind, id) {
     return { kind, id, name: b.name, icon: b.icon, what: 'Hintergrund', base: b.price, price: priceOf(state, kind, id, b.price), owned: (state.bgOwned || []).includes(id), open: bgStatus(b).open, gift: true, preview: (big) => bgPreview(b, big) };
   }
   if (kind === 'capsule') {
-    return { kind, id: 'draw', name: 'Kapsel ziehen', icon: '🎰', what: 'Kapselautomat', base: CAPSULE_COST, price: CAPSULE_COST, owned: false, open: true, gift: false, preview: () => '<div class="sheet-capsule">🎰</div>' };
+    const M = MACHINES[id === 'draw2' ? 2 : 1];
+    return { kind, id: id === 'draw2' ? 'draw2' : 'draw', name: 'Kapsel ziehen', icon: M.icon, what: M.name, base: M.cost, price: M.cost, owned: false, open: true, gift: false, preview: () => `<div class="sheet-capsule">${M.icon}</div>` };
   }
   const list = CATALOG[kind];
   const x = list?.find((i) => i.id === id);
@@ -309,7 +310,7 @@ function buy(ctx) {
   const { kind, id } = sheet;
   if (kind === 'capsule') {
     closeSheet();
-    return ctx.capsuleDraw();
+    return ctx.capsuleDraw(id);
   }
   const s = loadState();
   let msg = null;

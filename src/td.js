@@ -126,11 +126,10 @@ function tdGroup(root) {
   if (!root) return;
   for (const page of [root, ...root.querySelectorAll(':is(.tab-page, .cat-page)')]) {
     const kids = [...page.children];
-    // Kapselautomat: Automat + Schloss bzw. Hinweis darunter
-    const g = kids.find((k) => k.matches('.gacha'));
-    if (g) {
+    // Kapselautomaten: Automat + Schloss bzw. Vorschau-Laufband darunter
+    for (const g of kids.filter((k) => k.matches('.gacha'))) {
       const els = [g];
-      for (let n = g.nextElementSibling; n?.matches('.capsule-lock'); n = n.nextElementSibling) els.push(n);
+      for (let n = g.nextElementSibling; n?.matches('.capsule-lock, .cap-preview'); n = n.nextElementSibling) els.push(n);
       wrap(els, 'td-machine');
     }
     for (const head of [...page.children].filter((k) => k.matches(HEADS))) {

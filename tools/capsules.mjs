@@ -1,8 +1,10 @@
 // Kapselbilder verschlüsseln.  Aufruf (PowerShell):
-//   $env:KORA_PASS = 'das-passwort'; node tools/capsules.mjs; Remove-Item Env:KORA_PASS
+//   Super Kapselautomat:        $env:KORA_PASS = 'das-passwort'; node tools/capsules.mjs; Remove-Item Env:KORA_PASS
+//   Super Super Kapselautomat:  $env:KORA_PASS = 'das-passwort'; node tools/capsules.mjs 2; Remove-Item Env:KORA_PASS
 //
-// Bilder kommen nach design/capsules/ (wird NICHT hochgeladen), Titel/Seltenheit siehe unten.
-// Ergebnis: public/capsules/ – nur verschlüsselte Daten mit zufälligen Namen.
+// Bilder kommen nach design/capsules/ bzw. design/capsules2/ (wird NICHT hochgeladen), Titel/Seltenheit siehe unten.
+// Ergebnis: public/capsules/ bzw. public/capsules2/ – nur verschlüsselte Daten mit zufälligen Namen.
+// Die IDs des zweiten Automaten werden anders abgeleitet → nie gleich wie im ersten (Tauschen über beide hinweg).
 // Ohne Passwort kann niemand Bilder, Titel oder Anzahl sehen.
 import sharp from 'sharp';
 import { webcrypto as crypto, createHash } from 'node:crypto';
@@ -15,8 +17,11 @@ if (!PASS) {
   process.exit(1);
 }
 
-const SRC = 'design/capsules';
-const OUT = 'public/capsules';
+const MACHINE = process.argv[2] === '2' ? 2 : 1;
+const SRC = MACHINE === 2 ? 'design/capsules2' : 'design/capsules';
+const OUT = MACHINE === 2 ? 'public/capsules2' : 'public/capsules';
+const SALT_ID = MACHINE === 2 ? 'id2' : 'id';
+const SALT_FILE = MACHINE === 2 ? 'file2' : 'file';
 const ITER = 250000;
 
 const b64 = (buf) => Buffer.from(buf).toString('base64');
@@ -65,10 +70,10 @@ for (const c of list) {
   if (c.rotate) img = sharp(await img.toBuffer()).rotate(c.rotate);
   const buf = await img.resize(900, 900, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
   const enc = await encrypt(buf);
-  const file = `${stable('file', c.file, 16)}.bin`;
+  const file = `${stable(SALT_FILE, c.file, 16)}.bin`;
   await writeFile(`${OUT}/${file}`, enc.data);
   // focus: [x%, y%] – welcher Bildteil im quadratischen Sammlungs-Feld zu sehen ist
-  const item = { id: stable('id', c.file, 10), file, iv: b64(enc.iv), title: c.title, rarity: c.rarity };
+  const item = { id: stable(SALT_ID, c.file, 10), file, iv: b64(enc.iv), title: c.title, rarity: c.rarity };
   if (c.set) item.set = String(c.set);
   if (Array.isArray(c.focus)) item.focus = c.focus.map((n) => Math.max(0, Math.min(100, Number(n) || 0)));
   items.push(item);

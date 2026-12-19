@@ -4,8 +4,9 @@ import { tokensToday, TOKEN_DAY_CAP } from './store.js';
 import { seasonShop } from './events.js';
 import { themeShop } from './themes.js';
 import { cosShop } from './shop.js';
-// Kapselautomat: Bilder liegen verschlüsselt in public/capsules/ (siehe tools/capsules.mjs).
-// Erst mit dem Gruppen-Passwort werden sie hier auf dem Handy entschlüsselt.
+// Zwei Kapselautomaten: Bilder liegen verschlüsselt in public/capsules/ bzw. public/capsules2/
+// (siehe tools/capsules.mjs). Erst mit dem Gruppen-Passwort werden sie hier auf dem Handy entschlüsselt.
+// Die Kapsel-IDs sind über beide Automaten eindeutig → alles lässt sich untereinander tauschen.
 import { loadState, saveState } from './store.js';
 import { koraBubble } from './kora.js';
 import { esc } from './util.js';
@@ -13,18 +14,23 @@ import { tradeButtons, tradePanel, tradeInbox, flowActive } from './trade.js';
 
 export const capsuleItems = () => session.items;
 
-// Balancing: Tagesziel ≈ 100 Tokens → etwas mehr als eine Kapsel pro vollem Tag.
-// Doppelte geben einen Teil zurück, damit Pech nicht zu sehr frustet.
-export const CAPSULE_COST = 75;
-// Seltenheit: erst wird die Stufe gewürfelt (chance), dann ein Bild daraus.
+// Balancing: Tagesziel ≈ 100 Tokens → am Super-Automaten etwas mehr als eine Kapsel pro vollem Tag.
+// Der Super-Super-Automat kostet das Doppelte, dafür sind seltene Stufen deutlich wahrscheinlicher
+// (Legendär 7 % statt 3 %). Doppelte geben einen Teil zurück, damit Pech nicht zu sehr frustet.
+export const MACHINES = {
+  1: { name: 'Super Kapselautomat', short: 'S', icon: '🎰', label: 'SUPER', dir: 'capsules/', cost: 75 },
+  2: { name: 'Super Super Kapselautomat', short: 'SS', icon: '🌟', label: 'SUPER SUPER', dir: 'capsules2/', cost: 150 },
+};
+export const CAPSULE_COST = MACHINES[1].cost;
+// Seltenheit: erst wird die Stufe gewürfelt (chance bzw. chance2 am Super-Super-Automaten), dann ein Bild daraus.
 // So bleiben die Chancen gleich, egal wie viele Bilder pro Stufe drin sind.
 // Rückgabe für Doppelte ≈ 20 / 35 / 60 / 90 % des Preises (auf 5 gerundet).
-const refund = (share) => Math.round((CAPSULE_COST * share) / 5) * 5;
+const refund = (share, m = 1) => Math.round((MACHINES[m].cost * share) / 5) * 5;
 export const RARITIES = {
-  haeufig: { label: 'Häufig', icon: '·', chance: 0.6, refund: refund(0.2) },
-  selten: { label: 'Selten', icon: '★', chance: 0.26, refund: refund(0.35) },
-  episch: { label: 'Episch', icon: '◆', chance: 0.11, refund: refund(0.6) },
-  legendaer: { label: 'Legendär', icon: '👑', chance: 0.03, refund: refund(0.9) },
+  haeufig: { label: 'Häufig', icon: '·', chance: 0.6, chance2: 0.42, share: 0.2 },
+  selten: { label: 'Selten', icon: '★', chance: 0.26, chance2: 0.33, share: 0.35 },
+  episch: { label: 'Episch', icon: '◆', chance: 0.11, chance2: 0.18, share: 0.6 },
+  legendaer: { label: 'Legendär', icon: '👑', chance: 0.03, chance2: 0.07, share: 0.9 },
 };
 // Kapsel-Sets (nur zum Sortieren, noch ohne Bonus)
 export const SETS = {
@@ -37,16 +43,24 @@ export const SETS = {
 };
 // alte Liste kannte nur rare: true/false
 const rarityOf = (item) => (RARITIES[item.rarity] ? item.rarity : item.rare ? 'selten' : 'haeufig');
-const R = (item) => RARITIES[rarityOf(item)];
+const R = (item) => {
+  const r = RARITIES[rarityOf(item)];
+  return { ...r, refund: refund(r.share, item.m === 2 ? 2 : 1) };
+};
+const machineOf = (item) => MACHINES[item?.m === 2 ? 2 : 1];
+// Kennzeichnung, aus welchem Automaten ein Bild kommt (S / SS)
+export const machineTag = (item) => `<span class="cap-m is-m${item?.m === 2 ? 2 : 1}" title="${machineOf(item).name}">${machineOf(item).short}</span>`;
+export const rarityText = (item) => `${rarityOf(item) === 'haeufig' ? '' : `${R(item).icon} `}${R(item).label}`;
 
 const PASS_KEY = 'kora-capsule-pass';
-const BASE = `${import.meta.env.BASE_URL}capsules/`;
+const ROOT = import.meta.env.BASE_URL;
 const COLORS = ['#ff6b35', '#3d8bfd', '#2ec27e', '#e64980', '#f2c14e', '#a77bff', '#4fd1c5', '#ff8fab', '#ffd166'];
+const COLORS2 = ['#f2c14e', '#8b5cf6', '#ffd166', '#c084fc', '#4fd1c5', '#ffe08a', '#a77bff', '#ff8fab'];
 
-// Nur für diese Sitzung im Speicher
-const session = { key: null, items: null, urls: new Map(), loading: false, error: '' };
+// Nur für diese Sitzung im Speicher (keys: je Automat ein Schlüssel)
+const session = { keys: {}, items: null, urls: new Map(), px: new Map(), loading: false, error: '' };
 let reveal = null; // { id, duplicate } – gerade gezogene Kapsel
-let busy = false; // Zieh-Animation läuft
+let busy = false; // Zieh-Animation läuft: false oder Nummer des Automaten
 let showCollection = false; // Sammlung erst auf Wunsch zeigen (Shop-Seite bleibt übersichtlich)
 
 const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -58,8 +72,8 @@ const getPass = () => {
   }
 };
 
-async function unlock(pass) {
-  const meta = await fetch(`${BASE}index.json`, { cache: 'no-cache' }).then((r) => {
+async function loadIndex(dir, pass) {
+  const meta = await fetch(`${ROOT}${dir}index.json`, { cache: 'no-cache' }).then((r) => {
     if (!r.ok) throw new Error('offline');
     return r.json();
   });
@@ -78,22 +92,54 @@ async function unlock(pass) {
   } catch {
     throw new Error('wrong');
   }
-  session.key = key;
-  session.items = index.items;
+  return { key, items: Array.isArray(index.items) ? index.items : [] };
+}
+
+async function unlock(pass) {
+  const one = await loadIndex(MACHINES[1].dir, pass); // Passwort wird am ersten Automaten geprüft
+  let two = { key: null, items: [] };
+  try {
+    two = await loadIndex(MACHINES[2].dir, pass);
+  } catch {
+    // Super-Super-Automat noch nicht befüllt (keine Liste) – dann ist er eben leer
+  }
+  const ids = new Set(one.items.map((i) => i.id));
+  session.keys = { 1: one.key, 2: two.key };
+  session.items = [...one.items.map((i) => ({ ...i, m: 1 })), ...two.items.filter((i) => !ids.has(i.id)).map((i) => ({ ...i, m: 2 }))];
 }
 
 async function imageUrl(item) {
   if (session.urls.has(item.id)) return session.urls.get(item.id);
-  const data = await fetch(BASE + item.file).then((r) => r.arrayBuffer());
-  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(item.iv) }, session.key, data);
+  const m = item.m === 2 ? 2 : 1;
+  const data = await fetch(ROOT + MACHINES[m].dir + item.file).then((r) => r.arrayBuffer());
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(item.iv) }, session.keys[m], data);
   const url = URL.createObjectURL(new Blob([plain], { type: 'image/webp' }));
   session.urls.set(item.id, url);
   return url;
 }
 
+// Verpixelte Mini-Version (10 × 10) für Bilder, die man noch nicht hat – das echte Bild kommt nie ins DOM
+const PX = 10;
+async function pixelUrl(item) {
+  if (session.px.has(item.id)) return session.px.get(item.id);
+  const img = new Image();
+  img.src = await imageUrl(item);
+  await img.decode();
+  const c = document.createElement('canvas');
+  c.width = c.height = PX;
+  const w = img.naturalWidth;
+  const h = img.naturalHeight;
+  const side = Math.min(w, h);
+  const [fx, fy] = Array.isArray(item.focus) ? item.focus : [50, 50];
+  c.getContext('2d').drawImage(img, ((w - side) * fx) / 100, ((h - side) * fy) / 100, side, side, 0, 0, PX, PX);
+  const url = c.toDataURL('image/png');
+  session.px.set(item.id, url);
+  return url;
+}
+
 // ---------- Ansicht ----------
 
-function machine(state, { label, disabled, hint }) {
+function machine(state, m, { label, disabled, hint }) {
   const spots = [
     [18, 70], [38, 74], [60, 72], [80, 68], [28, 54], [50, 56], [71, 52], [16, 38], [40, 36],
     [62, 38], [83, 42], [30, 20], [52, 22], [72, 24],
@@ -101,19 +147,38 @@ function machine(state, { label, disabled, hint }) {
   const caps = spots
     .map(
       ([x, y], i) =>
-        `<span class="capsule" style="--x:${x}%; --y:${y}%; --c:${COLORS[i % COLORS.length]}; --r:${(i * 47) % 360}deg; --i:${i}"></span>`
+        `<span class="capsule" style="--x:${x}%; --y:${y}%; --c:${(m === 2 ? COLORS2 : COLORS)[i % (m === 2 ? COLORS2 : COLORS).length]}; --r:${(i * 47) % 360}deg; --i:${i}"></span>`
     )
     .join('');
   return `
-    <section class="gacha ${busy ? 'is-spinning' : ''}">
+    <section class="gacha is-m${m} ${busy === m ? 'is-spinning' : ''}">
       <div class="gacha-dome">${caps}<span class="gacha-shine"></span></div>
       <div class="gacha-body">
-        <span class="gacha-label">KORA</span>
+        <span class="gacha-label">${MACHINES[m].label}</span>
         <span class="gacha-knob" aria-hidden="true"></span>
-        <span class="gacha-slot" aria-hidden="true">${busy ? '<span class="gacha-drop"></span>' : ''}</span>
+        <span class="gacha-slot" aria-hidden="true">${busy === m ? '<span class="gacha-drop"></span>' : ''}</span>
       </div>
-      <button class="gacha-btn" data-action="shop-ask" data-kind="capsule" data-id="draw" ${disabled ? 'disabled' : ''}>${label}</button>
+      <button class="gacha-btn" data-action="shop-ask" data-kind="capsule" data-id="${m === 2 ? 'draw2' : 'draw'}" ${disabled ? 'disabled' : ''}>${label}</button>
       ${hint ? `<span class="slot-soon">${hint}</span>` : ''}
+    </section>`;
+}
+
+const machineHead = (m, gap) => `<h2 class="section-title${gap ? ' section-gap' : ''} cap-machine-title is-m${m}">${MACHINES[m].icon} ${MACHINES[m].name}</h2>`;
+
+// 👀 Vorschau unter dem Super-Super-Automaten: Karten laufen von rechts nach links durch.
+// Fürs Erste graue Karten mit Fragezeichen. Doppelte Reihe + translateX(-50 %) = nahtlose Schleife;
+// die Startverzögerung hängt an der Uhrzeit, damit das Band beim Neuzeichnen nicht zurückspringt.
+const PREVIEW_CARDS = 10;
+const PREVIEW_SECONDS = 30;
+function previewStrip() {
+  const cards = Array.from({ length: PREVIEW_CARDS }, (_, i) => `<span class="cap-pv-card" style="--t:${i % 2 ? 2 : -2}deg">?</span>`).join('');
+  const delay = -((Date.now() / 1000) % PREVIEW_SECONDS).toFixed(2);
+  return `
+    <section class="cap-preview" aria-label="Vorschau auf den ${MACHINES[2].name}en">
+      <small class="cap-preview-t">👀 Vorschau</small>
+      <div class="cap-preview-win" aria-hidden="true">
+        <div class="cap-preview-track" style="animation-duration:${PREVIEW_SECONDS}s; animation-delay:${delay}s">${cards}${cards}</div>
+      </div>
     </section>`;
 }
 
@@ -132,7 +197,8 @@ function tokenCard(state) {
 function lockedView(state) {
   return `
     ${tokenCard(state)}
-    ${machine(state, { label: '🔒 Gesperrt', disabled: true })}
+    ${machineHead(1)}
+    ${machine(state, 1, { label: '🔒 Gesperrt', disabled: true })}
     <form class="set-card capsule-lock" data-capsule-form>
       <h3>🔐 Passwort</h3>
       <div class="set-row">
@@ -141,7 +207,10 @@ function lockedView(state) {
       </div>
       ${session.error ? `<p class="gate-err">${session.error}</p>` : ''}
       <p>Hier musst du für unsere Privatsphäre ein Passwort eingeben. Frag dazu Jesse, damit er es dir geben kann.</p>
-    </form>`;
+    </form>
+    ${machineHead(2, true)}
+    ${machine(state, 2, { label: '🔒 Gesperrt', disabled: true })}
+    ${previewStrip()}`;
 }
 
 // Lieblingsbilder (max. 3) – erscheinen im Profil, das die Freunde sehen
@@ -153,7 +222,7 @@ export function capsuleThumb(id) {
   if (!session.items) return '<span class="cap-cell is-empty">⏳</span>';
   const item = session.items.find((i) => i.id === id);
   if (!item) return '';
-  return `<span class="cap-cell is-${rarityOf(item)} prof-fav"><img data-capsule-img="${item.id}" alt=""${focusStyle(item)} /><small>${R(item).icon} ${esc(item.title)}</small></span>`;
+  return `<span class="cap-cell is-${rarityOf(item)} prof-fav"><img data-capsule-img="${item.id}" alt=""${focusStyle(item)} />${machineTag(item)}<small>${R(item).icon} ${esc(item.title)}</small></span>`;
 }
 
 function revealCard() {
@@ -167,6 +236,7 @@ function revealCard() {
       <span class="capsule-tag">${r.icon} ${r.label}${status ? ` · ${status}` : ''}</span>
       <img data-capsule-img="${item.id}" alt="" />
       <h3>${esc(item.title)}</h3>
+      <small class="cap-from">${machineTag(item)} aus dem ${machineOf(item).name}en</small>
       ${loadState().capsules?.[item.id] > 0 ? favButton(item.id) : ''}
       ${tradeButtons(item.id, loadState().capsules?.[item.id] > 0)}
       <button class="set-btn" data-action="capsule-close">Weiter</button>
@@ -180,17 +250,24 @@ function favButton(id) {
   return `<button class="set-btn cap-fav-btn ${on ? 'is-on' : ''}" data-action="capsule-fav" data-capsule="${id}">${on ? '★ Favorit – antippen zum Entfernen' : '☆ Als Favorit fürs Profil'}</button>`;
 }
 
-// Kleines Bild einer Kapsel (z. B. bei Tauschangeboten) – ohne Klick
-export function capsuleMini(id) {
+// Kleines Bild einer Kapsel (z. B. bei Tauschangeboten) – ohne Klick. px: verpixelt (Bild, das man nicht hat)
+export function capsuleMini(id, px = false) {
   const item = session.items?.find((i) => i.id === id);
   if (!item) return '<span class="cap-cell is-empty cap-mini">?</span>';
-  return `<span class="cap-cell is-${rarityOf(item)} cap-mini"><img data-capsule-img="${item.id}" alt=""${focusStyle(item)} /></span>`;
+  const img = px ? `<img data-capsule-px="${item.id}" alt="" />` : `<img data-capsule-img="${item.id}" alt=""${focusStyle(item)} />`;
+  return `<span class="cap-cell is-${rarityOf(item)} cap-mini${px ? ' is-px' : ''}">${img}${machineTag(item)}</span>`;
 }
 
-export function capCell(i, owned, action = 'capsule-show') {
+// Kapsel, die man (noch) nicht hat – nur verpixelt, mit Kennzeichnung (z. B. beim Tauschen)
+export function capCellPx(i, action = 'noop') {
+  return `<button class="cap-cell is-px is-${rarityOf(i)}" data-action="${action}" data-capsule="${i.id}"><img data-capsule-px="${i.id}" alt="" />${machineTag(i)}</button>`;
+}
+
+// tag: false → ohne S/SS-Kennzeichnung (in der Sammlung stehen die Automaten als Überschrift)
+export function capCell(i, owned, action = 'capsule-show', { tag = true } = {}) {
   return owned[i.id]
     ? `<button class="cap-cell is-${rarityOf(i)}" data-action="${action}" data-capsule="${i.id}">
-        <img data-capsule-img="${i.id}" alt=""${focusStyle(i)} />
+        <img data-capsule-img="${i.id}" alt=""${focusStyle(i)} />${tag ? machineTag(i) : ''}
         ${owned[i.id] > 1 ? `<span class="cap-count">×${owned[i.id]}</span>` : ''}
         ${favsOf(loadState()).includes(i.id) ? '<span class="cap-star">★</span>' : ''}
       </button>`
@@ -207,27 +284,36 @@ function collection(state) {
       <span>🗂️</span><span><strong>Deine Sammlung</strong><small>${have} / ${items.length} Kapseln · antippen zum Ansehen</small></span><span>›</span>
     </button>`;
   }
-  // Nach Sets gruppiert, darin nach Seltenheit (Legendär zuerst)
+  // Pro Automat, darin nach Sets gruppiert und nach Seltenheit (Legendär zuerst)
   const order = Object.keys(RARITIES).reverse();
-  const groups = [...Object.keys(SETS), '']
-    .map((setId) => {
-      const list = items
-        .filter((i) => (SETS[i.set] ? i.set : '') === setId)
-        .sort((a, b) => order.indexOf(rarityOf(a)) - order.indexOf(rarityOf(b)));
-      if (!list.length) return '';
-      const got = list.filter((i) => owned[i.id]).length;
-      return `
-        <h3 class="cap-set">${setId ? SETS[setId] : '✨ Sonstige'} <span class="tab-sub">${got} / ${list.length}${got === list.length ? ' ✅' : ''}</span></h3>
-        <div class="cap-grid">${list.map((i) => capCell(i, owned)).join('')}</div>`;
-    })
-    .join('');
-  const odds = Object.values(RARITIES)
-    .map((r) => `${r.icon} ${r.label} ${Math.round(r.chance * 100)} %`)
-    .join(' · ');
+  const block = (m) => {
+    const mine = items.filter((i) => i.m === m);
+    if (!mine.length) return '';
+    const groups = [...Object.keys(SETS), '']
+      .map((setId) => {
+        const list = mine
+          .filter((i) => (SETS[i.set] ? i.set : '') === setId)
+          .sort((a, b) => order.indexOf(rarityOf(a)) - order.indexOf(rarityOf(b)));
+        if (!list.length) return '';
+        const got = list.filter((i) => owned[i.id]).length;
+        return `
+          <h3 class="cap-set">${setId ? SETS[setId] : '✨ Sonstige'} <span class="tab-sub">${got} / ${list.length}${got === list.length ? ' ✅' : ''}</span></h3>
+          <div class="cap-grid">${list.map((i) => capCell(i, owned, 'capsule-show', { tag: false })).join('')}</div>`;
+      })
+      .join('');
+    const odds = Object.values(RARITIES)
+      .map((r) => `${r.icon} ${r.label} ${Math.round((m === 2 ? r.chance2 : r.chance) * 100)} %`)
+      .join(' · ');
+    const got = mine.filter((i) => owned[i.id]).length;
+    return `
+      <h3 class="cap-machine is-m${m}">${machineTag({ m })} ${MACHINES[m].name} <span class="tab-sub">${got} / ${mine.length}</span></h3>
+      ${groups}
+      <p class="cap-odds">${odds}</p>`;
+  };
   return `
     <h2 class="section-title section-gap">Deine Sammlung <span class="tab-sub">${have} / ${items.length}</span> <button class="cap-hide" data-action="capsule-collection">Zuklappen</button></h2>
-    ${groups}
-    <p class="cap-odds">${odds}</p>`;
+    ${block(1)}
+    ${block(2)}`;
 }
 
 export function capsulesView(state) {
@@ -236,18 +322,26 @@ export function capsulesView(state) {
   if (!pass || (!session.items && session.error)) {
     body = lockedView(state);
   } else if (!session.items) {
-    body = `${tokenCard(state)}${machine(state, { label: 'Lade …', disabled: true })}<span data-capsule-boot></span>`;
+    body = `${tokenCard(state)}${machineHead(1)}${machine(state, 1, { label: 'Lade …', disabled: true })}${machineHead(2, true)}${machine(state, 2, { label: 'Lade …', disabled: true })}${previewStrip()}<span data-capsule-boot></span>`;
   } else {
-    const empty = !session.items.length;
-    const poor = state.tokens < CAPSULE_COST;
+    const box = (m) => {
+      const cost = MACHINES[m].cost;
+      const empty = !session.items.some((i) => i.m === m);
+      const poor = state.tokens < cost;
+      return machine(state, m, {
+        label: busy === m ? '…' : empty ? (m === 2 ? '🔒 Kommt bald' : 'Leer') : `Kapsel ziehen · ${cost} 🪙`,
+        disabled: empty || poor || Boolean(busy),
+        hint: empty ? (m === 2 ? 'Jesse befüllt ihn gerade – hier unten siehst du schon mal, was durchläuft 👀' : 'Jesse befüllt den Automaten gerade 🫧') : poor ? `Noch ${cost - state.tokens} Tokens – sammel weiter!` : '',
+      });
+    };
     body = `
       ${flowActive() ? tradePanel(state) : revealCard()}
       ${tokenCard(state)}
-      ${machine(state, {
-        label: busy ? '…' : `Kapsel ziehen · ${CAPSULE_COST} 🪙`,
-        disabled: empty || poor || busy,
-        hint: empty ? 'Jesse befüllt den Automaten gerade 🫧' : poor ? `Noch ${CAPSULE_COST - state.tokens} Tokens – sammel weiter!` : '',
-      })}
+      ${machineHead(1)}
+      ${box(1)}
+      ${machineHead(2, true)}
+      ${box(2)}
+      ${previewStrip()}
       ${tradeInbox(state)}
       ${collection(state)}`;
   }
@@ -299,6 +393,10 @@ export function hydrateCapsules(root, render) {
     const item = session.items?.find((i) => i.id === img.dataset.capsuleImg);
     if (item) imageUrl(item).then((url) => (img.src = url)).catch(() => {});
   }
+  for (const img of root.querySelectorAll('img[data-capsule-px]')) {
+    const item = session.items?.find((i) => i.id === img.dataset.capsulePx);
+    if (item) pixelUrl(item).then((url) => (img.src = url)).catch(() => {});
+  }
 }
 
 export async function capsuleSubmit(form, { render, showToast }) {
@@ -318,13 +416,14 @@ export async function capsuleSubmit(form, { render, showToast }) {
   render();
 }
 
-function drawItem(items) {
+function drawItem(items, m = 1) {
   // Nur Stufen, die auch Bilder haben (Chancen werden darauf hochgerechnet)
+  const chance = (t) => (m === 2 ? t.chance2 : t.chance);
   const tiers = Object.entries(RARITIES).filter(([k]) => items.some((i) => rarityOf(i) === k));
-  let r = Math.random() * tiers.reduce((a, [, t]) => a + t.chance, 0);
+  let r = Math.random() * tiers.reduce((a, [, t]) => a + chance(t), 0);
   let tier = tiers[tiers.length - 1][0];
   for (const [k, t] of tiers) {
-    r -= t.chance;
+    r -= chance(t);
     if (r <= 0) {
       tier = k;
       break;
@@ -357,17 +456,20 @@ export function capsuleAction(btn, { render, showToast }) {
       break;
     case 'capsule-draw': {
       const state = loadState();
-      if (busy || !session.items?.length || state.tokens < CAPSULE_COST) return;
-      const item = drawItem(session.items);
+      const m = btn.dataset.machine === '2' ? 2 : 1;
+      const cost = MACHINES[m].cost;
+      const pool = (session.items || []).filter((i) => i.m === m);
+      if (busy || !pool.length || state.tokens < cost) return;
+      const item = drawItem(pool, m);
       if (!state.capsules || typeof state.capsules !== 'object') state.capsules = {};
       const duplicate = Boolean(state.capsules[item.id]);
-      state.tokens -= CAPSULE_COST;
+      state.tokens -= cost;
       if (duplicate) state.tokens += R(item).refund;
       state.capsules[item.id] = (state.capsules[item.id] || 0) + 1;
       saveState(state);
       // Bild schon mal entschlüsseln, während die Kapsel fällt
       imageUrl(item).catch(() => {});
-      busy = true;
+      busy = m;
       render();
       setTimeout(() => {
         busy = false;

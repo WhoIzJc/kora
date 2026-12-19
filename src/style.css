@@ -6057,3 +6057,61 @@ button.wn-row { width: 100%; font: inherit; color: inherit; text-align: left; cu
 .j-prompt { padding: 8px 12px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--color, #2ec27e) 14%, var(--card)); color: var(--text); font: inherit; font-size: 13.5px; line-height: 1.3; text-align: left; cursor: pointer; }
 .j-prompt:active { transform: scale(0.97); }
 .j-prompt:disabled { opacity: 0.45; cursor: default; transform: none; }
+
+/* ---------- Zwei Kapselautomaten (Super / Super Super) ---------- */
+.cap-machine-title { text-align: center; }
+.gacha.is-m2 .gacha-dome { border-color: #f2c14e; }
+.gacha.is-m2 .gacha-body {
+  background: linear-gradient(180deg, #8b5cf6, #5b2bc4);
+  box-shadow: inset 0 3px 0 rgb(255 255 255 / 0.25), 0 12px 30px rgb(139 92 246 / 0.25);
+}
+.gacha.is-m2 .gacha-label { letter-spacing: 0.12em; color: #fff3c4; }
+.gacha.is-m2 .gacha-knob { box-shadow: 0 4px 0 #3b1a8a; }
+.gacha.is-m2 .gacha-knob::after { background: #5b2bc4; }
+.gacha.is-m2 .gacha-slot { background: #1e0f45; }
+.gacha.is-m2 .gacha-btn { background: linear-gradient(90deg, #8b5cf6, #b07cff); }
+
+/* Kennzeichnung: aus welchem Automaten (S / SS) */
+.cap-m {
+  position: absolute; top: 4px; right: 4px; z-index: 1;
+  padding: 0 5px; border-radius: 6px;
+  font-size: 9px; font-weight: 900; line-height: 15px; letter-spacing: 0.04em;
+  color: #fff; background: #e64980; box-shadow: 0 1px 3px rgb(0 0 0 / 0.45);
+  pointer-events: none;
+}
+.cap-m.is-m2 { background: linear-gradient(135deg, #8b5cf6, #e0a92e); }
+.cap-from .cap-m, .cap-machine .cap-m { position: static; display: inline-block; vertical-align: 2px; margin-right: 4px; }
+.cap-from { display: block; margin: -4px 0 10px; font-size: 12px; opacity: 0.8; }
+.cap-machine { margin: 18px 0 4px; font-size: 15px; }
+
+/* Bilder, die man nicht hat: nur verpixelt */
+.cap-cell.is-px { cursor: pointer; }
+.cap-cell.is-px img { image-rendering: pixelated; filter: saturate(0.85); }
+.trade-cell { position: relative; }
+.trade-cell > .cap-cell { display: block; width: 100%; }
+.trade-name { display: flex; flex-direction: column; margin-top: 4px; font-size: 11px; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.trade-name b { font-size: 10px; color: var(--muted); }
+.trade-name.is-selten b { color: #3d8bfd; }
+.trade-name.is-episch b { color: #a77bff; }
+.trade-name.is-legendaer b { color: #e0a92e; }
+.trade-meta { display: block; margin-top: 2px; font-size: 11px; opacity: 0.75; }
+
+/* 👀 Vorschau-Laufband unter dem Super-Super-Automaten */
+.cap-preview { margin: 2px 0 18px; }
+.cap-preview-t { display: block; margin-bottom: 6px; text-align: center; font-size: 12px; color: var(--muted); }
+.cap-preview-win {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.cap-preview-track { display: flex; width: max-content; padding: 8px 0; animation: cap-pv linear infinite; }
+.cap-pv-card {
+  flex: none; display: grid; place-items: center;
+  width: 64px; height: 84px; margin-right: 10px; border-radius: 12px;
+  background: linear-gradient(160deg, #9aa0aa, #5f646e);
+  color: rgb(255 255 255 / 0.85); font-size: 28px; font-weight: 900;
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.14), 0 4px 10px rgb(0 0 0 / 0.25);
+  transform: rotate(var(--t, 0deg));
+}
+@keyframes cap-pv { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .cap-preview-track { animation: none; } }

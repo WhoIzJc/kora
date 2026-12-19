@@ -7,7 +7,7 @@
 //   Wer eine Zeile zuerst löscht, "gewinnt" – so kann nichts doppelt eingelöst werden.
 import { loadState, saveState } from './store.js';
 import { cache, refresh, inbox, pollInbox, sendGift, takeGift, hasPass } from './cloud.js';
-import { capsuleItems, capCell, capsuleMini } from './capsules.js';
+import { capsuleItems, capCell, capCellPx, capsuleMini, rarityText, MACHINES } from './capsules.js';
 import { presetAvatar } from './profiles.js';
 import { esc } from './util.js';
 import { receiveKora } from './admin.js';
@@ -99,8 +99,12 @@ export function tradePanel(state) {
     const mine = state.capsules || {};
     const n = (id) => Math.max(0, Math.min(999, Math.floor(Number(theirs[id]) || 0)));
     const list = (capsuleItems() || []).filter((i) => n(i.id) > 0 && i.id !== flow.give);
-    // Oben die, die die Person am öftesten hat (dreifach, doppelt, …), unten die, die du schon hast
-    const pick = (i, have) => `<div class="trade-pick ${have ? 'is-have' : ''}">${capCell(i, { [i.id]: n(i.id) }, 'trade-want')}<span class="trade-n">×${n(i.id)}</span></div>`;
+    // Oben die, die die Person am öftesten hat (dreifach, doppelt, …), unten die, die du schon hast.
+    // Was du noch nicht hast, siehst du nur verpixelt – mit Seltenheit und Namen.
+    const pick = (i, have) =>
+      have
+        ? `<div class="trade-pick is-have"><div class="trade-cell">${capCell(i, { [i.id]: n(i.id) }, 'trade-want')}<span class="trade-n">×${n(i.id)}</span></div></div>`
+        : `<div class="trade-pick"><div class="trade-cell">${capCellPx(i, 'trade-want')}<span class="trade-n">×${n(i.id)}</span></div><small class="trade-name is-${i.rarity || 'haeufig'}"><b>${rarityText(i)}</b>${esc(i.title)}</small></div>`;
     const grid = (items, have) => `<div class="cap-grid">${items.map((i) => pick(i, have)).join('')}</div>`;
     const fresh = list.filter((i) => !mine[i.id]);
     const counts = [...new Set(fresh.map((i) => n(i.id)))].sort((a, b) => b - a);
@@ -121,26 +125,35 @@ export function tradePanel(state) {
   const last = (state.capsules?.[flow.give] || 0) <= 1;
   return `
     <section class="trade-panel">${head}
-      ${flow.want ? `<div class="trade-give">${capCell(itemOf(flow.want), { [flow.want]: 1 }, 'noop')}<span>Du bekommst: <strong>${titleOf(flow.want)}</strong></span></div>` : ''}
+      ${flow.want ? wantRow(state, itemOf(flow.want)) : ''}
       <p>${flow.mode === 'gift' ? `An <strong>${esc(flow.to.name)}</strong> verschenken?` : `Angebot an <strong>${esc(flow.to.name)}</strong> schicken? Bis ${esc(flow.to.name)} antwortet, ist deine Kapsel geparkt.`}</p>
       ${last ? '<p class="trade-warn">Das ist deine einzige – danach ist sie aus deiner Sammlung weg.</p>' : ''}
       <button class="set-btn" data-action="trade-send" ${sending ? 'disabled' : ''}>${sending ? '…' : flow.mode === 'gift' ? '🎁 Verschenken' : '🔁 Angebot schicken'}</button>
     </section>`;
 }
 
+// „Du bekommst“ im Bestätigungsschritt – verpixelt, solange du die Kapsel nicht hast
+function wantRow(state, it) {
+  if (!it) return '';
+  const own = state.capsules?.[it.id] > 0;
+  return `<div class="trade-give">${own ? capCell(it, { [it.id]: 1 }, 'noop') : capCellPx(it)}<span>Du bekommst: <strong>${esc(it.title)}</strong><small class="trade-meta">${rarityText(it)} · ${MACHINES[it.m === 2 ? 2 : 1].name}</small></span></div>`;
+}
+
 // ---------- Postfach auf der Kapsel-Seite ----------
 
-// Eine Seite des Tauschs: kleines Bild, Titel, wie oft du die Kapsel schon hast
-function tradeSide(state, id, fallback, label) {
+// Eine Seite des Tauschs: kleines Bild, Titel, wie oft du die Kapsel schon hast.
+// Bilder, die du nicht hast, nur verpixelt (parked = deine eigene, gerade geparkte Kapsel → normal zeigen).
+function tradeSide(state, id, fallback, label, parked = false) {
   const n = Math.max(0, Number(state.capsules?.[id]) || 0);
+  const it = itemOf(id);
   return `<span class="trade-side">
-      ${capsuleMini(id)}
-      <span class="trade-side-t"><small>${label}</small><strong>${titleOf(id, fallback)}</strong><em class="${n ? '' : 'is-new'}">${n ? `Hast du ×${n}` : 'Hast du noch nicht ✨'}</em></span>
+      ${capsuleMini(id, !parked && !n)}
+      <span class="trade-side-t"><small>${label}${it ? ` · ${rarityText(it)}` : ''}</small><strong>${titleOf(id, fallback)}</strong><em class="${n ? '' : 'is-new'}">${n ? `Hast du ×${n}` : parked ? 'Geparkt bis zur Antwort' : 'Hast du noch nicht ✨'}</em></span>
     </span>`;
 }
 function tradePair(state, g, incoming) {
   return `<div class="trade-pair">
-      ${tradeSide(state, g.give, g.giveTitle, incoming ? 'Du bekommst' : 'Du gibst')}
+      ${tradeSide(state, g.give, g.giveTitle, incoming ? 'Du bekommst' : 'Du gibst', !incoming)}
       <span class="trade-arrow" aria-hidden="true">⇄</span>
       ${tradeSide(state, g.want, g.wantTitle, incoming ? 'Du gibst' : 'Du bekommst')}
     </div>`;
