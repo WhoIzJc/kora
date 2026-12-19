@@ -17,10 +17,12 @@ export const capsuleItems = () => session.items;
 // Balancing: Tagesziel ≈ 100 Tokens → am Super-Automaten etwas mehr als eine Kapsel pro vollem Tag.
 // Der Super-Super-Automat kostet das Doppelte, dafür sind seltene Stufen deutlich wahrscheinlicher
 // (Legendär 7 % statt 3 %). Doppelte geben einen Teil zurück, damit Pech nicht zu sehr frustet.
+// open: false → Automat ist noch zu: nicht ziehbar, nicht in der Sammlung – nur die verpixelte Vorschau läuft.
 export const MACHINES = {
-  1: { name: 'Super Kapselautomat', short: 'S', icon: '🎰', label: 'SUPER', dir: 'capsules/', cost: 75 },
-  2: { name: 'Super Super Kapselautomat', short: 'SS', icon: '🌟', label: 'SUPER SUPER', dir: 'capsules2/', cost: 150 },
+  1: { name: 'Super Kapselautomat', short: 'S', icon: '🎰', label: 'SUPER', dir: 'capsules/', cost: 75, open: true },
+  2: { name: 'Super Super Kapselautomat', short: 'SS', icon: '🌟', label: 'SUPER SUPER', dir: 'capsules2/', cost: 150, open: false },
 };
+const isOpen = (m) => MACHINES[m]?.open !== false;
 export const CAPSULE_COST = MACHINES[1].cost;
 // Seltenheit: erst wird die Stufe gewürfelt (chance bzw. chance2 am Super-Super-Automaten), dann ein Bild daraus.
 // So bleiben die Chancen gleich, egal wie viele Bilder pro Stufe drin sind.
@@ -119,8 +121,11 @@ async function imageUrl(item) {
 }
 
 // Verpixelte Mini-Version (10 × 10) für Bilder, die man noch nicht hat – das echte Bild kommt nie ins DOM
+// tools/capsules.mjs legt die 10 × 10-Version gleich mit in die verschlüsselte Liste (item.px) → kein Bild-Download nötig.
 const PX = 10;
+const PX_OK = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
 async function pixelUrl(item) {
+  if (typeof item.px === 'string' && PX_OK.test(item.px)) return item.px;
   if (session.px.has(item.id)) return session.px.get(item.id);
   const img = new Image();
   img.src = await imageUrl(item);
@@ -166,18 +171,29 @@ function machine(state, m, { label, disabled, hint }) {
 const machineHead = (m, gap) => `<h2 class="section-title${gap ? ' section-gap' : ''} cap-machine-title is-m${m}">${MACHINES[m].icon} ${MACHINES[m].name}</h2>`;
 
 // 👀 Vorschau unter dem Super-Super-Automaten: Karten laufen von rechts nach links durch.
-// Fürs Erste graue Karten mit Fragezeichen. Doppelte Reihe + translateX(-50 %) = nahtlose Schleife;
+// Bilder aus dem Automaten NUR verpixelt (ohne Titel/Seltenheit), aufgefüllt mit grauen ?-Karten.
+// Ohne Passwort nur graue Karten. Doppelte Reihe + translateX(-50 %) = nahtlose Schleife;
 // die Startverzögerung hängt an der Uhrzeit, damit das Band beim Neuzeichnen nicht zurückspringt.
-const PREVIEW_CARDS = 10;
-const PREVIEW_SECONDS = 30;
+const PREVIEW_MIN = 10;
+const PREVIEW_SEC_PER_CARD = 3;
+// feste, aber nicht der Liste entsprechende Reihenfolge
+const mix = (id) => [...id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
 function previewStrip() {
-  const cards = Array.from({ length: PREVIEW_CARDS }, (_, i) => `<span class="cap-pv-card" style="--t:${i % 2 ? 2 : -2}deg">?</span>`).join('');
-  const delay = -((Date.now() / 1000) % PREVIEW_SECONDS).toFixed(2);
+  const pics = (session.items || []).filter((i) => i.m === 2).sort((a, b) => mix(a.id) - mix(b.id));
+  const n = Math.max(PREVIEW_MIN, pics.length);
+  const cards = Array.from({ length: n }, (_, i) => {
+    const t = `--t:${i % 2 ? 2 : -2}deg`;
+    return pics[i]
+      ? `<span class="cap-pv-card is-img" style="${t}"><img data-capsule-px="${pics[i].id}" alt="" /></span>`
+      : `<span class="cap-pv-card" style="${t}">?</span>`;
+  }).join('');
+  const secs = n * PREVIEW_SEC_PER_CARD;
+  const delay = -((Date.now() / 1000) % secs).toFixed(2);
   return `
     <section class="cap-preview" aria-label="Vorschau auf den ${MACHINES[2].name}en">
       <small class="cap-preview-t">👀 Vorschau</small>
       <div class="cap-preview-win" aria-hidden="true">
-        <div class="cap-preview-track" style="animation-duration:${PREVIEW_SECONDS}s; animation-delay:${delay}s">${cards}${cards}</div>
+        <div class="cap-preview-track" style="animation-duration:${secs}s; animation-delay:${delay}s">${cards}${cards}</div>
       </div>
     </section>`;
 }
@@ -276,7 +292,7 @@ export function capCell(i, owned, action = 'capsule-show', { tag = true } = {}) 
 
 function collection(state) {
   const owned = state.capsules || {};
-  const items = session.items || [];
+  const items = (session.items || []).filter((i) => isOpen(i.m)); // geschlossener Automat bleibt geheim
   if (!items.length) return '';
   const have = items.filter((i) => owned[i.id]).length;
   if (!showCollection) {
@@ -326,12 +342,12 @@ export function capsulesView(state) {
   } else {
     const box = (m) => {
       const cost = MACHINES[m].cost;
-      const empty = !session.items.some((i) => i.m === m);
+      const closed = !isOpen(m) || !session.items.some((i) => i.m === m);
       const poor = state.tokens < cost;
       return machine(state, m, {
-        label: busy === m ? '…' : empty ? (m === 2 ? '🔒 Kommt bald' : 'Leer') : `Kapsel ziehen · ${cost} 🪙`,
-        disabled: empty || poor || Boolean(busy),
-        hint: empty ? (m === 2 ? 'Jesse befüllt ihn gerade – hier unten siehst du schon mal, was durchläuft 👀' : 'Jesse befüllt den Automaten gerade 🫧') : poor ? `Noch ${cost - state.tokens} Tokens – sammel weiter!` : '',
+        label: busy === m ? '…' : closed ? (m === 2 ? '🔒 Kommt bald' : 'Leer') : `Kapsel ziehen · ${cost} 🪙`,
+        disabled: closed || poor || Boolean(busy),
+        hint: closed ? (m === 2 ? 'Jesse befüllt ihn gerade – hier unten siehst du schon mal, was durchläuft 👀' : 'Jesse befüllt den Automaten gerade 🫧') : poor ? `Noch ${cost - state.tokens} Tokens – sammel weiter!` : '',
       });
     };
     body = `
@@ -459,7 +475,7 @@ export function capsuleAction(btn, { render, showToast }) {
       const m = btn.dataset.machine === '2' ? 2 : 1;
       const cost = MACHINES[m].cost;
       const pool = (session.items || []).filter((i) => i.m === m);
-      if (busy || !pool.length || state.tokens < cost) return;
+      if (busy || !isOpen(m) || !pool.length || state.tokens < cost) return;
       const item = drawItem(pool, m);
       if (!state.capsules || typeof state.capsules !== 'object') state.capsules = {};
       const duplicate = Boolean(state.capsules[item.id]);

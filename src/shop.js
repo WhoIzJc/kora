@@ -155,7 +155,7 @@ export function itemOf(state, kind, id) {
   }
   if (kind === 'capsule') {
     const M = MACHINES[id === 'draw2' ? 2 : 1];
-    return { kind, id: id === 'draw2' ? 'draw2' : 'draw', name: 'Kapsel ziehen', icon: M.icon, what: M.name, base: M.cost, price: M.cost, owned: false, open: true, gift: false, preview: () => `<div class="sheet-capsule">${M.icon}</div>` };
+    return { kind, id: id === 'draw2' ? 'draw2' : 'draw', name: 'Kapsel ziehen', icon: M.icon, what: M.name, base: M.cost, price: M.cost, owned: false, open: M.open !== false, gift: false, preview: () => `<div class="sheet-capsule">${M.icon}</div>` };
   }
   const list = CATALOG[kind];
   const x = list?.find((i) => i.id === id);

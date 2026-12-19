@@ -43,6 +43,24 @@ const encrypt = async (data) => {
   return { iv, data: new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data)) };
 };
 
+// Zweiter Automat: Passwort muss zum ersten passen (sonst könnte die App ihn nicht öffnen) – vor dem Löschen prüfen
+if (MACHINE === 2 && existsSync('public/capsules/index.json')) {
+  const meta = JSON.parse(await readFile('public/capsules/index.json', 'utf8'));
+  const check = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: Buffer.from(meta.salt, 'base64'), iterations: meta.iter, hash: 'SHA-256' },
+    base,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['decrypt']
+  );
+  try {
+    await crypto.subtle.decrypt({ name: 'AES-GCM', iv: Buffer.from(meta.iv, 'base64') }, check, Buffer.from(meta.data, 'base64'));
+  } catch {
+    console.error('Falsches Passwort – passt nicht zum Super Kapselautomaten. Nichts geändert.');
+    process.exit(1);
+  }
+}
+
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
 
@@ -76,6 +94,16 @@ for (const c of list) {
   const item = { id: stable(SALT_ID, c.file, 10), file, iv: b64(enc.iv), title: c.title, rarity: c.rarity };
   if (c.set) item.set = String(c.set);
   if (Array.isArray(c.focus)) item.focus = c.focus.map((n) => Math.max(0, Math.min(100, Number(n) || 0)));
+  // px: verpixelte 10 × 10-Version (Vorschau, Tauschen) – liegt mit in der verschlüsselten Liste
+  {
+    const { width: w, height: h } = await sharp(buf).metadata();
+    const side = Math.min(w, h);
+    const [fx, fy] = item.focus || [50, 50];
+    const left = Math.round(((w - side) * fx) / 100);
+    const top = Math.round(((h - side) * fy) / 100);
+    const px = await sharp(buf).extract({ left, top, width: side, height: side }).resize(10, 10).png().toBuffer();
+    item.px = `data:image/png;base64,${b64(px)}`;
+  }
   items.push(item);
   console.log(`${MARK[c.rarity]} ${c.file}`);
 }
