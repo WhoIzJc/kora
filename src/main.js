@@ -49,7 +49,7 @@ import { settingsView } from './personal.js';
 import { gatePassed, gateView, gateInput, gateCheck } from './gate.js';
 import { debugAllowed, adminAllowed, debugTap, debugView, debugBanner, isImitating, startImitation, stopImitation, setFakeDays, simDays, simFillToday, simNextQuest, simMainStep, simAutoStep, simReset } from './debug.js';
 import { capsulesView, capsuleAction, capsuleSubmit, hydrateCapsules } from './capsules.js';
-import { PROFILES, profileFor, mainQuests, oneTimeQuests } from './profiles.js';
+import { PROFILES, profileFor, mainQuests, mainStepDone, mainDoneCount, oneTimeQuests } from './profiles.js';
 import { schedulePush, sharePhoto, unsharePhoto, removeMe, loadProfiles, cache as cloudCache } from './cloud.js';
 import { ensureClaim, claimOnStart, recoverWithCode, restoreReleased, recoverError, scheduleBackup, flushBackup, getClaim, openCodeSheet, openTakenSheet, renewCode, releaseProfile, acct, profileKey, syncNow, onRemoteState, unlinkDevice } from './account.js';
 import { friendsView, hydrateFriends, friendsAction, claimTeam } from './friends.js';
@@ -1769,13 +1769,16 @@ app.addEventListener('click', (e) => {
     case 'main-step': {
       const m = mainQuests(state).find((x) => x.id === btn.dataset.main);
       if (!m) return;
-      const i = state.mainDone[m.id] || 0;
+      // free: jede Etappe einzeln (data-step), sonst immer die nächste
+      const i = m.free ? Number(btn.dataset.step) : state.mainDone[m.id] || 0;
       const step = m.steps[i];
-      if (!step) return;
-      const last = i === m.steps.length - 1;
+      if (!step || mainStepDone(state, m, i)) return;
+      const last = mainDoneCount(state, m) === m.steps.length - 1;
       if (!confirm(last ? `Wirklich geschafft: „${step.label}“? 🏆` : `Etappe geschafft: „${step.label}“?`)) return;
-      state.mainDone[m.id] = i + 1;
-      award(state, { task: `main:${m.id}:${i}`, cat: m.cat, variant: 0, label: `${m.title} · ${step.label}`, points: step.points });
+      const key = m.free ? `${m.id}.${i}` : m.id;
+      state.mainDone[key] = m.free ? 1 : i + 1;
+      // Zurücknehmen (store.js removeEntry): main:<key>:<Etappe> → mainDone[key] = min(…, Etappe)
+      award(state, { task: m.free ? `main:${key}:0` : `main:${m.id}:${i}`, cat: m.cat, variant: 0, label: `${m.title} · ${step.label}`, points: step.points });
       break;
     }
     case 'settings-goal':

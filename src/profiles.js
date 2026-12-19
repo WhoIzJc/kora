@@ -2164,11 +2164,68 @@ export function lockedQuestCount(state) {
 
 export function mainQuests(state) {
   const m = profileFor(state)?.main;
-  return (typeof m === 'function' ? m(state) : m) || [];
+  const own = (typeof m === 'function' ? m(state) : m) || [];
+  return xmasOn(state) ? [xmasQuest(), ...own] : own;
 }
 
+// Main-Quest-Fortschritt. Normal: Etappen nacheinander (mainDone[id] = Anzahl).
+// free: true → jede Etappe einzeln, Reihenfolge egal (mainDone['id.i'] = 1 – mergt per Max wie der Rest).
+export function mainStepDone(state, m, i) {
+  return m.free ? (state.mainDone?.[`${m.id}.${i}`] || 0) >= 1 : i < (state.mainDone?.[m.id] || 0);
+}
+export function mainDoneCount(state, m) {
+  return m.steps.filter((_, i) => mainStepDone(state, m, i)).length;
+}
+
+// 🎄 Weihnachts-Special 2026: Main Quest für alle außer Alina, bis einschließlich 26.12.
+// Drei einfache Schritte, frei abhakbar, zusammen 400 P. Danach verschwindet die Karte von selbst.
+// (In der Rangliste landen nur Punkte, keine Quest-Namen.)
+const XMAS_ID = 'xmas-2026';
+const XMAS_LAST = '2026-12-26';
+const XMAS_SKIP = ['alina'];
+function xmasOn(state) {
+  const key = (state?.name || '').trim().toLowerCase();
+  return Boolean(key) && !XMAS_SKIP.includes(key) && new Date().toLocaleDateString('sv') <= XMAS_LAST;
+}
+function xmasQuest() {
+  const d = Math.round((new Date(XMAS_LAST) - new Date(new Date().toLocaleDateString('sv'))) / 864e5);
+  const left = d <= 0 ? 'heute ist der letzte Tag!' : d === 1 ? 'nur noch heute und morgen.' : `noch ${d + 1} Tage.`;
+  return {
+    id: XMAS_ID,
+    free: true,
+    pin: true, // ganz oben im Quests-Tab
+    badge: '🎄 Weihnachts-Special',
+    cat: 'soziales',
+    icon: '🎄',
+    title: 'Weihnachtsaufgabe für alle',
+    text: `Drei kleine Weihnachtsdinge, 400 Punkte. Läuft nur bis zum 26.12. – ${left}`,
+    note: 'Reihenfolge egal – hak einfach ab, was du geschafft hast. Tipp für den Gruß: Kora richtet ihn auch aus (Kora antippen → „Jemandem was ausrichten“).',
+    steps: [
+      { label: '💌 Jemandem aus der Crew frohe Weihnachten gewünscht', points: 100 },
+      { label: '🍪 Was Weihnachtliches gemacht: Plätzchen, Weihnachtsfilm, Weihnachtsmarkt oder Geschenke einpacken', points: 125 },
+      { label: '📸 Ein weihnachtliches Tagesfoto geteilt', points: 175 },
+    ],
+  };
+}
+// Einmalige Kora-Nachricht dazu (kora.js hängt sie an die Profil-Specials an)
+export function seasonSpecials(state) {
+  if (!xmasOn(state)) return [];
+  return [{ id: 'xmas-2026', after: 0, mood: 'starry', button: '🎄 Zeig her!', next: 'xmasGo',
+    text: 'Ho ho ho 🎅 Weihnachts-Special! Bis zum 26.12. gibt’s eine Weihnachtsaufgabe für alle: drei kleine Sachen, zusammen 400 Punkte. Reihenfolge egal 🎁' }];
+}
+const XMAS_DIALOGS = {
+  xmasGo: {
+    mood: 'love',
+    text: 'Liegt ganz oben bei den Quests. Frohe Weihnachten 🎄',
+    options: [
+      { label: '🎁 Zu den Quests', go: '#/quests' },
+      { label: 'Später 👋', close: true },
+    ],
+  },
+};
+
 // Alle Dialog-Schritte aller Profile (für dialogs.js)
-export const PROFILE_DIALOGS = Object.assign({}, DETOX_DIALOGS, ...Object.values(PROFILES).map((p) => p.dialogs || {}));
+export const PROFILE_DIALOGS = Object.assign({}, DETOX_DIALOGS, XMAS_DIALOGS, ...Object.values(PROFILES).map((p) => p.dialogs || {}));
 
 // ---------- Profilbild ----------
 

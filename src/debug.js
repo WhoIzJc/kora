@@ -3,7 +3,7 @@
 // (Alter Weg geht weiter: Einstellungen → 5× schnell auf „Interessen“.)
 // "Imitieren" legt Jesses echte Daten beiseite und lädt ein Test-Profil einer anderen Person,
 // das schon eine Weile existiert. "Zurück zu <dir>" stellt alles exakt wieder her.
-import { PROFILES, presetAvatar, mainQuests, activeDays, availableQuests, lockedQuestCount, oneTimeQuests } from './profiles.js';
+import { PROFILES, presetAvatar, mainQuests, mainStepDone, mainDoneCount, activeDays, availableQuests, lockedQuestCount, oneTimeQuests } from './profiles.js';
 import { dayKey, addEntry, saveState } from './store.js';
 import { levelInfo } from './level.js';
 import { categories } from './categories.js';
@@ -179,13 +179,14 @@ export function simNextQuest(state) {
 // Eine Main Quest (oder die erste offene) eine Etappe weiter
 export function simMainStep(state, id) {
   const list = mainQuests(state);
-  const m = list.find((x) => (id ? x.id === id : (state.mainDone[x.id] || 0) < x.steps.length));
+  const m = list.find((x) => (id ? x.id === id : mainDoneCount(state, x) < x.steps.length));
   if (!m) return null;
-  const i = state.mainDone[m.id] || 0;
+  const i = m.steps.findIndex((_, j) => !mainStepDone(state, m, j));
   const step = m.steps[i];
   if (!step) return null;
-  state.mainDone[m.id] = i + 1;
-  addEntry(state, { task: `main:${m.id}:${i}`, cat: m.cat, variant: 0, label: `${m.title} · ${step.label}`, points: step.points });
+  const key = m.free ? `${m.id}.${i}` : m.id;
+  state.mainDone[key] = m.free ? 1 : i + 1;
+  addEntry(state, { task: m.free ? `main:${key}:0` : `main:${m.id}:${i}`, cat: m.cat, variant: 0, label: `${m.title} · ${step.label}`, points: step.points });
   return { m, step };
 }
 
@@ -205,7 +206,7 @@ function statusHtml(state) {
   const lv = levelInfo(state.totalPoints);
   const mains = mainQuests(state)
     .map((m) => {
-      const done = state.mainDone[m.id] || 0;
+      const done = mainDoneCount(state, m);
       return `<li><span>${m.icon} ${esc(m.title)}</span><b>${done}/${m.steps.length}</b>
         <button class="debug-mini" data-action="debug-main" data-main="${m.id}" ${done >= m.steps.length ? 'disabled' : ''}>+1</button></li>`;
     })

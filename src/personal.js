@@ -1,6 +1,6 @@
 // Main Quests, persönliche Einmal-Quests und die Einstellungen
 import { categories } from './categories.js';
-import { mainQuests, availableQuests, lockedQuestCount, avatarHtml, profileFor } from './profiles.js';
+import { mainQuests, mainStepDone, mainDoneCount, availableQuests, lockedQuestCount, avatarHtml, profileFor } from './profiles.js';
 import { GOALS } from './onboarding.js';
 import { esc } from './util.js';
 import { questTag } from './group.js';
@@ -17,20 +17,22 @@ const fmt = (n) => n.toLocaleString('de-DE');
 const catOf = (id) => categories.find((c) => c.id === id) || categories[0];
 
 function mainCard(state, m) {
-  const done = state.mainDone[m.id] || 0;
+  const done = mainDoneCount(state, m);
   const total = m.steps.reduce((a, s) => a + s.points, 0);
-  const earned = m.steps.slice(0, done).reduce((a, s) => a + s.points, 0);
+  const earned = m.steps.reduce((a, s, i) => a + (mainStepDone(state, m, i) ? s.points : 0), 0);
   const finished = done >= m.steps.length;
   const steps = m.steps
     .map((s, i) => {
-      const state_ = i < done ? 'is-done' : i === done ? 'is-next' : '';
+      const ok = mainStepDone(state, m, i);
+      const open = !ok && (m.free || i === done); // free: jede offene Etappe abhakbar
+      const state_ = ok ? 'is-done' : open ? 'is-next' : '';
       return `
         <li class="main-step ${state_}">
-          <span class="main-dot">${i < done ? '✓' : i + 1}</span>
+          <span class="main-dot">${ok ? '✓' : i + 1}</span>
           <span class="main-step-label">${esc(s.label)}</span>
           ${
-            i === done
-              ? `<button class="main-go" data-action="main-step" data-main="${m.id}">+${fmt(s.points)}</button>`
+            open
+              ? `<button class="main-go" data-action="main-step" data-main="${m.id}" data-step="${i}">+${fmt(s.points)}</button>`
               : `<span class="main-step-pts">+${fmt(s.points)}</span>`
           }
         </li>`;
@@ -38,7 +40,7 @@ function mainCard(state, m) {
     .join('');
   return `
     <section class="main-quest ${finished ? 'is-finished' : ''}" style="--color:${catOf(m.cat).color}">
-      <span class="main-badge">★ Main Quest</span>
+      <span class="main-badge">${esc(m.badge || '★ Main Quest')}</span>
       <div class="main-head">
         <span class="main-icon" aria-hidden="true">${m.icon}</span>
         <div>
@@ -48,7 +50,7 @@ function mainCard(state, m) {
       </div>
       ${m.note ? `<p class="main-note">${esc(m.note)}</p>` : ''}
       <div class="main-bar"><i style="width:${(earned / total) * 100}%"></i></div>
-      <span class="main-sum">${fmt(earned)} / ${fmt(total)} P · Etappe ${Math.min(done + 1, m.steps.length)} von ${m.steps.length}</span>
+      <span class="main-sum">${fmt(earned)} / ${fmt(total)} P · ${m.free ? `${done} von ${m.steps.length} geschafft` : `Etappe ${Math.min(done + 1, m.steps.length)} von ${m.steps.length}`}</span>
       ${finished ? '<p class="main-win">🏆 Geschafft! Legendär.</p>' : `<ol class="main-steps">${steps}</ol>`}
     </section>`;
 }
@@ -96,7 +98,12 @@ function questRow(q, state) {
 
 // Oben im Quests-Tab
 export function personalSection(state) {
-  const mains = tiktokCard(state) + detoxCards(state) + gymCard(state) + mainQuests(state).map((m) => mainCard(state, m)).join('');
+  const allMains = mainQuests(state);
+  const card = (m) => mainCard(state, m);
+  const mains =
+    allMains.filter((m) => m.pin).map(card).join('') + // zeitlich begrenzte (z. B. 🎄) ganz oben
+    tiktokCard(state) + detoxCards(state) + gymCard(state) +
+    allMains.filter((m) => !m.pin).map(card).join('');
   const open = availableQuests(state);
   const locked = lockedQuestCount(state);
   const list = open.length

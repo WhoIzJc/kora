@@ -2,7 +2,7 @@
 // Bilder liegen in public/kora/ (ausgeschnitten mit tools/kora-sprites.mjs).
 import { todayPoints, entriesToday, dayKey } from './store.js';
 import { esc } from './util.js';
-import { profileFor, activeDays, toneOf } from './profiles.js';
+import { profileFor, seasonSpecials, activeDays, toneOf } from './profiles.js';
 import { specialToday, adventLine, flavorLine, memoryLine, qotdToday, freshChats } from './content.js';
 import { weatherLine } from './weather.js';
 import { eventKora } from './events.js';
@@ -10,7 +10,7 @@ import { eventKora } from './events.js';
 // Einmalige Nachricht, die gerade fällig ist (z. B. Gruß von Jesse an Hanna)
 export function pendingSpecial(state) {
   const days = activeDays(state);
-  return (profileFor(state)?.specials || []).find((s) => s.after <= days && !state.seenSpecials.includes(s.id)) || null;
+  return [...(profileFor(state)?.specials || []), ...seasonSpecials(state)].find((s) => s.after <= days && !state.seenSpecials.includes(s.id)) || null;
 }
 
 // Gesichter:   neutral, cheer, starry, question, sad, surprised, wink, calm, grumpy, love
